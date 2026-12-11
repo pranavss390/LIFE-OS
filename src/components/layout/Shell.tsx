@@ -1,0 +1,114 @@
+"use client";
+
+import { AnimatePresence, motion } from "framer-motion";
+import { useEffect, useRef } from "react";
+import { useHashRoute } from "@/hooks/useHashRoute";
+import { Hero } from "./Hero";
+import { ModuleTabs, TopNav } from "./TopNav";
+import { LockedModule, ProProvider, usePro } from "@/components/pro/Pro";
+import { Mint } from "@/components/pro/Mint";
+
+export function Shell() {
+  return (
+    <ProProvider>
+      <ShellInner />
+    </ProProvider>
+  );
+}
+
+function ShellInner() {
+  const { chapter, mod, hash } = useHashRoute();
+  const { isPro, status, openDialog } = usePro();
+  const isMint = hash === "#mint";
+
+  // Unlock links: yourdomain.com/#redeem=LOS1…  → open the Pro dialog and redeem
+  useEffect(() => {
+    if (!hash.startsWith("#redeem=")) return;
+    const code = decodeURIComponent(hash.slice(8));
+    history.replaceState(null, "", window.location.pathname + window.location.search + "#command");
+    window.dispatchEvent(new HashChangeEvent("hashchange"));
+    openDialog(code);
+  }, [hash, openDialog]);
+  const first = useRef(true);
+  const Module = mod.Component;
+
+  // New chapter: back to the top. New section: bring its tabs into view.
+  useEffect(() => {
+    if (first.current) return;
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }, [chapter.id]);
+  useEffect(() => {
+    if (first.current) {
+      first.current = false;
+      return;
+    }
+    const tabs = document.getElementById("module-anchor");
+    if (tabs && tabs.getBoundingClientRect().top < 0) tabs.scrollIntoView({ behavior: "smooth" });
+  }, [mod.id]);
+
+  useEffect(() => {
+    document.title = isMint ? "The Mint · Life OS" : `${mod.label} · ${chapter.short} · Life OS`;
+  }, [mod, chapter, isMint]);
+
+  if (isMint)
+    return (
+      <>
+        <TopNav active={chapter} />
+        <main className="relative z-10 mx-auto max-w-7xl px-4 pb-24 pt-10 sm:px-6 lg:px-8">
+          <Mint />
+        </main>
+      </>
+    );
+
+  return (
+    <>
+      <TopNav active={chapter} />
+      <main className="relative z-10 mx-auto max-w-7xl px-4 pb-24 pt-6 sm:px-6 lg:px-8">
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={chapter.id}
+            initial={{ opacity: 0, y: 18, filter: "blur(10px)" }}
+            // clear the filter afterwards so the subtree isn't kept on a blur layer
+            animate={{ opacity: 1, y: 0, filter: "blur(0px)", transitionEnd: { filter: "none" } }}
+            exit={{ opacity: 0, y: -12, filter: "blur(10px)" }}
+            transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+          >
+            <Hero chapter={chapter} />
+            <div id="module-anchor" className="scroll-mt-24" />
+            <ModuleTabs chapter={chapter} activeId={mod.id} />
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={mod.id}
+                initial={{ opacity: 0, y: 16 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -10, transition: { duration: 0.2 } }}
+                transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+              >
+                <div className="mb-5 flex flex-wrap items-end justify-between gap-2">
+                  <div>
+                    <h2 className="flex items-center gap-3 font-display text-3xl">
+                      {mod.label}
+                      {mod.pro && <span className="chip border-gold/40 font-sans text-gold">Pro</span>}
+                    </h2>
+                    <p className="mt-1 font-serif text-lg italic text-parchment-dim">{mod.blurb}</p>
+                  </div>
+                </div>
+                {mod.pro && status === "checking" ? (
+                  <div className="h-[520px]" />
+                ) : mod.pro && !isPro ? (
+                  <LockedModule mod={mod} />
+                ) : (
+                  <Module />
+                )}
+              </motion.div>
+            </AnimatePresence>
+          </motion.div>
+        </AnimatePresence>
+      </main>
+      <footer className="relative z-10 border-t border-gold/10 py-8 text-center">
+        <p className="font-display italic text-gold/70">Vita bene ordinata</p>
+        <p className="mt-1 text-[11px] text-parchment-muted">Private by design: everything you enter stays on this device. Back it up from the drive icon at the top.</p>
+      </footer>
+    </>
+  );
+}

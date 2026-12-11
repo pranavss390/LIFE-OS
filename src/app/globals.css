@@ -1,0 +1,179 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    color-scheme: dark;
+    --c-obsidian-950: 8 9 8;
+    --c-obsidian-900: 13 15 14;
+    --c-obsidian-800: 20 23 22;
+    --c-obsidian-700: 27 31 29;
+    --c-obsidian-600: 37 42 39;
+    --c-oxblood-deep: 63 17 18;
+    --c-oxblood-900: 92 26 27;
+    --c-oxblood-700: 128 36 38;
+    --c-oxblood-500: 163 58 60;
+    --c-racing-deep: 12 33 25;
+    --c-racing-900: 20 51 38;
+    --c-racing-700: 30 77 59;
+    --c-racing-500: 46 107 83;
+    --c-parchment: 229 222 201;
+    --c-parchment-dim: 189 182 162;
+    --c-parchment-muted: 140 134 118;
+    --c-gold: 184 159 93;
+    --c-gold-light: 212 191 133;
+    --c-gold-dark: 138 119 67;
+  }
+
+  html,
+  body {
+    @apply bg-obsidian text-parchment font-sans antialiased;
+  }
+
+  body {
+    /* Low, warm vignettes of racing green and oxblood behind everything */
+    background-image:
+      radial-gradient(1200px 600px at 85% -10%, rgb(var(--c-racing-700) / 0.2), transparent 60%),
+      radial-gradient(900px 500px at -10% 110%, rgb(var(--c-oxblood-900) / 0.24), transparent 60%);
+    transition: background-color 0.6s ease;
+    background-attachment: fixed;
+    min-height: 100vh;
+  }
+
+  /* Fine film grain so flat darks never look digital */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.035;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply font-display text-parchment;
+    letter-spacing: 0.01em;
+  }
+
+  ::selection {
+    background: rgb(var(--c-oxblood-700) / 0.6);
+    color: rgb(var(--c-parchment));
+  }
+
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: rgb(var(--c-gold) / 0.18);
+    border-radius: 999px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: rgb(var(--c-gold) / 0.35);
+  }
+
+  input[type="number"]::-webkit-inner-spin-button {
+    opacity: 0.3;
+  }
+  input[type="datetime-local"]::-webkit-calendar-picker-indicator,
+  input[type="time"]::-webkit-calendar-picker-indicator,
+  input[type="date"]::-webkit-calendar-picker-indicator {
+    filter: invert(0.85) sepia(0.4);
+    opacity: 0.6;
+  }
+}
+
+@layer components {
+  .glass {
+    @apply relative rounded-2xl border border-gold/15 bg-obsidian-800/40 shadow-glass backdrop-blur-xl;
+  }
+  .glass-green {
+    @apply relative rounded-2xl border border-racing-700/50 bg-racing-deep/40 shadow-glass backdrop-blur-xl;
+  }
+  .glass-oxblood {
+    @apply relative rounded-2xl border border-oxblood-700/40 bg-oxblood-deep/30 shadow-glass backdrop-blur-xl;
+  }
+
+  .eyebrow {
+    @apply font-sans text-[10px] font-medium uppercase tracking-[0.28em] text-gold/80;
+  }
+
+  .input {
+    @apply w-full rounded-lg border border-gold/15 bg-obsidian-950/60 px-3 py-2 text-sm text-parchment
+      placeholder:text-parchment-muted/60 outline-none transition
+      focus:border-gold/50 focus:ring-1 focus:ring-gold/30;
+  }
+
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg px-3.5 py-2 text-sm font-medium transition
+      disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-gold/60;
+  }
+  .btn-gold {
+    @apply btn border border-gold/50 bg-gold/10 text-gold-light hover:bg-gold/20 hover:text-parchment;
+  }
+  .btn-green {
+    @apply btn border border-racing-500/50 bg-racing-700/40 text-parchment hover:bg-racing-700/70;
+  }
+  .btn-oxblood {
+    @apply btn border border-oxblood-500/50 bg-oxblood-700/40 text-parchment hover:bg-oxblood-700/70;
+  }
+  .btn-ghost {
+    @apply btn border border-transparent text-parchment-dim hover:border-gold/20 hover:bg-white/[0.03] hover:text-parchment;
+  }
+  .icon-btn {
+    @apply inline-flex h-8 w-8 items-center justify-center rounded-md text-parchment-muted transition
+      hover:bg-white/[0.04] hover:text-gold-light;
+  }
+
+  .chip {
+    @apply inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-medium;
+  }
+
+  .gold-rule {
+    @apply h-px w-full bg-gold-rule;
+  }
+}
+
+@layer utilities {
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  /* Soft fade at the edges of horizontally scrolling rows */
+  .fade-x {
+    mask-image: linear-gradient(90deg, transparent, #000 16px, #000 calc(100% - 16px), transparent);
+  }
+  /* Fade an image into the page at its bottom edge */
+  .fade-b {
+    mask-image: linear-gradient(180deg, #000 55%, transparent);
+  }
+}
+
+/* Theme switch: let colours glide rather than snap */
+html.theme-transition *,
+html.theme-transition *::before,
+html.theme-transition *::after {
+  transition: background-color 0.5s ease, border-color 0.5s ease, color 0.5s ease, fill 0.5s ease, stroke 0.5s ease !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

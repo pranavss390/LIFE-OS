@@ -1,0 +1,50 @@
+import type { Metadata, Viewport } from "next";
+import { Cormorant_Garamond, Inter, Playfair_Display } from "next/font/google";
+import { themeBootScript } from "@/lib/themes";
+import "./globals.css";
+
+const display = Playfair_Display({
+  subsets: ["latin"],
+  variable: "--font-display",
+  style: ["normal", "italic"],
+  display: "swap",
+});
+const serif = Cormorant_Garamond({
+  subsets: ["latin"],
+  variable: "--font-serif",
+  weight: ["400", "500", "600"],
+  style: ["normal", "italic"],
+  display: "swap",
+});
+const sans = Inter({ subsets: ["latin"], variable: "--font-sans", display: "swap" });
+
+export const metadata: Metadata = {
+  title: { default: "Life OS", template: "%s · Life OS" },
+  description: "A personal operating system for study, body and mind.",
+  other: {
+    "claude:search":
+      "A personal Life OS dashboard in a dark academia style: obsidian, oxblood, racing green and antique gold. Plan a time-blocked day, track priorities and reminders, brief law cases, log readings and citations, run a Pomodoro, log workouts, hydration, habits and body metrics, and meditate with breathing guidance, ambient sound, a stoic journal and mood check-ins.",
+  },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#0D0F0E",
+};
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="en" className={`${display.variable} ${serif.variable} ${sans.variable}`} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeBootScript() }} />
+        {/* relative paths so the site works at a domain root or in a sub-folder */}
+        <link rel="manifest" href="manifest.webmanifest" />
+        <link rel="icon" href="icon.svg" type="image/svg+xml" />
+        <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+        <meta name="apple-mobile-web-app-capable" content="yes" />
+        <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+        <meta name="apple-mobile-web-app-title" content="Life OS" />
+      </head>
+      <body>{children}</body>
+    </html>
+  );
+}
