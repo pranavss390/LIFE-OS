@@ -74,3 +74,22 @@ Pro: Reminders, Flashcards, Authorities, Pomodoro, Disciplines, Metrics, Check-i
 - **Rotate the key:** `node scripts/generate-mint-key.mjs`, then rebuild and redeploy. Every existing code stops working.
 - **Contact line** shown to free users: `PRO_CONTACT` in `src/lib/pro.ts`.
 - **Never** deploy or commit the `secrets/` folder.
+
+## Email login and Pro on accounts (Supabase)
+
+Optional. When the two Supabase settings below are present, Life OS asks everyone to sign in with their email (a 6-digit code or a login link, no password), and Pro is tied to their account. Everything users write still stays on their own device; Supabase only holds their email and Pro pass. Without the settings, the site works offline exactly as described above.
+
+1. Create a free project at supabase.com.
+2. **SQL Editor:** paste and run `supabase/schema.sql`. Then make yourself the owner by running, with your own email:
+   `insert into public.admins (email) values ('you@example.com');`
+3. **Authentication → URL Configuration:** set *Site URL* to `https://yourdomain.com`, and add `https://yourdomain.com/**` and your `*.vercel.app` address under *Redirect URLs*.
+4. **Authentication → Emails → Magic Link:** add the code to the template so people can type it in, e.g. `<p>Your code: <strong>{{ .Token }}</strong></p>`, next to the existing link.
+5. **Sending emails:** Supabase's built-in email sender is only for testing (it sends very few emails, and only to your own team's addresses). Under *Authentication → Emails → SMTP Settings*, connect a sender such as Resend (free tier), Brevo or Gmail.
+6. **Project Settings → API:** copy the *Project URL* and the *anon / publishable key* into Vercel → *Settings → Environment Variables* as `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` (see `.env.example`), then redeploy.
+
+Owner tools are at `yourdomain.com/#mint`, available only to emails in the `admins` table:
+- **Make a code:** a single-use `LOS-XXXX-XXXX` code; whoever redeems it first gets Pro on their account.
+- **Grant to email:** gives Pro to an email directly.
+- **Members:** extend passes by a month, or cancel and restore them.
+
+Owners don't get Pro automatically; grant it to your own email if you want it.

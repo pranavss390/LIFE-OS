@@ -7,12 +7,18 @@ import { Hero } from "./Hero";
 import { ModuleTabs, TopNav } from "./TopNav";
 import { LockedModule, ProProvider, usePro } from "@/components/pro/Pro";
 import { Mint } from "@/components/pro/Mint";
+import { Members } from "@/components/pro/Members";
+import { AuthGate, AuthProvider, PENDING_REDEEM, useAuth } from "@/components/auth/Auth";
 
 export function Shell() {
   return (
-    <ProProvider>
-      <ShellInner />
-    </ProProvider>
+    <AuthProvider>
+      <AuthGate>
+        <ProProvider>
+          <ShellInner />
+        </ProProvider>
+      </AuthGate>
+    </AuthProvider>
   );
 }
 
@@ -20,6 +26,7 @@ function ShellInner() {
   const { chapter, mod, hash } = useHashRoute();
   const { isPro, status, openDialog } = usePro();
   const isMint = hash === "#mint";
+  const { cloud } = useAuth();
 
   // Unlock links: yourdomain.com/#redeem=LOS1…  → open the Pro dialog and redeem
   useEffect(() => {
@@ -27,8 +34,22 @@ function ShellInner() {
     const code = decodeURIComponent(hash.slice(8));
     history.replaceState(null, "", window.location.pathname + window.location.search + "#command");
     window.dispatchEvent(new HashChangeEvent("hashchange"));
+    try {
+      localStorage.removeItem(PENDING_REDEEM);
+    } catch {}
     openDialog(code);
   }, [hash, openDialog]);
+
+  // An unlock link opened while signed out: redeem it once the visitor is in.
+  useEffect(() => {
+    if (!cloud || status === "checking" || window.location.hash.startsWith("#redeem=")) return;
+    let pending = "";
+    try {
+      pending = localStorage.getItem(PENDING_REDEEM) || "";
+      localStorage.removeItem(PENDING_REDEEM);
+    } catch {}
+    if (pending) openDialog(pending);
+  }, [cloud, status, openDialog]);
   const first = useRef(true);
   const Module = mod.Component;
 
@@ -55,7 +76,7 @@ function ShellInner() {
       <>
         <TopNav active={chapter} />
         <main className="relative z-10 mx-auto max-w-7xl px-4 pb-24 pt-10 sm:px-6 lg:px-8">
-          <Mint />
+          {cloud ? <Members /> : <Mint />}
         </main>
       </>
     );

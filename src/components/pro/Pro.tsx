@@ -8,6 +8,23 @@ import { useLocalStorage } from "@/hooks/useLocalStorage";
 import { cryptoAvailable, normaliseCode, PRO_CONTACT, PRO_PERKS, verifyCode, type License } from "@/lib/pro";
 import { cn, dayKey } from "@/lib/utils";
 import type { Module } from "@/lib/chapters";
+import { useAuth } from "@/components/auth/Auth";
+import { cleanCloudCode, redeemError, sb, type Pass } from "@/lib/supabase";
+
+const PASS_CACHE = "lifeos-cache:pass";
+function readPassCache(email: string): Pass | null | undefined {
+  try {
+    const c = JSON.parse(localStorage.getItem(PASS_CACHE) || "null");
+    return c && c.email === email ? c.pass : undefined;
+  } catch {
+    return undefined;
+  }
+}
+function writePassCache(email: string, pass: Pass | null) {
+  try {
+    localStorage.setItem(PASS_CACHE, JSON.stringify({ email, pass }));
+  } catch {}
+}
 
 type Status = "checking" | "free" | "pro" | "expired";
 
@@ -45,9 +62,50 @@ export function ProProvider({ children }: { children: React.ReactNode }) {
   const [license, setLicense] = useState<License | null>(null);
   const [status, setStatus] = useState<Status>("checking");
   const [dialog, setDialog] = useState<{ open: boolean; prefill: string }>({ open: false, prefill: "" });
+  const { cloud, email } = useAuth();
+  // undefined = not loaded yet, null = no pass on this account
+  const [pass, setPass] = useState<Pass | null | undefined>(undefined);
+
+  /* ── Accounts on: the pass lives in Supabase, keyed by the signed-in email ── */
+  const loadPass = useCallback(async () => {
+    if (!cloud || !email) return;
+    const { data, error } = await sb().from("pro_passes").select("*").eq("email", email).maybeSingle();
+    if (error) {
+      // offline or server trouble: fall back to the last pass we saw for this account
+      setPass((p) => (p === undefined ? (readPassCache(email) ?? null) : p));
+      return;
+    }
+    setPass(data as Pass | null);
+    writePassCache(email, data as Pass | null);
+  }, [cloud, email]);
 
   useEffect(() => {
-    if (!hydrated) return;
+    if (!cloud || !email) return;
+    const cached = readPassCache(email);
+    if (cached !== undefined) setPass(cached);
+    void loadPass();
+    const onFocus = () => void loadPass();
+    window.addEventListener("focus", onFocus);
+    return () => window.removeEventListener("focus", onFocus);
+  }, [cloud, email, loadPass]);
+
+  useEffect(() => {
+    if (!cloud || !hydrated) return;
+    const today = effectiveToday(seen);
+    if (today !== seen) setSeen(today);
+    if (pass === undefined) return setStatus("checking");
+    if (!pass || pass.revoked) {
+      setLicense(null);
+      return setStatus("free");
+    }
+    const lic: License = { n: pass.name, e: pass.ends_on, i: pass.code ?? "granted", s: pass.granted_at.slice(0, 10) };
+    setLicense(lic);
+    setStatus(lic.e >= today ? "pro" : "expired");
+  }, [cloud, pass, hydrated, seen, setSeen]);
+
+  /* ── Accounts off: offline signed codes stored on this device ── */
+  useEffect(() => {
+    if (cloud || !hydrated) return;
     const today = effectiveToday(seen);
     if (today !== seen) setSeen(today);
     let cancelled = false;
@@ -65,10 +123,18 @@ export function ProProvider({ children }: { children: React.ReactNode }) {
     return () => {
       cancelled = true;
     };
-  }, [code, hydrated, seen, setSeen]);
+  }, [cloud, code, hydrated, seen, setSeen]);
 
   const redeem = useCallback(
     async (raw: string) => {
+      if (cloud) {
+        const { data, error } = await sb().rpc("redeem_code", { p_code: cleanCloudCode(raw) });
+        if (error) return { ok: false, message: redeemError(error.message) };
+        const p = data as Pass;
+        setPass(p);
+        writePassCache(email, p);
+        return { ok: true, message: `Welcome to Pro${p.name ? ", " + p.name : ""}. Unlocked until ${fmt(p.ends_on)}.` };
+      }
       if (!cryptoAvailable()) return { ok: false, message: "This browser can't check codes here. Open the site over https." };
       const lic = await verifyCode(raw);
       if (!lic) return { ok: false, message: "That code isn't valid. Check it was copied in full." };
@@ -77,7 +143,7 @@ export function ProProvider({ children }: { children: React.ReactNode }) {
       setCode(normaliseCode(raw));
       return { ok: true, message: `Welcome to Pro, ${lic.n}. Unlocked until ${fmt(lic.e)}.` };
     },
-    [seen, setCode],
+    [cloud, email, seen, setCode],
   );
 
   const openDialog = useCallback((prefill = "") => setDialog({ open: true, prefill }), []);
@@ -89,7 +155,7 @@ export function ProProvider({ children }: { children: React.ReactNode }) {
     license,
     daysLeft: license ? daysBetween(today, license.e) + 1 : 0,
     redeem,
-    remove: () => setCode(""),
+    remove: () => (cloud ? undefined : setCode("")),
     openDialog,
   };
 
@@ -110,6 +176,7 @@ export function fmt(ymd: string) {
 
 function RedeemForm({ prefill = "", autoSubmit = false, onDone }: { prefill?: string; autoSubmit?: boolean; onDone?: () => void }) {
   const { redeem } = usePro();
+  const { cloud } = useAuth();
   const [value, setValue] = useState(prefill);
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<{ ok: boolean; message: string } | null>(null);
@@ -141,7 +208,7 @@ function RedeemForm({ prefill = "", autoSubmit = false, onDone }: { prefill?: st
         <KeyRound size={15} className="absolute left-3 top-3 text-gold/70" />
         <textarea
           className="input min-h-[52px] resize-none break-all pl-9 font-mono text-xs"
-          placeholder="Paste your redeem code (LOS1…)"
+          placeholder={cloud ? "Enter your code (LOS-XXXX-XXXX)" : "Paste your redeem code (LOS1…)"}
           value={value}
           rows={2}
           onChange={(e) => {
@@ -195,6 +262,7 @@ function Perks() {
 
 function RedeemDialog({ open, prefill, onClose }: { open: boolean; prefill: string; onClose: () => void }) {
   const { status, license, daysLeft, remove } = usePro();
+  const { cloud, email } = useAuth();
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
   useEffect(() => {
@@ -243,7 +311,7 @@ function RedeemDialog({ open, prefill, onClose }: { open: boolean; prefill: stri
                 <p className="mt-1 text-sm text-parchment-dim">
                   Valid until <span className="text-gold-light">{fmt(license.e)}</span> · {daysLeft} day{daysLeft === 1 ? "" : "s"} left
                 </p>
-                <p className="mt-1 text-[11px] text-parchment-muted">Code {license.i}</p>
+                {license.i !== "granted" && <p className="mt-1 text-[11px] text-parchment-muted">Code {license.i}</p>}
               </div>
             ) : status === "expired" && license ? (
               <div className="rounded-xl border border-oxblood-500/50 bg-oxblood-deep/40 p-4 text-sm">
@@ -262,7 +330,12 @@ function RedeemDialog({ open, prefill, onClose }: { open: boolean; prefill: stri
             <RedeemForm prefill={prefill} autoSubmit={!!prefill} />
             <p className="mt-3 text-xs text-parchment-muted">{PRO_CONTACT}</p>
 
-            {license && (
+            {cloud && email && (
+              <p className="mt-4 text-[11px] text-parchment-muted">
+                Signed in as <span className="text-parchment-dim">{email}</span>. Pro follows your account to any device.
+              </p>
+            )}
+            {license && !cloud && (
               <button className="btn-ghost mt-4 text-xs text-parchment-muted" onClick={remove}>
                 Remove code from this device
               </button>

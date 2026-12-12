@@ -7,6 +7,7 @@ import { useNow } from "@/hooks/useNow";
 import { ThemeButton } from "./ThemePicker";
 import { DataVault } from "./DataVault";
 import { ProBadge, usePro } from "@/components/pro/Pro";
+import { AccountButton } from "@/components/auth/Auth";
 import { Lock } from "lucide-react";
 
 function Crest() {
@@ -83,6 +84,7 @@ export function TopNav({ active }: { active: Chapter }) {
           <Clock />
           <ProBadge />
           <DataVault />
+          <AccountButton />
           <ThemeButton />
         </div>
       </div>
