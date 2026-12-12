@@ -93,3 +93,9 @@ Owner tools are at `yourdomain.com/#mint`, available only to emails in the `admi
 - **Members:** extend passes by a month, or cancel and restore them.
 
 Owners don't get Pro automatically; grant it to your own email if you want it.
+
+## Reminders by email
+
+Each reminder has a lead time (at the time, 5/10/15/30 min, 1 hour, 1 day before, or a custom number of minutes) and any mix of **Alert** (browser notification while a tab is open), **Email** and **Webhook**.
+
+Email reminders work even when the site is closed: the app copies just that reminder (title, note, time) to the Supabase `reminders` table, and a database job runs every minute and sends due ones through Resend. Set up with `supabase/reminders.sql`, plus a Resend sending key saved in Supabase Vault as `resend_key`. Reminders without Email never leave the device.

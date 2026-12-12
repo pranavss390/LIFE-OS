@@ -100,7 +100,7 @@ export const CHAPTERS: Chapter[] = [
       { id: "schedule", label: "Schedule", icon: CalendarClock, blurb: "Give every hour a purpose before it arrives.", Component: pair(Schedule, DayBalance) },
       { id: "priorities", label: "Priorities", icon: ListChecks, blurb: "A first, B if time allows, C only when the rest is done.", Component: narrow(PriorityTasks) },
       { id: "notes", label: "Commonplace", icon: Feather, blurb: "Catch the thought before it escapes.", Component: QuickCapture },
-      { id: "reminders", label: "Reminders", icon: BellRing, blurb: "Browser alerts and webhooks to Slack, Discord or your phone.", Component: narrow(Reminders), pro: true },
+      { id: "reminders", label: "Reminders", icon: BellRing, blurb: "Alerts, emails and webhooks, as early as you like.", Component: narrow(Reminders), pro: true },
     ],
   },
   {

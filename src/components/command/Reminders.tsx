@@ -1,11 +1,10 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
-import { Bell, BellRing, Check, Link2, Repeat, Send, Settings2, Trash2, Webhook } from "lucide-react";
+import { Bell, BellRing, Check, Clock, Link2, Mail, Repeat, Send, Settings2, Trash2, Webhook } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Panel } from "@/components/ui/Panel";
 import { Empty } from "@/components/ui/Empty";
-import { Segmented } from "@/components/ui/Segmented";
 import { useLocalStorage } from "@/hooks/useLocalStorage";
 import {
   notificationsSupported,
@@ -16,6 +15,8 @@ import {
   type ReminderPayload,
 } from "@/lib/notifications";
 import { cn, uid } from "@/lib/utils";
+import { useAuth } from "@/components/auth/Auth";
+import { CLOUD, sb } from "@/lib/supabase";
 
 interface Reminder {
   id: string;
@@ -26,6 +27,54 @@ interface Reminder {
   repeat: "none" | "daily" | "weekly";
   fired: boolean;
   lastResult?: string;
+  /** minutes before dueAt to remind */
+  lead?: number;
+  alert?: boolean;
+  hook?: boolean;
+  email?: boolean;
+}
+
+const LEADS = [
+  [0, "At the time"],
+  [5, "5 min before"],
+  [10, "10 min before"],
+  [15, "15 min before"],
+  [30, "30 min before"],
+  [60, "1 hour before"],
+  [1440, "1 day before"],
+] as const;
+
+export function leadLabel(m: number) {
+  if (!m) return "at the time";
+  if (m % 1440 === 0) return `${m / 1440} day${m === 1440 ? "" : "s"} before`;
+  if (m % 60 === 0) return `${m / 60} hour${m === 60 ? "" : "s"} before`;
+  return `${m} min before`;
+}
+
+/** Older saved reminders only had `channel`; fill in the newer fields. */
+function norm(r: Reminder): Required<Pick<Reminder, "lead" | "alert" | "hook" | "email">> & Reminder {
+  return { ...r, lead: r.lead ?? 0, alert: r.alert ?? r.channel !== "webhook", hook: r.hook ?? r.channel !== "push", email: r.email ?? false };
+}
+
+const alertAt = (r: Reminder) => new Date(r.dueAt).getTime() - (r.lead ?? 0) * 60_000;
+
+/* Email reminders are copied to Supabase, which sends them on a 1-minute timer even when no tab is open. */
+async function saveEmailReminder(r: Reminder) {
+  const { error } = await sb()
+    .from("reminders")
+    .upsert({
+      id: r.id,
+      title: r.title,
+      note: r.note,
+      due_at: r.dueAt,
+      lead_minutes: r.lead ?? 0,
+      repeat: r.repeat,
+      tz: Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC",
+    });
+  return !error;
+}
+async function deleteEmailReminder(id: string) {
+  await sb().from("reminders").delete().eq("id", id);
 }
 
 function inMinutes(m: number) {
@@ -45,12 +94,19 @@ export function Reminders() {
   const [permission, setPermission] = useState<string>("default");
   const [showSettings, setShowSettings] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
+  const { session, email: myEmail } = useAuth();
+  const canEmail = CLOUD && !!session;
   const [draft, setDraft] = useState({
     title: "",
     note: "",
     when: "",
     channel: "push" as ReminderChannel,
     repeat: "none" as Reminder["repeat"],
+    lead: 0 as number | "custom",
+    customLead: "20",
+    alert: true,
+    hook: false,
+    email: false,
   });
 
   useEffect(() => {
@@ -79,11 +135,13 @@ export function Reminders() {
     setTimeout(() => setToast(null), 3200);
   };
 
-  const deliver = async (r: Pick<Reminder, "id" | "title" | "note" | "dueAt" | "channel">) => {
-    const p: ReminderPayload = { id: r.id, title: r.title, note: r.note, dueAt: r.dueAt };
+  const deliver = async (raw: Reminder) => {
+    const r = norm(raw);
+    const p: ReminderPayload = { id: r.id, title: r.title, note: r.note, dueAt: r.dueAt, lead: r.lead };
     const results: string[] = [];
-    if (r.channel !== "webhook") results.push(sendPush(p) ? "push ✓" : "push ✗");
-    if (r.channel !== "push") results.push((await sendWebhook(webhookUrl, p)) ? "webhook ✓" : "webhook ✗");
+    if (r.alert) results.push(sendPush(p) ? "alert ✓" : "alert ✗");
+    if (r.hook) results.push((await sendWebhook(webhookUrl, p)) ? "webhook ✓" : "webhook ✗");
+    if (r.email) results.push("email by server");
     flash(`${r.title} — ${results.join(" · ")}`);
     return results.join(" · ");
   };
@@ -98,7 +156,7 @@ export function Reminders() {
     if (!hydrated) return;
     const tick = async () => {
       const now = Date.now();
-      const due = remindersRef.current.filter((r) => !r.fired && new Date(r.dueAt).getTime() <= now);
+      const due = remindersRef.current.filter((r) => !r.fired && alertAt(r) <= now);
       for (const r of due) {
         const result = await deliverRef.current(r);
         setReminders((all) =>
@@ -107,7 +165,7 @@ export function Reminders() {
             if (x.repeat === "none") return { ...x, fired: true, lastResult: result };
             const next = new Date(x.dueAt);
             const step = x.repeat === "daily" ? 1 : 7;
-            while (next.getTime() <= Date.now()) next.setDate(next.getDate() + step);
+            while (next.getTime() - (x.lead ?? 0) * 60_000 <= Date.now()) next.setDate(next.getDate() + step);
             return { ...x, dueAt: next.toISOString(), lastResult: result };
           }),
         );
@@ -118,22 +176,37 @@ export function Reminders() {
     return () => clearInterval(id);
   }, [hydrated, setReminders]);
 
-  const add = (e: React.FormEvent) => {
+  const leadMinutes = draft.lead === "custom" ? Math.min(10080, Math.max(0, Math.round(Number(draft.customLead) || 0))) : draft.lead;
+  const noChannel = !draft.alert && !draft.hook && !(draft.email && canEmail);
+
+  const add = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!draft.title.trim() || !draft.when) return;
-    setReminders((all) => [
-      ...all,
-      {
-        id: uid(),
-        title: draft.title.trim(),
-        note: draft.note.trim(),
-        dueAt: new Date(draft.when).toISOString(),
-        channel: draft.channel,
-        repeat: draft.repeat,
-        fired: false,
-      },
-    ]);
+    if (!draft.title.trim() || !draft.when || noChannel) return;
+    const r: Reminder = {
+      id: uid(),
+      title: draft.title.trim(),
+      note: draft.note.trim(),
+      dueAt: new Date(draft.when).toISOString(),
+      channel: draft.alert && draft.hook ? "both" : draft.hook ? "webhook" : "push",
+      repeat: draft.repeat,
+      fired: false,
+      lead: leadMinutes,
+      alert: draft.alert,
+      hook: draft.hook,
+      email: draft.email && canEmail,
+    };
+    if (alertAt(r) <= Date.now() && r.repeat === "none") return flash("That reminder time has already passed. Pick a later time or a shorter lead.");
+    setReminders((all) => [...all, r]);
     setDraft((d) => ({ ...d, title: "", note: "" }));
+    if (r.email) {
+      const ok = await saveEmailReminder(r);
+      setReminders((all) => all.map((x) => (x.id === r.id ? { ...x, lastResult: ok ? `email to ${myEmail}` : "email ✗ not saved, check connection" } : x)));
+    }
+  };
+
+  const remove = (r: Reminder) => {
+    setReminders((all) => all.filter((x) => x.id !== r.id));
+    if (r.email && canEmail) void deleteEmailReminder(r.id);
   };
 
   const sorted = [...reminders].sort((a, b) => Number(a.fired) - Number(b.fired) || a.dueAt.localeCompare(b.dueAt));
@@ -141,7 +214,7 @@ export function Reminders() {
   return (
     <Panel
       title="Reminders"
-      eyebrow="Push · Webhook"
+      eyebrow={canEmail ? "Alert · Email · Webhook" : "Alert · Webhook"}
       icon={BellRing}
       delay={0.15}
       tone="oxblood"
@@ -193,7 +266,7 @@ export function Reminders() {
                   <button
                     className="btn-ghost shrink-0 text-xs"
                     disabled={!webhookUrl}
-                    onClick={() => deliver({ id: "test", title: "Test reminder", note: "Webhook wired correctly.", dueAt: new Date().toISOString(), channel: "webhook" })}
+                    onClick={() => deliver({ id: "test", title: "Test reminder", note: "Webhook wired correctly.", dueAt: new Date().toISOString(), channel: "webhook", repeat: "none", fired: false, alert: false, hook: true })}
                   >
                     <Send size={13} /> Test
                   </button>
@@ -203,7 +276,8 @@ export function Reminders() {
                 </p>
               </div>
               <p className="text-[11px] leading-relaxed text-parchment-muted">
-                Reminders fire while a Life OS tab is open. Closed-tab push needs a service worker + server — wired for that next.
+                Browser alerts and webhooks go off while a Life OS tab is open.{" "}
+                {canEmail ? "Email reminders are sent by the server, so they arrive even with every tab closed." : "Sign in to also get reminders by email when the site is closed."}
               </p>
             </div>
           </motion.div>
@@ -220,20 +294,75 @@ export function Reminders() {
             <option value="weekly">Weekly</option>
           </select>
         </div>
-        <div className="flex items-center justify-between gap-2">
-          <Segmented
-            value={draft.channel}
-            onChange={(channel) => setDraft({ ...draft, channel })}
-            options={[
-              { value: "push", label: "Push" },
-              { value: "webhook", label: "Webhook" },
-              { value: "both", label: "Both" },
-            ]}
-          />
-          <button type="submit" className="btn-oxblood">
+        <div className="grid grid-cols-[1fr_auto] gap-2">
+          <label className="relative">
+            <Clock size={14} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-gold/70" />
+            <select
+              className="input pl-8"
+              aria-label="Remind me"
+              value={String(draft.lead)}
+              onChange={(e) => setDraft({ ...draft, lead: e.target.value === "custom" ? "custom" : Number(e.target.value) })}
+            >
+              {LEADS.map(([m, label]) => (
+                <option key={m} value={m}>
+                  {label}
+                </option>
+              ))}
+              <option value="custom">Custom…</option>
+            </select>
+          </label>
+          {draft.lead === "custom" ? (
+            <label className="flex items-center gap-1.5 text-xs text-parchment-muted">
+              <input
+                type="number"
+                min={0}
+                max={10080}
+                className="input w-20 text-center"
+                aria-label="Minutes before"
+                value={draft.customLead}
+                onChange={(e) => setDraft({ ...draft, customLead: e.target.value })}
+              />
+              min before
+            </label>
+          ) : (
+            <span />
+          )}
+        </div>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-wrap gap-1.5" role="group" aria-label="How to remind me">
+            {(
+              [
+                ["alert", "Alert", Bell, true],
+                ["email", "Email", Mail, canEmail],
+                ["hook", "Webhook", Webhook, true],
+              ] as const
+            ).map(([key, label, Icon, enabled]) => (
+              <button
+                key={key}
+                type="button"
+                aria-pressed={draft[key] && enabled}
+                disabled={!enabled}
+                title={!enabled ? "Sign in to get reminders by email" : undefined}
+                onClick={() => setDraft({ ...draft, [key]: !draft[key] })}
+                className={cn(
+                  "chip gap-1 px-2.5 py-1.5",
+                  draft[key] && enabled ? "border-gold bg-gold/15 text-gold-light" : "border-gold/15 text-parchment-muted hover:text-parchment",
+                  !enabled && "cursor-not-allowed opacity-40",
+                )}
+              >
+                <Icon size={12} /> {label}
+              </button>
+            ))}
+          </div>
+          <button type="submit" className="btn-oxblood" disabled={!draft.title.trim() || noChannel}>
             Set
           </button>
         </div>
+        {draft.email && canEmail && (
+          <p className="text-[11px] leading-relaxed text-parchment-muted">
+            Emailed to <span className="text-parchment-dim">{myEmail}</span> {leadLabel(leadMinutes)}. To send it, this reminder&apos;s title and note are stored on the server.
+          </p>
+        )}
       </form>
 
       <div className="max-h-56 space-y-1.5 overflow-y-auto pr-1">
@@ -251,12 +380,13 @@ export function Reminders() {
                 className={cn("group flex items-start gap-3 rounded-lg px-2 py-1.5 hover:bg-white/[0.02]", r.fired && "opacity-50")}
               >
                 <span className="mt-0.5 text-gold/70">
-                  {r.fired ? <Check size={14} /> : r.channel === "push" ? <Bell size={14} /> : <Link2 size={14} />}
+                  {r.fired ? <Check size={14} /> : norm(r).email ? <Mail size={14} /> : norm(r).alert ? <Bell size={14} /> : <Link2 size={14} />}
                 </span>
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm">{r.title}</p>
                   <p className="flex items-center gap-1 text-[11px] tabular text-parchment-muted" suppressHydrationWarning>
                     {new Date(r.dueAt).toLocaleString(undefined, { weekday: "short", hour: "numeric", minute: "2-digit" })}
+                    {!!r.lead && <span className="ml-1">· {leadLabel(r.lead)}</span>}
                     {r.repeat !== "none" && (
                       <>
                         <Repeat size={10} className="ml-1" /> {r.repeat}
@@ -276,7 +406,7 @@ export function Reminders() {
                 <button
                   className="icon-btn h-6 w-6 opacity-0 group-hover:opacity-100"
                   aria-label="Delete reminder"
-                  onClick={() => setReminders((all) => all.filter((x) => x.id !== r.id))}
+                  onClick={() => remove(r)}
                 >
                   <Trash2 size={12} />
                 </button>

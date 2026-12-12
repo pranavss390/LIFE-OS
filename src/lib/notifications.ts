@@ -15,6 +15,15 @@ export interface ReminderPayload {
   title: string;
   note?: string;
   dueAt: string; // ISO
+  lead?: number; // minutes before dueAt
+}
+
+function dueText(p: ReminderPayload) {
+  const at = new Date(p.dueAt).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
+  if (!p.lead) return `Due now · ${at}`;
+  const m = p.lead;
+  const span = m % 1440 === 0 ? `${m / 1440} day${m === 1440 ? "" : "s"}` : m % 60 === 0 ? `${m / 60} hour${m === 60 ? "" : "s"}` : `${m} min`;
+  return `Due in ${span} · ${at}`;
 }
 
 export function notificationsSupported() {
@@ -30,7 +39,7 @@ export async function requestPushPermission(): Promise<NotificationPermission | 
 export function sendPush(p: ReminderPayload) {
   if (!notificationsSupported() || Notification.permission !== "granted") return false;
   new Notification(`Life OS · ${p.title}`, {
-    body: p.note || "A reminder from your Command Center.",
+    body: p.note ? `${dueText(p)}\n${p.note}` : dueText(p),
     tag: p.id,
   });
   return true;
@@ -40,7 +49,7 @@ export async function sendWebhook(url: string, p: ReminderPayload) {
   if (!url) return false;
   try {
     // `text` + `content` keys make the same body readable by Slack and Discord.
-    const text = `⏰ ${p.title}${p.note ? ` — ${p.note}` : ""}`;
+    const text = `⏰ ${p.title} (${dueText(p)})${p.note ? ` — ${p.note}` : ""}`;
     const res = await fetch(url, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
