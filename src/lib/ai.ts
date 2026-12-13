@@ -250,13 +250,18 @@ export async function geminiModels(key: string, fresh = false): Promise<string[]
 export type GemPart = { text: string } | { inline_data: { mime_type: string; data: string } };
 
 /** Returns the model's text. Moves to the next model when one's free allowance is spent. */
-export async function geminiGenerate(key: string, opts: { system: string; parts: GemPart[]; schema?: Record<string, unknown> }) {
-  const models = await geminiModels(key);
+export async function geminiGenerate(key: string, opts: { system: string; parts: GemPart[]; schema?: Record<string, unknown>; fast?: boolean }) {
+  const all = await geminiModels(key);
+  // Fast: the lighter models first (quicker, and a bigger free daily allowance). Careful: the stronger ones first.
+  const lite = all.filter((m) => /lite/.test(m));
+  const full = all.filter((m) => !/lite/.test(m));
+  const models = opts.fast ? [...lite, ...full] : [...full, ...lite];
   let last: AiError | null = null;
   for (const model of models) {
-    let r: Response;
-    try {
-      r = await fetch(`${GEM}/models/${model}:generateContent`, {
+    // Newer Flash models "think" before answering, which is slow for a plain summary. Ask for little or none.
+    const thinking = opts.fast ? (/gemini-2\./.test(model) ? { thinkingBudget: 0 } : /gemini-([3-9])/.test(model) ? { thinkingLevel: "low" } : null) : null;
+    const call = (withThinking: boolean) =>
+      fetch(`${GEM}/models/${model}:generateContent`, {
         method: "POST",
         headers: { "x-goog-api-key": key, "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -264,11 +269,17 @@ export async function geminiGenerate(key: string, opts: { system: string; parts:
           contents: [{ role: "user", parts: opts.parts }],
           generationConfig: {
             temperature: 0.2,
+            ...(withThinking && thinking ? { thinkingConfig: thinking } : {}),
             ...(opts.schema ? { responseMimeType: "application/json", responseSchema: opts.schema } : {}),
           },
         }),
         signal: AbortSignal.timeout(180_000),
       });
+    let r: Response;
+    try {
+      r = await call(true);
+      // some models refuse the thinking setting: repeat without it
+      if (r.status === 400 && thinking && /think/i.test(await bodyMessage(r))) r = await call(false);
     } catch (e) {
       throw netError(e);
     }

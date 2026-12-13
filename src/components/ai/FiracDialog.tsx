@@ -35,6 +35,8 @@ export function FiracDialog({
   const [text, setText] = useState("");
   const [extra, setExtra] = useState("");
   const [dest, setDest] = useState<"new" | "append">("new");
+  const [fast, setFast] = useState(true);
+  const [secs, setSecs] = useState(0);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [keys, setKeys] = useState(false);
@@ -46,6 +48,12 @@ export function FiracDialog({
     return () => window.removeEventListener("keydown", on);
   }, [busy, onClose]);
 
+  useEffect(() => {
+    if (!busy) return setSecs(0);
+    const t = setInterval(() => setSecs((n) => n + 1), 1000);
+    return () => clearInterval(t);
+  }, [busy]);
+
   const ok = tab === "pdf" ? !!file : text.trim().length > 40;
 
   const run = async () => {
@@ -53,7 +61,7 @@ export function FiracDialog({
     setBusy(true);
     setError("");
     try {
-      const firac = await makeFirac(gemini.key, { pdf: tab === "pdf" ? file : null, text: tab === "text" ? text : "", short: mode === "brief", extra });
+      const firac = await makeFirac(gemini.key, { pdf: tab === "pdf" ? file : null, text: tab === "text" ? text : "", short: mode === "brief", extra, fast });
       onResult({ firac, source: tab === "pdf" ? (file?.name ?? "your PDF") : "pasted text", dest });
     } catch (e) {
       setError(e instanceof AiError || e instanceof Error ? e.message : "That didn't work. Try again.");
@@ -182,6 +190,20 @@ export function FiracDialog({
 
             <input className="input mt-3 text-sm" placeholder="Optional: e.g. focus on the contract issues" aria-label="Extra instruction" value={extra} onChange={(e) => setExtra(e.target.value)} />
 
+            <div className="mt-3 flex flex-wrap items-center gap-1.5 text-xs">
+              <span className="text-parchment-muted">Speed</span>
+              {(
+                [
+                  [true, "Fast"],
+                  [false, "More careful"],
+                ] as const
+              ).map(([v, label]) => (
+                <button key={label} aria-pressed={fast === v} onClick={() => setFast(v)} className={cn("chip", fast === v ? "border-gold bg-gold/15 text-gold-light" : "border-gold/15 text-parchment-muted")}>
+                  {label}
+                </button>
+              ))}
+            </div>
+
             {mode === "notes" && (
               <div className="mt-3 flex gap-1.5 text-xs">
                 {(
@@ -200,8 +222,13 @@ export function FiracDialog({
             {error && <p className="mt-3 rounded-lg border border-oxblood-500/50 px-3 py-2 text-xs text-oxblood-500">{error}</p>}
 
             <button className="btn-gold mt-4 w-full" disabled={!ok || busy} onClick={run}>
-              {busy ? <Loader2 size={15} className="animate-spin" /> : <Scale size={15} />} {busy ? "Reading the case…" : mode === "brief" ? "Fill FIRAC" : "Make FIRAC"}
+              {busy ? <Loader2 size={15} className="animate-spin" /> : <Scale size={15} />} {busy ? `Reading the case… ${secs}s` : mode === "brief" ? "Fill FIRAC" : "Make FIRAC"}
             </button>
+            {busy && (
+              <p className="mt-2 text-[11px] text-parchment-muted">
+                {secs < 8 ? "Sending the case to Gemini." : secs < 40 ? "Gemini is reading it. Long cases take a while." : "Still reading. A big or scanned PDF can take a minute or two; pasting just the key pages is much faster."}
+              </p>
+            )}
             <p className="mt-3 text-[11px] leading-relaxed text-parchment-muted">
               The case is sent to Google to be read; it isn't stored by Life OS. On the free tier Google may use it to improve its products, so avoid confidential files. AI can misread a case: always check the result against the original.
             </p>

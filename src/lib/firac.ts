@@ -55,17 +55,19 @@ export interface FiracInput {
   /** "short" = two points a section at most, for the Case Briefs box */
   short?: boolean;
   extra?: string;
+  /** quicker, lighter model (default); false = stronger model, slower */
+  fast?: boolean;
 }
 
 export const MAX_PDF_MB = 18;
 
-async function toBase64(file: File) {
-  const buf = await file.arrayBuffer();
-  let bin = "";
-  const bytes = new Uint8Array(buf);
-  const chunk = 0x8000;
-  for (let i = 0; i < bytes.length; i += chunk) bin += String.fromCharCode(...bytes.subarray(i, i + chunk));
-  return btoa(bin);
+function toBase64(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const r = new FileReader();
+    r.onload = () => resolve(String(r.result).split(",")[1] ?? "");
+    r.onerror = () => reject(new AiError("other", "Couldn't read that file."));
+    r.readAsDataURL(file);
+  });
 }
 
 const clean = (a: unknown): string[] => (Array.isArray(a) ? a.map((x) => String(x ?? "").trim()).filter(Boolean) : []);
@@ -87,7 +89,7 @@ export async function makeFirac(key: string, input: FiracInput): Promise<Firac> 
         ? "Make a SHORT FIRAC: at most 2 bullet points per section, each under 30 words."
         : "Make a full FIRAC: a few clear bullet points per section.") + (input.extra?.trim() ? `\nExtra instruction from the student: ${input.extra.trim()}` : ""),
   });
-  const raw = await geminiGenerate(key, { system: SYSTEM, parts, schema: SCHEMA });
+  const raw = await geminiGenerate(key, { system: SYSTEM, parts, schema: SCHEMA, fast: input.fast !== false });
   let j: Record<string, unknown>;
   try {
     j = JSON.parse(raw);
