@@ -21,12 +21,16 @@ import {
   Search,
   Trash2,
   X,
+  Scale,
 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useLocalStorage } from "@/hooks/useLocalStorage";
 import { cn } from "@/lib/utils";
 import { NoteEditor } from "./NoteEditor";
+import { FiracDialog, type FiracResult } from "@/components/ai/FiracDialog";
+import { firacToDoc } from "@/lib/firac";
+import { SYNC_APPLIED } from "@/lib/sync";
 import type { PageRef } from "./extensions";
 import { comboFromEvent, resolveBindings, type Bindings } from "./shortcuts";
 import { Kbd, ShortcutCard, ShortcutsDialog } from "./ShortcutsUI";
@@ -72,6 +76,7 @@ export function NotesApp() {
   const [customKeys, setCustomKeys] = useLocalStorage<Bindings>("notes-shortcuts", {});
   const [keysOpen, setKeysOpen] = useLocalStorage<boolean>("notes-shortcuts-open", true);
   const [keysDialog, setKeysDialog] = useState(false);
+  const [firacOpen, setFiracOpen] = useState(false);
   const bindings = useMemo(() => resolveBindings(customKeys), [customKeys]);
   const bindingsRef = useRef(bindings);
   bindingsRef.current = bindings;
@@ -171,6 +176,28 @@ export function NotesApp() {
       setTimeout(() => document.getElementById("note-title")?.focus(), 60);
     }
     return page;
+  };
+
+  /* AI: turn a case PDF or text into a FIRAC page (or add it to this page) */
+  const applyFirac = ({ firac, source, dest }: FiracResult) => {
+    const doc = firacToDoc(firac, source);
+    setFiracOpen(false);
+    if (dest === "append" && current) {
+      const old = readDoc(current.id);
+      const oldContent = (old?.content ?? []).filter((n, i, a) => !(a.length === 1 && n.type === "paragraph" && !n.content));
+      writeDoc(current.id, { type: "doc", content: [...oldContent, ...(doc.content ?? [])] });
+      patchPage(current.id, { updatedAt: Date.now() });
+      window.dispatchEvent(new CustomEvent(SYNC_APPLIED, { detail: [`lifeos:notes-doc:${current.id}`] }));
+      setRev((r) => r + 1);
+      return;
+    }
+    const courseId = current?.courseId ?? courses[0]?.id ?? "";
+    if (!courseId) return;
+    const title = [firac.caseName, firac.year && `(${firac.year})`].filter(Boolean).join(" ") || "Case notes";
+    const page = newPage(courseId, null, title, true);
+    writeDoc(page.id, doc);
+    patchPage(page.id, { icon: "⚖️" });
+    setRev((r) => r + 1);
   };
 
   const descendants = (id: string): string[] => {
@@ -395,6 +422,7 @@ export function NotesApp() {
                 exp: () => exportPage(current),
                 del: () => deletePage(current),
                 move: (cid: string) => movePage(current, cid),
+                firac: () => setFiracOpen(true),
               }}
               courses={courses}
             />
@@ -436,6 +464,7 @@ export function NotesApp() {
         )}
       </section>
 
+      {firacOpen && <FiracDialog mode="notes" pageText={current ? docText(readDoc(current.id)) : ""} onResult={applyFirac} onClose={() => setFiracOpen(false)} />}
       <ShortcutsDialog open={keysDialog} onClose={() => setKeysDialog(false)} custom={customKeys} setCustom={setCustomKeys} bindings={bindings} />
       <Switcher open={switcher} onClose={() => setSwitcher(false)} pages={pages} courseOf={courseOf} go={open} create={(t) => newPage(current?.courseId ?? courses[0]?.id, null, t)} canCreate={courses.length > 0} />
     </div>
@@ -660,7 +689,7 @@ function PageHeader({
   words: number;
   onTitle: (t: string) => void;
   onIcon: (i: string) => void;
-  actions: { pin: () => void; sub: () => void; dup: () => void; exp: () => void; del: () => void; move: (cid: string) => void };
+  actions: { pin: () => void; sub: () => void; dup: () => void; exp: () => void; del: () => void; move: (cid: string) => void; firac: () => void };
   courses: Course[];
 }) {
   const [picker, setPicker] = useState(false);
@@ -699,6 +728,9 @@ function PageHeader({
           )}
         </div>
         <div className="flex items-center gap-1">
+          <button className="btn-ghost py-1 text-xs" onClick={actions.firac} title="Turn a case PDF or text into FIRAC notes">
+            <Scale size={13} /> FIRAC
+          </button>
           <button className={cn("icon-btn", page.pinned && "text-gold")} onClick={actions.pin} title={page.pinned ? "Unpin" : "Pin to top"} aria-label={page.pinned ? "Unpin page" : "Pin page"}>
             {page.pinned ? <PinOff size={16} /> : <Pin size={16} />}
           </button>

@@ -1,0 +1,165 @@
+"use client";
+
+import type { JSONContent } from "@tiptap/react";
+import { AiError, geminiGenerate, type GemPart } from "@/lib/ai";
+
+export interface Firac {
+  caseName: string;
+  citation: string;
+  court: string;
+  year: string;
+  facts: string[];
+  issues: string[];
+  rules: string[];
+  application: string[];
+  conclusion: string[];
+  ratio: string;
+  keyQuotes: string[];
+}
+
+const strs = { type: "ARRAY", items: { type: "STRING" } };
+const SCHEMA = {
+  type: "OBJECT",
+  properties: {
+    caseName: { type: "STRING" },
+    citation: { type: "STRING" },
+    court: { type: "STRING" },
+    year: { type: "STRING" },
+    facts: strs,
+    issues: strs,
+    rules: strs,
+    application: strs,
+    conclusion: strs,
+    ratio: { type: "STRING" },
+    keyQuotes: strs,
+  },
+  required: ["caseName", "facts", "issues", "rules", "application", "conclusion"],
+};
+
+const SYSTEM = `You are a careful law-school study assistant. You turn a court judgment or case note into a FIRAC summary: Facts, Issue, Rule, Application, Conclusion.
+Rules:
+- Use only what the document says. Never invent a citation, court, year, quote or holding. If something is not in the document, leave that field empty.
+- Write plain, precise sentences a student can revise from.
+- Facts: the material facts only, in the order they matter.
+- Issues: each legal question the court had to decide, phrased as a question.
+- Rules: the legal rules or tests the court applied (statute, doctrine, precedent), with the source named where the document gives it.
+- Application: how the court applied those rules to these facts, the reasoning step by step.
+- Conclusion: the outcome and orders.
+- ratio: the ratio decidendi in one or two sentences.
+- keyQuotes: at most three short verbatim quotes that matter, copied exactly. Leave empty if unsure.`;
+
+export interface FiracInput {
+  /** a PDF file, or pasted text */
+  pdf?: File | null;
+  text?: string;
+  /** "short" = two points a section at most, for the Case Briefs box */
+  short?: boolean;
+  extra?: string;
+}
+
+export const MAX_PDF_MB = 18;
+
+async function toBase64(file: File) {
+  const buf = await file.arrayBuffer();
+  let bin = "";
+  const bytes = new Uint8Array(buf);
+  const chunk = 0x8000;
+  for (let i = 0; i < bytes.length; i += chunk) bin += String.fromCharCode(...bytes.subarray(i, i + chunk));
+  return btoa(bin);
+}
+
+const clean = (a: unknown): string[] => (Array.isArray(a) ? a.map((x) => String(x ?? "").trim()).filter(Boolean) : []);
+const s = (x: unknown) => String(x ?? "").trim();
+
+export async function makeFirac(key: string, input: FiracInput): Promise<Firac> {
+  const parts: GemPart[] = [];
+  if (input.pdf) {
+    if (input.pdf.size > MAX_PDF_MB * 1024 * 1024) throw new AiError("other", `That PDF is over ${MAX_PDF_MB} MB. Paste the relevant text instead, or split the PDF.`);
+    parts.push({ inline_data: { mime_type: "application/pdf", data: await toBase64(input.pdf) } });
+  } else if (input.text?.trim()) {
+    parts.push({ text: `Document:\n\n${input.text.trim().slice(0, 600_000)}` });
+  } else {
+    throw new AiError("other", "Add a PDF or paste some text first.");
+  }
+  parts.push({
+    text:
+      (input.short
+        ? "Make a SHORT FIRAC: at most 2 bullet points per section, each under 30 words."
+        : "Make a full FIRAC: a few clear bullet points per section.") + (input.extra?.trim() ? `\nExtra instruction from the student: ${input.extra.trim()}` : ""),
+  });
+  const raw = await geminiGenerate(key, { system: SYSTEM, parts, schema: SCHEMA });
+  let j: Record<string, unknown>;
+  try {
+    j = JSON.parse(raw);
+  } catch {
+    throw new AiError("other", "The AI's answer wasn't readable. Try again.");
+  }
+  const f: Firac = {
+    caseName: s(j.caseName),
+    citation: s(j.citation),
+    court: s(j.court),
+    year: s(j.year),
+    facts: clean(j.facts),
+    issues: clean(j.issues),
+    rules: clean(j.rules),
+    application: clean(j.application),
+    conclusion: clean(j.conclusion),
+    ratio: s(j.ratio),
+    keyQuotes: clean(j.keyQuotes).slice(0, 3),
+  };
+  if (![...f.facts, ...f.issues, ...f.rules, ...f.application, ...f.conclusion].length) throw new AiError("other", "Couldn't find a case in that. Check it's a judgment or case note.");
+  return f;
+}
+
+/* ───────────── into a Notes page ───────────── */
+
+const text = (t: string): JSONContent => ({ type: "text", text: t });
+const para = (t: string): JSONContent => (t ? { type: "paragraph", content: [text(t)] } : { type: "paragraph" });
+const h2 = (t: string): JSONContent => ({ type: "heading", attrs: { level: 2 }, content: [text(t)] });
+const bullets = (items: string[]): JSONContent => ({
+  type: "bulletList",
+  content: items.map((i) => ({ type: "listItem", content: [para(i)] })),
+});
+
+export function firacToDoc(f: Firac, source: string): JSONContent {
+  const meta = [f.citation, f.court, f.year].filter(Boolean).join(" · ");
+  const content: JSONContent[] = [];
+  content.push({ type: "callout", attrs: { emoji: "⚠️" }, content: [para(`AI draft from ${source || "your text"}. Check it against the original judgment before relying on it.`)] });
+  if (meta) content.push(para(meta));
+  if (f.ratio) content.push({ type: "callout", attrs: { emoji: "⚖️" }, content: [para(`Ratio: ${f.ratio}`)] });
+  const sec = (title: string, items: string[]) => {
+    if (!items.length) return;
+    content.push(h2(title), bullets(items));
+  };
+  sec("Facts", f.facts);
+  sec("Issue", f.issues);
+  sec("Rule", f.rules);
+  sec("Application", f.application);
+  sec("Conclusion", f.conclusion);
+  if (f.keyQuotes.length) {
+    content.push(h2("Key quotes"));
+    f.keyQuotes.forEach((q) => content.push({ type: "blockquote", content: [para(q)] }));
+  }
+  content.push(h2("My notes"), para(""));
+  return { type: "doc", content };
+}
+
+/* ───────────── into a Case Brief (short, plain text) ───────────── */
+
+export interface BriefFirac {
+  facts: string;
+  issue: string;
+  rule: string;
+  application: string;
+  conclusion: string;
+}
+export const EMPTY_FIRAC: BriefFirac = { facts: "", issue: "", rule: "", application: "", conclusion: "" };
+
+const lines = (a: string[]) => a.map((x) => `• ${x}`).join("\n");
+export const firacToBrief = (f: Firac): BriefFirac => ({
+  facts: lines(f.facts),
+  issue: lines(f.issues),
+  rule: lines(f.rules),
+  application: lines(f.application),
+  conclusion: lines(f.conclusion),
+});

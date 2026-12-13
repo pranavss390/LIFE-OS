@@ -1,0 +1,298 @@
+"use client";
+
+/**
+ * AI connections. Two separate keys, so each assistant has its own free allowance:
+ *  - the general assistant uses an OpenAI-style chat service (Groq by default),
+ *  - the FIRAC maker uses Google Gemini, which reads whole PDFs.
+ *
+ * Keys live only in this browser (`lifeos-ai:*`, never synced or backed up) and
+ * requests go straight from the browser to the provider.
+ */
+import { useEffect, useState } from "react";
+
+const CHAT_KEY = "lifeos-ai:chat";
+const GEM_KEY = "lifeos-ai:gemini";
+const EVT = "lifeos-ai-config";
+
+/* ───────────────────────── providers & stored settings ───────────────────────── */
+
+export type ChatProviderId = "groq" | "openrouter" | "deepseek";
+
+export interface ChatProvider {
+  id: ChatProviderId;
+  name: string;
+  base: string;
+  keyUrl: string;
+  keyLabel: string;
+  blurb: string;
+}
+
+export const CHAT_PROVIDERS: Record<ChatProviderId, ChatProvider> = {
+  groq: {
+    id: "groq",
+    name: "Groq",
+    base: "https://api.groq.com/openai/v1",
+    keyUrl: "https://console.groq.com/keys",
+    keyLabel: "console.groq.com/keys",
+    blurb: "Free, very fast, generous daily requests. Recommended.",
+  },
+  openrouter: {
+    id: "openrouter",
+    name: "OpenRouter",
+    base: "https://openrouter.ai/api/v1",
+    keyUrl: "https://openrouter.ai/settings/keys",
+    keyLabel: "openrouter.ai/settings/keys",
+    blurb: "Free models, about 50 requests a day (1,000 after a one-time $10 top-up).",
+  },
+  deepseek: {
+    id: "deepseek",
+    name: "DeepSeek",
+    base: "https://api.deepseek.com",
+    keyUrl: "https://platform.deepseek.com/api_keys",
+    keyLabel: "platform.deepseek.com/api_keys",
+    blurb: "Not free, but under a cent for most chats. Needs a small top-up.",
+  },
+};
+
+export interface ChatCfg {
+  provider: ChatProviderId;
+  key: string;
+}
+export interface GeminiCfg {
+  key: string;
+}
+
+function read<T>(k: string): T | null {
+  try {
+    const raw = localStorage.getItem(k);
+    return raw ? (JSON.parse(raw) as T) : null;
+  } catch {
+    return null;
+  }
+}
+function write(k: string, v: unknown) {
+  try {
+    if (v === null) localStorage.removeItem(k);
+    else localStorage.setItem(k, JSON.stringify(v));
+  } catch {}
+  window.dispatchEvent(new Event(EVT));
+}
+
+export const loadChatCfg = () => {
+  const c = read<ChatCfg>(CHAT_KEY);
+  return c?.key && CHAT_PROVIDERS[c.provider] ? c : null;
+};
+export const saveChatCfg = (c: ChatCfg | null) => write(CHAT_KEY, c);
+export const loadGeminiCfg = () => {
+  const c = read<GeminiCfg>(GEM_KEY);
+  return c?.key ? c : null;
+};
+export const saveGeminiCfg = (c: GeminiCfg | null) => write(GEM_KEY, c);
+
+/** Current settings, kept up to date across the page. */
+export function useAiConfig() {
+  const [cfg, setCfg] = useState<{ chat: ChatCfg | null; gemini: GeminiCfg | null; ready: boolean }>({ chat: null, gemini: null, ready: false });
+  useEffect(() => {
+    const sync = () => setCfg({ chat: loadChatCfg(), gemini: loadGeminiCfg(), ready: true });
+    sync();
+    window.addEventListener(EVT, sync);
+    window.addEventListener("storage", sync);
+    return () => {
+      window.removeEventListener(EVT, sync);
+      window.removeEventListener("storage", sync);
+    };
+  }, []);
+  return cfg;
+}
+
+/* ───────────────────────── errors ───────────────────────── */
+
+export class AiError extends Error {
+  kind: "key" | "quota" | "network" | "blocked" | "other";
+  constructor(kind: AiError["kind"], message: string) {
+    super(message);
+    this.kind = kind;
+  }
+}
+
+function netError(e: unknown) {
+  if (e instanceof AiError) return e;
+  const m = e instanceof Error ? e.message : String(e);
+  if (/abort|timeout|timed out/i.test(m)) return new AiError("network", "The AI took too long to answer. Try again, or use a shorter document.");
+  return new AiError("network", "Couldn't reach the AI service. Check your connection and try again.");
+}
+
+async function bodyMessage(r: Response) {
+  try {
+    const j = await r.clone().json();
+    return (j?.error?.message as string) || (j?.error as string) || (j?.message as string) || "";
+  } catch {
+    return "";
+  }
+}
+
+const QUOTA_MSG = "The free daily limit for this AI is used up. It resets by tomorrow, or use another key.";
+
+/* ───────────────────────── chat services (Groq / OpenRouter / DeepSeek) ───────────────────────── */
+
+const modelCache = new Map<string, string[]>();
+
+const GROQ_PREFERRED = ["llama-3.3-70b-versatile", "openai/gpt-oss-120b", "openai/gpt-oss-20b", "llama-3.1-8b-instant"];
+
+export async function chatModels(cfg: ChatCfg, fresh = false): Promise<string[]> {
+  const ck = cfg.provider + cfg.key.slice(-6);
+  if (!fresh && modelCache.has(ck)) return modelCache.get(ck)!;
+  const p = CHAT_PROVIDERS[cfg.provider];
+  let r: Response;
+  try {
+    r = await fetch(`${p.base}/models`, { headers: { Authorization: `Bearer ${cfg.key}` }, signal: AbortSignal.timeout(20_000) });
+  } catch (e) {
+    throw netError(e);
+  }
+  if (r.status === 401 || r.status === 403) throw new AiError("key", `${p.name} didn't accept this key. Copy it again from ${p.keyLabel}.`);
+  if (!r.ok) throw new AiError("other", `${p.name} said: ${(await bodyMessage(r)) || r.status}`);
+  const j = (await r.json()) as { data?: { id: string; context_length?: number; supported_parameters?: string[] }[] };
+  const all = j.data ?? [];
+  let ids: string[] = [];
+  if (cfg.provider === "groq") {
+    const have = new Set(all.map((m) => m.id));
+    ids = GROQ_PREFERRED.filter((m) => have.has(m));
+    if (!ids.length) ids = all.map((m) => m.id).filter((id) => /llama|gpt-oss|qwen/i.test(id) && !/guard|whisper|tts|prompt|vision/i.test(id)).slice(0, 3);
+  } else if (cfg.provider === "openrouter") {
+    ids = all
+      .filter((m) => m.id.endsWith(":free") && m.supported_parameters?.includes("tools"))
+      .sort((a, b) => (b.context_length ?? 0) - (a.context_length ?? 0))
+      .slice(0, 4)
+      .map((m) => m.id);
+  } else {
+    ids = ["deepseek-chat"];
+  }
+  if (!ids.length) throw new AiError("other", `${p.name} has no suitable model available for this key right now.`);
+  modelCache.set(ck, ids);
+  return ids;
+}
+
+export type ChatMsg =
+  | { role: "system" | "user"; content: string }
+  | { role: "assistant"; content: string | null; tool_calls?: { id: string; type: "function"; function: { name: string; arguments: string } }[] }
+  | { role: "tool"; tool_call_id: string; content: string };
+
+export interface ToolDef {
+  type: "function";
+  function: { name: string; description: string; parameters: Record<string, unknown> };
+}
+
+/** One model turn. If a model's free allowance is spent (or it misbehaves), the next one is tried. */
+export async function chatComplete(cfg: ChatCfg, messages: ChatMsg[], tools: ToolDef[]) {
+  const p = CHAT_PROVIDERS[cfg.provider];
+  const models = await chatModels(cfg);
+  let last: AiError | null = null;
+  for (const model of models) {
+    let r: Response;
+    try {
+      r = await fetch(`${p.base}/chat/completions`, {
+        method: "POST",
+        headers: { Authorization: `Bearer ${cfg.key}`, "Content-Type": "application/json" },
+        body: JSON.stringify({ model, messages, tools, tool_choice: "auto", temperature: 0.3 }),
+        signal: AbortSignal.timeout(60_000),
+      });
+    } catch (e) {
+      throw netError(e);
+    }
+    if (r.ok) {
+      const j = await r.json();
+      const msg = j?.choices?.[0]?.message;
+      if (msg) return msg as Extract<ChatMsg, { role: "assistant" }>;
+      last = new AiError("other", "The AI sent an empty answer. Try again.");
+      continue;
+    }
+    const detail = await bodyMessage(r);
+    if (r.status === 401 || r.status === 403) throw new AiError("key", `${p.name} didn't accept this key. Open the key settings and paste it again.`);
+    if (r.status === 429) {
+      last = new AiError("quota", QUOTA_MSG);
+      continue;
+    }
+    if (r.status === 404 || r.status >= 500 || /tool_use_failed|failed_generation|decommission|not found|does not exist/i.test(detail)) {
+      last = new AiError("other", `${p.name} had trouble with ${model}. ${detail}`.trim());
+      continue;
+    }
+    throw new AiError("other", `${p.name} said: ${detail || r.status}`);
+  }
+  throw last ?? new AiError("other", "No AI model answered.");
+}
+
+/* ───────────────────────── Gemini ───────────────────────── */
+
+const GEM = "https://generativelanguage.googleapis.com/v1beta";
+let gemCache: { key: string; models: string[] } | null = null;
+
+export async function geminiModels(key: string, fresh = false): Promise<string[]> {
+  if (!fresh && gemCache?.key === key) return gemCache.models;
+  let r: Response;
+  try {
+    r = await fetch(`${GEM}/models?pageSize=200`, { headers: { "x-goog-api-key": key }, signal: AbortSignal.timeout(20_000) });
+  } catch (e) {
+    throw netError(e);
+  }
+  if (r.status === 400 || r.status === 401 || r.status === 403) throw new AiError("key", "Google didn't accept this key. Copy it again from aistudio.google.com/apikey.");
+  if (!r.ok) throw new AiError("other", `Google said: ${(await bodyMessage(r)) || r.status}`);
+  const j = (await r.json()) as { models?: { name: string; supportedGenerationMethods?: string[] }[] };
+  const names = (j.models ?? []).filter((m) => m.supportedGenerationMethods?.includes("generateContent")).map((m) => m.name.replace(/^models\//, ""));
+  const ver = (n: string) => parseFloat(/gemini-(\d+(?:\.\d+)?)/.exec(n)?.[1] ?? "0");
+  const stable = (re: RegExp) => names.filter((n) => re.test(n)).sort((a, b) => ver(b) - ver(a));
+  let models = [...stable(/^gemini-[\d.]+-flash$/), ...stable(/^gemini-[\d.]+-flash-lite$/)].slice(0, 5);
+  if (!models.length) models = names.filter((n) => /flash/.test(n) && !/image|tts|live|audio|embed|thinking|robotics/.test(n)).slice(0, 4);
+  if (!models.length) throw new AiError("other", "Google has no suitable model available for this key right now.");
+  gemCache = { key, models };
+  return models;
+}
+
+export type GemPart = { text: string } | { inline_data: { mime_type: string; data: string } };
+
+/** Returns the model's text. Moves to the next model when one's free allowance is spent. */
+export async function geminiGenerate(key: string, opts: { system: string; parts: GemPart[]; schema?: Record<string, unknown> }) {
+  const models = await geminiModels(key);
+  let last: AiError | null = null;
+  for (const model of models) {
+    let r: Response;
+    try {
+      r = await fetch(`${GEM}/models/${model}:generateContent`, {
+        method: "POST",
+        headers: { "x-goog-api-key": key, "Content-Type": "application/json" },
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: opts.system }] },
+          contents: [{ role: "user", parts: opts.parts }],
+          generationConfig: {
+            temperature: 0.2,
+            ...(opts.schema ? { responseMimeType: "application/json", responseSchema: opts.schema } : {}),
+          },
+        }),
+        signal: AbortSignal.timeout(180_000),
+      });
+    } catch (e) {
+      throw netError(e);
+    }
+    if (r.ok) {
+      const j = await r.json();
+      const parts = (j?.candidates?.[0]?.content?.parts ?? []) as { text?: string; thought?: boolean }[];
+      const text = parts.filter((p) => p.text && !p.thought).map((p) => p.text).join("");
+      if (text.trim()) return text;
+      const why = j?.promptFeedback?.blockReason || j?.candidates?.[0]?.finishReason;
+      last = new AiError("blocked", `Gemini returned nothing${why ? ` (${why})` : ""}. Try different text, or a smaller file.`);
+      continue;
+    }
+    const detail = await bodyMessage(r);
+    if (r.status === 400 && /api key|API_KEY/i.test(detail)) throw new AiError("key", "Google didn't accept this key. Open the key settings and paste it again.");
+    if (r.status === 401 || r.status === 403) throw new AiError("key", `Google refused the request. ${detail}`.trim());
+    if (r.status === 429) {
+      last = new AiError("quota", QUOTA_MSG);
+      continue;
+    }
+    if (r.status === 404 || r.status >= 500) {
+      last = new AiError("other", `Google had trouble with ${model}. ${detail}`.trim());
+      continue;
+    }
+    throw new AiError("other", `Google said: ${detail || r.status}`);
+  }
+  throw last ?? new AiError("other", "No Gemini model answered.");
+}

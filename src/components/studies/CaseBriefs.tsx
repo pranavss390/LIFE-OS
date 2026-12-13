@@ -1,12 +1,14 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
-import { ChevronDown, Gavel, Plus, Search, Trash2 } from "lucide-react";
+import { ChevronDown, Gavel, Plus, Scale, Search, Sparkles, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { Panel } from "@/components/ui/Panel";
 import { Empty } from "@/components/ui/Empty";
 import { useLocalStorage } from "@/hooks/useLocalStorage";
 import { cn, uid } from "@/lib/utils";
+import { FiracDialog, type FiracResult } from "@/components/ai/FiracDialog";
+import { EMPTY_FIRAC, firacToBrief, type BriefFirac } from "@/lib/firac";
 
 type Status = "to-brief" | "briefed" | "reviewed";
 
@@ -20,6 +22,8 @@ interface Brief {
   holding: string;
   reasoning: string;
   status: Status;
+  /** optional short FIRAC */
+  firac?: BriefFirac;
 }
 
 const STATUS: Record<Status, { label: string; cls: string }> = {
@@ -62,11 +66,22 @@ const FIELDS: { key: keyof Pick<Brief, "facts" | "issue" | "holding" | "reasonin
   { key: "reasoning", label: "Reasoning" },
 ];
 
+const FIRAC_FIELDS: { key: keyof BriefFirac; label: string }[] = [
+  { key: "facts", label: "Facts" },
+  { key: "issue", label: "Issue" },
+  { key: "rule", label: "Rule" },
+  { key: "application", label: "Application" },
+  { key: "conclusion", label: "Conclusion" },
+];
+const hasFirac = (b: Brief) => !!b.firac && Object.values(b.firac).some((v) => v.trim());
+
 export function CaseBriefs() {
   const [briefs, setBriefs] = useLocalStorage<Brief[]>("briefs", SEED);
   const [open, setOpen] = useState<string | null>(null);
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<Status | "all">("all");
+  const [firacFor, setFiracFor] = useState<string | null>(null);
+  const [firacShown, setFiracShown] = useState<Record<string, boolean>>({});
 
   const update = (id: string, patch: Partial<Brief>) => setBriefs((all) => all.map((b) => (b.id === id ? { ...b, ...patch } : b)));
 
@@ -74,6 +89,20 @@ export function CaseBriefs() {
     const b: Brief = { id: uid(), name: "Untitled case", citation: "", course: "", facts: "", issue: "", holding: "", reasoning: "", status: "to-brief" };
     setBriefs((all) => [b, ...all]);
     setOpen(b.id);
+  };
+
+  const applyFirac = ({ firac }: FiracResult) => {
+    const id = firacFor;
+    setFiracFor(null);
+    if (!id) return;
+    const b = briefs.find((x) => x.id === id);
+    if (!b) return;
+    update(id, {
+      firac: firacToBrief(firac),
+      ...(b.name === "Untitled case" && firac.caseName ? { name: firac.caseName } : {}),
+      ...(!b.citation && firac.citation ? { citation: firac.citation } : {}),
+    });
+    setFiracShown((m) => ({ ...m, [id]: true }));
   };
 
   const visible = briefs.filter(
@@ -134,6 +163,7 @@ export function CaseBriefs() {
                       </p>
                     </div>
                   </button>
+                  {hasFirac(b) && <span className="chip hidden shrink-0 border-gold/25 text-parchment-muted sm:inline-flex">FIRAC</span>}
                   <button
                     className={cn("chip shrink-0", STATUS[b.status].cls)}
                     title="Click to advance status"
@@ -168,6 +198,42 @@ export function CaseBriefs() {
                             </label>
                           ))}
                         </div>
+                        <div className="rounded-xl border border-gold/10">
+                          <div className="flex items-center justify-between gap-2 px-3 py-2">
+                            <button
+                              className="flex items-center gap-2 text-left text-sm text-parchment-dim hover:text-parchment"
+                              aria-expanded={!!(firacShown[b.id] ?? hasFirac(b))}
+                              onClick={() => setFiracShown((m) => ({ ...m, [b.id]: !(m[b.id] ?? hasFirac(b)) }))}
+                            >
+                              <Scale size={14} className="text-gold/70" />
+                              <span className="eyebrow">Short FIRAC</span>
+                              <span className="text-[11px] text-parchment-muted">optional</span>
+                            </button>
+                            <button
+                              className="btn-ghost py-1 text-xs"
+                              onClick={() => {
+                                if (hasFirac(b) && !confirm("Replace the FIRAC below with a new one?")) return;
+                                setFiracFor(b.id);
+                              }}
+                            >
+                              <Sparkles size={12} /> Fill from PDF or text
+                            </button>
+                          </div>
+                          {(firacShown[b.id] ?? hasFirac(b)) && (
+                            <div className="grid gap-3 border-t border-gold/10 px-3 py-3 md:grid-cols-2">
+                              {FIRAC_FIELDS.map((f) => (
+                                <label key={f.key} className={cn("block", f.key === "conclusion" && "md:col-span-2")}>
+                                  <span className="eyebrow">{f.label}</span>
+                                  <textarea
+                                    className="input mt-1 min-h-[56px] resize-y font-serif text-[15px]"
+                                    value={b.firac?.[f.key] ?? ""}
+                                    onChange={(e) => update(b.id, { firac: { ...EMPTY_FIRAC, ...b.firac, [f.key]: e.target.value } })}
+                                  />
+                                </label>
+                              ))}
+                            </div>
+                          )}
+                        </div>
                         <div className="flex justify-end">
                           <button className="btn-ghost text-xs" onClick={() => setBriefs((all) => all.filter((x) => x.id !== b.id))}>
                             <Trash2 size={13} /> Remove brief
@@ -182,6 +248,7 @@ export function CaseBriefs() {
           })}
         </ul>
       )}
+      {firacFor && <FiracDialog mode="brief" onResult={applyFirac} onClose={() => setFiracFor(null)} />}
     </Panel>
   );
 }

@@ -113,7 +113,7 @@ function whenText(e: TermEvent) {
 const reminderId = (id: string) => `term-${id}`;
 
 /** The Reminders entry for an event, or null. Without a time the alert goes out at 9 am. */
-function reminderFor(e: TermEvent): Reminder | null {
+export function reminderFor(e: TermEvent): Reminder | null {
   if (!e.remind) return null;
   const d = parse(keyDay(e));
   const [h, m] = (e.time || "09:00").split(":").map(Number);

@@ -116,6 +116,15 @@ Pro members' data is copied to their own account, so it follows them to any phon
 - **Status:** the cloud icon in the top bar shows the state and has a *Sync now* button. Free accounts see it locked.
 - **Not encrypted:** data is stored in plain form (protected by account access rules), so the project owner can technically read it in the Supabase dashboard.
 
+## AI assistants (free, bring your own key)
+
+Two assistants, each on its own service and key so each has its own free daily allowance. Keys are pasted by each user, saved only in their browser (`lifeos-ai:*`: never synced, never in backups) and used straight from the browser. Nothing goes through the site's own server.
+
+- **General assistant** (sparkle button, bottom-right). Runs on Groq by default (OpenRouter or DeepSeek can be chosen). It sees the user's schedule, tasks, term dates and reminders, and can change them from plain instructions: schedule blocks, tasks, exam and submission dates with reminders, one-off reminders, quick notes. If one model's daily allowance runs out, the next model is tried.
+- **FIRAC maker** (Gemini; reads whole PDFs). In **Notes**, the *FIRAC* button on a page turns a case PDF or pasted text into a page (or adds it to the current page). In **Studies → Case Briefs**, each brief has an optional *Short FIRAC* box with *Fill from PDF or text*. Gemini models are discovered from the key and tried in turn when one's allowance is spent.
+
+Notes for owners: free-tier limits change often (see each provider's page). On free tiers the provider may use what is sent to improve its products, and the dialogs say so. Reminders created by the assistant need Pro, like the Reminders tab.
+
 ## Reminders by email
 
 Each reminder has a lead time (at the time, 5/10/15/30 min, 1 hour, 1 day before, or a custom number of minutes) and any mix of **Alert** (browser notification while a tab is open), **Email** and **Webhook**.
