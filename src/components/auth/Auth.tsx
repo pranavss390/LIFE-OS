@@ -2,8 +2,9 @@
 
 import type { Session } from "@supabase/supabase-js";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowLeft, Loader2, LogOut, Mail, ShieldCheck } from "lucide-react";
+import { ArrowLeft, Eye, EyeOff, KeyRound, Loader2, LogOut, Mail, ShieldCheck, X } from "lucide-react";
 import { createContext, useCallback, useContext, useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { CLOUD, sb } from "@/lib/supabase";
 import { cn } from "@/lib/utils";
 
@@ -95,12 +96,44 @@ function hashError() {
   return code === "otp_expired" ? "That login link has expired or was already used. Send yourself a new one." : p.get("error_description") || "That login link didn't work. Try again.";
 }
 
+type Mode = "code" | "password" | "signup";
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const MIN_PASSWORD = 8;
+
+function PasswordInput({ value, onChange, label, autoComplete, autoFocus }: { value: string; onChange: (v: string) => void; label: string; autoComplete: string; autoFocus?: boolean }) {
+  const [show, setShow] = useState(false);
+  return (
+    <label className="mt-3 block">
+      <span className="eyebrow">{label}</span>
+      <div className="relative mt-1">
+        <KeyRound size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-gold/70" />
+        <input
+          className="input pl-9 pr-10"
+          type={show ? "text" : "password"}
+          autoComplete={autoComplete}
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          autoFocus={autoFocus}
+          aria-label={label}
+        />
+        <button type="button" className="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-parchment-muted hover:text-gold" onClick={() => setShow((v) => !v)} aria-label={show ? "Hide password" : "Show password"}>
+          {show ? <EyeOff size={15} /> : <Eye size={15} />}
+        </button>
+      </div>
+    </label>
+  );
+}
+
 function SignIn() {
+  const [mode, setMode] = useState<Mode>("code");
   const [step, setStep] = useState<"email" | "code">("email");
   const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [confirmPw, setConfirmPw] = useState("");
   const [code, setCode] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [info, setInfo] = useState("");
   const [wait, setWait] = useState(0);
 
   useEffect(() => setError(hashError()), []);
@@ -110,9 +143,26 @@ function SignIn() {
     return () => clearTimeout(t);
   }, [wait]);
 
-  const send = async () => {
+  const switchMode = (m: Mode, note = "") => {
+    setMode(m);
+    setError("");
+    setInfo(note);
+    setPassword("");
+    setConfirmPw("");
+  };
+
+  const cleanEmail = () => {
     const e = email.trim().toLowerCase();
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)) return setError("Enter a valid email address.");
+    if (!EMAIL_RE.test(e)) {
+      setError("Enter a valid email address.");
+      return null;
+    }
+    return e;
+  };
+
+  const send = async () => {
+    const e = cleanEmail();
+    if (!e) return;
     setBusy(true);
     setError("");
     const { error } = await sb().auth.signInWithOtp({
@@ -126,14 +176,78 @@ function SignIn() {
     setWait(60);
   };
 
+  const signInPassword = async () => {
+    const e = cleanEmail();
+    if (!e || !password) return;
+    setBusy(true);
+    setError("");
+    const { error } = await sb().auth.signInWithPassword({ email: e, password });
+    setBusy(false);
+    if (!error) return;
+    if (error.status === 429) return setError("Too many tries just now. Wait a minute and try again.");
+    if (/not confirmed/i.test(error.message)) return setError("This email isn't confirmed yet. Use “Email me a code instead” to sign in.");
+    setError("Wrong email or password. If you've never set a password, sign in with an email code, then set one from the key icon at the top.");
+  };
+
+  const signUp = async () => {
+    const e = cleanEmail();
+    if (!e) return;
+    if (password.length < MIN_PASSWORD) return setError(`Use at least ${MIN_PASSWORD} characters for your password.`);
+    if (password !== confirmPw) return setError("The two passwords don't match.");
+    setBusy(true);
+    setError("");
+    const { data, error } = await sb().auth.signUp({ email: e, password, options: { emailRedirectTo: window.location.origin + window.location.pathname } });
+    setBusy(false);
+    if (error) return setError(error.status === 429 ? "Too many emails just now. Wait a minute and try again." : error.message);
+    if (data.session) return; // confirmation switched off: already signed in
+    if (data.user && data.user.identities?.length === 0)
+      return setError("There's already an account with this email. Sign in with your password, or with an email code if you never set one.");
+    setEmail(e);
+    setStep("code");
+    setWait(60);
+  };
+
   const verify = async (token = code) => {
     if (token.length < 6) return;
     setBusy(true);
     setError("");
-    const { error } = await sb().auth.verifyOtp({ email, token, type: "email" });
+    const { error } = await sb().auth.verifyOtp({ email, token, type: mode === "signup" ? "signup" : "email" });
     setBusy(false);
     if (error) setError("That code didn't work. Check the latest email, or send a new one.");
   };
+
+  const resend = async () => {
+    if (mode !== "signup") return send();
+    setBusy(true);
+    const { error } = await sb().auth.resend({ type: "signup", email, options: { emailRedirectTo: window.location.origin + window.location.pathname } });
+    setBusy(false);
+    if (error) return setError(error.status === 429 ? "Too many emails just now. Wait a minute and try again." : error.message);
+    setWait(60);
+  };
+
+  const lede = mode === "code" ? "Sign in with your email. No password needed." : mode === "password" ? "Sign in with your password." : "Create an account with a password.";
+
+  const emailField = (
+    <label className="block">
+      <span className="eyebrow">Email</span>
+      <div className="relative mt-1">
+        <Mail size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-gold/70" />
+        <input
+          className="input pl-9"
+          type="email"
+          autoComplete={mode === "signup" ? "email" : "username"}
+          inputMode="email"
+          placeholder="you@example.com"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          autoFocus={!email}
+          aria-label="Email"
+        />
+      </div>
+    </label>
+  );
+
+  const link = "text-parchment-muted hover:text-gold-light";
 
   return (
     <main className="relative z-10 flex min-h-screen items-center justify-center px-4 py-12">
@@ -155,36 +269,56 @@ function SignIn() {
         <AnimatePresence mode="wait">
           {step === "email" ? (
             <motion.form
-              key="email"
+              key={`email-${mode}`}
               initial={{ opacity: 0, x: -12 }}
               animate={{ opacity: 1, x: 0 }}
               exit={{ opacity: 0, x: -12 }}
               onSubmit={(e) => {
                 e.preventDefault();
-                void send();
+                void (mode === "code" ? send() : mode === "password" ? signInPassword() : signUp());
               }}
             >
-              <p className="mb-4 text-center font-serif text-lg italic text-parchment-dim">Sign in with your email. No password needed.</p>
-              <label className="block">
-                <span className="eyebrow">Email</span>
-                <div className="relative mt-1">
-                  <Mail size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-gold/70" />
-                  <input
-                    className="input pl-9"
-                    type="email"
-                    autoComplete="email"
-                    inputMode="email"
-                    placeholder="you@example.com"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    autoFocus
-                    aria-label="Email"
-                  />
-                </div>
-              </label>
-              <button type="submit" className="btn-gold mt-4 w-full" disabled={busy || !email.trim()}>
-                {busy ? <Loader2 size={15} className="animate-spin" /> : <Mail size={15} />} Email me a sign-in code
+              <p className="mb-4 text-center font-serif text-lg italic text-parchment-dim">{lede}</p>
+              {info && <p className="mb-3 rounded-lg border border-gold/25 px-3 py-2 text-xs leading-relaxed text-parchment-dim">{info}</p>}
+              {emailField}
+              {mode === "password" && <PasswordInput label="Password" value={password} onChange={setPassword} autoComplete="current-password" autoFocus={!!email} />}
+              {mode === "signup" && (
+                <>
+                  <PasswordInput label="Password" value={password} onChange={setPassword} autoComplete="new-password" />
+                  <PasswordInput label="Confirm password" value={confirmPw} onChange={setConfirmPw} autoComplete="new-password" />
+                  <p className="mt-1 text-[11px] text-parchment-muted">At least {MIN_PASSWORD} characters. We&apos;ll email a code once to confirm it&apos;s your address.</p>
+                </>
+              )}
+              <button type="submit" className="btn-gold mt-4 w-full" disabled={busy || !email.trim() || (mode !== "code" && !password)}>
+                {busy ? <Loader2 size={15} className="animate-spin" /> : mode === "code" ? <Mail size={15} /> : <ShieldCheck size={15} />}{" "}
+                {mode === "code" ? "Email me a sign-in code" : mode === "password" ? "Sign in" : "Create account"}
               </button>
+
+              <div className="mt-4 flex flex-col items-center gap-1.5 text-xs">
+                {mode === "code" && (
+                  <button type="button" className={cn("flex items-center gap-1.5", link)} onClick={() => switchMode("password")}>
+                    <KeyRound size={12} /> Use a password instead
+                  </button>
+                )}
+                {mode === "password" && (
+                  <>
+                    <button type="button" className={link} onClick={() => switchMode("code", "Forgot your password? Sign in with an email code, then choose a new password from the key icon at the top.")}>
+                      Forgot password?
+                    </button>
+                    <button type="button" className={cn("flex items-center gap-1.5", link)} onClick={() => switchMode("code")}>
+                      <Mail size={12} /> Email me a code instead
+                    </button>
+                    <button type="button" className={link} onClick={() => switchMode("signup")}>
+                      New here? Create an account with a password
+                    </button>
+                  </>
+                )}
+                {mode === "signup" && (
+                  <button type="button" className={cn("flex items-center gap-1", link)} onClick={() => switchMode("password")}>
+                    <ArrowLeft size={12} /> I already have an account
+                  </button>
+                )}
+              </div>
             </motion.form>
           ) : (
             <motion.form
@@ -199,7 +333,7 @@ function SignIn() {
             >
               <p className="mb-4 text-center text-sm text-parchment-dim">
                 We sent an email to <span className="text-gold-light">{email}</span>.<br />
-                Tap the link in it, or enter its code here.
+                {mode === "signup" ? "Enter its code to confirm your account." : "Tap the link in it, or enter its code here."}
               </p>
               <input
                 className="input text-center font-mono text-2xl tracking-[0.5em]"
@@ -218,7 +352,7 @@ function SignIn() {
                 aria-label="Sign-in code"
               />
               <button type="submit" className="btn-gold mt-4 w-full" disabled={busy || code.length < 6}>
-                {busy ? <Loader2 size={15} className="animate-spin" /> : <ShieldCheck size={15} />} Sign in
+                {busy ? <Loader2 size={15} className="animate-spin" /> : <ShieldCheck size={15} />} {mode === "signup" ? "Confirm" : "Sign in"}
               </button>
               <div className="mt-3 flex items-center justify-between text-xs">
                 <button
@@ -232,7 +366,7 @@ function SignIn() {
                 >
                   <ArrowLeft size={12} /> Different email
                 </button>
-                <button type="button" className={cn("text-parchment-muted", wait ? "opacity-50" : "hover:text-gold-light")} disabled={wait > 0 || busy} onClick={send}>
+                <button type="button" className={cn("text-parchment-muted", wait ? "opacity-50" : "hover:text-gold-light")} disabled={wait > 0 || busy} onClick={resend}>
                   {wait ? `Resend in ${wait}s` : "Resend email"}
                 </button>
               </div>
@@ -250,20 +384,98 @@ function SignIn() {
   );
 }
 
-/** Top-bar sign-out, shown only when accounts are on. */
+/** Set or change the password on a signed-in account. */
+function PasswordDialog({ email, onClose }: { email: string; onClose: () => void }) {
+  const [pw, setPw] = useState("");
+  const [pw2, setPw2] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [done, setDone] = useState(false);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onClose]);
+
+  const save = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (pw.length < MIN_PASSWORD) return setError(`Use at least ${MIN_PASSWORD} characters.`);
+    if (pw !== pw2) return setError("The two passwords don't match.");
+    setBusy(true);
+    setError("");
+    const { error } = await sb().auth.updateUser({ password: pw });
+    setBusy(false);
+    if (error) return setError(/different from the old/i.test(error.message) ? "That's already your password. Pick a new one." : error.message);
+    setDone(true);
+  };
+
+  return (
+    <div className="fixed inset-0 z-[80] flex items-center justify-center bg-black/60 px-4 backdrop-blur-sm" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+      <motion.form
+        onSubmit={save}
+        initial={{ opacity: 0, y: 12 }}
+        animate={{ opacity: 1, y: 0 }}
+        className="glass w-full max-w-sm p-6"
+        role="dialog"
+        aria-label="Password"
+      >
+        <div className="mb-1 flex items-center justify-between">
+          <h2 className="font-display text-2xl">Password</h2>
+          <button type="button" className="icon-btn" onClick={onClose} aria-label="Close">
+            <X size={16} />
+          </button>
+        </div>
+        {done ? (
+          <>
+            <p className="mt-2 text-sm text-parchment-dim">
+              Saved. Next time you can sign in with <span className="text-gold-light">{email}</span> and this password, or still use an email code.
+            </p>
+            <button type="button" className="btn-gold mt-5 w-full" onClick={onClose}>
+              Done
+            </button>
+          </>
+        ) : (
+          <>
+            <p className="text-xs text-parchment-muted">
+              Set a password for <span className="text-parchment-dim">{email}</span>. Email codes keep working too.
+            </p>
+            <input type="email" className="hidden" autoComplete="username" value={email} readOnly />
+            <PasswordInput label="New password" value={pw} onChange={setPw} autoComplete="new-password" autoFocus />
+            <PasswordInput label="Confirm password" value={pw2} onChange={setPw2} autoComplete="new-password" />
+            {error && <p className="mt-3 text-xs text-oxblood-500">{error}</p>}
+            <button className="btn-gold mt-5 w-full" disabled={busy || !pw || !pw2}>
+              {busy ? <Loader2 size={15} className="animate-spin" /> : <KeyRound size={15} />} Save password
+            </button>
+          </>
+        )}
+      </motion.form>
+    </div>
+  );
+}
+
+/** Top-bar password and sign-out buttons, shown only when accounts are on. */
 export function AccountButton() {
   const { cloud, session, email, signOut } = useAuth();
+  const [pwOpen, setPwOpen] = useState(false);
+  const close = useCallback(() => setPwOpen(false), []);
   if (!cloud || !session) return null;
   return (
-    <button
-      className="icon-btn"
-      title={`Signed in as ${email}. Sign out`}
-      aria-label="Sign out"
-      onClick={() => {
-        if (confirm(`Sign out of ${email}?\n\nYour entries stay on this device.`)) void signOut();
-      }}
-    >
-      <LogOut size={16} />
-    </button>
+    <>
+      <button className="icon-btn" title="Set or change your password" aria-label="Password" onClick={() => setPwOpen(true)}>
+        <KeyRound size={16} />
+      </button>
+      <button
+        className="icon-btn"
+        title={`Signed in as ${email}. Sign out`}
+        aria-label="Sign out"
+        onClick={() => {
+          if (confirm(`Sign out of ${email}?\n\nYour entries stay on this device.`)) void signOut();
+        }}
+      >
+        <LogOut size={16} />
+      </button>
+      {pwOpen && createPortal(<PasswordDialog email={email} onClose={close} />, document.body)}
+    </>
   );
 }

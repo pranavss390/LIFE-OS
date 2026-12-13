@@ -94,6 +94,17 @@ Owner tools are at `yourdomain.com/#mint`, available only to emails in the `admi
 
 Owners don't get Pro automatically; grant it to your own email if you want it.
 
+### Signing in with a password
+
+The sign-in screen offers both ways:
+
+- **Email code** (default): no password needed.
+- **Use a password instead**: email + password.
+  - *New here? Create an account with a password* sends a one-time code to confirm the email address.
+  - *Forgot password?* switches to an email code. Once signed in, the **key icon** in the top bar sets a new password.
+
+Anyone who signed up with a code can add a password the same way, from the key icon. Passwords must be at least 8 characters, and Supabase emails the user whenever their password changes.
+
 ## Reminders by email
 
 Each reminder has a lead time (at the time, 5/10/15/30 min, 1 hour, 1 day before, or a custom number of minutes) and any mix of **Alert** (browser notification while a tab is open), **Email** and **Webhook**.
