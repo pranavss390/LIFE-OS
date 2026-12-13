@@ -377,7 +377,7 @@ function SignIn() {
         {error && <p className="mt-4 rounded-lg border border-oxblood-500/50 px-3 py-2 text-sm text-oxblood-500">{error}</p>}
 
         <p className="mt-6 text-center text-[11px] leading-relaxed text-parchment-muted">
-          Your account only holds your email and membership. Everything you write stays on this device.
+          Everything you write is saved on your device. With Pro, it also syncs to your account so it follows you to any device.
         </p>
       </motion.div>
     </main>
@@ -470,7 +470,7 @@ export function AccountButton() {
         title={`Signed in as ${email}. Sign out`}
         aria-label="Sign out"
         onClick={() => {
-          if (confirm(`Sign out of ${email}?\n\nYour entries stay on this device.`)) void signOut();
+          if (confirm(`Sign out of ${email}?\n\nYour entries stay on this device, and Pro members get them back when they sign in anywhere.`)) void signOut();
         }}
       >
         <LogOut size={16} />

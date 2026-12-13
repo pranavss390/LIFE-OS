@@ -1,5 +1,6 @@
 "use client";
 
+import { SYNC_APPLIED } from "@/lib/sync";
 import { EditorContent, useEditor, type Editor, type JSONContent } from "@tiptap/react";
 import { BubbleMenu } from "@tiptap/react/menus";
 import StarterKit from "@tiptap/starter-kit";
@@ -144,6 +145,19 @@ export function NoteEditor({ pageId, pages, createPage, openPage, onSaved, bindi
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pageId]);
+
+  // Another device changed this page (Pro sync): show it, unless you're typing here.
+  useEffect(() => {
+    if (!editor) return;
+    const on = (e: Event) => {
+      const keys = (e as CustomEvent<string[]>).detail;
+      if (!keys.includes(`lifeos:notes-doc:${pageId}`) || pending.current || editor.isFocused) return;
+      const doc = readDoc(pageId);
+      if (doc) editor.commands.setContent(doc, { emitUpdate: false });
+    };
+    window.addEventListener(SYNC_APPLIED, on);
+    return () => window.removeEventListener(SYNC_APPLIED, on);
+  }, [editor, pageId]);
 
   if (!editor) return <div className="min-h-[50vh]" />;
 

@@ -8,6 +8,7 @@ import { ModuleTabs, TopNav } from "./TopNav";
 import { LockedModule, ProProvider, usePro } from "@/components/pro/Pro";
 import { Mint } from "@/components/pro/Mint";
 import { Members } from "@/components/pro/Members";
+import { SyncProvider } from "@/components/sync/Sync";
 import { ReminderDaemon } from "@/components/command/reminderCore";
 import { AuthGate, AuthProvider, PENDING_REDEEM, useAuth } from "@/components/auth/Auth";
 
@@ -16,8 +17,10 @@ export function Shell() {
     <AuthProvider>
       <AuthGate>
         <ProProvider>
-          <ReminderDaemon />
-          <ShellInner />
+          <SyncProvider>
+            <ReminderDaemon />
+            <ShellInner />
+          </SyncProvider>
         </ProProvider>
       </AuthGate>
     </AuthProvider>

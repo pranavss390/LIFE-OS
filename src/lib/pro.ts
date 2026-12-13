@@ -15,10 +15,11 @@ export const PRO_CONTACT = "Ask the person who shared Life OS with you for a red
 export const FREE_THEMES = ["old-money"];
 
 export const PRO_PERKS = [
+  "Sync across all your devices",
   "Flashcards with spaced repetition",
   "Pomodoro timer & the ledger of hours",
   "Authorities — your citation repository",
-  "Reminders by browser alert & webhook",
+  "Reminders by browser alert, email & webhook",
   "Disciplines & body metrics",
   "Mood check-ins & Memento Mori",
   "Four more themes",

@@ -4,6 +4,8 @@ import { AnimatePresence, motion } from "framer-motion";
 import { Check, ClipboardCopy, Download, HardDrive, ShieldCheck, Trash2, Upload, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { useSync } from "@/components/sync/Sync";
+import { useAuth } from "@/components/auth/Auth";
 
 /**
  * Everything Life OS stores lives in this browser's localStorage under "lifeos:".
@@ -37,6 +39,8 @@ function sizeOf() {
 
 export function DataVault() {
   const [open, setOpen] = useState(false);
+  const { active: syncing, syncNow } = useSync();
+  const { cloud } = useAuth();
   const [mounted, setMounted] = useState(false);
   const [persisted, setPersisted] = useState<boolean | null>(null);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
@@ -115,8 +119,9 @@ export function DataVault() {
       if (k?.startsWith(PREFIX) && ![PREFIX + "theme", PREFIX + "pro-license", PREFIX + "pro-seen"].includes(k)) keys.push(k);
     }
     keys.forEach((k) => localStorage.removeItem(k));
-    flash(true, "All entries erased from this device. Reloading…");
-    setTimeout(() => window.location.reload(), 900);
+    flash(true, syncing ? "All entries erased. Syncing, then reloading…" : "All entries erased from this device. Reloading…");
+    if (syncing) syncNow();
+    setTimeout(() => window.location.reload(), syncing ? 2500 : 900);
   };
 
   let lastBackup: string | null = null;
@@ -167,13 +172,28 @@ export function DataVault() {
                   </div>
 
                   <div className="rounded-xl border border-racing-500/40 bg-racing-700/20 p-4 text-sm leading-relaxed">
-                    <p className="flex items-center gap-2 font-medium text-parchment">
-                      <ShieldCheck size={16} className="text-gold" /> Private to this device
-                    </p>
-                    <p className="mt-1 text-parchment-dim">
-                      Everything you write stays in this browser. Nothing is uploaded and no one else can see it — which also means it
-                      can&apos;t follow you to another device, and clearing your browser data erases it. Keep a backup.
-                    </p>
+                    {syncing ? (
+                      <>
+                        <p className="flex items-center gap-2 font-medium text-parchment">
+                          <ShieldCheck size={16} className="text-gold" /> Synced to your account
+                        </p>
+                        <p className="mt-1 text-parchment-dim">
+                          Everything you write is saved in this browser and copied to your Life OS account, so it appears wherever you sign in.
+                          Only your account can read it. A backup file is still a good idea.
+                        </p>
+                      </>
+                    ) : (
+                      <>
+                        <p className="flex items-center gap-2 font-medium text-parchment">
+                          <ShieldCheck size={16} className="text-gold" /> Private to this device
+                        </p>
+                        <p className="mt-1 text-parchment-dim">
+                          Everything you write stays in this browser. Nothing is uploaded and no one else can see it — which also means it
+                          can&apos;t follow you to another device, and clearing your browser data erases it. Keep a backup.
+                          {cloud && " Pro syncs it across your devices."}
+                        </p>
+                      </>
+                    )}
                   </div>
 
                   <dl className="mt-4 grid grid-cols-3 gap-2 text-center">
@@ -222,7 +242,7 @@ export function DataVault() {
                   <div className="mt-5 border-t border-gold/10 pt-4">
                     {confirmErase ? (
                       <div className="flex flex-wrap items-center justify-between gap-2">
-                        <span className="text-sm text-oxblood-500">Erase every entry on this device? This can&apos;t be undone.</span>
+                        <span className="text-sm text-oxblood-500">{syncing ? "Erase every entry on this device and in your synced account? This can't be undone." : "Erase every entry on this device? This can't be undone."}</span>
                         <div className="flex gap-2">
                           <button className="btn-ghost" onClick={() => setConfirmErase(false)}>
                             Cancel

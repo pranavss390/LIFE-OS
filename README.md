@@ -105,6 +105,17 @@ The sign-in screen offers both ways:
 
 Anyone who signed up with a code can add a password the same way, from the key icon. Passwords must be at least 8 characters, and Supabase emails the user whenever their password changes.
 
+## Pro sync (across devices)
+
+Pro members' data is copied to their own account, so it follows them to any phone or computer.
+
+- **What syncs:** everything stored under `lifeos:*` (notes, tasks, term dates, habits, reminders, settings). Device-only items (the Pro licence cache, last-backup time) stay put.
+- **How:** every change is saved on the device first, then uploaded a couple of seconds later. Other devices pull changes when opened, on focus and every 30 seconds. If two devices change the same item, the later change wins. A new device takes what is already in the account.
+- **Offline:** changes wait on the device and upload when the connection is back.
+- **Where:** table `public.user_data` (`supabase/sync.sql`). Row-level security lets an account read and write only its own rows, and only while its Pro pass is active. 50 MB per account.
+- **Status:** the cloud icon in the top bar shows the state and has a *Sync now* button. Free accounts see it locked.
+- **Not encrypted:** data is stored in plain form (protected by account access rules), so the project owner can technically read it in the Supabase dashboard.
+
 ## Reminders by email
 
 Each reminder has a lead time (at the time, 5/10/15/30 min, 1 hour, 1 day before, or a custom number of minutes) and any mix of **Alert** (browser notification while a tab is open), **Email** and **Webhook**.

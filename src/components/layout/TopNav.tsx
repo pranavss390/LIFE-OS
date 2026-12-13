@@ -6,6 +6,7 @@ import { cn } from "@/lib/utils";
 import { useNow } from "@/hooks/useNow";
 import { ThemeButton } from "./ThemePicker";
 import { DataVault } from "./DataVault";
+import { SyncButton } from "@/components/sync/Sync";
 import { ProBadge, usePro } from "@/components/pro/Pro";
 import { AccountButton } from "@/components/auth/Auth";
 import { Lock } from "lucide-react";
@@ -83,6 +84,7 @@ export function TopNav({ active }: { active: Chapter }) {
         <div className="ml-auto flex items-center gap-4 md:ml-0">
           <Clock />
           <ProBadge />
+          <SyncButton />
           <DataVault />
           <AccountButton />
           <ThemeButton />
