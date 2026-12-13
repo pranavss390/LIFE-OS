@@ -7,6 +7,7 @@ import {
   Droplets,
   Dumbbell,
   Feather,
+  NotebookPen,
   Gauge,
   Gavel,
   Layers,
@@ -43,6 +44,7 @@ import { Meditation } from "@/components/mind/Meditation";
 import { MeditationHistory } from "@/components/mind/MeditationHistory";
 import { MementoMori } from "@/components/mind/MementoMori";
 import { QUOTES, type QuoteT } from "./quotes";
+import { NotesApp } from "@/components/notes/NotesApp";
 
 export interface Module {
   id: string;
@@ -64,6 +66,8 @@ export interface Chapter {
   Art: () => React.JSX.Element;
   quotes: QuoteT[];
   modules: Module[];
+  /** Full-width workspace instead of a hero and section tabs */
+  workspace?: boolean;
 }
 
 const narrow = (C: () => React.JSX.Element) =>
@@ -104,9 +108,21 @@ export const CHAPTERS: Chapter[] = [
     ],
   },
   {
+    id: "notes",
+    short: "Notes",
+    numeral: "II",
+    title: "Notes",
+    scene: "The commonplace book",
+    icon: NotebookPen,
+    Art: LibraryScene,
+    quotes: QUOTES.notes,
+    workspace: true,
+    modules: [{ id: "notebook", label: "Notebook", icon: NotebookPen, blurb: "Course by course, page by page.", Component: NotesApp }],
+  },
+  {
     id: "studies",
     short: "Studies",
-    numeral: "II",
+    numeral: "III",
     title: "Studies & Legal Scholarship",
     scene: "The reading room",
     icon: Scale,
@@ -123,7 +139,7 @@ export const CHAPTERS: Chapter[] = [
   {
     id: "health",
     short: "Health",
-    numeral: "III",
+    numeral: "IV",
     title: "Health & Training",
     scene: "The palaestra at dawn",
     icon: Dumbbell,
@@ -139,7 +155,7 @@ export const CHAPTERS: Chapter[] = [
   {
     id: "mind",
     short: "Mind",
-    numeral: "IV",
+    numeral: "V",
     title: "Mind & Meditation",
     scene: "Still water",
     icon: Brain,

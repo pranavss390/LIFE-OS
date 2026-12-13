@@ -13,6 +13,11 @@ export const QUOTES: Record<string, QuoteT[]> = {
     { text: "We are what we repeatedly do. Excellence, then, is not an act, but a habit.", author: "Will Durant", source: "on Aristotle" },
     { text: "Nulla dies sine linea — no day without a line.", author: "Pliny the Elder", source: "after Apelles" },
   ],
+  notes: [
+    { text: "The palest ink is better than the best memory.", author: "Chinese proverb", source: "Traditional" },
+    { text: "Writing is thinking on paper.", author: "William Zinsser", source: "Writing to Learn" },
+    { text: "Read, then write down what you have read, lest it slip away.", author: "Seneca", source: "Letters to Lucilius, 84" },
+  ],
   studies: [
     { text: "The life of the law has not been logic: it has been experience.", author: "Oliver Wendell Holmes Jr.", source: "The Common Law" },
     { text: "Reading maketh a full man; conference a ready man; and writing an exact man.", author: "Francis Bacon", source: "Of Studies" },

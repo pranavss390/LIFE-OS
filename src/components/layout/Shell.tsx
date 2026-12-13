@@ -68,7 +68,7 @@ function ShellInner() {
   }, [mod.id]);
 
   useEffect(() => {
-    document.title = isMint ? "The Mint · Life OS" : `${mod.label} · ${chapter.short} · Life OS`;
+    document.title = isMint ? "The Mint · Life OS" : chapter.workspace ? `${chapter.title} · Life OS` : `${mod.label} · ${chapter.short} · Life OS`;
   }, [mod, chapter, isMint]);
 
   if (isMint)
@@ -94,6 +94,23 @@ function ShellInner() {
             exit={{ opacity: 0, y: -12, filter: "blur(10px)" }}
             transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
           >
+            {chapter.workspace ? (
+              <>
+                <header className="mb-5 flex flex-wrap items-end justify-between gap-2">
+                  <div>
+                    <p className="eyebrow mb-1">
+                      Chapter {chapter.numeral} · {chapter.scene}
+                    </p>
+                    <h1 className="font-display text-4xl md:text-5xl">{chapter.title}</h1>
+                  </div>
+                  <p className="hidden max-w-sm text-right font-serif text-base italic text-parchment-dim md:block">
+                    “{chapter.quotes[0].text}” <span className="not-italic text-parchment-muted">· {chapter.quotes[0].author}</span>
+                  </p>
+                </header>
+                <Module />
+              </>
+            ) : (
+              <>
             <Hero chapter={chapter} />
             <div id="module-anchor" className="scroll-mt-24" />
             <ModuleTabs chapter={chapter} activeId={mod.id} />
@@ -123,6 +140,8 @@ function ShellInner() {
                 )}
               </motion.div>
             </AnimatePresence>
+              </>
+            )}
           </motion.div>
         </AnimatePresence>
       </main>

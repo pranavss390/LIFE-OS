@@ -99,3 +99,14 @@ Owners don't get Pro automatically; grant it to your own email if you want it.
 Each reminder has a lead time (at the time, 5/10/15/30 min, 1 hour, 1 day before, or a custom number of minutes) and any mix of **Alert** (browser notification while a tab is open), **Email** and **Webhook**.
 
 Email reminders work even when the site is closed: the app copies just that reminder (title, note, time) to the Supabase `reminders` table, and a database job runs every minute and sends due ones through Resend. Set up with `supabase/reminders.sql`, plus a Resend sending key saved in Supabase Vault as `resend_key`. Reminders without Email never leave the device.
+
+## Notes
+
+The **Notes** chapter is a notebook organised by course → page → sub-page, with a TipTap editor:
+- **Blocks:** headings, bullet / numbered / to-do lists, toggles, quotes, callouts (note, warning, exam tip, key case), code, tables, dividers, and a lecture-notes template. Use the toolbar, type `/`, or use Markdown shortcuts (`# `, `- `, `1. `, `[] `, `>> ` for a toggle, `> `, ```` ``` ````, `---`).
+- **Formatting:** select text for bold, italic, underline, strikethrough, highlight, inline code and links.
+- **Linking:** type `[[` to link another page. Each page lists the pages that link to it.
+- **Finding:** search across all notes, pin pages, jump with Ctrl/⌘+K.
+- **Export:** a page or a whole course as Markdown (links become `[[Obsidian links]]`).
+
+Notes are stored on the device (`lifeos:notes-*` keys), so they're included in backups.
