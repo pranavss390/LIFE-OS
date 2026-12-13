@@ -90,7 +90,7 @@ export function FiracDialog({
     <div className="fixed inset-0 z-[90] flex items-center justify-center bg-black/60 px-4 backdrop-blur-sm" onMouseDown={(e) => e.target === e.currentTarget && !busy && onClose()}>
       <motion.div
         role="dialog"
-        aria-label={mode === "brief" ? "Fill the short FIRAC" : "Make notes"}
+        aria-label={mode === "brief" ? "Fill this case brief" : "Make notes"}
         initial={{ opacity: 0, y: 14 }}
         animate={{ opacity: 1, y: 0 }}
         className="glass no-scrollbar max-h-[90vh] w-full max-w-lg overflow-y-auto p-6"
@@ -98,7 +98,7 @@ export function FiracDialog({
         <div className="mb-3 flex items-start justify-between">
           <div>
             <p className="eyebrow mb-0.5">AI · Gemini</p>
-            <h2 className="font-display text-2xl">{mode === "brief" ? "Fill the short FIRAC" : "Make notes"}</h2>
+            <h2 className="font-display text-2xl">{mode === "brief" ? "Fill this case brief" : "Make notes"}</h2>
           </div>
           <div className="flex items-center gap-1">
             {gemini && (
@@ -272,7 +272,7 @@ export function FiracDialog({
             {error && <p className="mt-3 rounded-lg border border-oxblood-500/50 px-3 py-2 text-xs text-oxblood-500">{error}</p>}
 
             <button className="btn-gold mt-4 w-full" disabled={!ok || busy} onClick={run}>
-              {busy ? <Loader2 size={15} className="animate-spin" /> : <Scale size={15} />} {busy ? `Working… ${secs}s` : mode === "brief" ? "Fill FIRAC" : mkStyle === "firac" ? "Make FIRAC notes" : mkStyle === "summary" ? "Make summary" : "Make notes"}
+              {busy ? <Loader2 size={15} className="animate-spin" /> : <Scale size={15} />} {busy ? `Working… ${secs}s` : mode === "brief" ? "Fill the brief" : mkStyle === "firac" ? "Make FIRAC notes" : mkStyle === "summary" ? "Make summary" : "Make notes"}
             </button>
             {busy && (
               <p className="mt-2 text-[11px] text-parchment-muted">

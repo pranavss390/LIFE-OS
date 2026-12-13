@@ -1,14 +1,14 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
-import { ChevronDown, Gavel, Plus, Scale, Search, Sparkles, Trash2 } from "lucide-react";
-import { useState } from "react";
+import { ChevronDown, Gavel, Plus, Search, Sparkles, Trash2 } from "lucide-react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Panel } from "@/components/ui/Panel";
 import { Empty } from "@/components/ui/Empty";
 import { useLocalStorage } from "@/hooks/useLocalStorage";
 import { cn, uid } from "@/lib/utils";
 import { FiracDialog, type FiracResult } from "@/components/ai/FiracDialog";
-import { EMPTY_FIRAC, firacToBrief, type BriefFirac } from "@/lib/firac";
+import { firacToBlocks, oldFiracToBlocks, type BriefFirac } from "@/lib/firac";
 
 type Status = "to-brief" | "briefed" | "reviewed";
 
@@ -22,7 +22,7 @@ interface Brief {
   holding: string;
   reasoning: string;
   status: Status;
-  /** optional short FIRAC */
+  /** older separate FIRAC box; moved into the four blocks above and then removed */
   firac?: BriefFirac;
 }
 
@@ -66,22 +66,44 @@ const FIELDS: { key: keyof Pick<Brief, "facts" | "issue" | "holding" | "reasonin
   { key: "reasoning", label: "Reasoning" },
 ];
 
-const FIRAC_FIELDS: { key: keyof BriefFirac; label: string }[] = [
-  { key: "facts", label: "Facts" },
-  { key: "issue", label: "Issue" },
-  { key: "rule", label: "Rule" },
-  { key: "application", label: "Application" },
-  { key: "conclusion", label: "Conclusion" },
-];
-const hasFirac = (b: Brief) => !!b.firac && Object.values(b.firac).some((v) => v.trim());
+/** A text box that grows to fit what's in it, so long notes never need a scrollbar. */
+function GrowArea({ label, value, onChange }: { label: string; value: string; onChange: (v: string) => void }) {
+  const ref = useRef<HTMLTextAreaElement>(null);
+  const fit = () => {
+    const el = ref.current;
+    if (!el) return;
+    el.style.height = "auto";
+    el.style.height = el.scrollHeight + 2 + "px";
+  };
+  useLayoutEffect(fit, [value]);
+  useEffect(() => {
+    window.addEventListener("resize", fit);
+    return () => window.removeEventListener("resize", fit);
+  }, []);
+  return <textarea ref={ref} aria-label={label} className="input mt-1 min-h-[170px] resize-y overflow-hidden font-serif text-[15px] leading-relaxed" value={value} onChange={(e) => onChange(e.target.value)} />;
+}
 
 export function CaseBriefs() {
-  const [briefs, setBriefs] = useLocalStorage<Brief[]>("briefs", SEED);
+  const [briefs, setBriefs, { hydrated }] = useLocalStorage<Brief[]>("briefs", SEED);
   const [open, setOpen] = useState<string | null>(null);
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<Status | "all">("all");
   const [firacFor, setFiracFor] = useState<string | null>(null);
-  const [firacShown, setFiracShown] = useState<Record<string, boolean>>({});
+
+  // Earlier versions had a separate FIRAC box. Fold its text into the four blocks, then drop it.
+  useEffect(() => {
+    if (!hydrated || !briefs.some((b) => b.firac)) return;
+    setBriefs((all) =>
+      all.map((b) => {
+        if (!b.firac) return b;
+        const m = oldFiracToBlocks(b.firac);
+        const join = (cur: string, add: string) => (!add.trim() ? cur : !cur.trim() ? add : cur.includes(add) ? cur : `${cur}\n\n${add}`);
+        const { firac: _old, ...rest } = b;
+        void _old;
+        return { ...rest, facts: join(b.facts, m.facts), issue: join(b.issue, m.issue), holding: join(b.holding, m.holding), reasoning: join(b.reasoning, m.reasoning) };
+      }),
+    );
+  }, [hydrated, briefs, setBriefs]);
 
   const update = (id: string, patch: Partial<Brief>) => setBriefs((all) => all.map((b) => (b.id === id ? { ...b, ...patch } : b)));
 
@@ -93,17 +115,16 @@ export function CaseBriefs() {
 
   const applyFirac = ({ firac }: FiracResult) => {
     const id = firacFor;
-    if (!firac) return;
     setFiracFor(null);
-    if (!id) return;
+    if (!id || !firac) return;
     const b = briefs.find((x) => x.id === id);
     if (!b) return;
+    const m = firacToBlocks(firac);
     update(id, {
-      firac: firacToBrief(firac),
+      ...m,
       ...(b.name === "Untitled case" && firac.caseName ? { name: firac.caseName } : {}),
       ...(!b.citation && firac.citation ? { citation: firac.citation } : {}),
     });
-    setFiracShown((m) => ({ ...m, [id]: true }));
   };
 
   const visible = briefs.filter(
@@ -164,7 +185,6 @@ export function CaseBriefs() {
                       </p>
                     </div>
                   </button>
-                  {hasFirac(b) && <span className="chip hidden shrink-0 border-gold/25 text-parchment-muted sm:inline-flex">FIRAC</span>}
                   <button
                     className={cn("chip shrink-0", STATUS[b.status].cls)}
                     title="Click to advance status"
@@ -191,51 +211,21 @@ export function CaseBriefs() {
                           {FIELDS.map((f) => (
                             <label key={f.key} className="block">
                               <span className="eyebrow">{f.label}</span>
-                              <textarea
-                                className="input mt-1 min-h-[72px] resize-y font-serif text-[15px]"
-                                value={b[f.key]}
-                                onChange={(e) => update(b.id, { [f.key]: e.target.value })}
-                              />
+                              <GrowArea label={f.label} value={b[f.key]} onChange={(v) => update(b.id, { [f.key]: v })} />
                             </label>
                           ))}
                         </div>
-                        <div className="rounded-xl border border-gold/10">
-                          <div className="flex items-center justify-between gap-2 px-3 py-2">
-                            <button
-                              className="flex items-center gap-2 text-left text-sm text-parchment-dim hover:text-parchment"
-                              aria-expanded={!!(firacShown[b.id] ?? hasFirac(b))}
-                              onClick={() => setFiracShown((m) => ({ ...m, [b.id]: !(m[b.id] ?? hasFirac(b)) }))}
-                            >
-                              <Scale size={14} className="text-gold/70" />
-                              <span className="eyebrow">Short FIRAC</span>
-                              <span className="text-[11px] text-parchment-muted">optional</span>
-                            </button>
-                            <button
-                              className="btn-ghost py-1 text-xs"
-                              onClick={() => {
-                                if (hasFirac(b) && !confirm("Replace the FIRAC below with a new one?")) return;
-                                setFiracFor(b.id);
-                              }}
-                            >
-                              <Sparkles size={12} /> Fill from PDF or text
-                            </button>
-                          </div>
-                          {(firacShown[b.id] ?? hasFirac(b)) && (
-                            <div className="grid gap-3 border-t border-gold/10 px-3 py-3 md:grid-cols-2">
-                              {FIRAC_FIELDS.map((f) => (
-                                <label key={f.key} className={cn("block", f.key === "conclusion" && "md:col-span-2")}>
-                                  <span className="eyebrow">{f.label}</span>
-                                  <textarea
-                                    className="input mt-1 min-h-[56px] resize-y font-serif text-[15px]"
-                                    value={b.firac?.[f.key] ?? ""}
-                                    onChange={(e) => update(b.id, { firac: { ...EMPTY_FIRAC, ...b.firac, [f.key]: e.target.value } })}
-                                  />
-                                </label>
-                              ))}
-                            </div>
-                          )}
-                        </div>
-                        <div className="flex justify-end">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <button
+                            className="btn-ghost text-xs"
+                            title="Read a case PDF or pasted text and fill Facts, Issue, Holding and Reasoning"
+                            onClick={() => {
+                              if ((b.facts || b.issue || b.holding || b.reasoning).trim() && !confirm("Replace the Facts, Issue, Holding and Reasoning with AI-written text?")) return;
+                              setFiracFor(b.id);
+                            }}
+                          >
+                            <Sparkles size={13} /> Fill from PDF or text
+                          </button>
                           <button className="btn-ghost text-xs" onClick={() => setBriefs((all) => all.filter((x) => x.id !== b.id))}>
                             <Trash2 size={13} /> Remove brief
                           </button>

@@ -233,6 +233,28 @@ export interface BriefFirac {
 }
 export const EMPTY_FIRAC: BriefFirac = { facts: "", issue: "", rule: "", application: "", conclusion: "" };
 
+/** The four blocks every Case Brief already has. Rule and Application go together under Reasoning. */
+export interface BriefBlocks {
+  facts: string;
+  issue: string;
+  holding: string;
+  reasoning: string;
+}
+const bl = (a: string[]) => a.map((x) => `• ${x}`).join("\n");
+export const firacToBlocks = (f: Firac): BriefBlocks => ({
+  facts: bl(f.facts),
+  issue: bl(f.issues),
+  holding: bl(f.conclusion),
+  reasoning: [f.rules.length ? `Rule:\n${bl(f.rules)}` : "", f.application.length ? `Application:\n${bl(f.application)}` : ""].filter(Boolean).join("\n"),
+});
+/** The same, from an older separate FIRAC box. */
+export const oldFiracToBlocks = (o: BriefFirac): BriefBlocks => ({
+  facts: o.facts,
+  issue: o.issue,
+  holding: o.conclusion,
+  reasoning: [o.rule.trim() ? `Rule:\n${o.rule}` : "", o.application.trim() ? `Application:\n${o.application}` : ""].filter(Boolean).join("\n"),
+});
+
 const lines = (a: string[]) => a.map((x) => `• ${x}`).join("\n");
 export const firacToBrief = (f: Firac): BriefFirac => ({
   facts: lines(f.facts),
