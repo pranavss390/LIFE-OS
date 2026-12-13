@@ -73,7 +73,7 @@ function toBase64(file: File): Promise<string> {
 const clean = (a: unknown): string[] => (Array.isArray(a) ? a.map((x) => String(x ?? "").trim()).filter(Boolean) : []);
 const s = (x: unknown) => String(x ?? "").trim();
 
-export async function makeFirac(key: string, input: FiracInput): Promise<Firac> {
+async function sourceParts(input: FiracInput, instruction: string): Promise<GemPart[]> {
   const parts: GemPart[] = [];
   if (input.pdf) {
     if (input.pdf.size > MAX_PDF_MB * 1024 * 1024) throw new AiError("other", `That PDF is over ${MAX_PDF_MB} MB. Paste the relevant text instead, or split the PDF.`);
@@ -83,12 +83,17 @@ export async function makeFirac(key: string, input: FiracInput): Promise<Firac> 
   } else {
     throw new AiError("other", "Add a PDF or paste some text first.");
   }
-  parts.push({
-    text:
-      (input.short
-        ? "Make a SHORT FIRAC: at most 2 bullet points per section, each under 30 words."
-        : "Make a full FIRAC: a few clear bullet points per section.") + (input.extra?.trim() ? `\nExtra instruction from the student: ${input.extra.trim()}` : ""),
-  });
+  parts.push({ text: instruction });
+  return parts;
+}
+
+export async function makeFirac(key: string, input: FiracInput): Promise<Firac> {
+  const parts = await sourceParts(
+    input,
+    (input.short
+      ? "Make a SHORT FIRAC: at most 2 bullet points per section, each under 30 words."
+      : "Make a full FIRAC: a few clear bullet points per section.") + (input.extra?.trim() ? `\nExtra instruction from the student: ${input.extra.trim()}` : ""),
+  );
   const raw = await geminiGenerate(key, { system: SYSTEM, parts, schema: SCHEMA, fast: input.fast !== false });
   let j: Record<string, unknown>;
   try {
@@ -111,6 +116,77 @@ export async function makeFirac(key: string, input: FiracInput): Promise<Firac> 
   };
   if (![...f.facts, ...f.issues, ...f.rules, ...f.application, ...f.conclusion].length) throw new AiError("other", "Couldn't find a case in that. Check it's a judgment or case note.");
   return f;
+}
+
+/* ───────────── summary and custom notes ───────────── */
+
+export interface GenNotes {
+  title: string;
+  intro: string;
+  sections: { heading: string; text: string; points: string[] }[];
+}
+
+const NOTES_SCHEMA = {
+  type: "OBJECT",
+  properties: {
+    title: { type: "STRING" },
+    intro: { type: "STRING" },
+    sections: {
+      type: "ARRAY",
+      items: {
+        type: "OBJECT",
+        properties: { heading: { type: "STRING" }, text: { type: "STRING" }, points: strs },
+        required: ["heading"],
+      },
+    },
+  },
+  required: ["title", "sections"],
+};
+
+const NOTES_RULES = `You are a careful law-school study assistant that turns a document into clear study notes.
+Rules:
+- Use only what the document says. Never invent a citation, case, quote, date or rule. If the document doesn't say it, leave it out.
+- Plain, precise sentences a student can revise from.
+- Return: a short title; an optional intro (one or two sentences); and sections. Each section has a heading and either some bullet points, or a short paragraph of text, or both. Leave the unused one empty.`;
+
+const SUMMARY_SYSTEM = `${NOTES_RULES}
+Task: write a concise summary. Use sections like: Overview, Key points, Important terms or rules, Takeaways. Keep it brief enough to revise from in a few minutes.`;
+
+export type NotesStyle = "firac" | "summary" | "custom";
+
+export async function makeNotes(key: string, input: FiracInput & { style: "summary" | "custom"; prompt?: string }): Promise<GenNotes> {
+  const custom = input.style === "custom";
+  if (custom && !input.prompt?.trim()) throw new AiError("other", "Write what you want the notes to cover.");
+  const parts = await sourceParts(
+    input,
+    custom ? `Student's instruction: ${input.prompt!.trim()}` : input.extra?.trim() ? `Extra instruction from the student: ${input.extra.trim()}` : "Summarise this document.",
+  );
+  const system = custom ? `${NOTES_RULES}\nTask: follow the student's instruction as closely as you can, using only the document.` : SUMMARY_SYSTEM;
+  const raw = await geminiGenerate(key, { system, parts, schema: NOTES_SCHEMA, fast: input.fast !== false });
+  let j: Record<string, unknown>;
+  try {
+    j = JSON.parse(raw);
+  } catch {
+    throw new AiError("other", "The AI's answer wasn't readable. Try again.");
+  }
+  const sections = (Array.isArray(j.sections) ? (j.sections as Record<string, unknown>[]) : [])
+    .map((x) => ({ heading: s(x.heading), text: s(x.text), points: clean(x.points) }))
+    .filter((x) => x.heading && (x.text || x.points.length));
+  const n: GenNotes = { title: s(j.title), intro: s(j.intro), sections };
+  if (!n.sections.length && !n.intro) throw new AiError("other", "The AI had nothing to write from that. Try a different instruction or document.");
+  return n;
+}
+
+export function notesToDoc(n: GenNotes, source: string): JSONContent {
+  const content: JSONContent[] = [{ type: "callout", attrs: { emoji: "⚠️" }, content: [para(`AI draft from ${source || "your text"}. Check it against the original before relying on it.`)] }];
+  if (n.intro) content.push({ type: "callout", attrs: { emoji: "💡" }, content: [para(n.intro)] });
+  for (const sec of n.sections) {
+    content.push(h2(sec.heading));
+    if (sec.text) content.push(para(sec.text));
+    if (sec.points.length) content.push(bullets(sec.points));
+  }
+  content.push(h2("My notes"), para(""));
+  return { type: "doc", content };
 }
 
 /* ───────────── into a Notes page ───────────── */

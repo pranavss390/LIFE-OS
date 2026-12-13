@@ -1,16 +1,19 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { FileText, Loader2, Scale, Settings2, Upload, X } from "lucide-react";
+import { FileText, Loader2, PenLine, Scale, Settings2, Sparkles, Upload, X, AlignLeft } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { AiError, geminiModels, saveGeminiCfg, useAiConfig } from "@/lib/ai";
-import { makeFirac, MAX_PDF_MB, type Firac } from "@/lib/firac";
+import { makeFirac, makeNotes, MAX_PDF_MB, type Firac, type GenNotes, type NotesStyle } from "@/lib/firac";
 import { cn } from "@/lib/utils";
 import { KeyBox } from "./KeyBox";
 
 export interface FiracResult {
-  firac: Firac;
+  /** set for a FIRAC */
+  firac?: Firac;
+  /** set for a summary or custom notes */
+  notes?: GenNotes;
   source: string;
   /** notes only */
   dest: "new" | "append";
@@ -36,6 +39,8 @@ export function FiracDialog({
   const [extra, setExtra] = useState("");
   const [dest, setDest] = useState<"new" | "append">("new");
   const [fast, setFast] = useState(true);
+  const [style, setStyle] = useState<NotesStyle>("firac");
+  const [prompt, setPrompt] = useState("");
   const [secs, setSecs] = useState(0);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -54,15 +59,23 @@ export function FiracDialog({
     return () => clearInterval(t);
   }, [busy]);
 
-  const ok = tab === "pdf" ? !!file : text.trim().length > 40;
+  const mkStyle: NotesStyle = mode === "brief" ? "firac" : style;
+  const ok = (tab === "pdf" ? !!file : text.trim().length > 40) && (mkStyle !== "custom" || prompt.trim().length > 2);
 
   const run = async () => {
     if (!gemini || !ok) return;
     setBusy(true);
     setError("");
     try {
-      const firac = await makeFirac(gemini.key, { pdf: tab === "pdf" ? file : null, text: tab === "text" ? text : "", short: mode === "brief", extra, fast });
-      onResult({ firac, source: tab === "pdf" ? (file?.name ?? "your PDF") : "pasted text", dest });
+      const src = { pdf: tab === "pdf" ? file : null, text: tab === "text" ? text : "", fast };
+      const source = tab === "pdf" ? (file?.name ?? "your PDF") : "pasted text";
+      if (mkStyle === "firac") {
+        const firac = await makeFirac(gemini.key, { ...src, short: mode === "brief", extra });
+        onResult({ firac, source, dest });
+      } else {
+        const notes = await makeNotes(gemini.key, { ...src, style: mkStyle, extra, prompt });
+        onResult({ notes, source, dest });
+      }
     } catch (e) {
       setError(e instanceof AiError || e instanceof Error ? e.message : "That didn't work. Try again.");
       if (e instanceof AiError && e.kind === "key") setKeys(true);
@@ -77,7 +90,7 @@ export function FiracDialog({
     <div className="fixed inset-0 z-[90] flex items-center justify-center bg-black/60 px-4 backdrop-blur-sm" onMouseDown={(e) => e.target === e.currentTarget && !busy && onClose()}>
       <motion.div
         role="dialog"
-        aria-label="Make a FIRAC"
+        aria-label={mode === "brief" ? "Fill the short FIRAC" : "Make notes"}
         initial={{ opacity: 0, y: 14 }}
         animate={{ opacity: 1, y: 0 }}
         className="glass no-scrollbar max-h-[90vh] w-full max-w-lg overflow-y-auto p-6"
@@ -85,7 +98,7 @@ export function FiracDialog({
         <div className="mb-3 flex items-start justify-between">
           <div>
             <p className="eyebrow mb-0.5">AI · Gemini</p>
-            <h2 className="font-display text-2xl">{mode === "brief" ? "Fill the short FIRAC" : "Make FIRAC notes"}</h2>
+            <h2 className="font-display text-2xl">{mode === "brief" ? "Fill the short FIRAC" : "Make notes"}</h2>
           </div>
           <div className="flex items-center gap-1">
             {gemini && (
@@ -188,7 +201,44 @@ export function FiracDialog({
               </>
             )}
 
-            <input className="input mt-3 text-sm" placeholder="Optional: e.g. focus on the contract issues" aria-label="Extra instruction" value={extra} onChange={(e) => setExtra(e.target.value)} />
+            {mode === "notes" && (
+              <div className="mt-4">
+                <p className="eyebrow mb-1.5">What should I make?</p>
+                <div className="grid grid-cols-3 gap-1.5">
+                  {(
+                    [
+                      ["firac", "FIRAC", "Facts, Issue, Rule, Application, Conclusion", Scale],
+                      ["summary", "Summary", "Short overview and key points", AlignLeft],
+                      ["custom", "Custom", "Tell me what you want", PenLine],
+                    ] as const
+                  ).map(([id, label, hint, Icon]) => (
+                    <button
+                      key={id}
+                      aria-pressed={style === id}
+                      onClick={() => setStyle(id)}
+                      className={cn("rounded-lg border px-2 py-2 text-left transition", style === id ? "border-gold bg-gold/10" : "border-gold/15 hover:border-gold/40")}
+                    >
+                      <span className={cn("flex items-center gap-1.5 text-sm", style === id ? "text-gold-light" : "text-parchment-dim")}>
+                        <Icon size={13} /> {label}
+                      </span>
+                      <span className="mt-0.5 block text-[10px] leading-snug text-parchment-muted">{hint}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {mkStyle === "custom" ? (
+              <textarea
+                className="input mt-3 min-h-[84px] resize-y text-sm"
+                placeholder="e.g. List every defence mentioned, with the paragraph where it appears. Or: make revision flashcard-style Q&A."
+                aria-label="Your prompt"
+                value={prompt}
+                onChange={(e) => setPrompt(e.target.value)}
+              />
+            ) : (
+              <input className="input mt-3 text-sm" placeholder="Optional: e.g. focus on the contract issues" aria-label="Extra instruction" value={extra} onChange={(e) => setExtra(e.target.value)} />
+            )}
 
             <div className="mt-3 flex flex-wrap items-center gap-1.5 text-xs">
               <span className="text-parchment-muted">Speed</span>
@@ -222,7 +272,7 @@ export function FiracDialog({
             {error && <p className="mt-3 rounded-lg border border-oxblood-500/50 px-3 py-2 text-xs text-oxblood-500">{error}</p>}
 
             <button className="btn-gold mt-4 w-full" disabled={!ok || busy} onClick={run}>
-              {busy ? <Loader2 size={15} className="animate-spin" /> : <Scale size={15} />} {busy ? `Reading the case… ${secs}s` : mode === "brief" ? "Fill FIRAC" : "Make FIRAC"}
+              {busy ? <Loader2 size={15} className="animate-spin" /> : <Scale size={15} />} {busy ? `Working… ${secs}s` : mode === "brief" ? "Fill FIRAC" : mkStyle === "firac" ? "Make FIRAC notes" : mkStyle === "summary" ? "Make summary" : "Make notes"}
             </button>
             {busy && (
               <p className="mt-2 text-[11px] text-parchment-muted">

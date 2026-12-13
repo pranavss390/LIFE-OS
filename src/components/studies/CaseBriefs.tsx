@@ -93,6 +93,7 @@ export function CaseBriefs() {
 
   const applyFirac = ({ firac }: FiracResult) => {
     const id = firacFor;
+    if (!firac) return;
     setFiracFor(null);
     if (!id) return;
     const b = briefs.find((x) => x.id === id);
