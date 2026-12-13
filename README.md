@@ -107,6 +107,7 @@ The **Notes** chapter is a notebook organised by course → page → sub-page, w
 - **Formatting:** select text for bold, italic, underline, strikethrough, highlight, inline code and links.
 - **Linking:** type `[[` to link another page. Each page lists the pages that link to it.
 - **Finding:** search across all notes, pin pages, jump with Ctrl/⌘+K.
+- **Shortcuts:** a cheat-sheet sits under Pinned. "Customise shortcuts" lets each person set their own key combinations (stored in `lifeos:notes-shortcuts`).
 - **Export:** a page or a whole course as Markdown (links become `[[Obsidian links]]`).
 
 Notes are stored on the device (`lifeos:notes-*` keys), so they're included in backups.

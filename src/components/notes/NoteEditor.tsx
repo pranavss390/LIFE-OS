@@ -34,7 +34,8 @@ import {
 } from "lucide-react";
 import { useEffect, useRef } from "react";
 import { cn } from "@/lib/utils";
-import { Callout, PageLinks, SlashCommand, ToggleShortcut, type PageRef } from "./extensions";
+import { Callout, CustomShortcuts, PageLinks, SlashCommand, ToggleShortcut, type PageRef } from "./extensions";
+import type { Bindings } from "./shortcuts";
 import { readDoc, writeDoc } from "./store";
 
 interface Props {
@@ -43,13 +44,14 @@ interface Props {
   createPage: (title: string) => PageRef;
   openPage: (id: string) => void;
   onSaved: (doc: JSONContent, ok: boolean) => void;
+  bindings: () => Bindings;
 }
 
-export function NoteEditor({ pageId, pages, createPage, openPage, onSaved }: Props) {
+export function NoteEditor({ pageId, pages, createPage, openPage, onSaved, bindings }: Props) {
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const pending = useRef<JSONContent | null>(null);
-  const cb = useRef({ pages, createPage, openPage, onSaved });
-  cb.current = { pages, createPage, openPage, onSaved };
+  const cb = useRef({ pages, createPage, openPage, onSaved, bindings });
+  cb.current = { pages, createPage, openPage, onSaved, bindings };
 
   const flush = () => {
     if (saveTimer.current) clearTimeout(saveTimer.current);
@@ -96,6 +98,7 @@ export function NoteEditor({ pageId, pages, createPage, openPage, onSaved }: Pro
         Callout,
         ToggleShortcut,
         SlashCommand,
+        CustomShortcuts.configure({ bindings: () => cb.current.bindings() }),
         PageLinks.configure({ pages: () => cb.current.pages(), create: (t) => cb.current.createPage(t) }),
         Placeholder.configure({
           includeChildren: true,

@@ -26,6 +26,38 @@ import {
 } from "lucide-react";
 import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from "react";
 import { LECTURE_TEMPLATE } from "./store";
+import { Plugin } from "@tiptap/pm/state";
+import { SHORTCUT_ACTIONS, comboFromEvent, type Bindings } from "./shortcuts";
+
+/** Runs the user's own key combinations (Notes → Shortcuts). Checked live, so changes apply at once. */
+export const CustomShortcuts = Extension.create<{ bindings: () => Bindings }>({
+  name: "customShortcuts",
+  priority: 1000,
+  addOptions() {
+    return { bindings: () => ({}) };
+  },
+  addProseMirrorPlugins() {
+    const editor = this.editor;
+    const opts = this.options;
+    return [
+      new Plugin({
+        props: {
+          handleKeyDown: (_view, event) => {
+            if (!(event.ctrlKey || event.metaKey || event.altKey)) return false;
+            const combo = comboFromEvent(event);
+            if (!combo) return false;
+            const b = opts.bindings();
+            const action = SHORTCUT_ACTIONS.find((a) => a.run && b[a.id] === combo);
+            if (!action) return false;
+            event.preventDefault();
+            action.run!(editor);
+            return true;
+          },
+        },
+      }),
+    ];
+  },
+});
 
 /* ── Callout: a highlighted box with an emoji, like Notion's ── */
 

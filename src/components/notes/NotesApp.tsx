@@ -28,6 +28,8 @@ import { useLocalStorage } from "@/hooks/useLocalStorage";
 import { cn } from "@/lib/utils";
 import { NoteEditor } from "./NoteEditor";
 import type { PageRef } from "./extensions";
+import { comboFromEvent, resolveBindings, type Bindings } from "./shortcuts";
+import { Kbd, ShortcutCard, ShortcutsDialog } from "./ShortcutsUI";
 import {
   COURSE_COLORS,
   COURSE_COLOR_CLASS,
@@ -67,6 +69,13 @@ export function NotesApp() {
   const [storageFull, setStorageFull] = useState(false);
   const [stats, setStats] = useState({ words: 0 });
   const [rev, setRev] = useState(0); // bumps when any doc is saved (backlinks, search)
+  const [customKeys, setCustomKeys] = useLocalStorage<Bindings>("notes-shortcuts", {});
+  const [keysOpen, setKeysOpen] = useLocalStorage<boolean>("notes-shortcuts-open", true);
+  const [keysDialog, setKeysDialog] = useState(false);
+  const bindings = useMemo(() => resolveBindings(customKeys), [customKeys]);
+  const bindingsRef = useRef(bindings);
+  bindingsRef.current = bindings;
+  const getBindings = useCallback(() => bindingsRef.current, []);
   const ready = h1 && h2;
 
   /* first visit: a welcome course and an example */
@@ -96,17 +105,34 @@ export function NotesApp() {
     if (current) setStats({ words: wordCount(readDoc(current.id)) });
   }, [current?.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  /* keyboard: Ctrl/⌘+K opens the page switcher */
+  /* page-level shortcuts (jump, new page, search) — customisable */
+  const pageKeys = useRef<{ newPage: () => void }>({ newPage: () => {} });
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+      if (!(e.metaKey || e.ctrlKey || e.altKey) || keysDialog) return;
+      const combo = comboFromEvent(e);
+      if (!combo) return;
+      const b = bindingsRef.current;
+      if (combo === b.jump) {
         e.preventDefault();
         setSwitcher((s) => !s);
+      } else if (combo === b.newPage) {
+        e.preventDefault();
+        pageKeys.current.newPage();
+      } else if (combo === b.search) {
+        e.preventDefault();
+        const box = document.querySelectorAll<HTMLInputElement>("#notes-search");
+        const visible = [...box].find((el) => el.offsetParent !== null);
+        if (visible) visible.focus();
+        else {
+          setDrawer(true);
+          setTimeout(() => [...document.querySelectorAll<HTMLInputElement>("#notes-search")].find((el) => el.offsetParent)?.focus(), 250);
+        }
       }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, []);
+  }, [keysDialog, setDrawer]);
 
   /* ── page & course actions ── */
 
@@ -186,6 +212,12 @@ export function NotesApp() {
     ids.forEach(deleteDoc);
     setPages((all) => all.filter((p) => p.courseId !== c.id));
     setCourses((all) => all.filter((x) => x.id !== c.id));
+  };
+
+  pageKeys.current.newPage = () => {
+    const cid = current?.courseId ?? courses[0]?.id;
+    if (cid) newPage(cid);
+    else addCourse();
   };
 
   const titleOf = useCallback((id: string) => pages.find((p) => p.id === id)?.title || "Untitled", [pages]);
@@ -284,6 +316,7 @@ export function NotesApp() {
       deleteCourse={deleteCourse}
       exportCourse={exportCourse}
       openSwitcher={() => setSwitcher(true)}
+      shortcuts={<ShortcutCard bindings={bindings} open={keysOpen} setOpen={setKeysOpen} customise={() => setKeysDialog(true)} />}
     />
   );
 
@@ -333,7 +366,10 @@ export function NotesApp() {
             </nav>
           )}
           <button className="ml-auto flex items-center gap-1.5 rounded-full border border-gold/15 px-2.5 py-1 hover:text-parchment" onClick={() => setSwitcher(true)}>
-            <Search size={12} /> Jump to page <kbd className="hidden rounded bg-obsidian-800 px-1 text-[10px] sm:inline">⌘K</kbd>
+            <Search size={12} /> Jump to page{" "}
+            <span className="hidden sm:inline">
+              <Kbd combo={bindings.jump} />
+            </span>
           </button>
         </div>
 
@@ -367,7 +403,7 @@ export function NotesApp() {
                 This device&apos;s storage is full, so the latest changes weren&apos;t saved. Export or delete some pages, then keep typing.
               </p>
             )}
-            <NoteEditor key={current.id} pageId={current.id} pages={pageRefs} createPage={createFromLink} openPage={open} onSaved={onSaved} />
+            <NoteEditor key={current.id} pageId={current.id} pages={pageRefs} createPage={createFromLink} openPage={open} onSaved={onSaved} bindings={getBindings} />
 
             {(subPages.length > 0 || backlinks.length > 0) && (
               <footer className="mt-4 grid gap-4 border-t border-gold/10 pt-5 sm:grid-cols-2">
@@ -400,6 +436,7 @@ export function NotesApp() {
         )}
       </section>
 
+      <ShortcutsDialog open={keysDialog} onClose={() => setKeysDialog(false)} custom={customKeys} setCustom={setCustomKeys} bindings={bindings} />
       <Switcher open={switcher} onClose={() => setSwitcher(false)} pages={pages} courseOf={courseOf} go={open} create={(t) => newPage(current?.courseId ?? courses[0]?.id, null, t)} canCreate={courses.length > 0} />
     </div>
   );
@@ -425,6 +462,7 @@ interface SidebarProps {
   deleteCourse: (c: Course) => void;
   exportCourse: (c: Course) => void;
   openSwitcher: () => void;
+  shortcuts: React.ReactNode;
 }
 
 function Sidebar(s: SidebarProps) {
@@ -474,7 +512,7 @@ function Sidebar(s: SidebarProps) {
     <div className="space-y-4">
       <div className="relative">
         <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-gold/60" />
-        <input className="input pl-9 pr-8" placeholder="Search notes" value={s.query} onChange={(e) => s.setQuery(e.target.value)} aria-label="Search notes" />
+        <input id="notes-search" className="input pl-9 pr-8" placeholder="Search notes" value={s.query} onChange={(e) => s.setQuery(e.target.value)} aria-label="Search notes" />
         {s.query && (
           <button className="absolute right-2 top-1/2 -translate-y-1/2 text-parchment-muted hover:text-parchment" onClick={() => s.setQuery("")} aria-label="Clear search">
             <X size={14} />
@@ -498,9 +536,10 @@ function Sidebar(s: SidebarProps) {
         </div>
       ) : (
         <>
-          {pinned.length > 0 && (
+          {(
             <div>
               <p className="eyebrow mb-1 px-1">Pinned</p>
+              {s.shortcuts}
               {pinned.map((p) => (
                 <button
                   key={p.id}
