@@ -9,7 +9,7 @@ import { useEffect, useState } from "react";
 
 export function FocusHistory() {
   const [log] = useLocalStorage<Record<string, number>>("pomodoro-log", {});
-  const [dur] = useLocalStorage<Record<string, number>>("pomodoro-durations", { focus: 25 });
+  const [dur] = useLocalStorage<Record<string, number>>("pomodoro-durations", { focus: 25, short: 5, long: 15 });
   const [days, setDays] = useState<string[]>([]);
   useEffect(() => setDays(lastNDays(14)), []);
   const values = days.map((d) => log[d] ?? 0);

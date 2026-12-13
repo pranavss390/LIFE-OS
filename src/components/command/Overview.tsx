@@ -67,7 +67,7 @@ export function Overview() {
   const [waterTarget] = useLocalStorage<number>("hydration-target", 8);
   const [med] = useLocalStorage<Record<string, number>>("meditation-log", {});
   const [pomo] = useLocalStorage<Record<string, number>>("pomodoro-log", {});
-  const [pomoDur] = useLocalStorage<Record<string, number>>("pomodoro-durations", { focus: 25 });
+  const [pomoDur] = useLocalStorage<Record<string, number>>("pomodoro-durations", { focus: 25, short: 5, long: 15 });
   const [habits] = useLocalStorage<Habit[]>("habits", HABIT_SEED);
   const [checks] = useLocalStorage<Record<string, string[]>>("habit-checks", {});
   const [reading] = useLocalStorage<Reading[]>("reading", READING_SEED);

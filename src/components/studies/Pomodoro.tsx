@@ -10,10 +10,17 @@ import { chime } from "@/lib/audio";
 import { cn, dayKey, formatClock } from "@/lib/utils";
 
 type Mode = "focus" | "short" | "long";
+const DEFAULTS: Record<Mode, number> = { focus: 25, short: 5, long: 15 };
 const LABEL: Record<Mode, string> = { focus: "Deep Work", short: "Short Rest", long: "Long Rest" };
 
 export function Pomodoro() {
-  const [durations, setDurations] = useLocalStorage<Record<Mode, number>>("pomodoro-durations", { focus: 25, short: 5, long: 15 });
+  const [saved, setDurations] = useLocalStorage<Partial<Record<Mode, number>>>("pomodoro-durations", DEFAULTS);
+  // Fill in any length that was never saved, so a break can't come out as NaN.
+  const durations: Record<Mode, number> = {
+    focus: saved.focus || DEFAULTS.focus,
+    short: saved.short || DEFAULTS.short,
+    long: saved.long || DEFAULTS.long,
+  };
   const [log, setLog] = useLocalStorage<Record<string, number>>("pomodoro-log", {});
   const [mode, setMode] = useState<Mode>("focus");
   const [remaining, setRemaining] = useState(durations.focus * 60);
@@ -28,7 +35,7 @@ export function Pomodoro() {
   useEffect(() => {
     if (!running) setRemaining(durations[mode] * 60);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [mode, durations]);
+  }, [mode, durations.focus, durations.short, durations.long]);
 
   useEffect(() => {
     if (!running) return;
