@@ -2,7 +2,7 @@
 
 import { AnimatePresence, motion } from "framer-motion";
 import { Bell, BellRing, Check, Clock, Link2, Mail, Repeat, Send, Settings2, Trash2, Webhook } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { Panel } from "@/components/ui/Panel";
 import { Empty } from "@/components/ui/Empty";
 import { useLocalStorage } from "@/hooks/useLocalStorage";
@@ -16,23 +16,10 @@ import {
 } from "@/lib/notifications";
 import { cn, uid } from "@/lib/utils";
 import { useAuth } from "@/components/auth/Auth";
-import { CLOUD, sb } from "@/lib/supabase";
+import { CLOUD } from "@/lib/supabase";
+import { REMINDER_FIRED, alertAt, deleteEmailReminder, leadLabel, norm, saveEmailReminder, type Reminder } from "./reminderCore";
 
-interface Reminder {
-  id: string;
-  title: string;
-  note: string;
-  dueAt: string; // ISO
-  channel: ReminderChannel;
-  repeat: "none" | "daily" | "weekly";
-  fired: boolean;
-  lastResult?: string;
-  /** minutes before dueAt to remind */
-  lead?: number;
-  alert?: boolean;
-  hook?: boolean;
-  email?: boolean;
-}
+export { leadLabel };
 
 const LEADS = [
   [0, "At the time"],
@@ -43,39 +30,6 @@ const LEADS = [
   [60, "1 hour before"],
   [1440, "1 day before"],
 ] as const;
-
-export function leadLabel(m: number) {
-  if (!m) return "at the time";
-  if (m % 1440 === 0) return `${m / 1440} day${m === 1440 ? "" : "s"} before`;
-  if (m % 60 === 0) return `${m / 60} hour${m === 60 ? "" : "s"} before`;
-  return `${m} min before`;
-}
-
-/** Older saved reminders only had `channel`; fill in the newer fields. */
-function norm(r: Reminder): Required<Pick<Reminder, "lead" | "alert" | "hook" | "email">> & Reminder {
-  return { ...r, lead: r.lead ?? 0, alert: r.alert ?? r.channel !== "webhook", hook: r.hook ?? r.channel !== "push", email: r.email ?? false };
-}
-
-const alertAt = (r: Reminder) => new Date(r.dueAt).getTime() - (r.lead ?? 0) * 60_000;
-
-/* Email reminders are copied to Supabase, which sends them on a 1-minute timer even when no tab is open. */
-async function saveEmailReminder(r: Reminder) {
-  const { error } = await sb()
-    .from("reminders")
-    .upsert({
-      id: r.id,
-      title: r.title,
-      note: r.note,
-      due_at: r.dueAt,
-      lead_minutes: r.lead ?? 0,
-      repeat: r.repeat,
-      tz: Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC",
-    });
-  return !error;
-}
-async function deleteEmailReminder(id: string) {
-  await sb().from("reminders").delete().eq("id", id);
-}
 
 function inMinutes(m: number) {
   return new Date(Date.now() + m * 60_000).toISOString();
@@ -146,35 +100,12 @@ export function Reminders() {
     return results.join(" · ");
   };
 
-  // Scheduler: checks every 15s while any Life OS tab is open
-  const remindersRef = useRef(reminders);
-  remindersRef.current = reminders;
-  const deliverRef = useRef(deliver);
-  deliverRef.current = deliver;
-
+  // The checker itself runs on every page (ReminderDaemon); show its results here too.
   useEffect(() => {
-    if (!hydrated) return;
-    const tick = async () => {
-      const now = Date.now();
-      const due = remindersRef.current.filter((r) => !r.fired && alertAt(r) <= now);
-      for (const r of due) {
-        const result = await deliverRef.current(r);
-        setReminders((all) =>
-          all.map((x) => {
-            if (x.id !== r.id) return x;
-            if (x.repeat === "none") return { ...x, fired: true, lastResult: result };
-            const next = new Date(x.dueAt);
-            const step = x.repeat === "daily" ? 1 : 7;
-            while (next.getTime() - (x.lead ?? 0) * 60_000 <= Date.now()) next.setDate(next.getDate() + step);
-            return { ...x, dueAt: next.toISOString(), lastResult: result };
-          }),
-        );
-      }
-    };
-    void tick();
-    const id = setInterval(tick, 15_000);
-    return () => clearInterval(id);
-  }, [hydrated, setReminders]);
+    const on = (e: Event) => flash((e as CustomEvent<string>).detail);
+    window.addEventListener(REMINDER_FIRED, on);
+    return () => window.removeEventListener(REMINDER_FIRED, on);
+  }, []);
 
   const leadMinutes = draft.lead === "custom" ? Math.min(10080, Math.max(0, Math.round(Number(draft.customLead) || 0))) : draft.lead;
   const noChannel = !draft.alert && !draft.hook && !(draft.email && canEmail);

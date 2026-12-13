@@ -100,6 +100,17 @@ Each reminder has a lead time (at the time, 5/10/15/30 min, 1 hour, 1 day before
 
 Email reminders work even when the site is closed: the app copies just that reminder (title, note, time) to the Supabase `reminders` table, and a database job runs every minute and sends due ones through Resend. Set up with `supabase/reminders.sql`, plus a Resend sending key saved in Supabase Vault as `resend_key`. Reminders without Email never leave the device.
 
+## The Term Ahead (Command → Overview)
+
+Below *The Day So Far* sits the long view of the trimester:
+
+- **Term dates.** Set the name, start and end with the sliders icon. A bar shows how much of the term has gone, the week you are in and the days left.
+- **Timeline.** Every date on one strip, with a line for today. Submission windows and breaks show as ranges.
+- **Dates to keep.** Exams, submission windows (opens → closes, with a deadline time), on-call days, class tests, breaks and anything else. Each shows a countdown, such as "in 3 days" or "open · closes in 8 days". Past dates fold away.
+- **Reminders (Pro).** At the end of each date's form: on the day, or 1, 2, 3 or 7 days before. Choose a browser **Alert**, an **Email**, or both. Email needs you to be signed in. The reminder goes off at the date's time, or at 9 am if it has none; for a submission window it counts back from the closing day. These reminders also appear in Command → Reminders, and deleting a date removes its reminder.
+
+Browser alerts now go off on any page of the site, not only while the Reminders tab is open. Emails are still sent by the server with every tab closed.
+
 ## Notes
 
 The **Notes** chapter is a notebook organised by course → page → sub-page, with a TipTap editor:
