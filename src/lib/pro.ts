@@ -1,5 +1,5 @@
 /**
- * Life OS Pro — unlocked with redeem codes the owner hands out.
+ * Sepra OS Pro — unlocked with redeem codes the owner hands out.
  *
  * A code is   LOS1.<payload>.<signature>
  *   payload   = base64url(JSON { n: name, e: "YYYY-MM-DD" expiry, i: id, s: issued })
@@ -10,7 +10,7 @@
 import { PUBLIC_JWK } from "./pro-key";
 
 /** Shown on locked sections. Edit to say how friends reach you. */
-export const PRO_CONTACT = "Ask the person who shared Life OS with you for a redeem code.";
+export const PRO_CONTACT = "Ask the person who shared Sepra OS with you for a redeem code.";
 
 export const FREE_THEMES = ["old-money"];
 

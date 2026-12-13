@@ -1,7 +1,7 @@
 /**
  * Optional Supabase connection for email sign-in and account-based Pro.
  * Set NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY to switch it on;
- * without them Life OS runs fully offline as before.
+ * without them Sepra OS runs fully offline as before.
  * Only the sign-in session and the Pro pass live in Supabase — journals, tasks
  * and everything else a user writes stay in their own browser.
  */

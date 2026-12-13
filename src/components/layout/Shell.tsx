@@ -75,7 +75,7 @@ function ShellInner() {
   }, [mod.id]);
 
   useEffect(() => {
-    document.title = isMint ? "The Mint · Life OS" : chapter.workspace ? `${chapter.title} · Life OS` : `${mod.label} · ${chapter.short} · Life OS`;
+    document.title = isMint ? "The Mint · Sepra OS" : chapter.workspace ? `${chapter.title} · Sepra OS` : `${mod.label} · ${chapter.short} · Sepra OS`;
   }, [mod, chapter, isMint]);
 
   if (isMint)

@@ -15,11 +15,11 @@ function Crest() {
   return (
     <a href="#command" className="flex shrink-0 items-center gap-2.5">
       <span className="relative flex h-9 w-9 items-center justify-center rounded-full border border-gold/50 bg-gradient-to-br from-oxblood-700/70 to-racing-900/90 shadow-glow">
-        <span className="font-display text-base italic text-gold-light">L</span>
+        <span className="font-display text-base italic text-gold-light">S</span>
         <span className="absolute inset-[3px] rounded-full border border-gold/20" />
       </span>
       <span className="hidden leading-tight sm:block">
-        <span className="block font-display text-lg text-parchment">Life OS</span>
+        <span className="block font-display text-lg text-parchment">Sepra OS</span>
         <span className="block font-serif text-[11px] italic text-parchment-muted">Vita bene ordinata</span>
       </span>
     </a>

@@ -85,7 +85,7 @@ export function Members() {
   };
   const link = (code: string) => `${window.location.origin}${window.location.pathname}#redeem=${code}`;
   const message = (r: CodeRow) =>
-    `Hi ${r.name}! Here's your Life OS Pro pass, valid until ${fmt(r.ends_on)}.\n\nTap to unlock: ${link(r.code)}\n\nSign in with your email, and if asked, enter this code: ${r.code}\n(It works once, for one account.)`;
+    `Hi ${r.name}! Here's your Sepra OS Pro pass, valid until ${fmt(r.ends_on)}.\n\nTap to unlock: ${link(r.code)}\n\nSign in with your email, and if asked, enter this code: ${r.code}\n(It works once, for one account.)`;
 
   const makeCode = async () => {
     if (!name.trim() || !endsOn) return;
@@ -110,7 +110,7 @@ export function Members() {
       .upsert({ email: e, name: name.trim().slice(0, 40), ends_on: endsOn, code: null, revoked: false }, { onConflict: "email" });
     setBusy(false);
     if (error) return setError(error.message);
-    setGranted(`${e} has Pro until ${fmt(endsOn)}. They'll see it next time they open Life OS.`);
+    setGranted(`${e} has Pro until ${fmt(endsOn)}. They'll see it next time they open Sepra OS.`);
     setFriendEmail("");
     setName("");
     void load();

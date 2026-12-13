@@ -1,7 +1,7 @@
 /**
  * Reminder delivery.
  *
- * Today: browser Notification API (works while a Life OS tab is open) and an
+ * Today: browser Notification API (works while a Sepra OS tab is open) and an
  * outbound webhook POST (Slack/Discord/ntfy/Zapier/n8n/your own endpoint).
  *
  * Later: swap `sendPush` for a Service Worker + Web Push subscription so
@@ -38,7 +38,7 @@ export async function requestPushPermission(): Promise<NotificationPermission | 
 
 export function sendPush(p: ReminderPayload) {
   if (!notificationsSupported() || Notification.permission !== "granted") return false;
-  new Notification(`Life OS · ${p.title}`, {
+  new Notification(`Sepra OS · ${p.title}`, {
     body: p.note ? `${dueText(p)}\n${p.note}` : dueText(p),
     tag: p.id,
   });

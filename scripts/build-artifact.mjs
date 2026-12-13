@@ -1,4 +1,4 @@
-// Builds the single-page, relative-path version of Life OS into ./artifact
+// Builds the single-page, relative-path version of Sepra OS into ./artifact
 import { execSync } from "node:child_process";
 import { cpSync, existsSync, readdirSync, readFileSync, rmSync, writeFileSync, mkdirSync, statSync } from "node:fs";
 import { join } from "node:path";

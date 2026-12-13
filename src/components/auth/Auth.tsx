@@ -259,10 +259,10 @@ function SignIn() {
       >
         <div className="mb-6 flex flex-col items-center text-center">
           <span className="mb-4 flex h-14 w-14 items-center justify-center rounded-full border border-gold/50 bg-gradient-to-b from-oxblood-700 to-oxblood-deep font-display text-2xl italic text-gold-light shadow-glow">
-            L
+            S
           </span>
           <p className="eyebrow mb-1">Vita bene ordinata</p>
-          <h1 className="font-display text-4xl">Life OS</h1>
+          <h1 className="font-display text-4xl">Sepra OS</h1>
           <div className="gold-rule mt-4 w-24" />
         </div>
 

@@ -19,11 +19,11 @@ const serif = Cormorant_Garamond({
 const sans = Inter({ subsets: ["latin"], variable: "--font-sans", display: "swap" });
 
 export const metadata: Metadata = {
-  title: { default: "Life OS", template: "%s · Life OS" },
+  title: { default: "Sepra OS", template: "%s · Sepra OS" },
   description: "A personal operating system for study, body and mind.",
   other: {
     "claude:search":
-      "A personal Life OS dashboard in a dark academia style: obsidian, oxblood, racing green and antique gold. Plan a time-blocked day, track priorities and reminders, brief law cases, log readings and citations, run a Pomodoro, log workouts, hydration, habits and body metrics, and meditate with breathing guidance, ambient sound, a stoic journal and mood check-ins.",
+      "A personal Sepra OS dashboard in a dark academia style: obsidian, oxblood, racing green and antique gold. Plan a time-blocked day, track priorities and reminders, brief law cases, log readings and citations, run a Pomodoro, log workouts, hydration, habits and body metrics, and meditate with breathing guidance, ambient sound, a stoic journal and mood check-ins.",
   },
 };
 
@@ -42,7 +42,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <link rel="apple-touch-icon" href="apple-touch-icon.png" />
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-        <meta name="apple-mobile-web-app-title" content="Life OS" />
+        <meta name="apple-mobile-web-app-title" content="Sepra OS" />
       </head>
       <body>{children}</body>
     </html>

@@ -1,5 +1,5 @@
 /**
- * Life OS themes. Every colour in the UI reads from these CSS variables,
+ * Sepra OS themes. Every colour in the UI reads from these CSS variables,
  * so a theme switch recolours panels, charts and the chapter illustrations.
  */
 export interface Theme {

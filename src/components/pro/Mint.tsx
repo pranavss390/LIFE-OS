@@ -68,7 +68,7 @@ export function Mint() {
   function unlock(text: string, silent = false) {
     const k = parseMintKey(text);
     if (!k) return silent ? undefined : setKeyError("That isn't a mint key. It starts with LOSKEY1.");
-    if (!mintKeyMatches(k)) return silent ? undefined : setKeyError("This key belongs to a different build of Life OS — codes from it won't work here.");
+    if (!mintKeyMatches(k)) return silent ? undefined : setKeyError("This key belongs to a different build of Sepra OS — codes from it won't work here.");
     setJwk(k);
     setKeyError("");
     if (remember) {
@@ -99,7 +99,7 @@ export function Mint() {
 
   const link = (code: string) => `${window.location.origin}${window.location.pathname}#redeem=${code}`;
   const message = (r: Issued) =>
-    `Hi ${r.n}! Here's your Life OS Pro pass — valid until ${fmt(r.e)}.\n\nTap to unlock: ${link(r.code)}\n\nOr paste this code in the app (Unlock Pro):\n${r.code}`;
+    `Hi ${r.n}! Here's your Sepra OS Pro pass — valid until ${fmt(r.e)}.\n\nTap to unlock: ${link(r.code)}\n\nOr paste this code in the app (Unlock Pro):\n${r.code}`;
 
   const copy = async (text: string, what: string) => {
     try {

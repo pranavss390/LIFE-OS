@@ -1,4 +1,4 @@
--- Life OS: email reminders, sent by the database on a 1-minute timer through Resend.
+-- Sepra OS: email reminders, sent by the database on a 1-minute timer through Resend.
 -- Run after schema.sql. Needs a Resend key stored in Vault under the name 'resend_key':
 --   select vault.create_secret('re_...', 'resend_key');
 -- Only reminders a user marks "Email" are stored here; the rest stay on their device.
@@ -84,17 +84,17 @@ begin
       url := 'https://api.resend.com/emails',
       headers := jsonb_build_object('Authorization', 'Bearer ' || key, 'Content-Type', 'application/json'),
       body := jsonb_build_object(
-        'from', 'Life OS <reminders@sepra.in>',
+        'from', 'Sepra OS <reminders@sepra.in>',
         'to', jsonb_build_array(r.email),
         'subject', case when r.lead_minutes = 0 then '⏰ ' || r.title else '⏰ ' || r.title || ' · ' || lead_text end,
         'html',
           '<div style="background:#0D0F0E;padding:32px;font-family:Georgia,serif;color:#E5DEC9">'
-          || '<p style="letter-spacing:3px;font-size:11px;color:#B89F5D;margin:0">LIFE OS · REMINDER</p>'
+          || '<p style="letter-spacing:3px;font-size:11px;color:#B89F5D;margin:0">SEPRA OS · REMINDER</p>'
           || '<h1 style="font-weight:normal;font-size:26px;margin:10px 0 6px">' || html_escape(r.title) || '</h1>'
           || '<p style="margin:0 0 16px;color:#B89F5D;font-family:Arial,sans-serif;font-size:14px">'
           || case when r.lead_minutes = 0 then 'Due now · ' else 'Due ' || lead_text || ' · ' end || html_escape(when_text) || '</p>'
           || case when r.note <> '' then '<p style="margin:0 0 20px;line-height:1.5">' || html_escape(r.note) || '</p>' else '' end
-          || '<a href="https://sepra.in/#command-reminders" style="background:#B89F5D;color:#0D0F0E;padding:9px 20px;border-radius:8px;text-decoration:none;font-family:Arial,sans-serif;font-size:13px">Open Life OS</a>'
+          || '<a href="https://sepra.in/#command-reminders" style="background:#B89F5D;color:#0D0F0E;padding:9px 20px;border-radius:8px;text-decoration:none;font-family:Arial,sans-serif;font-size:13px">Open Sepra OS</a>'
           || '</div>'
       )
     );

@@ -1,4 +1,4 @@
--- Life OS: accounts and Pro passes.
+-- Sepra OS: accounts and Pro passes.
 -- Run this once in Supabase: Dashboard → SQL Editor → New query → paste → Run.
 -- It's safe to run again; it only adds what's missing.
 --

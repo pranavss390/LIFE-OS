@@ -285,7 +285,7 @@ function RedeemDialog({ open, prefill, onClose }: { open: boolean; prefill: stri
         >
           <motion.div
             role="dialog"
-            aria-label="Life OS Pro"
+            aria-label="Sepra OS Pro"
             onClick={(e) => e.stopPropagation()}
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
@@ -296,7 +296,7 @@ function RedeemDialog({ open, prefill, onClose }: { open: boolean; prefill: stri
             <div className="mb-4 flex items-start justify-between">
               <div>
                 <p className="eyebrow mb-1">Membership</p>
-                <h2 className="font-display text-3xl">Life OS Pro</h2>
+                <h2 className="font-display text-3xl">Sepra OS Pro</h2>
               </div>
               <button className="icon-btn" onClick={onClose} aria-label="Close">
                 <X size={18} />

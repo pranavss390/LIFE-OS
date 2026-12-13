@@ -230,7 +230,7 @@ export function FiracDialog({
               </p>
             )}
             <p className="mt-3 text-[11px] leading-relaxed text-parchment-muted">
-              The case is sent to Google to be read; it isn't stored by Life OS. On the free tier Google may use it to improve its products, so avoid confidential files. AI can misread a case: always check the result against the original.
+              The case is sent to Google to be read; it isn't stored by Sepra OS. On the free tier Google may use it to improve its products, so avoid confidential files. AI can misread a case: always check the result against the original.
             </p>
           </>
         )}

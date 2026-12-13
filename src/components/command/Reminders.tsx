@@ -207,7 +207,7 @@ export function Reminders() {
                 </p>
               </div>
               <p className="text-[11px] leading-relaxed text-parchment-muted">
-                Browser alerts and webhooks go off while a Life OS tab is open.{" "}
+                Browser alerts and webhooks go off while a Sepra OS tab is open.{" "}
                 {canEmail ? "Email reminders are sent by the server, so they arrive even with every tab closed." : "Sign in to also get reminders by email when the site is closed."}
               </p>
             </div>

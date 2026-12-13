@@ -1,4 +1,4 @@
-# Life OS
+# Sepra OS
 
 A personal operating system for study, body and mind — Next.js (App Router), Tailwind CSS, Framer Motion and Lucide icons, dressed in a dark-academia palette.
 
@@ -55,7 +55,7 @@ Fonts: Playfair Display (headings), Cormorant Garamond (italic/serif body), Inte
 
 - **Push** uses the browser Notification API — enable it from the ⚙ in the Reminders panel.
 - **Webhook** POSTs `{ source, text, content, reminder }`, which Slack and Discord incoming webhooks accept as-is; ntfy, Zapier and n8n work too.
-- The scheduler checks every 15 s while a Life OS tab is open. For delivery with the tab closed, the next step is a service worker + Web Push subscription and a small server-side scheduler; `src/lib/notifications.ts` is the single place to change.
+- The scheduler checks every 15 s while a Sepra OS tab is open. For delivery with the tab closed, the next step is a service worker + Web Push subscription and a small server-side scheduler; `src/lib/notifications.ts` is the single place to change.
 
 ## Next steps
 
@@ -77,7 +77,7 @@ Pro: Reminders, Flashcards, Authorities, Pomodoro, Disciplines, Metrics, Check-i
 
 ## Email login and Pro on accounts (Supabase)
 
-Optional. When the two Supabase settings below are present, Life OS asks everyone to sign in with their email (a 6-digit code or a login link, no password), and Pro is tied to their account. Everything users write still stays on their own device; Supabase only holds their email and Pro pass. Without the settings, the site works offline exactly as described above.
+Optional. When the two Supabase settings below are present, Sepra OS asks everyone to sign in with their email (a 6-digit code or a login link, no password), and Pro is tied to their account. Everything users write still stays on their own device; Supabase only holds their email and Pro pass. Without the settings, the site works offline exactly as described above.
 
 1. Create a free project at supabase.com.
 2. **SQL Editor:** paste and run `supabase/schema.sql`. Then make yourself the owner by running, with your own email:

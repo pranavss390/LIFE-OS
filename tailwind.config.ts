@@ -4,7 +4,7 @@ import type { Config } from "tailwindcss";
 const v = (name: string) => `rgb(var(--c-${name}) / <alpha-value>)`;
 
 /**
- * Life OS — "Dark Old Money / Dark Academia" palette.
+ * Sepra OS — "Dark Old Money / Dark Academia" palette.
  * Each family has a DEFAULT (the core brand value) plus a lighter/deeper step.
  */
 const config: Config = {

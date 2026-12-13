@@ -8,7 +8,7 @@ import { useSync } from "@/components/sync/Sync";
 import { useAuth } from "@/components/auth/Auth";
 
 /**
- * Everything Life OS stores lives in this browser's localStorage under "lifeos:".
+ * Everything Sepra OS stores lives in this browser's localStorage under "lifeos:".
  * There is no server: this panel lets each person back up, restore or erase
  * their own data, and asks the browser not to evict it.
  */
@@ -25,7 +25,7 @@ function collect() {
       data[k.slice(PREFIX.length)] = localStorage.getItem(k);
     }
   }
-  return { app: "life-os", version: 1, exportedAt: new Date().toISOString(), data };
+  return { app: "sepra-os", version: 1, exportedAt: new Date().toISOString(), data };
 }
 
 function sizeOf() {
@@ -79,7 +79,7 @@ export function DataVault() {
       const blob = new Blob([JSON.stringify(collect(), null, 2)], { type: "application/json" });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
-      a.download = `life-os-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      a.download = `sepra-os-backup-${new Date().toISOString().slice(0, 10)}.json`;
       document.body.appendChild(a);
       a.click();
       a.remove();
@@ -103,7 +103,7 @@ export function DataVault() {
   const restore = async (file: File) => {
     try {
       const parsed = JSON.parse(await file.text());
-      if (parsed?.app !== "life-os" || typeof parsed.data !== "object") throw new Error("not a Life OS backup");
+      if (!["life-os", "sepra-os"].includes(parsed?.app) || typeof parsed.data !== "object") throw new Error("not a Sepra OS backup");
       Object.entries(parsed.data as Record<string, unknown>).forEach(([k, v]) => localStorage.setItem(PREFIX + k, JSON.stringify(v)));
       flash(true, `Restored ${Object.keys(parsed.data).length} collections. Reloading…`);
       setTimeout(() => window.location.reload(), 900);
@@ -178,7 +178,7 @@ export function DataVault() {
                           <ShieldCheck size={16} className="text-gold" /> Synced to your account
                         </p>
                         <p className="mt-1 text-parchment-dim">
-                          Everything you write is saved in this browser and copied to your Life OS account, so it appears wherever you sign in.
+                          Everything you write is saved in this browser and copied to your Sepra OS account, so it appears wherever you sign in.
                           Only your account can read it. A backup file is still a good idea.
                         </p>
                       </>

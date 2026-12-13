@@ -63,7 +63,7 @@ export function Pomodoro() {
   }, [running]);
 
   useEffect(() => {
-    document.title = running ? `${formatClock(remaining)} · ${LABEL[mode]}` : "Studies · Life OS";
+    document.title = running ? `${formatClock(remaining)} · ${LABEL[mode]}` : "Studies · Sepra OS";
   }, [remaining, running, mode]);
 
   const progress = 1 - remaining / total;

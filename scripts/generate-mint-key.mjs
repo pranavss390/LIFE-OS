@@ -20,7 +20,7 @@ writeFileSync(
 mkdirSync("secrets", { recursive: true });
 writeFileSync(
   "secrets/mint-key.txt",
-  `LIFE OS — YOUR PRIVATE MINT KEY\n` +
+  `SEPRA OS — YOUR PRIVATE MINT KEY\n` +
     `Keep this secret. Anyone who has it can create Pro codes for your app.\n` +
     `Paste it into the mint page (yourdomain.com/#mint) on your own device.\n\n${mintKey}\n`,
 );
