@@ -167,3 +167,38 @@ end $$;
 revoke all on function public.set_prive_code(text), public.check_prive_code(text) from public, anon;
 grant execute on function public.set_prive_code(text), public.check_prive_code(text) to authenticated;
 select cron.schedule('sepra-prive-tries-cleanup', '31 * * * *', $$delete from public.prive_tries where at < now() - interval '1 day'$$);
+
+-- Who has opened Privè (owner-only view in the Mint). Kept 90 days.
+create table if not exists public.prive_joins (user_id uuid not null, email text not null, at timestamptz not null default now());
+alter table public.prive_joins enable row level security;
+revoke all on public.prive_joins from anon, authenticated;
+create index if not exists prive_joins_at on public.prive_joins (at);
+
+create or replace function public.check_prive_code(c text) returns boolean
+  language plpgsql security definer set search_path = public as $$
+declare s text; h text; me uuid := auth.uid();
+begin
+  if me is null or not public.has_pro() then return false; end if;
+  if (select count(*) from public.prive_tries where user_id = me and at > now() - interval '15 minutes') >= 5 then raise exception 'too_many'; end if;
+  select value into s from public.app_settings where key = 'prive_salt';
+  select value into h from public.app_settings where key = 'prive_hash';
+  if h is not null and public.prive_hash(trim(c), s) = h then
+    delete from public.prive_tries where user_id = me;
+    insert into public.prive_joins (user_id, email) values (me, coalesce(public.current_email(), ''));
+    return true;
+  end if;
+  insert into public.prive_tries (user_id) values (me);
+  return false;
+end $$;
+
+create or replace function public.prive_usage()
+  returns table (email text, joins bigint, last_at timestamptz)
+  language plpgsql stable security definer set search_path = public as $$
+begin
+  if not public.is_admin() then raise exception 'not allowed'; end if;
+  return query select j.email, count(*), max(j.at) from public.prive_joins j
+    where j.at > now() - interval '30 days' group by j.email order by max(j.at) desc;
+end $$;
+revoke all on function public.prive_usage() from public, anon;
+grant execute on function public.prive_usage() to authenticated;
+select cron.schedule('sepra-prive-joins-cleanup', '41 * * * *', $$delete from public.prive_joins where at < now() - interval '90 days'$$);
