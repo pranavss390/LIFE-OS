@@ -6,6 +6,6 @@ export type Video = { kind: "jitsi"; appId: string; room: string; jwt?: string }
 
 export const PUBLIC_ROOMS: { id: string; name: string; blurb: string; video: Video }[] = [
   { id: "library", name: "The Library", blurb: "Quiet, steady focus.", video: { kind: "jitsi", appId: JAAS_LIBRARY, room: "SepraLibrary" } },
-  { id: "exams", name: "Exam Season", blurb: "Revising for finals together.", video: { kind: "meet", label: "Google Meet" } },
-  { id: "night", name: "Night Owls", blurb: "Late sessions, good company.", video: { kind: "embed", label: "Daily", url: "https://sepraos.daily.co/night-owls" } },
+  { id: "exams", name: "Exam Season", blurb: "Revising for finals together.", video: { kind: "jitsi", appId: JAAS_LIBRARY, room: "SepraExamSeason" } },
+  { id: "night", name: "Night Owls", blurb: "Late sessions, good company.", video: { kind: "meet", label: "Google Meet" } },
 ];
