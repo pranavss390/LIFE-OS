@@ -1,0 +1,125 @@
+"use client";
+
+import { CalendarRange, ChevronLeft, ChevronRight, Plus, Sparkles, Trash2 } from "lucide-react";
+import { useState } from "react";
+import { Panel } from "@/components/ui/Panel";
+import { useLocalStorage } from "@/hooks/useLocalStorage";
+import { TimetableDialog } from "@/components/ai/TimetableDialog";
+import { addDays, blockMins, blocksOn, CATEGORY, DAY_SHORT, prettyDate, repeatLabel, SCHEDULE_SEED, weekKeys, weekStart, type Block } from "@/lib/plan";
+import { cn, dayKey, formatTime12 } from "@/lib/utils";
+import { BlockForm, pickDate, removeBlock } from "./Schedule";
+import { useNow } from "@/hooks/useNow";
+
+/** The week at a glance: seven dated columns. Classes repeat weekly; one-off blocks sit on their date. */
+export function Week() {
+  const [blocks, setBlocks] = useLocalStorage<Block[]>("schedule", SCHEDULE_SEED);
+  const [done] = useLocalStorage<Record<string, string[]>>("block-done", {});
+  const now = useNow(60_000);
+  const today = now ? dayKey(now) : "";
+  const [anchor, setAnchor] = useState("");
+  const base = anchor || today;
+  const [adding, setAdding] = useState<string | null>(null);
+  const [importing, setImporting] = useState(false);
+  const [routine, setRoutine] = useState(false);
+  const keys = base ? weekKeys(base) : [];
+  // the every-day routine is shown on the Today page; here it's optional so the week reads as a timetable
+  const shown = routine ? blocks : blocks.filter((b) => b.date || b.days?.length);
+  const routineCount = blocks.filter((b) => !b.date && !b.days?.length).length;
+  const start = base ? weekStart(base) : "";
+
+  const total = keys.reduce((s, k) => s + blocksOn(shown, k).reduce((a, b) => a + blockMins(b), 0), 0);
+  const hasImported = blocks.some((b) => b.src === "timetable");
+
+  const applyImport = (list: Block[], replace: boolean) => {
+    setBlocks((all) => [...(replace ? all.filter((b) => b.src !== "timetable") : all), ...list]);
+    setImporting(false);
+  };
+
+  return (
+    <Panel
+      title="The Week"
+      eyebrow={keys.length ? `${prettyDate(keys[0])} – ${prettyDate(keys[6], { day: "numeric", month: "short", year: "numeric" })} · ${(total / 60).toFixed(1)}h planned` : " "}
+      icon={CalendarRange}
+      action={
+        <div className="flex items-center gap-1.5">
+          <button className="btn-ghost" onClick={() => setImporting(true)}>
+            <Sparkles size={14} /> Import timetable
+          </button>
+          <button className="btn-ghost" onClick={() => setAdding(adding ? null : base)}>
+            <Plus size={15} /> Block
+          </button>
+        </div>
+      }
+    >
+      <div className="mb-4 flex items-center gap-2">
+        <button className="icon-btn" aria-label="Previous week" onClick={() => setAnchor(addDays(start, -7))}>
+          <ChevronLeft size={16} />
+        </button>
+        <button className="icon-btn" aria-label="Next week" onClick={() => setAnchor(addDays(start, 7))}>
+          <ChevronRight size={16} />
+        </button>
+        <label className="ml-auto flex items-center gap-2 text-xs text-parchment-dim">
+          <input type="checkbox" checked={routine} onChange={(e) => setRoutine(e.target.checked)} />
+          Include daily routine ({routineCount})
+        </label>
+        {start !== weekStart(today) && (
+          <button className="btn-ghost text-xs" onClick={() => setAnchor("")}>
+            This week
+          </button>
+        )}
+      </div>
+
+      {adding && <BlockForm key={adding} date={adding} onAdd={(b) => setBlocks((all) => [...all, b])} onClose={() => setAdding(null)} />}
+
+      <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-7">
+        {keys.map((k) => {
+          const list = blocksOn(shown, k);
+          const isToday = k === today;
+          const dn = done[k] ?? [];
+          const [wd] = [new Date(k + "T12:00:00").getDay()];
+          return (
+            <section key={k} aria-label={`${DAY_SHORT[wd]} ${prettyDate(k)}`} className={cn("rounded-xl border p-2.5", isToday ? "border-gold/40 bg-racing-700/15" : "border-gold/10 bg-obsidian-950/30")}>
+              <div className="mb-2 flex items-center justify-between">
+                <a
+                  href="#command-schedule"
+                  onClick={() => pickDate(k)}
+                  className="group"
+                  title="Open this day"
+                >
+                  <p className={cn("font-display text-lg leading-none", isToday && "text-gold-light")}>{DAY_SHORT[wd]}</p>
+                  <p className="text-[11px] text-parchment-muted group-hover:text-gold">{prettyDate(k)}</p>
+                </a>
+                <button className="icon-btn h-7 w-7" aria-label={`Add a block on ${DAY_SHORT[wd]} ${prettyDate(k)}`} onClick={() => setAdding(k)}>
+                  <Plus size={13} />
+                </button>
+              </div>
+              {list.length === 0 ? (
+                <p className="py-3 text-center font-serif text-xs italic text-parchment-muted">Free day</p>
+              ) : (
+                <ul className="space-y-1.5">
+                  {list.map((b) => (
+                    <li key={b.id} className={cn("group rounded-lg border border-l-2 border-gold/10 bg-white/[0.02] px-2 py-1.5", CATEGORY[b.category].bar, dn.includes(b.id) && "opacity-50")}>
+                      <div className="flex items-start justify-between gap-1">
+                        <p className={cn("text-[13px] leading-snug", dn.includes(b.id) && "line-through decoration-gold/30")}>{b.title}</p>
+                        <button className="icon-btn -mr-1 -mt-0.5 h-6 w-6 shrink-0 opacity-0 group-hover:opacity-100 focus:opacity-100" aria-label={`Delete ${b.title}`} onClick={() => removeBlock(setBlocks, b, k)}>
+                          <Trash2 size={12} />
+                        </button>
+                      </div>
+                      <p className="text-[11px] tabular text-parchment-muted">
+                        {formatTime12(b.start)} – {formatTime12(b.end)}
+                        {b.place ? ` · ${b.place}` : ""}
+                      </p>
+                      <p className="text-[10px] text-parchment-muted/80">{repeatLabel(b)}</p>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
+          );
+        })}
+      </div>
+
+      {importing && <TimetableDialog hasImported={hasImported} onApply={applyImport} onClose={() => setImporting(false)} />}
+    </Panel>
+  );
+}

@@ -62,6 +62,14 @@ export function writeDoc(id: string, doc: JSONContent) {
   }
 }
 
+/** Remember deleted ids so a sync merge between devices doesn't bring them back. */
+export function trashIds(ids: string[]) {
+  try {
+    const cur = JSON.parse(localStorage.getItem(`${P}notes-trash`) || "[]") as string[];
+    localStorage.setItem(`${P}notes-trash`, JSON.stringify([...new Set([...cur, ...ids])].slice(-3000)));
+  } catch {}
+}
+
 export function deleteDoc(id: string) {
   try {
     localStorage.removeItem(DOC(id));

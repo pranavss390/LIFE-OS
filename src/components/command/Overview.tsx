@@ -6,12 +6,11 @@ import { Panel } from "@/components/ui/Panel";
 import { ProgressBar } from "@/components/ui/ProgressBar";
 import { useLocalStorage } from "@/hooks/useLocalStorage";
 import { useNow } from "@/hooks/useNow";
-import { CATEGORY, SCHEDULE_SEED, type Block, type Category } from "./Schedule";
+import { blocksOn, CATEGORY, SCHEDULE_SEED, type Block, type Category } from "@/lib/plan";
 import { TASK_SEED, type Task } from "./PriorityTasks";
 import { HABIT_SEED, type Habit } from "@/components/health/Habits";
 import { READING_SEED, type Reading } from "@/components/studies/ReadingList";
 import { QUOTES } from "@/lib/quotes";
-import { TermPlanner } from "./TermPlanner";
 import { cn, dayKey, formatTime12, toMinutes } from "@/lib/utils";
 
 function Stat({
@@ -73,7 +72,8 @@ export function Overview() {
   const [reading] = useLocalStorage<Reading[]>("reading", READING_SEED);
 
   const nowMin = now ? now.getHours() * 60 + now.getMinutes() : 0;
-  const sorted = [...blocks].sort((a, b) => toMinutes(a.start) - toMinutes(b.start));
+  const todays = blocksOn(blocks, today);
+  const sorted = todays;
   const current = sorted.find((b) => nowMin >= toMinutes(b.start) && nowMin < toMinutes(b.end));
   const next = sorted.find((b) => toMinutes(b.start) > nowMin);
   const done = tasks.filter((t) => t.done).length;
@@ -87,7 +87,7 @@ export function Overview() {
 
   const balance = (Object.keys(CATEGORY) as Category[]).map((c) => ({
     c,
-    mins: blocks.filter((b) => b.category === c).reduce((s, b) => s + toMinutes(b.end) - toMinutes(b.start), 0),
+    mins: todays.filter((b) => b.category === c).reduce((s, b) => s + toMinutes(b.end) - toMinutes(b.start), 0),
   }));
   const totalMins = balance.reduce((s, b) => s + b.mins, 0) || 1;
   const q = QUOTES.command[(now?.getDate() ?? 0) % QUOTES.command.length];
@@ -150,8 +150,6 @@ export function Overview() {
         </Panel>
       </div>
 
-      <TermPlanner />
-
       <div className="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-6">
         <Stat href="#command-priorities" icon={ListChecks} label="Priorities" value={`${done}/${tasks.length}`} sub="tasks complete" progress={tasks.length ? done / tasks.length : 0} tone="green" />
         <Stat href="#studies-focus" icon={Timer} label="Deep work" value={`${pomo[today] ?? 0}`} sub={`sessions · ${(pomo[today] ?? 0) * (pomoDur.focus ?? 25)} min`} delay={0.05} />
@@ -167,13 +165,15 @@ export function Overview() {
 /** Companion to the schedule: how the day's hours are divided. */
 export function DayBalance() {
   const [blocks] = useLocalStorage<Block[]>("schedule", SCHEDULE_SEED);
+  const now = useNow(60_000);
+  const todays = now ? blocksOn(blocks, dayKey(now)) : [];
   const rows = (Object.keys(CATEGORY) as Category[]).map((c) => ({
     c,
-    mins: blocks.filter((b) => b.category === c).reduce((s, b) => s + toMinutes(b.end) - toMinutes(b.start), 0),
+    mins: todays.filter((b) => b.category === c).reduce((s, b) => s + toMinutes(b.end) - toMinutes(b.start), 0),
   }));
   const total = rows.reduce((s, r) => s + r.mins, 0);
   return (
-    <Panel title="Balance" eyebrow={`${(total / 60).toFixed(1)} hours planned`} icon={CalendarClock} tone="green" delay={0.1}>
+    <Panel title="Balance" eyebrow={`${(total / 60).toFixed(1)} hours planned today`} icon={CalendarClock} tone="green" delay={0.1}>
       <div className="space-y-4">
         {rows.map(({ c, mins }) => (
           <div key={c}>

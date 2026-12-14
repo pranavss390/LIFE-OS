@@ -4,6 +4,9 @@ import {
   BookOpen,
   Brain,
   CalendarClock,
+  CalendarRange,
+  Award,
+  Flag,
   Droplets,
   Dumbbell,
   Feather,
@@ -28,11 +31,13 @@ import { PriorityTasks } from "@/components/command/PriorityTasks";
 import { QuickCapture } from "@/components/command/QuickCapture";
 import { Reminders } from "@/components/command/Reminders";
 import { Schedule } from "@/components/command/Schedule";
+import { Week } from "@/components/command/Week";
+import { Progress } from "@/components/command/Progress";
+import { TermPlanner } from "@/components/command/TermPlanner";
 import { CaseBriefs } from "@/components/studies/CaseBriefs";
 import { Citations } from "@/components/studies/Citations";
 import { Flashcards } from "@/components/studies/Flashcards";
-import { FocusHistory } from "@/components/studies/FocusHistory";
-import { Pomodoro } from "@/components/studies/Pomodoro";
+import { PomodoroHub } from "@/components/studies/PomodoroHub";
 import { ReadingList } from "@/components/studies/ReadingList";
 import { Habits, Hydration } from "@/components/health/Habits";
 import { Metrics } from "@/components/health/Metrics";
@@ -101,7 +106,10 @@ export const CHAPTERS: Chapter[] = [
     quotes: QUOTES.command,
     modules: [
       { id: "overview", label: "Overview", icon: LayoutDashboard, blurb: "Every chapter of today, at a glance.", Component: Overview },
-      { id: "schedule", label: "Schedule", icon: CalendarClock, blurb: "Give every hour a purpose before it arrives.", Component: pair(Schedule, DayBalance) },
+      { id: "schedule", label: "Today", icon: CalendarClock, blurb: "Any single day, hour by hour — with its date and weekday.", Component: pair(Schedule, DayBalance) },
+      { id: "week", label: "Week", icon: CalendarRange, blurb: "Seven dated days at a glance. Upload your class timetable and let the AI fill the week.", Component: Week },
+      { id: "term", label: "Term", icon: Flag, blurb: "The long view: exams, submission windows and on-call days across the trimester.", Component: TermPlanner },
+      { id: "progress", label: "Record", icon: Award, blurb: "What you actually did — today, and across the week.", Component: Progress },
       { id: "priorities", label: "Priorities", icon: ListChecks, blurb: "A first, B if time allows, C only when the rest is done.", Component: narrow(PriorityTasks) },
       { id: "notes", label: "Commonplace", icon: Feather, blurb: "Catch the thought before it escapes.", Component: QuickCapture },
       { id: "reminders", label: "Reminders", icon: BellRing, blurb: "Alerts, emails and webhooks, as early as you like.", Component: narrow(Reminders), pro: true },
@@ -121,7 +129,7 @@ export const CHAPTERS: Chapter[] = [
       { id: "reading", label: "Reading List", icon: BookOpen, blurb: "Casebooks, treatises and articles, page by page.", Component: ReadingList },
       { id: "flashcards", label: "Flashcards", icon: Layers, blurb: "Recite until doctrine becomes reflex.", Component: Flashcards, pro: true },
       { id: "citations", label: "Authorities", icon: Library, blurb: "Your private repository of citations and why they matter.", Component: narrow(Citations), pro: true },
-      { id: "focus", label: "Pomodoro", icon: Timer, blurb: "Twenty-five minutes of undivided attention, then rest.", Component: pair(Pomodoro, FocusHistory, "xl:grid-cols-[1fr_1.3fr]"), pro: true },
+      { id: "focus", label: "Pomodoro", icon: Timer, blurb: "Twenty-five minutes of undivided attention — alone, or together in a study room.", Component: PomodoroHub, pro: true },
     ],
   },
   {

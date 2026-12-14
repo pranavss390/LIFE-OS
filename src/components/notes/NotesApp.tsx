@@ -49,6 +49,7 @@ import {
   toMarkdown,
   wordCount,
   writeDoc,
+  trashIds,
   type Course,
   type PageMeta,
 } from "./store";
@@ -84,21 +85,30 @@ export function NotesApp() {
   const getBindings = useCallback(() => bindingsRef.current, []);
   const ready = h1 && h2;
 
-  /* first visit: a welcome course and an example */
+  /* first visit: a welcome course and an example (after a moment, so a signed-in device
+     can pull its existing notes first instead of adding sample ones on top) */
   useEffect(() => {
     if (!ready || courses.length || pages.length) return;
-    try {
-      if (localStorage.getItem("lifeos:notes-seeded")) return;
-      localStorage.setItem("lifeos:notes-seeded", "1");
-    } catch {
-      return;
-    }
+    const t = setTimeout(() => {
+      try {
+        if (localStorage.getItem("lifeos:notes-seeded")) return;
+        if (JSON.parse(localStorage.getItem("lifeos:notes-pages") || "[]").length) return;
+        localStorage.setItem("lifeos:notes-seeded", "1");
+      } catch {
+        return;
+      }
+      seed();
+    }, 2500);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ready, courses.length, pages.length]);
+  const seed = () => {
     const s = seedNotes();
     Object.entries(s.docs).forEach(([id, d]) => writeDoc(id, d));
     setCourses(s.courses);
     setPages(s.pages);
     setCurrentId(s.pages[0].id);
-  }, [ready, courses.length, pages.length, setCourses, setPages, setCurrentId]);
+  };
 
   const current = pages.find((p) => p.id === currentId) ?? null;
   const courseOf = useCallback((id: string) => courses.find((c) => c.id === id), [courses]);
@@ -211,6 +221,7 @@ export function NotesApp() {
     const ids = [p.id, ...descendants(p.id)];
     if (!confirm(`Delete “${p.title || "Untitled"}”${ids.length > 1 ? ` and its ${ids.length - 1} sub-page(s)` : ""}? This can't be undone.`)) return;
     ids.forEach(deleteDoc);
+    trashIds(ids);
     setPages((all) => all.filter((x) => !ids.includes(x.id)));
     if (ids.includes(currentId)) setCurrentId("");
   };
@@ -239,6 +250,7 @@ export function NotesApp() {
     const ids = pages.filter((p) => p.courseId === c.id).map((p) => p.id);
     if (!confirm(`Delete the course “${c.name}”${ids.length ? ` and its ${ids.length} page(s)` : ""}? This can't be undone.`)) return;
     ids.forEach(deleteDoc);
+    trashIds([...ids, c.id]);
     setPages((all) => all.filter((p) => p.courseId !== c.id));
     setCourses((all) => all.filter((x) => x.id !== c.id));
   };

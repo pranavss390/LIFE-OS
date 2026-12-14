@@ -4,7 +4,8 @@
  * What the general assistant can do on the site. Each tool reads or writes the
  * same storage the pages use, then tells open pages to refresh.
  */
-import { SCHEDULE_SEED, type Block, type Category } from "@/components/command/Schedule";
+import { addDays, blocksOn, DAY_LONG, repeatLabel, SCHEDULE_SEED, weekKeys, type Block, type Category } from "@/lib/plan";
+import { addDone, removeDoneRef } from "@/lib/done";
 import { TASK_SEED, type Priority, type Task } from "@/components/command/PriorityTasks";
 import { KINDS, reminderFor, type Term, type TermEvent, type TermKind } from "@/components/command/TermPlanner";
 import { alertAt, saveEmailReminder, type Reminder } from "@/components/command/reminderCore";
@@ -49,20 +50,23 @@ const t12 = (hhmm: string) => {
   return `${h % 12 || 12}:${String(m).padStart(2, "0")}${h < 12 ? "am" : "pm"}`;
 };
 const str = (x: unknown) => (typeof x === "string" ? x.trim() : "");
+const dayNums = (x: unknown): number[] => [...new Set((Array.isArray(x) ? x : []).map((d) => DAY_LONG.findIndex((n) => n.toLowerCase() === String(d).toLowerCase())).filter((n) => n >= 0))];
 
 /* ───────────────────────── what the assistant is told about you ───────────────────────── */
 
 export function buildContext() {
   const now = new Date();
   const blocks = [...get<Block[]>("schedule", SCHEDULE_SEED)].sort((a, b) => a.start.localeCompare(b.start));
+  void addDays;
   const tasks = get<Task[]>("tasks", TASK_SEED);
   const term = get<Term | null>("term", null);
   const events = [...get<TermEvent[]>("term-events", [])].sort((a, b) => a.start.localeCompare(b.start));
   const rems = get<Reminder[]>("reminders", []).filter((r) => !r.fired && !r.id.startsWith("term-")).slice(0, 10);
   return [
     `Now: ${now.toLocaleString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit" })} (today is ${dayKey(now)}, timezone ${Intl.DateTimeFormat().resolvedOptions().timeZone}).`,
-    `DAILY SCHEDULE (a routine that repeats every day; id | time | title | category):`,
-    blocks.length ? blocks.map((b) => `${b.id} | ${b.start}-${b.end} | ${b.title} | ${b.category}`).join("\n") : "(empty)",
+    `SCHEDULE: blocks that repeat on certain weekdays (a weekly timetable or daily routine) or sit on one date (id | repeats | time | title | category | place):`,
+    blocks.length ? blocks.map((b) => `${b.id} | ${repeatLabel(b)} | ${b.start}-${b.end} | ${b.title} | ${b.category}${b.place ? ` | ${b.place}` : ""}`).join("\n") : "(empty)",
+    `THIS WEEK'S DATES: ${weekKeys(dayKey(now)).map((k) => `${DAY_LONG[new Date(k + "T12:00:00").getDay()].slice(0, 3)} ${k}`).join(", ")}`,
     `PRIORITY TASKS (id | priority | text | done):`,
     tasks.length ? tasks.map((t) => `${t.id} | ${t.priority} | ${t.text} | ${t.done ? "done" : "open"}`).join("\n") : "(none)",
     `TERM: ${term ? `${term.name}, ${term.start} to ${term.end}` : "not set"}`,
@@ -75,8 +79,8 @@ export function buildContext() {
 export const SYSTEM_PROMPT = `You are the assistant inside Sepra OS, a personal planner for a law student. You can read their data (given below) and change it with your tools. When they tell you to add, move, remove or set something, do it with a tool straight away; don't ask for permission unless something essential is missing or ambiguous.
 
 How the site works:
-- The DAILY SCHEDULE is a routine that repeats every day, with no dates. Use it for habits and regular time blocks ("gym at 7am", "study 9 to 11:30").
-- For anything that happens on one particular date, use a TERM DATE (exams, submissions, on-call, tests, breaks, other) or a REMINDER. Work out dates from "Now" below; "next Friday" means a real YYYY-MM-DD.
+- The SCHEDULE holds time blocks. A block can repeat every day, on chosen weekdays (a weekly class timetable: use \`days\`), or happen on one date only (use \`date\`). "Update my week" means add, move or remove these blocks. Use \`update_schedule_block\` to change a block's time, title, days or place.
+- For anything that happens on one particular date and isn't a time block, use a TERM DATE (exams, submissions, on-call, tests, breaks, other), which belong to the separate long-term Term planner or a REMINDER. Work out dates from "Now" below; "next Friday" means a real YYYY-MM-DD.
 - PRIORITY TASKS are a to-do list ranked A (most important), B, C.
 - Use ids exactly as listed when you change or remove something. Never guess an id.
 - Check the schedule for clashes before adding a block; if there is one, still add it only if asked, and say so.
@@ -93,16 +97,33 @@ const fn = (name: string, description: string, properties: Record<string, unknow
 export const TOOLS: ToolDef[] = [
   fn(
     "add_schedule_block",
-    "Add a time block to the daily routine (repeats every day).",
+    "Add a time block. With no \`days\` and no \`date\` it repeats every day; with \`days\` it repeats weekly on those weekdays (a class timetable); with \`date\` it happens once.",
     {
       start: { type: "string", description: "24-hour HH:MM, e.g. 07:00" },
       end: { type: "string", description: "24-hour HH:MM, after start" },
       title: { type: "string" },
       category: { type: "string", enum: CATS },
+      days: { type: "array", items: { type: "string", enum: DAY_LONG }, description: "weekdays it repeats on, e.g. [\"Monday\",\"Wednesday\"]" },
+      date: { type: "string", description: "YYYY-MM-DD, for a one-off block" },
+      place: { type: "string", description: "optional room or place" },
     },
     ["start", "end", "title", "category"],
   ),
-  fn("remove_schedule_block", "Remove a block from the daily routine.", { id: { type: "string" } }, ["id"]),
+  fn(
+    "update_schedule_block",
+    "Change an existing time block: its time, title, category, place or the weekdays it repeats on. Only send what changes.",
+    {
+      id: { type: "string" },
+      start: { type: "string" },
+      end: { type: "string" },
+      title: { type: "string" },
+      category: { type: "string", enum: CATS },
+      days: { type: "array", items: { type: "string", enum: DAY_LONG } },
+      place: { type: "string" },
+    },
+    ["id"],
+  ),
+  fn("remove_schedule_block", "Remove a time block (every day it repeats on).", { id: { type: "string" } }, ["id"]),
   fn("add_task", "Add a priority task.", { text: { type: "string" }, priority: { type: "string", enum: ["A", "B", "C"] } }, ["text"]),
   fn("set_task_done", "Mark a priority task done or not done.", { id: { type: "string" }, done: { type: "boolean" } }, ["id", "done"]),
   fn("remove_task", "Delete a priority task.", { id: { type: "string" } }, ["id"]),
@@ -155,13 +176,39 @@ export async function runTool(name: string, a: Record<string, unknown>, ctx: Too
         if (!HHMM.test(start) || !HHMM.test(end)) return { result: "Error: times must be 24-hour HH:MM." };
         if (end <= start) return { result: "Error: the end time must be after the start time." };
         if (!title) return { result: "Error: a title is needed." };
+        const days = dayNums(a.days);
+        const date = str(a.date);
+        if (date && !validDay(date)) return { result: "Error: date must be YYYY-MM-DD." };
         const blocks = get<Block[]>("schedule", SCHEDULE_SEED);
-        const clash = blocks.filter((b) => b.start < end && start < b.end).map((b) => `${b.start}-${b.end} ${b.title}`);
-        put("schedule", [...blocks, { id: uid(), start, end, title, category: CATS.includes(category) ? category : "study" }]);
+        const nb: Block = { id: uid(), start, end, title, category: CATS.includes(category) ? category : "study" };
+        if (date) nb.date = date;
+        else if (days.length && days.length < 7) nb.days = days;
+        if (str(a.place)) nb.place = str(a.place);
+        const probe = date ? [date] : weekKeys(dayKey()).filter((k) => !nb.days || nb.days.includes(new Date(k + "T12:00:00").getDay()));
+        const clash = [...new Set(probe.flatMap((k) => blocksOn(blocks, k).filter((b) => b.start < end && start < b.end).map((b) => `${b.start}-${b.end} ${b.title}`)))];
+        put("schedule", [...blocks, nb]);
         return {
-          result: `Added ${start}-${end} "${title}".${clash.length ? ` It overlaps: ${clash.join("; ")}.` : ""}`,
-          done: `Schedule: ${t12(start)}–${t12(end)} ${title}${clash.length ? " (overlaps another block)" : ""}`,
+          result: `Added ${start}-${end} "${title}" (${repeatLabel(nb)}).${clash.length ? ` It overlaps: ${clash.join("; ")}.` : ""}`,
+          done: `Schedule: ${t12(start)}–${t12(end)} ${title} · ${repeatLabel(nb)}${clash.length ? " (overlaps another block)" : ""}`,
         };
+      }
+      case "update_schedule_block": {
+        const blocks = get<Block[]>("schedule", SCHEDULE_SEED);
+        const b = blocks.find((x) => x.id === str(a.id));
+        if (!b) return { result: "Error: no schedule block with that id." };
+        const next: Block = { ...b };
+        if (a.start !== undefined) next.start = str(a.start);
+        if (a.end !== undefined) next.end = str(a.end);
+        if (a.title !== undefined && str(a.title)) next.title = str(a.title);
+        if (CATS.includes(str(a.category) as Category)) next.category = str(a.category) as Category;
+        if (a.place !== undefined) next.place = str(a.place) || undefined;
+        if (Array.isArray(a.days)) {
+          const d = dayNums(a.days);
+          next.days = d.length && d.length < 7 ? d : undefined;
+        }
+        if (!HHMM.test(next.start) || !HHMM.test(next.end) || next.end <= next.start) return { result: "Error: times must be 24-hour HH:MM with the end after the start." };
+        put("schedule", blocks.map((x) => (x.id === b.id ? next : x)));
+        return { result: `Updated "${next.title}": ${next.start}-${next.end}, ${repeatLabel(next)}.`, done: `Updated: ${next.title} · ${t12(next.start)}–${t12(next.end)} · ${repeatLabel(next)}` };
       }
       case "remove_schedule_block": {
         const blocks = get<Block[]>("schedule", SCHEDULE_SEED);
@@ -183,6 +230,8 @@ export async function runTool(name: string, a: Record<string, unknown>, ctx: Too
         if (!t) return { result: "Error: no task with that id." };
         const done = a.done !== false;
         put("tasks", tasks.map((x) => (x.id === t.id ? { ...x, done } : x)));
+        if (done) addDone({ kind: "task", title: t.text, refId: t.id });
+        else removeDoneRef(t.id);
         return { result: `Marked "${t.text}" ${done ? "done" : "not done"}.`, done: `${done ? "Done" : "Reopened"}: ${t.text}` };
       }
       case "remove_task": {

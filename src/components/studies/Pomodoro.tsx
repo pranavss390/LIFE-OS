@@ -7,6 +7,7 @@ import { Ring } from "@/components/ui/Ring";
 import { Segmented } from "@/components/ui/Segmented";
 import { useLocalStorage } from "@/hooks/useLocalStorage";
 import { chime } from "@/lib/audio";
+import { setPomoStatus } from "@/lib/pomoState";
 import { cn, dayKey, formatClock } from "@/lib/utils";
 
 type Mode = "focus" | "short" | "long";
@@ -65,6 +66,11 @@ export function Pomodoro() {
   useEffect(() => {
     document.title = running ? `${formatClock(remaining)} · ${LABEL[mode]}` : "Studies · Sepra OS";
   }, [remaining, running, mode]);
+
+  useEffect(() => {
+    setPomoStatus(!running ? "idle" : mode === "focus" ? "focus" : "break");
+  }, [running, mode]);
+  useEffect(() => () => setPomoStatus("idle"), []);
 
   const progress = 1 - remaining / total;
 

@@ -7,6 +7,7 @@ import { Panel } from "@/components/ui/Panel";
 import { Empty } from "@/components/ui/Empty";
 import { ProgressBar } from "@/components/ui/ProgressBar";
 import { useLocalStorage } from "@/hooks/useLocalStorage";
+import { addDone, removeDoneRef } from "@/lib/done";
 import { cn, uid } from "@/lib/utils";
 
 export type Priority = "A" | "B" | "C";
@@ -92,7 +93,11 @@ export function PriorityTasks() {
                 className="group flex items-center gap-3 rounded-lg px-2 py-1.5 hover:bg-white/[0.02]"
               >
                 <button
-                  onClick={() => setTasks((all) => all.map((x) => (x.id === t.id ? { ...x, done: !x.done } : x)))}
+                  onClick={() => {
+                    if (t.done) removeDoneRef(t.id);
+                    else addDone({ kind: "task", title: t.text, refId: t.id });
+                    setTasks((all) => all.map((x) => (x.id === t.id ? { ...x, done: !x.done } : x)));
+                  }}
                   aria-label={t.done ? "Mark incomplete" : "Mark complete"}
                   className={cn(
                     "flex h-5 w-5 shrink-0 items-center justify-center rounded border transition",

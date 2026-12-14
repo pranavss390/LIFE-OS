@@ -21,6 +21,37 @@ export const syncable = (k: string) => k.startsWith("lifeos:") && !LOCAL_ONLY.ha
 /** Fired on window after remote changes are written; detail is the list of keys. */
 export const SYNC_APPLIED = "lifeos-sync-applied";
 
+/* ---------- list merging ----------
+ * Notes keep their page and course lists as one value each. When two devices both
+ * changed a list, keep both sides' items (newest copy of each) instead of letting
+ * one device erase the other's new pages. Deleted ids live in a "trash" set so a
+ * deletion isn't undone by the merge. */
+export const NOTES_TRASH = "lifeos:notes-trash";
+const MERGE_LISTS = new Set(["lifeos:notes-pages", "lifeos:notes-courses"]);
+const stamp = (o: { updatedAt?: number; createdAt?: number }) => o.updatedAt ?? o.createdAt ?? 0;
+
+function parseArr(v: string | null): unknown[] {
+  try {
+    const a = JSON.parse(v ?? "[]");
+    return Array.isArray(a) ? a : [];
+  } catch {
+    return [];
+  }
+}
+function mergeValue(key: string, local: string, remote: string, remoteTrash: string[]): string | null {
+  if (key === NOTES_TRASH) return JSON.stringify([...new Set([...(parseArr(local) as string[]), ...(parseArr(remote) as string[])])].slice(-3000));
+  if (!MERGE_LISTS.has(key)) return null;
+  const trash = new Set([...(parseArr(rawGet(NOTES_TRASH)) as string[]), ...remoteTrash]);
+  type Item = { id: string; updatedAt?: number; createdAt?: number };
+  const out = new Map<string, Item>();
+  for (const it of [...(parseArr(remote) as Item[]), ...(parseArr(local) as Item[])]) {
+    if (!it || typeof it.id !== "string" || trash.has(it.id)) continue;
+    const cur = out.get(it.id);
+    if (!cur || stamp(it) > stamp(cur)) out.set(it.id, it);
+  }
+  return JSON.stringify([...out.values()]);
+}
+
 export type SyncState = "off" | "syncing" | "synced" | "offline" | "error";
 export interface SyncStatus {
   state: SyncState;
@@ -285,9 +316,21 @@ export class SyncEngine {
       const dirty = readDirty();
       const take: Row[] = [];
       let cleared = false;
+      const remoteTrash = parseArr(rows.find((x) => x.key === NOTES_TRASH)?.value ?? null) as string[];
       for (const r of rows) {
         seen.add(r.key);
         const localAt = dirty[r.key];
+        const mine = rawGet(r.key);
+        if ((MERGE_LISTS.has(r.key) || r.key === NOTES_TRASH) && !r.deleted && r.value !== null && mine !== null && mine !== r.value && (localAt || fresh)) {
+          const merged = mergeValue(r.key, mine, r.value, remoteTrash);
+          if (merged !== null) {
+            take.push({ ...r, value: merged });
+            if (merged !== r.value) dirty[r.key] = Date.now(); // the combined list still has to go back up
+            else delete dirty[r.key];
+            cleared = true;
+            continue;
+          }
+        }
         // On a device's first sync the account wins; after that, the later change wins.
         if (localAt && !fresh && localAt > Date.parse(r.updated_at)) continue; // ours is newer; push will send it
         if (localAt) {
@@ -306,8 +349,9 @@ export class SyncEngine {
       if (rows.length < PAGE) break;
     }
 
-    if (fresh && !foreign && seen.size === 0) {
-      // First device on an empty account: upload everything it has.
+    if (fresh && !foreign) {
+      // First sync on this device: anything saved here that the account doesn't have yet goes up
+      // (e.g. notes written before sync was switched on).
       const d = { ...readDirty() };
       const now = Date.now();
       for (let i = 0; i < localStorage.length; i++) {
@@ -336,13 +380,36 @@ export class SyncEngine {
       batches[batches.length - 1].push({ user_id: this.uid, key, value, deleted: value === null });
       size += len;
     }
-    for (const rows of batches) {
+    const failed: string[] = [];
+    const send = async (rows: typeof batches[number]) => {
       const { error } = await sb().from("user_data").upsert(rows, { onConflict: "user_id,key" }).abortSignal(timeout());
       if (error) throw new Error(error.message);
       // forget only what didn't change again while uploading
       const d = { ...readDirty() };
       for (const r of rows) if (d[r.key] === snapshot[r.key]) delete d[r.key];
       writeDirty(d);
+    };
+    for (const rows of batches) {
+      try {
+        await send(rows);
+      } catch (e) {
+        const msg = e instanceof Error ? e.message : String(e);
+        if (/sync_quota|fetch|network|Failed to|abort|timed? ?out/i.test(msg)) throw e;
+        // One bad row must not block the rest: send them one by one and report the ones that fail.
+        for (const r of rows) {
+          try {
+            await send([r]);
+          } catch (e2) {
+            const m2 = e2 instanceof Error ? e2.message : String(e2);
+            if (/sync_quota|fetch|network|Failed to|abort|timed? ?out/i.test(m2)) throw e2;
+            failed.push(r.key);
+          }
+        }
+      }
+    }
+    if (failed.length) {
+      const names = failed.slice(0, 2).map((k) => k.replace(/^lifeos:/, "")).join(", ");
+      throw new Error(`Couldn't sync ${failed.length} item${failed.length > 1 ? "s" : ""} (${names}${failed.length > 2 ? "…" : ""}); everything else is saved.`);
     }
   }
 }

@@ -123,6 +123,12 @@ Two assistants, each on its own service and key so each has its own free daily a
 - **General assistant** (sparkle button, bottom-right). Runs on Groq by default (OpenRouter or DeepSeek can be chosen). It sees the user's schedule, tasks, term dates and reminders, and can change them from plain instructions: schedule blocks, tasks, exam and submission dates with reminders, one-off reminders, quick notes. If one model's daily allowance runs out, the next model is tried.
 - **Make notes** (Gemini; reads whole PDFs). In **Notes**, the *Make notes* button on a page takes a PDF or pasted text and makes a new page (or adds to the current one) in one of three ways: **FIRAC** (Facts, Issue, Rule, Application, Conclusion), **Summary**, or a **Custom** prompt. A *Fast / More careful* choice trades speed for depth. In **Studies → Case Briefs**, each brief has *Fill from PDF or text*, which writes short bullets straight into the Facts, Issue, Holding and Reasoning blocks (the blocks grow to fit their text). Gemini models are discovered from the key and tried in turn when one's allowance is spent.
 
+## Planner, record and study rooms
+
+- **Command → Today / Week / Term.** *Today* shows any date with its weekday and lets you tick blocks off. *Week* shows seven dated days; blocks can repeat on chosen weekdays (a class timetable), every day, or sit on one date. *Term* is the long-term planner (exams, windows, on-call). *Import timetable* (Gemini, free key) reads a photo, PDF or pasted text of your classes into the week; the assistant can also add or move blocks by day.
+- **Command → Record.** What you actually did: a daily dashboard and a weekly overview (time by category, tasks done, focus time, habits, ticked blocks). Everything is read from data already on your device, plus a log of tasks you tick off and things you add by hand.
+- **Studies → Pomodoro → Together** (Pro). Study rooms with a live list of who is in each room and a Jitsi video room (free, no account). Run `supabase/study.sql` once to create the presence table. Rooms hold only a display name and a focus/break status.
+
 Notes for owners: free-tier limits change often (see each provider's page). On free tiers the provider may use what is sent to improve its products, and the dialogs say so. Reminders created by the assistant need Pro, like the Reminders tab.
 
 ## Reminders by email
