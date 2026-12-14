@@ -4,9 +4,7 @@ import {
   BookOpen,
   Brain,
   CalendarClock,
-  CalendarRange,
   Award,
-  Flag,
   Droplets,
   Dumbbell,
   Feather,
@@ -26,14 +24,12 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { LibraryScene, PalaestraScene, StillWaterScene, StudyScene } from "@/components/art/Scenes";
-import { DayBalance, Overview } from "@/components/command/Overview";
+import { Overview } from "@/components/command/Overview";
 import { PriorityTasks } from "@/components/command/PriorityTasks";
 import { QuickCapture } from "@/components/command/QuickCapture";
 import { Reminders } from "@/components/command/Reminders";
-import { Schedule } from "@/components/command/Schedule";
-import { Week } from "@/components/command/Week";
+import { Plan } from "@/components/command/Plan";
 import { Progress } from "@/components/command/Progress";
-import { TermPlanner } from "@/components/command/TermPlanner";
 import { CaseBriefs } from "@/components/studies/CaseBriefs";
 import { Citations } from "@/components/studies/Citations";
 import { Flashcards } from "@/components/studies/Flashcards";
@@ -106,9 +102,7 @@ export const CHAPTERS: Chapter[] = [
     quotes: QUOTES.command,
     modules: [
       { id: "overview", label: "Overview", icon: LayoutDashboard, blurb: "Every chapter of today, at a glance.", Component: Overview },
-      { id: "schedule", label: "Today", icon: CalendarClock, blurb: "Any single day, hour by hour — with its date and weekday.", Component: pair(Schedule, DayBalance) },
-      { id: "week", label: "Week", icon: CalendarRange, blurb: "Seven dated days at a glance. Upload your class timetable and let the AI fill the week.", Component: Week },
-      { id: "term", label: "Term", icon: Flag, blurb: "The long view: exams, submission windows and on-call days across the trimester.", Component: TermPlanner },
+      { id: "schedule", label: "Schedule", icon: CalendarClock, blurb: "Any single day hour by hour, or the whole week with its dates. Upload your class timetable and let the AI fill the week.", Component: Plan },
       { id: "progress", label: "Record", icon: Award, blurb: "What you actually did — today, and across the week.", Component: Progress },
       { id: "priorities", label: "Priorities", icon: ListChecks, blurb: "A first, B if time allows, C only when the rest is done.", Component: narrow(PriorityTasks) },
       { id: "notes", label: "Commonplace", icon: Feather, blurb: "Catch the thought before it escapes.", Component: QuickCapture },

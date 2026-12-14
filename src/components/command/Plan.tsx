@@ -1,0 +1,33 @@
+"use client";
+
+import { CalendarClock, CalendarRange } from "lucide-react";
+import { useState } from "react";
+import { Segmented } from "@/components/ui/Segmented";
+import { DayBalance } from "./Overview";
+import { Schedule } from "./Schedule";
+import { Week } from "./Week";
+
+/** One Schedule section: a single day, hour by hour, or the dated week. */
+export function Plan() {
+  const [view, setView] = useState<"day" | "week">("day");
+  return (
+    <div className="space-y-6">
+      <Segmented
+        value={view}
+        onChange={setView}
+        options={[
+          { value: "day", label: <span className="flex items-center gap-1.5"><CalendarClock size={13} /> Day</span> },
+          { value: "week", label: <span className="flex items-center gap-1.5"><CalendarRange size={13} /> Week</span> },
+        ]}
+      />
+      {view === "day" ? (
+        <div className="grid items-start gap-6 xl:grid-cols-[1.5fr_1fr]">
+          <Schedule />
+          <DayBalance />
+        </div>
+      ) : (
+        <Week onOpenDay={() => setView("day")} />
+      )}
+    </div>
+  );
+}

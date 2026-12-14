@@ -8,13 +8,9 @@ import { Panel } from "@/components/ui/Panel";
 import { useLocalStorage } from "@/hooks/useLocalStorage";
 import { getPomoStatus, onPomoStatus, type PomoStatus } from "@/lib/pomoState";
 import { sb } from "@/lib/supabase";
+import { PUBLIC_ROOMS } from "@/lib/studyRooms";
 import { cn } from "@/lib/utils";
 
-const PUBLIC_ROOMS = [
-  { id: "library", name: "The Library", blurb: "Quiet, steady focus." },
-  { id: "exams", name: "Exam Season", blurb: "Revising for finals together." },
-  { id: "night", name: "Night Owls", blurb: "Late sessions, good company." },
-];
 const FRESH = 75_000; // someone is "in" if they checked in within this long
 const BEAT = 20_000;
 
@@ -29,8 +25,6 @@ async function roomKey(code: string) {
   const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("sepra-room:" + code.trim().toLowerCase()));
   return "priv:" + Array.from(new Uint8Array(buf), (b) => b.toString(16).padStart(2, "0")).join("").slice(0, 24);
 }
-/** The video room's name on Jitsi: stable per study room, not a plain word. */
-const videoName = (room: string) => "SepraOS" + room.replace(/[^a-z0-9]/gi, "").slice(0, 28) + "q7x";
 
 function ago(iso: string) {
   const m = Math.max(0, Math.round((Date.now() - Date.parse(iso)) / 60000));
@@ -149,8 +143,7 @@ export function StudyRooms() {
   }
 
   if (room) {
-    const jitsi = `https://meet.jit.si/${videoName(room.key)}`;
-    const hash = `#config.prejoinPageEnabled=false&config.startWithVideoMuted=true&config.startWithAudioMuted=true&userInfo.displayName=${encodeURIComponent(JSON.stringify(name.trim()))}`;
+    const v = PUBLIC_ROOMS.find((r) => "pub:" + r.id === room.key)?.video;
     const me = members.some((m) => m.name === name.trim());
     return (
       <Panel
@@ -181,32 +174,37 @@ export function StudyRooms() {
         </ul>
         {error && <p className="mb-3 text-sm text-oxblood-500">{error}</p>}
 
-        {video ? (
-          <div>
-            <div className="overflow-hidden rounded-xl border border-gold/15">
-              <iframe title="Study room video" src={jitsi + hash} allow="camera; microphone; display-capture; fullscreen; autoplay" className="h-[420px] w-full bg-black" />
+        {!v ? (
+          <p className="text-sm text-parchment-muted">Private rooms show who&apos;s studying. For video, call each other on whatever app you like.</p>
+        ) : !v.url ? (
+          <p className="text-sm text-parchment-muted">The {v.label} video room for this room isn&apos;t switched on yet.</p>
+        ) : v.kind === "embed" ? (
+          video ? (
+            <div>
+              <div className="overflow-hidden rounded-xl border border-gold/15">
+                <iframe title="Study room video" src={v.url} allow="camera; microphone; display-capture; fullscreen; autoplay" className="h-[420px] w-full bg-black" />
+              </div>
+              <div className="mt-2 flex flex-wrap items-center gap-3 text-xs">
+                <button className="btn-ghost" onClick={() => setVideo(false)}>
+                  Close video
+                </button>
+                <a className="inline-flex items-center gap-1 text-gold hover:underline" href={v.url} target="_blank" rel="noopener noreferrer">
+                  Open in a new tab <ExternalLink size={12} />
+                </a>
+              </div>
             </div>
-            <div className="mt-2 flex flex-wrap items-center gap-3 text-xs">
-              <button className="btn-ghost" onClick={() => setVideo(false)}>
-                Close video
-              </button>
-              <a className="inline-flex items-center gap-1 text-gold hover:underline" href={jitsi + hash} target="_blank" rel="noopener noreferrer">
-                Open in a new tab <ExternalLink size={12} />
-              </a>
-            </div>
-          </div>
-        ) : (
-          <div className="flex flex-wrap gap-2">
+          ) : (
             <button className="btn-gold" onClick={() => setVideo(true)}>
               <Video size={15} /> Join the video room
             </button>
-            <a className="btn-ghost" href={jitsi + hash} target="_blank" rel="noopener noreferrer">
-              <ExternalLink size={14} /> New tab
-            </a>
-          </div>
+          )
+        ) : (
+          <a className="btn-gold inline-flex" href={v.url} target="_blank" rel="noopener noreferrer">
+            <Video size={15} /> Join on {v.label} <ExternalLink size={13} />
+          </a>
         )}
         <p className="mt-4 text-[11px] leading-relaxed text-parchment-muted">
-          Video runs on Jitsi (free, no account). Your camera and microphone start off. Others in the room see your name and whether you&apos;re focusing — nothing else. Use only a first name.
+          {v?.kind === "link" ? `Video opens on ${v.label} and may ask you to sign in. ` : "Your camera and microphone start off. "}Others in the room see your name and whether you&apos;re focusing — nothing else. Use only a first name.
         </p>
       </Panel>
     );

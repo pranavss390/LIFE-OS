@@ -11,7 +11,7 @@ import { BlockForm, pickDate, removeBlock } from "./Schedule";
 import { useNow } from "@/hooks/useNow";
 
 /** The week at a glance: seven dated columns. Classes repeat weekly; one-off blocks sit on their date. */
-export function Week() {
+export function Week({ onOpenDay }: { onOpenDay?: (key: string) => void }) {
   const [blocks, setBlocks] = useLocalStorage<Block[]>("schedule", SCHEDULE_SEED);
   const [done] = useLocalStorage<Record<string, string[]>>("block-done", {});
   const now = useNow(60_000);
@@ -80,15 +80,18 @@ export function Week() {
           return (
             <section key={k} aria-label={`${DAY_SHORT[wd]} ${prettyDate(k)}`} className={cn("rounded-xl border p-2.5", isToday ? "border-gold/40 bg-racing-700/15" : "border-gold/10 bg-obsidian-950/30")}>
               <div className="mb-2 flex items-center justify-between">
-                <a
-                  href="#command-schedule"
-                  onClick={() => pickDate(k)}
-                  className="group"
+                <button
+                  type="button"
+                  onClick={() => {
+                    pickDate(k);
+                    onOpenDay?.(k);
+                  }}
+                  className="group text-left"
                   title="Open this day"
                 >
                   <p className={cn("font-display text-lg leading-none", isToday && "text-gold-light")}>{DAY_SHORT[wd]}</p>
                   <p className="text-[11px] text-parchment-muted group-hover:text-gold">{prettyDate(k)}</p>
-                </a>
+                </button>
                 <button className="icon-btn h-7 w-7" aria-label={`Add a block on ${DAY_SHORT[wd]} ${prettyDate(k)}`} onClick={() => setAdding(k)}>
                   <Plus size={13} />
                 </button>
