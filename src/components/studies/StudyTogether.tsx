@@ -43,6 +43,8 @@ export function StudyRooms() {
   const [code, setCode] = useState("");
   const [video, setVideo] = useState(false);
   const [error, setError] = useState("");
+  const [meet, setMeet] = useState<{ url: string; set_by: string; updated_at: string } | null>(null);
+  const [meetIn, setMeetIn] = useState("");
   const [status, setStatus] = useState<PomoStatus>(getPomoStatus());
   const statusRef = useRef(status);
   statusRef.current = status;
@@ -60,13 +62,20 @@ export function StudyRooms() {
     return by;
   }, []);
 
+  const loadMeet = useCallback(async (key: string) => {
+    const { data } = await sb().from("room_links").select("url,set_by,updated_at").eq("room", key).maybeSingle();
+    // a link older than 8 hours is probably a finished call
+    setMeet(data && Date.now() - Date.parse(data.updated_at) < 8 * 3600_000 ? (data as { url: string; set_by: string; updated_at: string }) : null);
+  }, []);
+
   const loadRoom = useCallback(async (key: string) => {
+    void loadMeet(key);
     if (key.startsWith("pub:")) setMembers((await loadPublic())[key] ?? []);
     else {
       const { data } = await sb().rpc("room_members", { r: key });
       setMembers((data ?? []) as Member[]);
     }
-  }, [loadPublic]);
+  }, [loadPublic, loadMeet]);
 
   const beat = useCallback(async (key: string) => {
     const { error } = await sb()
@@ -106,7 +115,22 @@ export function StudyRooms() {
     if (room) void beat(room.key).then(() => loadRoom(room.key));
   }, [status]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  const shareMeet = async (key: string) => {
+    const url = meetIn.trim().split("?")[0];
+    if (!/^https:\/\/meet\.google\.com\/[a-z0-9_-]{3,60}$/.test(url)) return setError("That doesn't look like a Google Meet link (meet.google.com/abc-defg-hij).");
+    const { error: e } = await sb().from("room_links").upsert({ room: key, url, set_by: name.trim().slice(0, 30) }, { onConflict: "room" });
+    if (e) return setError("Couldn't share the link. Check your connection.");
+    setError("");
+    setMeetIn("");
+    void loadMeet(key);
+  };
+  const clearMeet = async (key: string) => {
+    await sb().from("room_links").delete().eq("room", key);
+    setMeet(null);
+  };
+
   const join = (key: string, label: string) => {
+    setMeet(null);
     if (!name.trim()) return setError("Add a name first — it's what others in the room will see.");
     setError("");
     setVideo(false);
@@ -174,7 +198,32 @@ export function StudyRooms() {
         </ul>
         {error && <p className="mb-3 text-sm text-oxblood-500">{error}</p>}
 
-        {!v ? (
+        {v?.kind === "meet" ? (
+          meet ? (
+            <div className="flex flex-wrap items-center gap-2">
+              <a className="btn-gold inline-flex" href={meet.url} target="_blank" rel="noopener noreferrer">
+                <Video size={15} /> Join the Meet <ExternalLink size={13} />
+              </a>
+              <span className="text-[11px] text-parchment-muted">Started by {meet.set_by}</span>
+              <button className="btn-ghost text-xs" onClick={() => void clearMeet(room.key)}>
+                Call ended
+              </button>
+            </div>
+          ) : (
+            <div>
+              <a className="btn-gold inline-flex" href="https://meet.new" target="_blank" rel="noopener noreferrer">
+                <Video size={15} /> Start a Google Meet <ExternalLink size={13} />
+              </a>
+              <p className="mb-2 mt-3 text-[11px] text-parchment-muted">Sign in to Google in the new tab, start the meeting, then paste its link here so the others can join.</p>
+              <div className="flex gap-2">
+                <input className="input" aria-label="Meet link" placeholder="meet.google.com/abc-defg-hij" value={meetIn} onChange={(e) => setMeetIn(e.target.value.replace(/^(?!https?:)(meet\.google\.com)/, "https://$1"))} />
+                <button className="btn-ghost shrink-0" onClick={() => void shareMeet(room.key)}>
+                  Share with the room
+                </button>
+              </div>
+            </div>
+          )
+        ) : !v ? (
           <p className="text-sm text-parchment-muted">Private rooms show who&apos;s studying. For video, call each other on whatever app you like.</p>
         ) : !v.url ? (
           <p className="text-sm text-parchment-muted">The {v.label} video room for this room isn&apos;t switched on yet.</p>
@@ -204,7 +253,7 @@ export function StudyRooms() {
           </a>
         )}
         <p className="mt-4 text-[11px] leading-relaxed text-parchment-muted">
-          {v?.kind === "link" ? `Video opens on ${v.label} and may ask you to sign in. ` : "Your camera and microphone start off. "}Others in the room see your name and whether you&apos;re focusing — nothing else. Use only a first name.
+          {v?.kind === "link" || v?.kind === "meet" ? `Video opens on ${v.label} and asks you to sign in there. ` : "Your camera and microphone start off. "}Others in the room see your name and whether you&apos;re focusing — nothing else. Use only a first name.
         </p>
       </Panel>
     );
