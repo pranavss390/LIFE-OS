@@ -61,24 +61,31 @@ grant execute on function public.room_members(text) to authenticated;
 -- Tidy up rows nobody has refreshed for a day.
 select cron.schedule('sepra-presence-cleanup', '17 * * * *', $$delete from public.study_presence where updated_at < now() - interval '1 day'$$);
 
--- A shared Google Meet link for a public room: someone starts a Meet, pastes the link,
--- and everyone in the room sees a Join button. Only Meet links are accepted.
+-- A shared call link for a room. Public rooms take a Google Meet link; a private room takes any
+-- https link (Meet, Zoom, Discord, ...). Public rows are readable by Pro members; private rows are only
+-- reachable through the functions below, which need the room code's hash.
 create table if not exists public.room_links (
-  room       text primary key check (room like 'pub:%'),
-  url        text not null check (url ~ '^https://meet\.google\.com/[a-z0-9?=&_-]{3,60}$'),
+  room       text primary key check (room like 'pub:%' or room like 'priv:%'),
+  url        text not null,
   set_by     text not null check (length(set_by) between 1 and 30),
   updated_at timestamptz not null default now()
+);
+alter table public.room_links drop constraint if exists room_links_url_check;
+alter table public.room_links drop constraint if exists room_links_url_ok;
+alter table public.room_links add constraint room_links_url_ok check (
+  (room like 'pub:%' and url ~ '^https://meet\.google\.com/[a-z0-9_-]{3,60}$')
+  or (room like 'priv:%' and url ~ '^https://[^[:space:]]{4,300}$')
 );
 alter table public.room_links enable row level security;
 
 drop policy if exists "pro reads room links" on public.room_links;
-create policy "pro reads room links" on public.room_links for select to authenticated using (public.has_pro());
+create policy "pro reads room links" on public.room_links for select to authenticated using (public.has_pro() and room like 'pub:%');
 drop policy if exists "pro sets room links" on public.room_links;
-create policy "pro sets room links" on public.room_links for insert to authenticated with check (public.has_pro());
+create policy "pro sets room links" on public.room_links for insert to authenticated with check (public.has_pro() and room like 'pub:%');
 drop policy if exists "pro updates room links" on public.room_links;
-create policy "pro updates room links" on public.room_links for update to authenticated using (public.has_pro()) with check (public.has_pro());
+create policy "pro updates room links" on public.room_links for update to authenticated using (public.has_pro() and room like 'pub:%') with check (public.has_pro() and room like 'pub:%');
 drop policy if exists "pro clears room links" on public.room_links;
-create policy "pro clears room links" on public.room_links for delete to authenticated using (public.has_pro());
+create policy "pro clears room links" on public.room_links for delete to authenticated using (public.has_pro() and room like 'pub:%');
 
 create or replace function public.room_links_stamp() returns trigger language plpgsql as $$
 begin new.updated_at := clock_timestamp(); return new; end $$;
@@ -87,3 +94,27 @@ create trigger room_links_stamp before insert or update on public.room_links for
 
 revoke all on public.room_links from anon;
 grant select, insert, update, delete on public.room_links to authenticated;
+
+create or replace function public.get_room_link(r text)
+  returns table (url text, set_by text, updated_at timestamptz)
+  language sql stable security definer set search_path = public as $$
+  select l.url, l.set_by, l.updated_at from public.room_links l
+  where public.has_pro() and l.room = r and r like 'priv:%'
+$$;
+create or replace function public.set_room_link(r text, u text, n text) returns void
+  language plpgsql security definer set search_path = public as $$
+begin
+  if not public.has_pro() or r not like 'priv:%' then raise exception 'not allowed'; end if;
+  insert into public.room_links (room, url, set_by) values (r, u, left(n, 30))
+  on conflict (room) do update set url = excluded.url, set_by = excluded.set_by;
+end $$;
+create or replace function public.clear_room_link(r text) returns void
+  language plpgsql security definer set search_path = public as $$
+begin
+  if public.has_pro() and r like 'priv:%' then delete from public.room_links where room = r; end if;
+end $$;
+revoke all on function public.get_room_link(text), public.set_room_link(text, text, text), public.clear_room_link(text) from public, anon;
+grant execute on function public.get_room_link(text), public.set_room_link(text, text, text), public.clear_room_link(text) to authenticated;
+
+-- Private-room links nobody has touched for a day are tidied away too.
+select cron.schedule('sepra-links-cleanup', '23 * * * *', $$delete from public.room_links where updated_at < now() - interval '1 day'$$);

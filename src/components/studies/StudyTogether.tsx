@@ -63,9 +63,17 @@ export function StudyRooms() {
   }, []);
 
   const loadMeet = useCallback(async (key: string) => {
-    const { data } = await sb().from("room_links").select("url,set_by,updated_at").eq("room", key).maybeSingle();
+    type L = { url: string; set_by: string; updated_at: string };
+    let row: L | null = null;
+    if (key.startsWith("priv:")) {
+      const { data } = await sb().rpc("get_room_link", { r: key });
+      row = ((data ?? []) as L[])[0] ?? null;
+    } else {
+      const { data } = await sb().from("room_links").select("url,set_by,updated_at").eq("room", key).maybeSingle();
+      row = (data as L | null) ?? null;
+    }
     // a link older than 8 hours is probably a finished call
-    setMeet(data && Date.now() - Date.parse(data.updated_at) < 8 * 3600_000 ? (data as { url: string; set_by: string; updated_at: string }) : null);
+    setMeet(row && Date.now() - Date.parse(row.updated_at) < 8 * 3600_000 ? row : null);
   }, []);
 
   const loadRoom = useCallback(async (key: string) => {
@@ -116,16 +124,26 @@ export function StudyRooms() {
   }, [status]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const shareMeet = async (key: string) => {
-    const url = meetIn.trim().split("?")[0];
-    if (!/^https:\/\/meet\.google\.com\/[a-z0-9_-]{3,60}$/.test(url)) return setError("That doesn't look like a Google Meet link (meet.google.com/abc-defg-hij).");
-    const { error: e } = await sb().from("room_links").upsert({ room: key, url, set_by: name.trim().slice(0, 30) }, { onConflict: "room" });
+    const isPriv = key.startsWith("priv:");
+    let url = meetIn.trim();
+    if (isPriv && !/^https?:\/\//i.test(url)) url = "https://" + url;
+    if (isPriv) {
+      if (!/^https:\/\/[^\s]{4,300}$/.test(url)) return setError("Paste a link that starts with https:// — from Google Meet, Zoom, Discord or any other call app.");
+    } else {
+      url = url.split("?")[0];
+      if (!/^https:\/\/meet\.google\.com\/[a-z0-9_-]{3,60}$/.test(url)) return setError("That doesn't look like a Google Meet link (meet.google.com/abc-defg-hij).");
+    }
+    const { error: e } = isPriv
+      ? await sb().rpc("set_room_link", { r: key, u: url, n: name.trim().slice(0, 30) })
+      : await sb().from("room_links").upsert({ room: key, url, set_by: name.trim().slice(0, 30) }, { onConflict: "room" });
     if (e) return setError("Couldn't share the link. Check your connection.");
     setError("");
     setMeetIn("");
     void loadMeet(key);
   };
   const clearMeet = async (key: string) => {
-    await sb().from("room_links").delete().eq("room", key);
+    if (key.startsWith("priv:")) await sb().rpc("clear_room_link", { r: key });
+    else await sb().from("room_links").delete().eq("room", key);
     setMeet(null);
   };
 
@@ -167,7 +185,9 @@ export function StudyRooms() {
   }
 
   if (room) {
-    const v = PUBLIC_ROOMS.find((r) => "pub:" + r.id === room.key)?.video;
+    const isPriv = room.key.startsWith("priv:");
+    const v = isPriv ? ({ kind: "meet", label: "your call" } as const) : PUBLIC_ROOMS.find((r) => "pub:" + r.id === room.key)?.video;
+    const host = (u: string) => u.replace(/^https?:\/\//, "").split("/")[0];
     const me = members.some((m) => m.name === name.trim());
     return (
       <Panel
@@ -202,7 +222,7 @@ export function StudyRooms() {
           meet ? (
             <div className="flex flex-wrap items-center gap-2">
               <a className="btn-gold inline-flex" href={meet.url} target="_blank" rel="noopener noreferrer">
-                <Video size={15} /> Join the Meet <ExternalLink size={13} />
+                <Video size={15} /> {isPriv ? `Join the call (${host(meet.url)})` : "Join the Meet"} <ExternalLink size={13} />
               </a>
               <span className="text-[11px] text-parchment-muted">Started by {meet.set_by}</span>
               <button className="btn-ghost text-xs" onClick={() => void clearMeet(room.key)}>
@@ -214,9 +234,11 @@ export function StudyRooms() {
               <a className="btn-gold inline-flex" href="https://meet.new" target="_blank" rel="noopener noreferrer">
                 <Video size={15} /> Start a Google Meet <ExternalLink size={13} />
               </a>
-              <p className="mb-2 mt-3 text-[11px] text-parchment-muted">Sign in to Google in the new tab, start the meeting, then paste its link here so the others can join.</p>
+              <p className="mb-2 mt-3 text-[11px] text-parchment-muted">
+                {isPriv ? "Start a call on Google Meet, or any service you like (Zoom, Discord, WhatsApp…), then paste its link here so the others in this room can join." : "Sign in to Google in the new tab, start the meeting, then paste its link here so the others can join."}
+              </p>
               <div className="flex gap-2">
-                <input className="input" aria-label="Meet link" placeholder="meet.google.com/abc-defg-hij" value={meetIn} onChange={(e) => setMeetIn(e.target.value.replace(/^(?!https?:)(meet\.google\.com)/, "https://$1"))} />
+                <input className="input" aria-label="Meet link" placeholder={isPriv ? "Paste a call link (https://…)" : "meet.google.com/abc-defg-hij"} value={meetIn} onChange={(e) => setMeetIn(isPriv ? e.target.value : e.target.value.replace(/^(?!https?:)(meet\.google\.com)/, "https://$1"))} />
                 <button className="btn-ghost shrink-0" onClick={() => void shareMeet(room.key)}>
                   Share with the room
                 </button>
@@ -224,7 +246,7 @@ export function StudyRooms() {
             </div>
           )
         ) : !v ? (
-          <p className="text-sm text-parchment-muted">Private rooms show who&apos;s studying. For video, call each other on whatever app you like.</p>
+          <p className="text-sm text-parchment-muted"></p>
         ) : !v.url ? (
           <p className="text-sm text-parchment-muted">The {v.label} video room for this room isn&apos;t switched on yet.</p>
         ) : v.kind === "embed" ? (
@@ -253,7 +275,7 @@ export function StudyRooms() {
           </a>
         )}
         <p className="mt-4 text-[11px] leading-relaxed text-parchment-muted">
-          {v?.kind === "link" || v?.kind === "meet" ? `Video opens on ${v.label} and asks you to sign in there. ` : "Your camera and microphone start off. "}Others in the room see your name and whether you&apos;re focusing — nothing else. Use only a first name.
+          {v?.kind === "meet" && isPriv ? "The call opens in a new tab on whichever service the link is from. " : v?.kind === "link" || v?.kind === "meet" ? `Video opens on ${v.label} and asks you to sign in there. ` : "Your camera and microphone start off. "}Others in the room see your name and whether you&apos;re focusing — nothing else. Use only a first name.
         </p>
       </Panel>
     );
