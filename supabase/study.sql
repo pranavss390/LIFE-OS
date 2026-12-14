@@ -118,3 +118,52 @@ grant execute on function public.get_room_link(text), public.set_room_link(text,
 
 -- Private-room links nobody has touched for a day are tidied away too.
 select cron.schedule('sepra-links-cleanup', '23 * * * *', $$delete from public.room_links where updated_at < now() - interval '1 day'$$);
+
+-- ── Privè: a members-only room opened with a code that only the owner sets (in the Mint). ──
+-- The code is stored salted and hashed, checked here on the server, and wrong guesses are throttled.
+create table if not exists public.app_settings (key text primary key, value text not null);
+alter table public.app_settings enable row level security;           -- no policies: only the functions below touch it
+revoke all on public.app_settings from anon, authenticated;
+
+create table if not exists public.prive_tries (user_id uuid not null, at timestamptz not null default now());
+alter table public.prive_tries enable row level security;
+revoke all on public.prive_tries from anon, authenticated;
+create index if not exists prive_tries_user on public.prive_tries (user_id, at);
+
+create or replace function public.prive_hash(c text, salt text) returns text
+  language sql immutable security definer set search_path = public, extensions as $$
+  select encode(extensions.digest(convert_to(salt || ':' || c, 'UTF8'), 'sha256'), 'hex')
+$$;
+revoke all on function public.prive_hash(text, text) from public, anon, authenticated;
+
+create or replace function public.set_prive_code(c text) returns void
+  language plpgsql security definer set search_path = public as $$
+declare s text := encode(extensions.gen_random_bytes(12), 'hex');
+begin
+  if not public.is_admin() then raise exception 'not allowed'; end if;
+  if length(trim(c)) < 4 or length(c) > 40 then raise exception 'code_short'; end if;
+  insert into public.app_settings (key, value) values ('prive_salt', s)
+    on conflict (key) do update set value = excluded.value;
+  insert into public.app_settings (key, value) values ('prive_hash', public.prive_hash(trim(c), s))
+    on conflict (key) do update set value = excluded.value;
+  delete from public.prive_tries;
+end $$;
+
+create or replace function public.check_prive_code(c text) returns boolean
+  language plpgsql security definer set search_path = public as $$
+declare s text; h text; me uuid := auth.uid();
+begin
+  if me is null or not public.has_pro() then return false; end if;
+  if (select count(*) from public.prive_tries where user_id = me and at > now() - interval '15 minutes') >= 5 then raise exception 'too_many'; end if;
+  select value into s from public.app_settings where key = 'prive_salt';
+  select value into h from public.app_settings where key = 'prive_hash';
+  if h is not null and public.prive_hash(trim(c), s) = h then
+    delete from public.prive_tries where user_id = me;
+    return true;
+  end if;
+  insert into public.prive_tries (user_id) values (me);
+  return false;
+end $$;
+revoke all on function public.set_prive_code(text), public.check_prive_code(text) from public, anon;
+grant execute on function public.set_prive_code(text), public.check_prive_code(text) to authenticated;
+select cron.schedule('sepra-prive-tries-cleanup', '31 * * * *', $$delete from public.prive_tries where at < now() - interval '1 day'$$);

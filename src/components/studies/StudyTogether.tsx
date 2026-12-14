@@ -9,6 +9,7 @@ import { useLocalStorage } from "@/hooks/useLocalStorage";
 import { getPomoStatus, onPomoStatus, type PomoStatus } from "@/lib/pomoState";
 import { sb } from "@/lib/supabase";
 import { PUBLIC_ROOMS } from "@/lib/studyRooms";
+import { JitsiFrame } from "./JitsiFrame";
 import { cn } from "@/lib/utils";
 
 const FRESH = 75_000; // someone is "in" if they checked in within this long
@@ -37,7 +38,9 @@ export function StudyRooms() {
   const { isPro, openDialog } = usePro();
   const uid = session?.user.id ?? "";
   const [name, setName] = useLocalStorage<string>("study-name", "");
-  const [room, setRoom] = useState<{ key: string; label: string } | null>(null);
+  const [room, setRoom] = useState<{ key: string; label: string; prive?: { token: string; appId: string; room: string } } | null>(null);
+  const [priveCode, setPriveCode] = useState("");
+  const [priveBusy, setPriveBusy] = useState(false);
   const [counts, setCounts] = useState<Record<string, Member[]>>({});
   const [members, setMembers] = useState<Member[]>([]);
   const [code, setCode] = useState("");
@@ -154,6 +157,30 @@ export function StudyRooms() {
     setVideo(false);
     setRoom({ key, label });
   };
+  const joinPrive = async () => {
+    if (!name.trim()) return setError("Add a name first — it's what others in the room will see.");
+    if (!priveCode.trim()) return;
+    setPriveBusy(true);
+    setError("");
+    try {
+      const { data, error: e } = await sb().functions.invoke("jaas-token", { body: { code: priveCode.trim(), name: name.trim() } });
+      if (e) {
+        let why = "";
+        try {
+          why = ((await (e as { context?: Response }).context?.json()) as { error?: string })?.error ?? "";
+        } catch {}
+        setError(why === "wrong_code" ? "That code isn't right." : why === "too_many" ? "Too many wrong tries. Wait 15 minutes and try again." : "Couldn't open Privè. Check your connection and try again.");
+        return;
+      }
+      const key = await roomKey("prive:" + priveCode.trim());
+      setVideo(true);
+      setRoom({ key, label: "Privè", prive: data as { token: string; appId: string; room: string } });
+      setPriveCode("");
+    } finally {
+      setPriveBusy(false);
+    }
+  };
+
   const joinPrivate = async () => {
     if (code.trim().length < 4) return setError("Pick a room code of at least 4 characters and share it with the people you study with.");
     join(await roomKey(code), "Private room");
@@ -185,8 +212,8 @@ export function StudyRooms() {
   }
 
   if (room) {
-    const isPriv = room.key.startsWith("priv:");
-    const v = isPriv ? ({ kind: "meet", label: "your call" } as const) : PUBLIC_ROOMS.find((r) => "pub:" + r.id === room.key)?.video;
+    const isPriv = room.key.startsWith("priv:") && !room.prive;
+    const v = room.prive ? ({ kind: "jitsi", appId: room.prive.appId, room: room.prive.room, jwt: room.prive.token } as const) : isPriv ? ({ kind: "meet", label: "your call" } as const) : PUBLIC_ROOMS.find((r) => "pub:" + r.id === room.key)?.video;
     const host = (u: string) => u.replace(/^https?:\/\//, "").split("/")[0];
     const me = members.some((m) => m.name === name.trim());
     return (
@@ -218,7 +245,20 @@ export function StudyRooms() {
         </ul>
         {error && <p className="mb-3 text-sm text-oxblood-500">{error}</p>}
 
-        {v?.kind === "meet" ? (
+        {v?.kind === "jitsi" ? (
+          video ? (
+            <div>
+              <JitsiFrame appId={v.appId} room={v.room} jwt={v.jwt} name={name.trim() || "Student"} height={480} onClose={() => setVideo(false)} />
+              <button className="btn-ghost mt-2 text-xs" onClick={() => setVideo(false)}>
+                Close video
+              </button>
+            </div>
+          ) : (
+            <button className="btn-gold" onClick={() => setVideo(true)}>
+              <Video size={15} /> Join the video room
+            </button>
+          )
+        ) : v?.kind === "meet" ? (
           meet ? (
             <div className="flex flex-wrap items-center gap-2">
               <a className="btn-gold inline-flex" href={meet.url} target="_blank" rel="noopener noreferrer">
@@ -275,7 +315,7 @@ export function StudyRooms() {
           </a>
         )}
         <p className="mt-4 text-[11px] leading-relaxed text-parchment-muted">
-          {v?.kind === "meet" && isPriv ? "The call opens in a new tab on whichever service the link is from. " : v?.kind === "link" || v?.kind === "meet" ? `Video opens on ${v.label} and asks you to sign in there. ` : "Your camera and microphone start off. "}Others in the room see your name and whether you&apos;re focusing — nothing else. Use only a first name.
+          {v?.kind === "jitsi" ? "Your camera and microphone start off. " : v?.kind === "meet" && isPriv ? "The call opens in a new tab on whichever service the link is from. " : v?.kind === "link" || v?.kind === "meet" ? `Video opens on ${v.label} and asks you to sign in there. ` : "Your camera and microphone start off. "}Others in the room see your name and whether you&apos;re focusing — nothing else. Use only a first name.
         </p>
       </Panel>
     );
@@ -308,6 +348,13 @@ export function StudyRooms() {
           );
         })}
       </ul>
+      <p className="eyebrow mb-2">Privè · members with the code</p>
+      <div className="mb-5 flex gap-2">
+        <input className="input" type="password" inputMode="numeric" autoComplete="off" aria-label="Privè code" placeholder="Room code" value={priveCode} onChange={(e) => setPriveCode(e.target.value)} onKeyDown={(e) => e.key === "Enter" && void joinPrive()} />
+        <button className="btn-gold shrink-0" disabled={priveBusy || !priveCode.trim()} onClick={() => void joinPrive()}>
+          <Lock size={14} /> Enter
+        </button>
+      </div>
       <p className="eyebrow mb-2">Private room</p>
       <div className="flex gap-2">
         <input className="input" aria-label="Private room code" placeholder="A code you share with friends" value={code} onChange={(e) => setCode(e.target.value)} />

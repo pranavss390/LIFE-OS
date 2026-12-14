@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { Ban, Check, ClipboardCopy, Crown, Link2, Loader2, Mail, RefreshCw, RotateCcw, Stamp, Ticket, Trash2, Users } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { Panel } from "@/components/ui/Panel";
+import { PriveCode } from "./PriveCode";
 import { Empty } from "@/components/ui/Empty";
 import { useAuth } from "@/components/auth/Auth";
 import { newCode, sb, type CodeRow, type Pass } from "@/lib/supabase";
@@ -158,6 +159,7 @@ export function Members() {
 
       <div className="grid items-start gap-6 lg:grid-cols-[1fr_1.15fr]">
         <div className="space-y-6">
+          <PriveCode />
           <Panel title="Give Pro" eyebrow="New pass" icon={Stamp}>
             <div className="mb-4 grid grid-cols-2 gap-1 rounded-full border border-gold/15 p-1 text-sm">
               {(
