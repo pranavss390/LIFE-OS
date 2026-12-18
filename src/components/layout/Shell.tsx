@@ -91,27 +91,28 @@ function ShellInner() {
   return (
     <>
       <TopNav active={chapter} />
-      <main className="relative z-10 mx-auto max-w-7xl px-4 pb-24 pt-6 sm:px-6 lg:px-8">
+      <main className="relative z-10 mx-auto max-w-7xl px-4 pb-24 pt-2 sm:px-6 lg:px-8">
         <AnimatePresence mode="wait">
           <motion.div
             key={chapter.id}
-            initial={{ opacity: 0, y: 18, filter: "blur(10px)" }}
-            // clear the filter afterwards so the subtree isn't kept on a blur layer
-            animate={{ opacity: 1, y: 0, filter: "blur(0px)", transitionEnd: { filter: "none" } }}
-            exit={{ opacity: 0, y: -12, filter: "blur(10px)" }}
-            transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.16, ease: "easeOut" }}
           >
             {chapter.workspace ? (
               <>
-                <header className="mb-5 flex flex-wrap items-end justify-between gap-2">
+                <header className="mb-6 flex flex-wrap items-end justify-between gap-4 border-b border-parchment/10 pb-4 pt-2">
                   <div>
-                    <p className="eyebrow mb-1">
-                      Chapter {chapter.numeral} · {chapter.scene}
+                    <p className="eyebrow mb-2 flex items-center gap-2">
+                      <span className="text-gold">Ch. {chapter.numeral}</span>
+                      <span aria-hidden className="h-px w-6 bg-parchment/20" />
+                      <span>{chapter.scene}</span>
                     </p>
-                    <h1 className="font-display text-4xl md:text-5xl">{chapter.title}</h1>
+                    <h1 className="font-display text-4xl tracking-[-0.025em] md:text-[44px]">{chapter.title}</h1>
                   </div>
-                  <p className="hidden max-w-sm text-right font-serif text-base italic text-parchment-dim md:block">
-                    “{chapter.quotes[0].text}” <span className="not-italic text-parchment-muted">· {chapter.quotes[0].author}</span>
+                  <p className="hidden max-w-sm text-right font-display text-[15px] italic leading-snug text-parchment-muted md:block">
+                    “{chapter.quotes[0].text}” <span className="not-italic">· {chapter.quotes[0].author}</span>
                   </p>
                 </header>
                 <Module />
@@ -124,19 +125,17 @@ function ShellInner() {
             <AnimatePresence mode="wait">
               <motion.div
                 key={mod.id}
-                initial={{ opacity: 0, y: 16 }}
+                initial={{ opacity: 0, y: 4 }}
                 animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -10, transition: { duration: 0.2 } }}
-                transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+                exit={{ opacity: 0, transition: { duration: 0.1 } }}
+                transition={{ duration: 0.2, ease: "easeOut" }}
               >
-                <div className="mb-5 flex flex-wrap items-end justify-between gap-2">
-                  <div>
-                    <h2 className="flex items-center gap-3 font-display text-3xl">
-                      {mod.label}
-                      {mod.pro && <span className="chip border-gold/40 font-sans text-gold">Pro</span>}
-                    </h2>
-                    <p className="mt-1 font-serif text-lg italic text-parchment-dim">{mod.blurb}</p>
-                  </div>
+                <div className="mb-6 flex flex-wrap items-baseline gap-x-4 gap-y-1">
+                  <h2 className="flex items-center gap-2.5 font-display text-[28px] leading-tight tracking-[-0.02em]">
+                    {mod.label}
+                    {mod.pro && <span className="chip border-gold/50 text-gold">Pro</span>}
+                  </h2>
+                  <p className="text-sm text-parchment-muted">{mod.blurb}</p>
                 </div>
                 {mod.pro && status === "checking" ? (
                   <div className="h-[520px]" />
@@ -152,9 +151,11 @@ function ShellInner() {
           </motion.div>
         </AnimatePresence>
       </main>
-      <footer className="relative z-10 border-t border-gold/10 py-8 text-center">
-        <p className="font-display italic text-gold/70">Vita bene ordinata</p>
-        <p className="mt-1 text-[11px] text-parchment-muted">Private by design: everything you enter stays on this device. Back it up from the drive icon at the top.</p>
+      <footer className="relative z-10 border-t border-parchment/10">
+        <div className="mx-auto flex max-w-7xl flex-col gap-1 px-4 py-6 text-xs text-parchment-muted sm:flex-row sm:items-baseline sm:justify-between sm:px-6 lg:px-8">
+          <p className="font-display text-sm italic text-parchment-dim">Vita bene ordinata</p>
+          <p>Everything you enter stays on this device. Back it up from the drive icon at the top.</p>
+        </div>
       </footer>
     </>
   );

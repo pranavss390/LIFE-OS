@@ -26,13 +26,26 @@ const config: Config = {
         gold: { DEFAULT: v("gold"), light: v("gold-light"), dark: v("gold-dark") },
       },
       fontFamily: {
-        serif: ["var(--font-serif)", "Georgia", "serif"],
+        serif: ["var(--font-display)", "Georgia", "serif"],
         display: ["var(--font-display)", "Georgia", "serif"],
         sans: ["var(--font-sans)", "system-ui", "sans-serif"],
+        mono: ["var(--font-mono)", "ui-monospace", "SFMono-Regular", "monospace"],
+      },
+      // Flat, printed surfaces: tight corners, no soft glows. Overriding the scale
+      // here re-cuts every rounded-* in the app without touching the modules.
+      borderRadius: {
+        sm: "2px",
+        DEFAULT: "3px",
+        md: "3px",
+        lg: "4px",
+        xl: "5px",
+        "2xl": "6px",
+        "3xl": "8px",
       },
       boxShadow: {
-        glass: "0 1px 0 0 rgb(var(--c-parchment) / 0.04) inset, 0 20px 50px -20px rgba(0,0,0,0.7)",
-        glow: "0 0 0 1px rgb(var(--c-gold) / 0.35), 0 0 24px -4px rgb(var(--c-gold) / 0.25)",
+        glass: "0 1px 0 0 rgb(0 0 0 / 0.35)",
+        glow: "0 0 0 1px rgb(var(--c-gold) / 0.55)",
+        pop: "0 12px 32px -12px rgb(0 0 0 / 0.8), 0 0 0 1px rgb(var(--c-parchment) / 0.06)",
       },
       backgroundImage: {
         "gold-rule": "linear-gradient(90deg, transparent, rgb(var(--c-gold) / 0.5), transparent)",

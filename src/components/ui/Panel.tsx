@@ -1,6 +1,5 @@
 "use client";
 
-import { motion } from "framer-motion";
 import type { LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -13,6 +12,7 @@ interface PanelProps {
   className?: string;
   bodyClassName?: string;
   children: React.ReactNode;
+  /** kept for callers; panels no longer animate in */
   delay?: number;
 }
 
@@ -25,34 +25,30 @@ export function Panel({
   className,
   bodyClassName,
   children,
-  delay = 0,
 }: PanelProps) {
   const toneClass = tone === "green" ? "glass-green" : tone === "oxblood" ? "glass-oxblood" : "glass";
   return (
-    <motion.section
-      initial={{ opacity: 0, y: 18 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-40px" }}
-      transition={{ duration: 0.5, delay, ease: [0.22, 1, 0.36, 1] }}
-      className={cn(toneClass, "flex flex-col overflow-hidden", className)}
-    >
+    <section className={cn(toneClass, "flex flex-col overflow-hidden", className)}>
       {(title || action) && (
-        <header className="flex items-start justify-between gap-3 px-5 pt-5">
-          <div className="flex items-center gap-3">
-            {Icon && (
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-gold/25 bg-gold/[0.06] text-gold">
-                <Icon size={17} strokeWidth={1.6} />
-              </span>
+        <header className="flex items-start justify-between gap-3 border-b border-parchment/[0.07] px-5 pb-3.5 pt-4">
+          <div className="min-w-0">
+            {eyebrow && (
+              <p className="eyebrow mb-1 flex items-center gap-1.5">
+                {Icon && <Icon size={12} strokeWidth={1.75} className="shrink-0" />}
+                {eyebrow}
+              </p>
             )}
-            <div>
-              {eyebrow && <p className="eyebrow mb-0.5">{eyebrow}</p>}
-              {title && <h2 className="font-display text-xl leading-tight">{title}</h2>}
-            </div>
+            {title && (
+              <h2 className="flex items-center gap-2 font-display text-[19px] leading-tight tracking-[-0.01em]">
+                {Icon && !eyebrow && <Icon size={15} strokeWidth={1.75} className="shrink-0 text-parchment-muted" />}
+                {title}
+              </h2>
+            )}
           </div>
           {action && <div className="shrink-0">{action}</div>}
         </header>
       )}
       <div className={cn("flex-1 p-5", bodyClassName)}>{children}</div>
-    </motion.section>
+    </section>
   );
 }

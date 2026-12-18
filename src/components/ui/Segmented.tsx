@@ -17,7 +17,7 @@ export function Segmented<T extends string>({
 }) {
   const id = useId();
   return (
-    <div className={cn("inline-flex rounded-lg border border-gold/15 bg-obsidian-950/50 p-0.5", className)}>
+    <div className={cn("inline-flex rounded border border-parchment/[0.12] bg-obsidian-950 p-0.5", className)}>
       {options.map((o) => {
         const active = o.value === value;
         return (
@@ -26,15 +26,15 @@ export function Segmented<T extends string>({
             type="button"
             onClick={() => onChange(o.value)}
             className={cn(
-              "relative rounded-md px-3 py-1.5 text-xs font-medium transition-colors",
-              active ? "text-obsidian" : "text-parchment-dim hover:text-parchment",
+              "relative rounded-sm px-3 py-1.5 text-xs font-medium transition-colors duration-150",
+              active ? "text-parchment" : "text-parchment-dim hover:text-parchment",
             )}
           >
             {active && (
               <motion.span
                 layoutId={`seg-${id}`}
-                className="absolute inset-0 rounded-md bg-gold"
-                transition={{ type: "spring", stiffness: 400, damping: 32 }}
+                className="absolute inset-0 rounded-sm bg-obsidian-600"
+                transition={{ type: "spring", stiffness: 500, damping: 40 }}
               />
             )}
             <span className="relative">{o.label}</span>

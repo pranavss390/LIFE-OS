@@ -32,23 +32,20 @@
   }
 
   body {
-    /* Low, warm vignettes of racing green and oxblood behind everything */
-    background-image:
-      radial-gradient(1200px 600px at 85% -10%, rgb(var(--c-racing-700) / 0.2), transparent 60%),
-      radial-gradient(900px 500px at -10% 110%, rgb(var(--c-oxblood-900) / 0.24), transparent 60%);
-    transition: background-color 0.6s ease;
-    background-attachment: fixed;
+    /* Flat ground. Depth comes from stepped surfaces and hairlines, not glows. */
+    transition: background-color 0.4s ease;
     min-height: 100vh;
+    font-feature-settings: "ss02", "cv01";
   }
 
-  /* Fine film grain so flat darks never look digital */
+  /* A trace of paper tooth so the flat darks don't read as a screen default */
   body::before {
     content: "";
     position: fixed;
     inset: 0;
     pointer-events: none;
     z-index: 0;
-    opacity: 0.035;
+    opacity: 0.025;
     background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
   }
 
@@ -56,8 +53,8 @@
   h2,
   h3,
   h4 {
-    @apply font-display text-parchment;
-    letter-spacing: 0.01em;
+    @apply font-display font-normal text-parchment;
+    letter-spacing: -0.015em;
   }
 
   ::selection {
@@ -73,11 +70,11 @@
     background: transparent;
   }
   ::-webkit-scrollbar-thumb {
-    background: rgb(var(--c-gold) / 0.18);
-    border-radius: 999px;
+    background: rgb(var(--c-parchment) / 0.12);
+    border-radius: 0;
   }
   ::-webkit-scrollbar-thumb:hover {
-    background: rgb(var(--c-gold) / 0.35);
+    background: rgb(var(--c-parchment) / 0.25);
   }
 
   input[type="number"]::-webkit-inner-spin-button {
@@ -92,53 +89,58 @@
 }
 
 @layer components {
+  /* Surfaces: a flat sheet with a hairline edge. Tones are a tint, never a glow. */
   .glass {
-    @apply relative rounded-2xl border border-gold/15 bg-obsidian-800/40 shadow-glass backdrop-blur-xl;
+    @apply relative rounded-lg border border-parchment/[0.09] bg-obsidian-800;
   }
   .glass-green {
-    @apply relative rounded-2xl border border-racing-700/50 bg-racing-deep/40 shadow-glass backdrop-blur-xl;
+    @apply relative rounded-lg border border-parchment/[0.09] border-t-racing-500/70 bg-obsidian-800;
+    border-top-width: 2px;
   }
   .glass-oxblood {
-    @apply relative rounded-2xl border border-oxblood-700/40 bg-oxblood-deep/30 shadow-glass backdrop-blur-xl;
+    @apply relative rounded-lg border border-parchment/[0.09] border-t-oxblood-500/70 bg-obsidian-800;
+    border-top-width: 2px;
   }
 
+  /* Small label: set in mono like a field name on a form, not spaced-out caps */
   .eyebrow {
-    @apply font-sans text-[10px] font-medium uppercase tracking-[0.28em] text-gold/80;
+    @apply font-mono text-[11px] font-normal uppercase tracking-[0.06em] text-parchment-muted;
   }
 
   .input {
-    @apply w-full rounded-lg border border-gold/15 bg-obsidian-950/60 px-3 py-2 text-sm text-parchment
-      placeholder:text-parchment-muted/60 outline-none transition
-      focus:border-gold/50 focus:ring-1 focus:ring-gold/30;
+    @apply w-full rounded border border-parchment/[0.12] bg-obsidian-950 px-3 py-2 text-sm text-parchment
+      placeholder:text-parchment-muted/70 outline-none transition-colors
+      hover:border-parchment/20 focus:border-gold/70;
   }
 
   .btn {
-    @apply inline-flex items-center justify-center gap-2 rounded-lg px-3.5 py-2 text-sm font-medium transition
-      disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-gold/60;
+    @apply inline-flex items-center justify-center gap-2 rounded px-3.5 py-2 text-sm font-medium transition-colors duration-150
+      disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/60 focus-visible:ring-offset-1 focus-visible:ring-offset-obsidian-950;
   }
+  /* Primary action: the one solid fill on a screen */
   .btn-gold {
-    @apply btn border border-gold/50 bg-gold/10 text-gold-light hover:bg-gold/20 hover:text-parchment;
+    @apply btn border border-gold bg-gold text-obsidian-950 hover:border-gold-light hover:bg-gold-light;
   }
   .btn-green {
-    @apply btn border border-racing-500/50 bg-racing-700/40 text-parchment hover:bg-racing-700/70;
+    @apply btn border border-racing-500/60 bg-racing-900 text-parchment hover:bg-racing-700;
   }
   .btn-oxblood {
-    @apply btn border border-oxblood-500/50 bg-oxblood-700/40 text-parchment hover:bg-oxblood-700/70;
+    @apply btn border border-oxblood-500/60 bg-oxblood-900 text-parchment hover:bg-oxblood-700;
   }
   .btn-ghost {
-    @apply btn border border-transparent text-parchment-dim hover:border-gold/20 hover:bg-white/[0.03] hover:text-parchment;
+    @apply btn border border-parchment/[0.12] text-parchment-dim hover:border-parchment/25 hover:text-parchment;
   }
   .icon-btn {
-    @apply inline-flex h-8 w-8 items-center justify-center rounded-md text-parchment-muted transition
-      hover:bg-white/[0.04] hover:text-gold-light;
+    @apply inline-flex h-8 w-8 items-center justify-center rounded text-parchment-muted transition-colors
+      hover:bg-parchment/[0.06] hover:text-parchment focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/60;
   }
 
   .chip {
-    @apply inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-medium;
+    @apply inline-flex items-center gap-1 rounded-sm border px-1.5 py-px font-mono text-[10.5px] font-normal uppercase tracking-[0.04em];
   }
 
   .gold-rule {
-    @apply h-px w-full bg-gold-rule;
+    @apply h-px w-full bg-parchment/10;
   }
 }
 
@@ -155,6 +157,11 @@
   /* Soft fade at the edges of horizontally scrolling rows */
   .fade-x {
     mask-image: linear-gradient(90deg, transparent, #000 16px, #000 calc(100% - 16px), transparent);
+  }
+  @media (min-width: 768px) {
+    .fade-x {
+      mask-image: none;
+    }
   }
   /* Fade an image into the page at its bottom edge */
   .fade-b {
@@ -199,11 +206,11 @@ html.theme-transition *::after {
 .notes-prose a[href^="#note:"] { text-decoration: none; border-bottom: 1px dashed rgb(var(--c-gold) / 0.55); }
 .notes-prose a[href^="#note:"]::before { content: "↗ "; font-size: 0.8em; opacity: 0.7; }
 .notes-prose mark, .notes-prose .mark { background: rgb(var(--c-gold) / 0.28); color: inherit; border-radius: 3px; padding: 0 2px; }
-.notes-prose code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.86em; background: rgb(var(--c-obsidian-950) / 0.8); border: 1px solid rgb(var(--c-gold) / 0.15); color: rgb(var(--c-gold-light)); border-radius: 5px; padding: 0.1em 0.35em; }
+.notes-prose code { font-family: var(--font-mono), ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.86em; background: rgb(var(--c-obsidian-950) / 0.8); border: 1px solid rgb(var(--c-gold) / 0.15); color: rgb(var(--c-gold-light)); border-radius: 5px; padding: 0.1em 0.35em; }
 .notes-prose pre { background: rgb(var(--c-obsidian-950) / 0.85); border: 1px solid rgb(var(--c-gold) / 0.12); border-radius: 10px; padding: 0.9em 1.1em; overflow-x: auto; }
 .notes-prose pre code { background: none; border: 0; padding: 0; color: rgb(var(--c-parchment) / 0.9); font-size: 0.85em; }
-.notes-prose blockquote { border-left: 3px solid rgb(var(--c-gold) / 0.6); padding: 0.1em 0 0.1em 1em; font-family: var(--font-serif), Georgia, serif; font-style: italic; font-size: 1.12em; color: rgb(var(--c-parchment) / 0.85); }
-.notes-prose hr { border: 0; height: 1px; margin: 1.4em 0; background: linear-gradient(90deg, transparent, rgb(var(--c-gold) / 0.45), transparent); }
+.notes-prose blockquote { border-left: 3px solid rgb(var(--c-gold) / 0.6); padding: 0.1em 0 0.1em 1em; font-family: var(--font-display), Georgia, serif; font-style: italic; font-size: 1.12em; color: rgb(var(--c-parchment) / 0.85); }
+.notes-prose hr { border: 0; height: 1px; margin: 1.4em 0; background: rgb(var(--c-parchment) / 0.14); }
 .notes-prose hr.ProseMirror-selectednode { outline: 2px solid rgb(var(--c-gold) / 0.5); }
 
 /* lists */
@@ -247,9 +254,9 @@ html.theme-transition *::after {
 .notes-prose .toggle [data-type="detailsContent"] > * + * { margin-top: 0.4em; }
 
 /* callouts */
-.notes-prose .callout { display: flex; gap: 0.7em; padding: 0.8em 1em; border-radius: 10px; border: 1px solid rgb(var(--c-gold) / 0.22); background: linear-gradient(135deg, rgb(var(--c-gold) / 0.09), rgb(var(--c-gold) / 0.02)); }
-.notes-prose .callout[data-emoji="⚠️"] { border-color: rgb(var(--c-oxblood-500) / 0.45); background: linear-gradient(135deg, rgb(var(--c-oxblood-700) / 0.25), transparent); }
-.notes-prose .callout[data-emoji="🎓"], .notes-prose .callout[data-emoji="🎯"] { border-color: rgb(var(--c-racing-500) / 0.45); background: linear-gradient(135deg, rgb(var(--c-racing-700) / 0.25), transparent); }
+.notes-prose .callout { display: flex; gap: 0.7em; padding: 0.8em 1em; border-radius: 10px; border: 1px solid rgb(var(--c-gold) / 0.22); background: rgb(var(--c-gold) / 0.06); }
+.notes-prose .callout[data-emoji="⚠️"] { border-color: rgb(var(--c-oxblood-500) / 0.45); background: rgb(var(--c-oxblood-700) / 0.18); }
+.notes-prose .callout[data-emoji="🎓"], .notes-prose .callout[data-emoji="🎯"] { border-color: rgb(var(--c-racing-500) / 0.45); background: rgb(var(--c-racing-700) / 0.2); }
 .notes-prose .callout-emoji { font-size: 1.2em; line-height: 1.5; user-select: none; }
 .notes-prose .callout-body { flex: 1; min-width: 0; }
 .notes-prose .callout-body > * + * { margin-top: 0.4em; }
