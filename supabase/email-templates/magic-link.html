@@ -1,0 +1,12 @@
+<!-- Paste into Supabase: Authentication > Emails > Magic Link (and Confirm signup). -->
+<div style="background:#ECE7DB;padding:28px 16px;font-family:Georgia,'Times New Roman',serif;color:#151311">
+  <div style="max-width:520px;margin:0 auto">
+    <div style="text-align:center"><img src="https://sepra.in/email-nameplate.png" width="300" height="56" alt="The Sepra" style="display:inline-block;border:0"></div>
+    <div style="border-top:1px solid #151311;border-bottom:3px double #151311;margin:10px 0 22px;padding:5px 0;font-family:'Arial Narrow',Arial,sans-serif;font-size:12px;font-weight:bold;text-align:center">Sign in</div>
+    <h1 style="margin:0 0 10px;font-size:32px;line-height:1.05;font-weight:bold;letter-spacing:-0.5px">Your way back in</h1>
+    <p style="margin:0 0 18px;font-size:17px;font-style:italic;color:#4A4640">Type this code in Sepra OS, or use the link below.</p>
+    <p style="margin:0 0 20px;padding:12px 0;border-top:1px solid #B9B2A3;border-bottom:1px solid #B9B2A3;font-size:34px;font-weight:bold;letter-spacing:6px;text-align:center">{{ .Token }}</p>
+    <p style="margin:0 0 26px"><a href="{{ .ConfirmationURL }}" style="color:#C4311D;font-family:'Arial Narrow',Arial,sans-serif;font-size:14px;font-weight:bold;text-decoration:underline">Sign in to Sepra OS</a></p>
+    <p style="margin:0;padding-top:10px;border-top:1px solid #151311;font-family:'Arial Narrow',Arial,sans-serif;font-size:11px;color:#6B665C;text-align:center">If you didn't ask to sign in, ignore this email.</p>
+  </div>
+</div>
