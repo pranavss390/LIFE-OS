@@ -36,6 +36,8 @@ export const SHORTCUT_ACTIONS: ShortcutAction[] = [
   { id: "jump", label: "Jump to page", group: "Pages", combo: "Mod-k" },
   { id: "newPage", label: "New page", group: "Pages", combo: "Mod-Alt-n" },
   { id: "search", label: "Search notes", group: "Pages", combo: "Mod-Shift-f" },
+  { id: "sidebar", label: "Show or hide sidebar", group: "Pages", combo: "Mod-\\" },
+  { id: "focus", label: "Full-screen writing", group: "Pages", combo: "Mod-Shift-Enter" },
 ];
 
 /** Fixed ones, shown in the list for reference. */
