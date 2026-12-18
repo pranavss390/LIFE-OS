@@ -1,7 +1,7 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
-import { Bell, BellRing, Check, Clock, Link2, Mail, Repeat, Send, Settings2, Trash2, Webhook } from "lucide-react";
+import { Bell, BellRing, Check, Clock, Link2, Mail, MoonStar, Repeat, Send, Settings2, Trash2, Webhook } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Panel } from "@/components/ui/Panel";
 import { Empty } from "@/components/ui/Empty";
@@ -17,7 +17,8 @@ import {
 import { cn, uid } from "@/lib/utils";
 import { useAuth } from "@/components/auth/Auth";
 import { CLOUD } from "@/lib/supabase";
-import { REMINDER_FIRED, alertAt, deleteEmailReminder, leadLabel, norm, saveEmailReminder, type Reminder } from "./reminderCore";
+import { REMINDER_FIRED, alertAt, deleteServerReminder, leadLabel, needsServer, norm, resyncServerReminders, saveServerReminder, serverNote, type Reminder } from "./reminderCore";
+import { PUSH_CONFIGURED, closedPushOn, disableClosedPush, enableClosedPush, pushSupported, sendTestPush } from "@/lib/webpush";
 
 export { leadLabel };
 
@@ -50,6 +51,9 @@ export function Reminders() {
   const [toast, setToast] = useState<string | null>(null);
   const { session, email: myEmail } = useAuth();
   const canEmail = CLOUD && !!session;
+  const [closedOn, setClosedOn] = useState(false);
+  const [closedBusy, setClosedBusy] = useState(false);
+  const [canClosed, setCanClosed] = useState(false);
   const [draft, setDraft] = useState({
     title: "",
     note: "",
@@ -65,6 +69,8 @@ export function Reminders() {
 
   useEffect(() => {
     setPermission(notificationsSupported() ? Notification.permission : "unsupported");
+    setClosedOn(closedPushOn());
+    setCanClosed(pushSupported());
     setDraft((d) => ({ ...d, when: toLocalInput(inMinutes(30)) }));
   }, []);
 
@@ -93,7 +99,7 @@ export function Reminders() {
     const r = norm(raw);
     const p: ReminderPayload = { id: r.id, title: r.title, note: r.note, dueAt: r.dueAt, lead: r.lead };
     const results: string[] = [];
-    if (r.alert) results.push(sendPush(p) ? "alert ✓" : "alert ✗");
+    if (r.alert) results.push((await sendPush(p)) ? "alert ✓" : "alert ✗");
     if (r.hook) results.push((await sendWebhook(webhookUrl, p)) ? "webhook ✓" : "webhook ✗");
     if (r.email) results.push("email by server");
     flash(`${r.title} — ${results.join(" · ")}`);
@@ -129,15 +135,36 @@ export function Reminders() {
     if (alertAt(r) <= Date.now() && r.repeat === "none") return flash("That reminder time has already passed. Pick a later time or a shorter lead.");
     setReminders((all) => [...all, r]);
     setDraft((d) => ({ ...d, title: "", note: "" }));
-    if (r.email) {
-      const ok = await saveEmailReminder(r);
-      setReminders((all) => all.map((x) => (x.id === r.id ? { ...x, lastResult: ok ? `email to ${myEmail}` : "email ✗ not saved, check connection" } : x)));
+    if (canEmail && needsServer(r)) {
+      const ok = await saveServerReminder(r);
+      setReminders((all) => all.map((x) => (x.id === r.id ? { ...x, lastResult: serverNote(r, ok, myEmail) } : x)));
     }
   };
 
   const remove = (r: Reminder) => {
     setReminders((all) => all.filter((x) => x.id !== r.id));
-    if (r.email && canEmail) void deleteEmailReminder(r.id);
+    if (canEmail) void deleteServerReminder(r.id);
+  };
+
+  const toggleClosed = async () => {
+    setClosedBusy(true);
+    try {
+      if (closedOn) {
+        await disableClosedPush();
+        setClosedOn(false);
+        const failed = await resyncServerReminders(reminders);
+        flash(failed ? `Closed-tab alerts are off, but ${failed} reminder${failed === 1 ? "" : "s"} couldn't be updated.` : "Closed-tab alerts are off on this device.");
+      } else {
+        const why = await enableClosedPush();
+        if (why) return flash(why);
+        setClosedOn(true);
+        setPermission(Notification.permission);
+        const failed = await resyncServerReminders(reminders);
+        flash(failed ? `Closed-tab alerts are on, but ${failed} reminder${failed === 1 ? "" : "s"} couldn't be saved. Try again later.` : "Closed-tab alerts are on. Reminders with Alert now arrive even with the site closed.");
+      }
+    } finally {
+      setClosedBusy(false);
+    }
   };
 
   const sorted = [...reminders].sort((a, b) => Number(a.fired) - Number(b.fired) || a.dueAt.localeCompare(b.dueAt));
@@ -183,6 +210,43 @@ export function Reminders() {
                   </button>
                 )}
               </div>
+              {PUSH_CONFIGURED && (
+                <div>
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2 text-sm">
+                      <MoonStar size={14} className="text-gold" />
+                      Alerts with the site closed
+                      <span className={cn("chip", closedOn ? "border-racing-500/50 text-racing-500" : "border-gold/20 text-parchment-muted")}>
+                        {closedOn ? "on" : "off"}
+                      </span>
+                    </div>
+                    <div className="flex shrink-0 gap-1.5">
+                      {closedOn && (
+                        <button className="btn-ghost py-1 text-xs" disabled={closedBusy} onClick={async () => flash(await sendTestPush())}>
+                          <Send size={12} /> Test
+                        </button>
+                      )}
+                      <button
+                        className={cn(closedOn ? "btn-ghost" : "btn-gold", "py-1 text-xs")}
+                        disabled={closedBusy || !canEmail || (!canClosed && !closedOn)}
+                        title={!canEmail ? "Sign in first" : !canClosed ? "This browser can't receive them" : undefined}
+                        onClick={toggleClosed}
+                      >
+                        {closedBusy ? "…" : closedOn ? "Turn off" : "Turn on"}
+                      </button>
+                    </div>
+                  </div>
+                  <p className="mt-1 text-[11px] leading-relaxed text-parchment-muted">
+                    {!canEmail
+                      ? "Sign in to get alerts on this device when no Sepra OS tab is open."
+                      : !canClosed
+                        ? "This browser can't receive alerts with the site closed."
+                        : closedOn
+                          ? "This device gets reminders with Alert on, even when no tab is open. To send them, each reminder's title and note are stored on the server."
+                          : "Get reminders with Alert on as notifications on this device, even when no tab is open. On iPhone, add Sepra OS to your Home Screen first."}
+                  </p>
+                </div>
+              )}
               <div>
                 <label className="mb-1 flex items-center gap-2 text-sm">
                   <Webhook size={14} className="text-gold" /> Webhook URL
@@ -207,7 +271,7 @@ export function Reminders() {
                 </p>
               </div>
               <p className="text-[11px] leading-relaxed text-parchment-muted">
-                Browser alerts and webhooks go off while a Sepra OS tab is open.{" "}
+                {closedOn ? "Webhooks go off while a Sepra OS tab is open; alerts also arrive with it closed." : "Browser alerts and webhooks go off while a Sepra OS tab is open."}{" "}
                 {canEmail ? "Email reminders are sent by the server, so they arrive even with every tab closed." : "Sign in to also get reminders by email when the site is closed."}
               </p>
             </div>
@@ -292,6 +356,11 @@ export function Reminders() {
         {draft.email && canEmail && (
           <p className="text-[11px] leading-relaxed text-parchment-muted">
             Emailed to <span className="text-parchment-dim">{myEmail}</span> {leadLabel(leadMinutes)}. To send it, this reminder&apos;s title and note are stored on the server.
+          </p>
+        )}
+        {draft.alert && closedOn && canEmail && !(draft.email && canEmail) && (
+          <p className="text-[11px] leading-relaxed text-parchment-muted">
+            The alert arrives even with the site closed. To send it, this reminder&apos;s title and note are stored on the server.
           </p>
         )}
       </form>

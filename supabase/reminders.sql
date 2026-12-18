@@ -1,7 +1,12 @@
--- Sepra OS: email reminders, sent by the database on a 1-minute timer through Resend.
--- Run after schema.sql. Needs a Resend key stored in Vault under the name 'resend_key':
---   select vault.create_secret('re_...', 'resend_key');
--- Only reminders a user marks "Email" are stored here; the rest stay on their device.
+-- Sepra OS: reminders that arrive with every tab closed, sent by the database on a 1-minute timer.
+-- Run after schema.sql (re-running is safe). Two ways out, each switched on by its Vault secrets:
+--   Email through Resend:
+--     select vault.create_secret('re_...', 'resend_key');
+--   Closed-tab alerts (Web Push) through the send-push Edge Function:
+--     select vault.create_secret('https://YOUR-PROJECT.supabase.co/functions/v1/send-push', 'push_url');
+--     select vault.create_secret('a-long-random-string', 'push_secret');   -- same value as the function's PUSH_SECRET
+-- Only reminders a user marks "Email", or "Alert" on a device with closed-tab alerts on, are stored here;
+-- the rest stay on their device.
 
 create extension if not exists pg_cron;
 create extension if not exists pg_net with schema extensions;
@@ -19,6 +24,9 @@ create table if not exists public.reminders (
   last_sent_at timestamptz,
   created_at   timestamptz not null default now()
 );
+-- which ways this reminder goes out (older app versions only sent email, hence the defaults)
+alter table public.reminders add column if not exists send_email boolean not null default true;
+alter table public.reminders add column if not exists send_push  boolean not null default false;
 create index if not exists reminders_next_send on public.reminders (next_send_at) where next_send_at is not null;
 
 alter table public.reminders enable row level security;
@@ -26,6 +34,35 @@ drop policy if exists "own reminders" on public.reminders;
 create policy "own reminders" on public.reminders for all to authenticated
   using (lower(email) = public.current_email())
   with check (lower(email) = public.current_email());
+
+-- Each device that switches on closed-tab alerts stores its push address here.
+create table if not exists public.push_subscriptions (
+  endpoint     text primary key,
+  email        text not null default public.current_email(),
+  p256dh       text not null,
+  auth         text not null,
+  user_agent   text not null default '',
+  created_at   timestamptz not null default now(),
+  last_used_at timestamptz
+);
+create index if not exists push_subscriptions_email on public.push_subscriptions (email);
+alter table public.push_subscriptions enable row level security;
+drop policy if exists "own push subscriptions" on public.push_subscriptions;
+create policy "own push subscriptions" on public.push_subscriptions for all to authenticated
+  using (lower(email) = public.current_email())
+  with check (lower(email) = public.current_email());
+
+-- A device re-subscribing after another account used it takes the address over for the new account.
+create or replace function public.push_subscriptions_claim() returns trigger
+  language plpgsql security definer set search_path = public as $$
+begin
+  new.email := public.current_email();
+  delete from public.push_subscriptions where endpoint = new.endpoint and email <> new.email;
+  return new;
+end $$;
+drop trigger if exists push_subscriptions_claim on public.push_subscriptions;
+create trigger push_subscriptions_claim before insert on public.push_subscriptions
+  for each row execute function public.push_subscriptions_claim();
 
 -- Work out when the email goes out: due time minus the lead, rolled forward for repeats.
 create or replace function public.reminders_schedule() returns trigger
@@ -59,16 +96,23 @@ create or replace function public.send_due_reminders() returns int
 declare
   r record;
   key text;
+  push_url text;
+  push_secret text;
   sent int := 0;
   when_text text;
   lead_text text;
 begin
   select decrypted_secret into key from vault.decrypted_secrets where name = 'resend_key' limit 1;
-  if key is null then return 0; end if;
+  select decrypted_secret into push_url from vault.decrypted_secrets where name = 'push_url' limit 1;
+  select decrypted_secret into push_secret from vault.decrypted_secrets where name = 'push_secret' limit 1;
+  if push_url is null or push_secret is null then push_url := null; end if;
+  if key is null and push_url is null then return 0; end if;
 
   for r in
     select * from public.reminders
     where next_send_at is not null and next_send_at <= now()
+      -- a way out that isn't set up yet leaves the reminder waiting rather than dropping it
+      and ((send_email and key is not null) or (send_push and push_url is not null))
     order by next_send_at limit 100
     for update skip locked
   loop
@@ -80,24 +124,41 @@ begin
       else 'in ' || r.lead_minutes || case when r.lead_minutes = 1 then ' minute' else ' minutes' end
     end;
 
-    perform net.http_post(
-      url := 'https://api.resend.com/emails',
-      headers := jsonb_build_object('Authorization', 'Bearer ' || key, 'Content-Type', 'application/json'),
-      body := jsonb_build_object(
-        'from', 'Sepra OS <reminders@sepra.in>',
-        'to', jsonb_build_array(r.email),
-        'subject', case when r.lead_minutes = 0 then '⏰ ' || r.title else '⏰ ' || r.title || ' · ' || lead_text end,
-        'html',
-          '<div style="background:#0D0F0E;padding:32px;font-family:Georgia,serif;color:#E5DEC9">'
-          || '<p style="letter-spacing:3px;font-size:11px;color:#B89F5D;margin:0">SEPRA OS · REMINDER</p>'
-          || '<h1 style="font-weight:normal;font-size:26px;margin:10px 0 6px">' || html_escape(r.title) || '</h1>'
-          || '<p style="margin:0 0 16px;color:#B89F5D;font-family:Arial,sans-serif;font-size:14px">'
-          || case when r.lead_minutes = 0 then 'Due now · ' else 'Due ' || lead_text || ' · ' end || html_escape(when_text) || '</p>'
-          || case when r.note <> '' then '<p style="margin:0 0 20px;line-height:1.5">' || html_escape(r.note) || '</p>' else '' end
-          || '<a href="https://sepra.in/#command-reminders" style="background:#B89F5D;color:#0D0F0E;padding:9px 20px;border-radius:8px;text-decoration:none;font-family:Arial,sans-serif;font-size:13px">Open Sepra OS</a>'
-          || '</div>'
-      )
-    );
+    if r.send_push and push_url is not null then
+      perform net.http_post(
+        url := push_url,
+        headers := jsonb_build_object('x-push-secret', push_secret, 'Content-Type', 'application/json'),
+        body := jsonb_build_object(
+          'email', r.email,
+          'title', 'Sepra OS · ' || r.title,
+          'body', case when r.lead_minutes = 0 then 'Due now · ' else 'Due ' || lead_text || ' · ' end || when_text
+                  || case when r.note <> '' then E'\n' || r.note else '' end,
+          'tag', r.id,
+          'url', './#command-reminders'
+        )
+      );
+    end if;
+
+    if r.send_email and key is not null then
+      perform net.http_post(
+        url := 'https://api.resend.com/emails',
+        headers := jsonb_build_object('Authorization', 'Bearer ' || key, 'Content-Type', 'application/json'),
+        body := jsonb_build_object(
+          'from', 'Sepra OS <reminders@sepra.in>',
+          'to', jsonb_build_array(r.email),
+          'subject', case when r.lead_minutes = 0 then '⏰ ' || r.title else '⏰ ' || r.title || ' · ' || lead_text end,
+          'html',
+            '<div style="background:#0D0F0E;padding:32px;font-family:Georgia,serif;color:#E5DEC9">'
+            || '<p style="letter-spacing:3px;font-size:11px;color:#B89F5D;margin:0">SEPRA OS · REMINDER</p>'
+            || '<h1 style="font-weight:normal;font-size:26px;margin:10px 0 6px">' || html_escape(r.title) || '</h1>'
+            || '<p style="margin:0 0 16px;color:#B89F5D;font-family:Arial,sans-serif;font-size:14px">'
+            || case when r.lead_minutes = 0 then 'Due now · ' else 'Due ' || lead_text || ' · ' end || html_escape(when_text) || '</p>'
+            || case when r.note <> '' then '<p style="margin:0 0 20px;line-height:1.5">' || html_escape(r.note) || '</p>' else '' end
+            || '<a href="https://sepra.in/#command-reminders" style="background:#B89F5D;color:#0D0F0E;padding:9px 20px;border-radius:8px;text-decoration:none;font-family:Arial,sans-serif;font-size:13px">Open Sepra OS</a>'
+            || '</div>'
+        )
+      );
+    end if;
     sent := sent + 1;
 
     if r.repeat = 'none' then

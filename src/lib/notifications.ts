@@ -1,11 +1,13 @@
 /**
  * Reminder delivery.
  *
- * Today: browser Notification API (works while a Sepra OS tab is open) and an
- * outbound webhook POST (Slack/Discord/ntfy/Zapier/n8n/your own endpoint).
+ * In the browser: an alert shown through the service worker (public/sw.js), which
+ * also works on Android where `new Notification()` is not allowed, and an outbound
+ * webhook POST (Slack/Discord/ntfy/Zapier/n8n/your own endpoint).
  *
- * Later: swap `sendPush` for a Service Worker + Web Push subscription so
- * reminders arrive with the tab closed — the call sites won't change.
+ * With the tab closed: Web Push from the server (src/lib/webpush.ts and
+ * supabase/functions/send-push). Both use the reminder id as the tag, so when a
+ * tab is open as well the second alert replaces the first instead of doubling it.
  */
 
 export type ReminderChannel = "push" | "webhook" | "both";
@@ -36,13 +38,25 @@ export async function requestPushPermission(): Promise<NotificationPermission | 
   return Notification.requestPermission();
 }
 
-export function sendPush(p: ReminderPayload) {
+export async function sendPush(p: ReminderPayload) {
   if (!notificationsSupported() || Notification.permission !== "granted") return false;
-  new Notification(`Sepra OS · ${p.title}`, {
-    body: p.note ? `${dueText(p)}\n${p.note}` : dueText(p),
-    tag: p.id,
-  });
-  return true;
+  const title = `Sepra OS · ${p.title}`;
+  const opts: NotificationOptions = { body: p.note ? `${dueText(p)}\n${p.note}` : dueText(p), tag: p.id, icon: "icon-192.png" };
+  try {
+    const reg = "serviceWorker" in navigator ? await navigator.serviceWorker.getRegistration() : undefined;
+    if (reg) {
+      await reg.showNotification(title, { ...opts, data: { url: "./#command-reminders" } });
+      return true;
+    }
+  } catch {
+    /* fall back to a page notification */
+  }
+  try {
+    new Notification(title, opts);
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 export async function sendWebhook(url: string, p: ReminderPayload) {
