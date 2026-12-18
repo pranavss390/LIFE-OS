@@ -356,23 +356,28 @@ export function ProBadge() {
     return (
       <button
         onClick={() => openDialog()}
-        className="flex items-center gap-1.5 rounded-full border border-gold/50 bg-gold/10 px-2.5 py-1 text-xs text-gold-light transition hover:bg-gold/20"
+        className="flex items-baseline gap-1.5 border-b-2 border-gold px-1 pb-0.5 text-gold transition-colors duration-200 hover:text-parchment"
         title={`Pro until ${fmt(license.e)}`}
       >
-        <Crown size={13} />
-        <span className="hidden sm:inline">Pro{daysLeft <= 7 ? ` · ${daysLeft}d left` : ""}</span>
+        <Crown size={13} className="self-center" />
+        <span className="font-display text-[17px] font-bold italic leading-none">Pro</span>
+        {daysLeft <= 7 && <span className="font-sans text-[12px] font-semibold">· {daysLeft}d left</span>}
       </button>
     );
+  const expired = status === "expired";
   return (
     <button
       onClick={() => openDialog()}
       className={cn(
-        "flex items-center gap-1.5 px-2.5 py-1 font-sans text-[13px] font-semibold transition-colors duration-200",
-        status === "expired" ? "border border-oxblood-500/60 bg-oxblood-700/40 text-parchment" : "border border-parchment text-parchment hover:border-gold hover:bg-gold hover:text-obsidian-950",
+        "group relative mr-2 flex items-baseline gap-1.5 border px-3 pb-1.5 pt-1 text-obsidian-950",
+        "shadow-[3px_3px_0_0_rgb(var(--c-parchment))] transition-[transform,box-shadow,background-color] duration-150 ease-out",
+        "hover:-translate-x-px hover:-translate-y-px hover:shadow-[4px_4px_0_0_rgb(var(--c-parchment))]",
+        "active:translate-x-[3px] active:translate-y-[3px] active:shadow-none",
+        expired ? "border-oxblood-500 bg-oxblood-500" : "border-gold bg-gold",
       )}
     >
-      <Crown size={13} />
-      <span>{status === "expired" ? "Renew" : "Unlock Pro"}</span>
+      <span className="font-sans text-[13px] font-semibold leading-none">{expired ? "Renew" : "Unlock"}</span>
+      <span className="font-display text-[18px] font-extrabold italic leading-none tracking-[-0.01em]">Pro</span>
     </button>
   );
 }
