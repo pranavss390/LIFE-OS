@@ -3,7 +3,7 @@
 import { AnimatePresence, MotionConfig, motion } from "framer-motion";
 import { useEffect, useRef } from "react";
 import { useHashRoute } from "@/hooks/useHashRoute";
-import { Hero } from "./Hero";
+import { FrontPage } from "./FrontPage";
 import { SmoothScroll } from "./SmoothScroll";
 import { Rise } from "@/components/ui/Rise";
 import { QUOTES } from "@/lib/quotes";
@@ -123,7 +123,7 @@ function ShellInner() {
               </>
             ) : (
               <>
-            <Hero chapter={chapter} />
+            <FrontPage chapter={chapter} />
             <div id="module-anchor" className="scroll-mt-[calc(var(--nav-h)+8px)]" />
             <ModuleTabs chapter={chapter} activeId={mod.id} />
             <AnimatePresence mode="wait">

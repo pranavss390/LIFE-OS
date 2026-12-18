@@ -3,7 +3,9 @@
 import { motion } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
 import { CHAPTERS, type Chapter } from "@/lib/chapters";
-import { cn } from "@/lib/utils";
+import { cn, dayKey } from "@/lib/utils";
+import { useLocalStorage } from "@/hooks/useLocalStorage";
+import type { Term } from "@/components/command/TermPlanner";
 import { useNow } from "@/hooks/useNow";
 import { ThemeButton } from "./ThemePicker";
 import { DataVault } from "./DataVault";
@@ -23,7 +25,7 @@ function ChapterTabs({ active, id }: { active: Chapter; id: string }) {
             href={`#${c.id}`}
             aria-current={on ? "page" : undefined}
             className={cn(
-              "relative flex shrink-0 items-baseline px-3 py-3 font-sans text-[15px] font-semibold transition-colors duration-200 md:py-4",
+              "relative flex shrink-0 items-baseline px-3 py-3 font-sans text-[14px] font-semibold transition-colors duration-200 md:py-4",
               on ? "text-gold" : "text-parchment hover:text-gold",
             )}
           >
@@ -62,15 +64,13 @@ function Nameplate({ active, onVisible }: { active: Chapter; onVisible: (v: bool
     io.observe(el);
     return () => io.disconnect();
   }, [onVisible]);
-  const day = now ? Math.floor((+now - +new Date(now.getFullYear(), 0, 0)) / 864e5) : 0;
+  const [term] = useLocalStorage<Term | null>("term", null);
+  const today = now ? dayKey(now) : "";
+  const inTerm = term && today && today >= term.start && today <= term.end;
+  const week = inTerm ? Math.floor((+new Date(today) - +new Date(term.start)) / (7 * 864e5)) + 1 : 0;
   return (
     <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8" suppressHydrationWarning>
-      <div ref={ref} className="flex items-end justify-between gap-4 pb-2 pt-5 md:pt-7">
-        <p className="hidden w-40 font-sans text-[12.5px] font-semibold leading-snug text-parchment-dim md:block">
-          Vol. I · No. {day || "—"}
-          <br />
-          Private edition
-        </p>
+      <div ref={ref} className="flex justify-center pb-3 pt-4 md:pt-5">
         <motion.a
           href="#command"
           className="mx-auto block text-center font-blackletter text-[56px] leading-[0.9] text-parchment sm:text-[84px] lg:text-[112px]"
@@ -80,16 +80,11 @@ function Nameplate({ active, onVisible }: { active: Chapter; onVisible: (v: bool
         >
           The Sepra
         </motion.a>
-        <p className="hidden w-40 text-right font-sans text-[12.5px] font-semibold leading-snug text-parchment-dim md:block">
-          All the news
-          <br />
-          of your own day
-        </p>
       </div>
       <div className="flex items-center justify-between gap-3 border-y border-parchment py-1.5 font-sans text-[13px] font-semibold sm:border-b-[3px] sm:border-double">
         <span>{now ? now.toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long", year: "numeric" }) : " "}</span>
         <span className="hidden text-parchment-dim sm:block">
-          Chapter {active.numeral} · {active.scene}
+          {inTerm ? `Week ${week}${term.name ? ` of ${term.name}` : ""}` : `Chapter ${active.numeral} · ${active.scene}`}
         </span>
         <span className="hidden sm:block">{now ? `Edition of ${now.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" })}` : " "}</span>
       </div>
@@ -108,12 +103,12 @@ export function TopNav({ active }: { active: Chapter }) {
             aria-label="Sepra home"
             className={cn(
               "shrink-0 font-blackletter text-[26px] leading-none transition-all duration-500",
-              plateVisible ? "md:pointer-events-none md:-translate-y-1 md:opacity-0" : "opacity-100",
+              plateVisible ? "md:pointer-events-none md:w-0 md:-translate-y-1 md:overflow-hidden md:opacity-0" : "opacity-100",
             )}
           >
             Sepra
           </a>
-          <div className="hidden min-w-0 flex-1 justify-center md:flex">
+          <div className="hidden min-w-0 flex-1 md:flex">
             <ChapterTabs active={active} id="wide" />
           </div>
           <div className="ml-auto flex items-center gap-1 md:ml-0">
