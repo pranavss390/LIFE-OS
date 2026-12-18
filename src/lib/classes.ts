@@ -109,6 +109,11 @@ export interface CourseStats {
   best: number | null;
   /** Misses by weekday (0 = Sunday). */
   missByDay: number[];
+  /** Counted classes by weekday (0 = Sunday). */
+  heldByDay: number[];
+  cancelled: number;
+  /** Every past sitting since the term began, oldest first (Sepra's own marks). */
+  history: { date: string; start: string; mark: Mark | null }[];
   baseline?: Baseline;
 }
 
@@ -134,19 +139,28 @@ export function courseStats(opts: { classes: Block[]; log: SittingLog; cfg: Atte
     let attended = base?.attended ?? 0;
     let late = 0;
     let unmarked = 0;
+    let cancelled = 0;
     const missByDay = [0, 0, 0, 0, 0, 0, 0];
+    const heldByDay = [0, 0, 0, 0, 0, 0, 0];
+    const history: CourseStats["history"] = [];
     for (const o of past) {
       if (courseKey(o.block.title) !== key) continue;
-      if (base && o.date <= base.asOf) continue;
       const m = log[o.key]?.mark;
+      history.push({ date: o.date, start: o.block.start, mark: m ?? null });
+      if (base && o.date <= base.asOf) continue;
       if (!m) {
         unmarked++;
         continue;
       }
-      if (!MARKS[m].counts) continue;
+      if (!MARKS[m].counts) {
+        cancelled++;
+        continue;
+      }
       held++;
+      const wd = new Date(o.date + "T12:00").getDay();
+      heldByDay[wd]++;
       if (MARKS[m].attended) attended++;
-      else missByDay[new Date(o.date + "T12:00").getDay()]++;
+      else missByDay[wd]++;
       if (m === "late") late++;
     }
     const remaining = future ? future.filter((o) => courseKey(o.block.title) === key).length : null;
@@ -164,7 +178,13 @@ export function courseStats(opts: { classes: Block[]; log: SittingLog; cfg: Atte
       remaining,
       best: remaining !== null && held + remaining > 0 ? ((attended + remaining) / (held + remaining)) * 100 : null,
       missByDay,
+      heldByDay,
+      cancelled,
+      history,
       ...(base ? { baseline: base } : {}),
     };
   });
 }
+
+/** A percentage to two decimals, the way the college register shows it. */
+export const exact = (n: number | null) => (n === null ? "—" : `${(Math.round(n * 100) / 100).toFixed(2)}%`);

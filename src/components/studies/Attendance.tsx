@@ -1,19 +1,20 @@
 "use client";
 
-import { Check, ClipboardCopy, ExternalLink, Lightbulb, Link2, Percent, Sparkles, Unplug } from "lucide-react";
+import { Check, ChevronDown, ClipboardCopy, ExternalLink, Lightbulb, Link2, Percent, Sparkles, Unplug } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Panel } from "@/components/ui/Panel";
 import { Empty } from "@/components/ui/Empty";
 import { AttendanceDialog } from "@/components/ai/AttendanceDialog";
 import { blocksOn, DAY_LONG, prettyDate } from "@/lib/plan";
-import { begun, courseKey, sittingKey, type CourseStats } from "@/lib/classes";
+import { begun, courseKey, exact, sittingKey, type CourseStats } from "@/lib/classes";
+import { CourseDetail } from "./CourseDetail";
 import { bookmarklet } from "@/lib/digicampus";
 import { cn, formatTime12 } from "@/lib/utils";
 import { MarkButtons } from "./Classes";
 import { useClassData } from "./useClassData";
 
 type Data = ReturnType<typeof useClassData>;
-const pct = (n: number) => `${Math.round(n)}%`;
+const pct = (n: number) => exact(n);
 
 /** Attendance: today's register, every course against the requirement, insights, and DigiCampus. */
 export function Attendance() {
@@ -98,19 +99,25 @@ function verdict(s: CourseStats, target: number) {
 
 function Courses({ data }: { data: Data }) {
   const { stats, cfg } = data;
+  const [open, setOpen] = useState<string | null>(null);
   const list = [...stats].sort((a, b) => (a.pct ?? 101) - (b.pct ?? 101));
   return (
-    <Panel title="By course" eyebrow={`Against ${cfg.target}%`} icon={Percent}>
+    <Panel title="By course" eyebrow={`Against ${cfg.target}% · tap a course for more`} icon={Percent}>
       {!list.length ? (
         <Empty>Add your weekly classes on the Classes page, or sync from DigiCampus below.</Empty>
       ) : (
         <ul className="divide-y divide-parchment/20">
           {list.map((s) => {
             const v = verdict(s, cfg.target);
+            const isOpen = open === s.key;
             return (
               <li key={s.key} className="py-3 first:pt-0">
+                <button type="button" className="group block w-full text-left" aria-expanded={isOpen} onClick={() => setOpen(isOpen ? null : s.key)}>
                 <div className="flex items-baseline justify-between gap-3">
-                  <p className="min-w-0 truncate font-display text-[18px] font-bold">{s.name}</p>
+                  <p className="flex min-w-0 items-center gap-1.5 truncate font-display text-[18px] font-bold">
+                    {s.name}
+                    <ChevronDown size={15} className={cn("shrink-0 text-parchment-muted transition-transform group-hover:text-parchment", isOpen && "rotate-180")} aria-hidden />
+                  </p>
                   <p className={cn("shrink-0 font-display text-[22px] font-extrabold tabular-nums", v.warn && "text-gold")}>{s.pct === null ? "—" : pct(s.pct)}</p>
                 </div>
                 <div className="relative mt-1.5 h-2 border border-parchment/60" aria-hidden>
@@ -129,6 +136,8 @@ function Courses({ data }: { data: Data }) {
                     </span>
                   )}
                 </p>
+                </button>
+                {isOpen && <CourseDetail s={s} data={data} />}
               </li>
             );
           })}
