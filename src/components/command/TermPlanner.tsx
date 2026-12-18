@@ -317,7 +317,7 @@ export function TermPlanner() {
         animate={{ opacity: 1, y: 0 }}
         exit={{ opacity: 0, height: 0 }}
         className={cn(
-          "group flex items-center gap-2 rounded-xl sm:gap-3 border border-gold/10 bg-obsidian-950/40 px-3 py-2.5",
+          "group flex items-center gap-2 rounded-xl sm:gap-3 border border-parchment/[0.08] bg-obsidian-950/40 px-3 py-2.5",
           c.live && "border-gold/40 bg-gold/[0.05]",
           isPast && "opacity-55",
         )}
@@ -373,7 +373,7 @@ export function TermPlanner() {
             exit={{ height: 0, opacity: 0 }}
             className="overflow-hidden"
           >
-            <div className="mb-4 grid gap-2 rounded-xl border border-gold/15 bg-obsidian-950/50 p-3 sm:grid-cols-[1.4fr_1fr_1fr_auto]">
+            <div className="mb-4 grid gap-2 rounded-xl border border-parchment/10 bg-obsidian-950/50 p-3 sm:grid-cols-[1.4fr_1fr_1fr_auto]">
               <input className="input" aria-label="Term name" placeholder="Trimester II" value={termDraft.name} onChange={(e) => setTermDraft({ ...termDraft, name: e.target.value })} />
               <input type="date" className="input" aria-label="Term starts" value={termDraft.start} onChange={(e) => setTermDraft({ ...termDraft, start: e.target.value })} />
               <input type="date" className="input" aria-label="Term ends" value={termDraft.end} min={termDraft.start} onChange={(e) => setTermDraft({ ...termDraft, end: e.target.value })} />
@@ -405,8 +405,8 @@ export function TermPlanner() {
           <div className="relative mt-5 h-12" aria-hidden>
             <div className="absolute inset-x-0 top-4 h-px bg-gold/20" />
             {months.map((m) => (
-              <div key={m.ymd} className="absolute top-2 h-5 border-l border-gold/15" style={{ left: `${pos(m.ymd)}%` }}>
-                <span className="absolute left-1 top-6 text-[10px] uppercase tracking-wider text-parchment-dim">{m.label}</span>
+              <div key={m.ymd} className="absolute top-2 h-5 border-l border-parchment/10" style={{ left: `${pos(m.ymd)}%` }}>
+                <span className="absolute left-1 top-6 text-[10px] font-mono uppercase tracking-[0.06em] text-parchment-dim">{m.label}</span>
               </div>
             ))}
             {sorted.map((e) => {
@@ -450,7 +450,7 @@ export function TermPlanner() {
 
       {/* upcoming */}
       <div className="mb-2 flex items-center justify-between">
-        <p className="text-xs uppercase tracking-[0.2em] text-parchment-muted">Dates to keep</p>
+        <p className="text-[11px] font-mono uppercase tracking-[0.06em] text-parchment-muted">Dates to keep</p>
         {!formOpen && (
           <button className="btn-ghost py-1 text-xs" onClick={openNew}>
             <Plus size={13} /> Add date
@@ -467,7 +467,7 @@ export function TermPlanner() {
             exit={{ height: 0, opacity: 0 }}
             className="overflow-hidden"
           >
-            <div className="mb-3 space-y-2 rounded-xl border border-gold/15 bg-obsidian-950/50 p-3">
+            <div className="mb-3 space-y-2 rounded-xl border border-parchment/10 bg-obsidian-950/50 p-3">
               <div className="flex flex-wrap gap-1.5">
                 {(Object.keys(KINDS) as TermKind[]).map((k) => {
                   const Icon = KINDS[k].icon;
@@ -476,7 +476,7 @@ export function TermPlanner() {
                       type="button"
                       key={k}
                       onClick={() => setDraft({ ...draft, kind: k })}
-                      className={cn("chip gap-1.5", draft.kind === k ? KINDS[k].text + " bg-obsidian-950" : "border-gold/15 text-parchment-muted")}
+                      className={cn("chip gap-1.5", draft.kind === k ? KINDS[k].text + " bg-obsidian-950" : "border-parchment/10 text-parchment-muted")}
                       aria-pressed={draft.kind === k}
                     >
                       <Icon size={12} /> {KINDS[k].label}
@@ -511,7 +511,7 @@ export function TermPlanner() {
               <input className="input" placeholder="Note: room, syllabus, portal link…" aria-label="Note" value={draft.note} onChange={(e) => setDraft({ ...draft, note: e.target.value })} />
 
               {/* reminder, small, at the end */}
-              <div className="flex flex-wrap items-center gap-2 border-t border-gold/10 pt-2 text-xs">
+              <div className="flex flex-wrap items-center gap-2 border-t border-parchment/[0.08] pt-2 text-xs">
                 <Bell size={13} className="text-gold/80" />
                 {isPro ? (
                   <>
@@ -532,7 +532,7 @@ export function TermPlanner() {
                       <>
                         <button
                           type="button"
-                          className={cn("chip gap-1", draft.alert ? "border-gold/50 text-gold" : "border-gold/15 text-parchment-muted")}
+                          className={cn("chip gap-1", draft.alert ? "border-gold/50 text-gold" : "border-parchment/10 text-parchment-muted")}
                           aria-pressed={draft.alert}
                           onClick={() => setDraft({ ...draft, alert: !draft.alert })}
                         >
@@ -540,7 +540,7 @@ export function TermPlanner() {
                         </button>
                         <button
                           type="button"
-                          className={cn("chip gap-1", draft.email && canEmail ? "border-gold/50 text-gold" : "border-gold/15 text-parchment-muted", !canEmail && "cursor-not-allowed opacity-50")}
+                          className={cn("chip gap-1", draft.email && canEmail ? "border-gold/50 text-gold" : "border-parchment/10 text-parchment-muted", !canEmail && "cursor-not-allowed opacity-50")}
                           aria-pressed={draft.email && canEmail}
                           disabled={!canEmail}
                           title={canEmail ? "Emailed by the server, even with the site closed" : "Sign in to get reminders by email"}

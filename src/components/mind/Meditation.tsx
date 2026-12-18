@@ -198,7 +198,7 @@ export function Meditation() {
         <div className="flex flex-col items-center">
           {/* Breathing orb */}
           <div className="relative flex h-72 w-72 items-center justify-center">
-            <div className="absolute inset-0 rounded-full border border-gold/10" />
+            <div className="absolute inset-0 rounded-full border border-parchment/[0.08]" />
             <div className="absolute inset-6 rounded-full border border-gold/[0.06]" />
             <motion.div
               className="absolute h-56 w-56 rounded-full bg-[radial-gradient(circle_at_35%_30%,rgba(212,191,133,0.35),rgba(30,77,59,0.55)_45%,rgba(20,51,38,0.2)_75%)] shadow-[0_0_80px_-10px_rgba(184,159,93,0.35)]"
@@ -255,7 +255,7 @@ export function Meditation() {
                   onClick={() => setMinutes(m)}
                   className={cn(
                     "chip px-2.5 py-1 tabular",
-                    minutes === m ? "border-gold bg-gold/15 text-gold-light" : "border-gold/15 text-parchment-muted hover:text-parchment",
+                    minutes === m ? "border-gold bg-gold/15 text-gold-light" : "border-parchment/10 text-parchment-muted hover:text-parchment",
                   )}
                 >
                   {m}m
@@ -297,7 +297,7 @@ export function Meditation() {
                     aria-pressed={on}
                     className={cn(
                       "relative h-20 overflow-hidden rounded-xl border text-left text-xs transition",
-                      on ? "border-gold/60 shadow-glow" : "border-gold/10 opacity-70 hover:border-gold/30 hover:opacity-100",
+                      on ? "border-gold/60 shadow-glow" : "border-parchment/[0.08] opacity-70 hover:border-gold/30 hover:opacity-100",
                     )}
                   >
                     <SoundArt kind={kind} on={on} />

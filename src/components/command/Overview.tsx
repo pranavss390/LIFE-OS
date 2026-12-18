@@ -109,7 +109,7 @@ export function Overview() {
               <p className="mt-1 font-display text-xl">{current ? current.title : "Unscheduled time"}</p>
               <p className="text-xs text-parchment-muted">{current ? `${formatTime12(current.start)} – ${formatTime12(current.end)}` : "Use it deliberately."}</p>
             </div>
-            <div className="rounded-xl border border-gold/10 bg-obsidian-950/30 p-4">
+            <div className="rounded-xl border border-parchment/[0.08] bg-obsidian-950/30 p-4">
               <p className="eyebrow">Next</p>
               <p className="mt-1 font-display text-xl">{next ? next.title : "Nothing further today"}</p>
               <p className="text-xs text-parchment-muted">{next ? `at ${formatTime12(next.start)} · in ${toMinutes(next.start) - nowMin} min` : "Evening is yours."}</p>
@@ -133,7 +133,7 @@ export function Overview() {
 
         <Panel title="Maxim of the Day" eyebrow="Before you begin" icon={Flame} tone="oxblood" delay={0.1}>
           <blockquote className="font-serif text-2xl italic leading-snug text-parchment">“{q.text}”</blockquote>
-          <p className="mt-3 text-[11px] uppercase tracking-[0.25em] text-gold">
+          <p className="mt-3 text-xs text-parchment-muted">
             — {q.author}
             {q.source && <span className="normal-case tracking-normal text-parchment-muted"> · {q.source}</span>}
           </p>

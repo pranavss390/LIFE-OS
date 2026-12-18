@@ -67,7 +67,7 @@ export function PriveCode() {
           </p>
           <ul className="space-y-1.5" aria-label="Privè entries">
             {usage.map((r) => (
-              <li key={r.email} className="flex items-center justify-between rounded-lg border border-gold/10 bg-obsidian-950/30 px-3 py-2 text-sm">
+              <li key={r.email} className="flex items-center justify-between rounded-lg border border-parchment/[0.08] bg-obsidian-950/30 px-3 py-2 text-sm">
                 <span className="min-w-0 truncate">{r.email || "(no email)"}</span>
                 <span className="shrink-0 pl-3 text-[11px] text-parchment-muted">
                   {r.joins}× · last {new Date(r.last_at).toLocaleString(undefined, { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" })}

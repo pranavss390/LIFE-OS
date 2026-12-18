@@ -120,7 +120,7 @@ export function ThemeButton() {
           <AnimatePresence>
             {open && (
               <motion.div
-                className="fixed inset-0 z-[80] flex items-end justify-center bg-black/70 p-0 backdrop-blur-md sm:items-center sm:p-6"
+                className="fixed inset-0 z-[80] flex items-end justify-center bg-black/70 p-0 sm:items-center sm:p-6"
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
@@ -164,7 +164,7 @@ export function ThemeButton() {
                           }}
                           className={cn(
                             "relative overflow-hidden rounded-xl border text-left transition",
-                            selected ? "border-gold shadow-glow" : "border-gold/15 hover:border-gold/40",
+                            selected ? "border-gold shadow-glow" : "border-parchment/10 hover:border-gold/40",
                           )}
                         >
                           <ThemePreview t={t} />

@@ -40,7 +40,7 @@ export function TrainingRecords() {
       ) : (
         <table className="w-full text-sm">
           <thead>
-            <tr className="text-[10px] uppercase tracking-widest text-parchment-muted">
+            <tr className="text-[10px] font-mono uppercase tracking-[0.06em] text-parchment-muted">
               <th className="pb-2 text-left font-medium">Lift</th>
               <th className="pb-2 text-right font-medium">Best set</th>
               <th className="pb-2 text-right font-medium">Est. 1RM</th>
@@ -48,7 +48,7 @@ export function TrainingRecords() {
           </thead>
           <tbody>
             {board.map(([name, r], i) => (
-              <tr key={name} className="border-t border-gold/5">
+              <tr key={name} className="border-t border-parchment/[0.05]">
                 <td className="py-2">
                   <span className="mr-2 font-display text-gold/70">{i + 1}.</span>
                   {name}

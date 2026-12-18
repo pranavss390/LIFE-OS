@@ -231,7 +231,7 @@ export function StudyRooms() {
         <ul className="mb-4 space-y-1.5" aria-label="People in this room">
           {members.length === 0 && <li className="text-sm text-parchment-muted">Just you for now.</li>}
           {members.map((m, i) => (
-            <li key={i} className="flex items-center justify-between rounded-lg border border-gold/10 bg-obsidian-950/30 px-3 py-2 text-sm">
+            <li key={i} className="flex items-center justify-between rounded-lg border border-parchment/[0.08] bg-obsidian-950/30 px-3 py-2 text-sm">
               <span className="flex items-center gap-2">
                 <span className={cn("h-2 w-2 rounded-full", m.status === "focus" ? "bg-gold" : m.status === "break" ? "bg-racing-500" : "bg-parchment-muted")} />
                 {m.name}
@@ -292,7 +292,7 @@ export function StudyRooms() {
         ) : v.kind === "embed" ? (
           video ? (
             <div>
-              <div className="overflow-hidden rounded-xl border border-gold/15">
+              <div className="overflow-hidden rounded-xl border border-parchment/10">
                 <iframe title="Study room video" src={v.url} allow="camera; microphone; display-capture; fullscreen; autoplay" className="h-[420px] w-full bg-black" />
               </div>
               <div className="mt-2 flex flex-wrap items-center gap-3 text-xs">
@@ -334,7 +334,7 @@ export function StudyRooms() {
           const key = "pub:" + r.id;
           const here = counts[key] ?? [];
           return (
-            <li key={r.id} className="flex items-center justify-between gap-3 rounded-xl border border-gold/10 bg-obsidian-950/30 px-3 py-2.5">
+            <li key={r.id} className="flex items-center justify-between gap-3 rounded-xl border border-parchment/[0.08] bg-obsidian-950/30 px-3 py-2.5">
               <div className="min-w-0">
                 <p className="text-sm">{r.name}</p>
                 <p className="truncate text-[11px] text-parchment-muted">

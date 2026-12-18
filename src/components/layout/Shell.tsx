@@ -112,7 +112,7 @@ function ShellInner() {
                     <h1 className="font-display text-4xl tracking-[-0.025em] md:text-[44px]">{chapter.title}</h1>
                   </div>
                   <p className="hidden max-w-sm text-right font-display text-[15px] italic leading-snug text-parchment-muted md:block">
-                    “{chapter.quotes[0].text}” <span className="not-italic">· {chapter.quotes[0].author}</span>
+                    “{chapter.quotes[0].text}” <span className="whitespace-nowrap not-italic">· {chapter.quotes[0].author}</span>
                   </p>
                 </header>
                 <Module />

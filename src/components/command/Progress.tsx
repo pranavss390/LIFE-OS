@@ -17,7 +17,7 @@ const ICON: Record<ItemKind, typeof Timer> = { task: ListChecks, focus: Timer, h
 
 function Tile({ label, value, sub }: { label: string; value: string; sub?: string }) {
   return (
-    <div className="rounded-xl border border-gold/10 bg-obsidian-950/30 p-3">
+    <div className="rounded-xl border border-parchment/[0.08] bg-obsidian-950/30 p-3">
       <p className="text-[11px] text-parchment-muted">{label}</p>
       <p className="font-display text-2xl tabular text-gold-light">{value}</p>
       {sub && <p className="text-[11px] text-parchment-muted">{sub}</p>}
@@ -56,8 +56,8 @@ function DoneList({ items }: { items: Item[] }) {
       {sorted.map((i) => {
         const Icon = ICON[i.kind];
         return (
-          <li key={i.id} className="flex items-center gap-3 rounded-lg border border-gold/10 bg-white/[0.02] px-3 py-2">
-            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-gold/20 bg-gold/[0.06] text-gold">
+          <li key={i.id} className="flex items-center gap-3 rounded-lg border border-parchment/[0.08] bg-white/[0.02] px-3 py-2">
+            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-parchment/[0.14] bg-gold/[0.06] text-gold">
               <Icon size={14} strokeWidth={1.6} />
             </span>
             <div className="min-w-0 flex-1">
@@ -190,7 +190,7 @@ function WeekView({ keys, stat }: { keys: string[]; stat: ReturnType<typeof useA
         {days
           .filter((d) => d.items.length)
           .map((d) => (
-            <details key={d.day} className="rounded-xl border border-gold/10 bg-obsidian-950/30 p-3" open={d.day === dayKey()}>
+            <details key={d.day} className="rounded-xl border border-parchment/[0.08] bg-obsidian-950/30 p-3" open={d.day === dayKey()}>
               <summary className="flex cursor-pointer items-center justify-between text-sm">
                 <span>
                   {DAY_LONG[weekdayOf(d.day)]} <span className="text-parchment-muted">{prettyDate(d.day)}</span>

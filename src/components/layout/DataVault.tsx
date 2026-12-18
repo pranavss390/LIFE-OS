@@ -145,7 +145,7 @@ export function DataVault() {
           <AnimatePresence>
             {open && (
               <motion.div
-                className="fixed inset-0 z-[80] flex items-end justify-center bg-black/70 backdrop-blur-md sm:items-center sm:p-6"
+                className="fixed inset-0 z-[80] flex items-end justify-center bg-black/70 sm:items-center sm:p-6"
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
@@ -197,15 +197,15 @@ export function DataVault() {
                   </div>
 
                   <dl className="mt-4 grid grid-cols-3 gap-2 text-center">
-                    <div className="rounded-lg border border-gold/10 p-2.5">
+                    <div className="rounded-lg border border-parchment/[0.08] p-2.5">
                       <dt className="text-[10px] text-parchment-muted">Collections</dt>
                       <dd className="font-display text-xl tabular">{stats.keys}</dd>
                     </div>
-                    <div className="rounded-lg border border-gold/10 p-2.5">
+                    <div className="rounded-lg border border-parchment/[0.08] p-2.5">
                       <dt className="text-[10px] text-parchment-muted">Size</dt>
                       <dd className="font-display text-xl tabular">{(stats.bytes / 1024).toFixed(1)} KB</dd>
                     </div>
-                    <div className="rounded-lg border border-gold/10 p-2.5">
+                    <div className="rounded-lg border border-parchment/[0.08] p-2.5">
                       <dt className="text-[10px] text-parchment-muted">Last backup</dt>
                       <dd className="font-display text-base tabular">{lastBackup ? new Date(lastBackup).toLocaleDateString() : "Never"}</dd>
                     </div>
@@ -219,7 +219,7 @@ export function DataVault() {
                     <button className="btn-gold" onClick={download}>
                       <Download size={15} /> Download backup
                     </button>
-                    <button className="btn-ghost border-gold/20" onClick={copy}>
+                    <button className="btn-ghost border-parchment/[0.14]" onClick={copy}>
                       <ClipboardCopy size={15} /> Copy backup
                     </button>
                     <button className="btn-green sm:col-span-2" onClick={() => fileRef.current?.click()}>
@@ -239,7 +239,7 @@ export function DataVault() {
                   </div>
                   <p className="mt-2 text-[11px] text-parchment-muted">Restoring merges the backup into this device, replacing any collection it contains.</p>
 
-                  <div className="mt-5 border-t border-gold/10 pt-4">
+                  <div className="mt-5 border-t border-parchment/[0.08] pt-4">
                     {confirmErase ? (
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <span className="text-sm text-oxblood-500">{syncing ? "Erase every entry on this device and in your synced account? This can't be undone." : "Erase every entry on this device? This can't be undone."}</span>

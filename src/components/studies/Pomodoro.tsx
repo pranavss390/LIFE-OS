@@ -138,10 +138,10 @@ export function Pomodoro() {
           {completedToday} session{completedToday === 1 ? "" : "s"} · {completedToday * durations.focus} min today
         </p>
 
-        <div className="mt-5 grid w-full grid-cols-3 gap-2 border-t border-gold/10 pt-4">
+        <div className="mt-5 grid w-full grid-cols-3 gap-2 border-t border-parchment/[0.08] pt-4">
           {(Object.keys(LABEL) as Mode[]).map((m) => (
             <label key={m} className="text-center">
-              <span className="block text-[10px] uppercase tracking-widest text-parchment-muted">{m}</span>
+              <span className="block text-[10px] font-mono uppercase tracking-[0.06em] text-parchment-muted">{m}</span>
               <input
                 type="number"
                 min={1}

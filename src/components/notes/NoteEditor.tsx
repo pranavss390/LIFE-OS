@@ -192,13 +192,13 @@ function Btn({ on, active, icon: Icon, label, disabled }: { on: () => void; acti
   );
 }
 
-const Sep = () => <span className="mx-1 h-5 w-px shrink-0 bg-gold/15" />;
+const Sep = () => <span className="mx-1 h-5 w-px shrink-0 bg-parchment/10" />;
 
 function Toolbar({ editor }: { editor: Editor }) {
   const c = () => editor.chain().focus();
   const inTable = editor.isActive("table");
   return (
-    <div className="no-scrollbar sticky top-[104px] z-20 -mx-2 mb-2 flex items-center gap-0.5 overflow-x-auto rounded-xl border border-gold/10 bg-obsidian-950/85 px-1.5 py-1 backdrop-blur-md md:top-[61px]">
+    <div className="no-scrollbar sticky top-[103px] z-20 -mx-2 mb-2 flex items-center gap-0.5 overflow-x-auto rounded border border-parchment/10 bg-obsidian-950 px-1.5 py-1 md:top-[58px]">
       <Btn label="Heading 1" icon={Heading1} active={editor.isActive("heading", { level: 1 })} on={() => c().toggleHeading({ level: 1 }).run()} />
       <Btn label="Heading 2" icon={Heading2} active={editor.isActive("heading", { level: 2 })} on={() => c().toggleHeading({ level: 2 }).run()} />
       <Btn label="Heading 3" icon={Heading3} active={editor.isActive("heading", { level: 3 })} on={() => c().toggleHeading({ level: 3 }).run()} />
@@ -229,7 +229,7 @@ function Toolbar({ editor }: { editor: Editor }) {
               ["Delete table", () => c().deleteTable().run()],
             ] as const
           ).map(([l, f]) => (
-            <button key={l} onMouseDown={(e) => e.preventDefault()} onClick={f} className="rounded-md border border-gold/15 px-1.5 py-1 text-parchment-dim hover:text-parchment">
+            <button key={l} onMouseDown={(e) => e.preventDefault()} onClick={f} className="rounded-md border border-parchment/10 px-1.5 py-1 text-parchment-dim hover:text-parchment">
               {l}
             </button>
           ))}
@@ -261,7 +261,7 @@ function FormatBubble({ editor }: { editor: Editor }) {
     <BubbleMenu
       editor={editor}
       shouldShow={showBubble}
-      className="glass flex items-center gap-0.5 p-1 shadow-glass"
+      className="glass flex items-center gap-0.5 p-1 shadow-pop"
     >
       <Btn label="Bold (Ctrl+B)" icon={Bold} active={editor.isActive("bold")} on={() => c().toggleBold().run()} />
       <Btn label="Italic (Ctrl+I)" icon={Italic} active={editor.isActive("italic")} on={() => c().toggleItalic().run()} />

@@ -67,7 +67,7 @@ export function Metrics() {
           const good = delta === 0 ? null : META[k].goodWhenDown ? delta < 0 : delta > 0;
           const Icon = META[k].icon;
           return (
-            <div key={k} className="rounded-xl border border-gold/10 bg-obsidian-950/30 p-4">
+            <div key={k} className="rounded-xl border border-parchment/[0.08] bg-obsidian-950/30 p-4">
               <div className="flex items-center justify-between">
                 <p className="flex items-center gap-1.5 text-xs text-parchment-muted">
                   <Icon size={13} className="text-gold/70" /> {META[k].label}

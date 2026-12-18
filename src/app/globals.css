@@ -136,7 +136,7 @@
   }
 
   .chip {
-    @apply inline-flex items-center gap-1 rounded-sm border px-1.5 py-px font-mono text-[10.5px] font-normal uppercase tracking-[0.04em];
+    @apply inline-flex items-center gap-1 rounded-sm border px-1.5 py-px text-[11px] font-medium;
   }
 
   .gold-rule {

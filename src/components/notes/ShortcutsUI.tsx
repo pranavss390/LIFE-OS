@@ -22,7 +22,7 @@ export function Kbd({ combo, text }: { combo?: string; text?: string }) {
   return (
     <span className="inline-flex shrink-0 items-center gap-0.5">
       {keys.map((k, i) => (
-        <kbd key={i} className="min-w-[1.4rem] rounded-md border border-gold/25 bg-obsidian-950/70 px-1.5 py-0.5 text-center font-mono text-[10.5px] leading-none text-gold-light shadow-[0_1px_0_rgb(var(--c-gold)/0.25)]">
+        <kbd key={i} className="min-w-[1.4rem] rounded-md border border-b-2 border-parchment/15 bg-obsidian-950 px-1.5 py-0.5 text-center font-mono text-[10.5px] leading-none text-parchment-dim">
           {k}
         </kbd>
       ))}
@@ -49,7 +49,7 @@ export function ShortcutCard({ bindings, open, setOpen, customise }: { bindings:
       <AnimatePresence initial={false}>
         {open && (
           <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden">
-            <div className="mx-1 mb-1 mt-1 rounded-xl border border-gold/15 bg-obsidian-950/40 p-2.5">
+            <div className="mx-1 mb-1 mt-1 rounded-xl border border-parchment/10 bg-obsidian-950/40 p-2.5">
               <ul className="space-y-1">
                 {QUICK.map((id) => {
                   const a = SHORTCUT_ACTIONS.find((x) => x.id === id)!;
@@ -70,7 +70,7 @@ export function ShortcutCard({ bindings, open, setOpen, customise }: { bindings:
                   </li>
                 ))}
               </ul>
-              <button onClick={customise} className="mt-2.5 flex w-full items-center justify-center gap-1.5 rounded-lg border border-gold/20 py-1.5 text-xs text-gold-light transition hover:bg-gold/10">
+              <button onClick={customise} className="mt-2.5 flex w-full items-center justify-center gap-1.5 rounded-lg border border-parchment/[0.14] py-1.5 text-xs text-gold-light transition hover:bg-gold/10">
                 <Settings2 size={12} /> Customise shortcuts
               </button>
             </div>
@@ -136,7 +136,7 @@ export function ShortcutsDialog({ open, onClose, custom, setCustom, bindings }: 
   return createPortal(
     <AnimatePresence>
       {open && (
-        <motion.div className="fixed inset-0 z-[90] flex items-end justify-center bg-black/70 backdrop-blur-md sm:items-center sm:p-6" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose}>
+        <motion.div className="fixed inset-0 z-[90] flex items-end justify-center bg-black/70 sm:items-center sm:p-6" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose}>
           <motion.div
             role="dialog"
             aria-label="Keyboard shortcuts"
@@ -178,7 +178,7 @@ export function ShortcutsDialog({ open, onClose, custom, setCustom, bindings }: 
                             aria-label={`Change shortcut for ${a.label}`}
                             className={cn(
                               "flex w-full items-center justify-between gap-2 rounded-lg border px-2.5 py-1.5 text-left text-sm transition",
-                              rec ? "border-gold bg-gold/10" : "border-transparent hover:border-gold/20 hover:bg-white/[0.02]",
+                              rec ? "border-gold bg-gold/10" : "border-transparent hover:border-parchment/[0.14] hover:bg-white/[0.02]",
                             )}
                           >
                             <span className="flex items-center gap-1.5 text-parchment-dim">

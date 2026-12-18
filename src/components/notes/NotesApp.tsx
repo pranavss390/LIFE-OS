@@ -371,7 +371,7 @@ export function NotesApp() {
       {/* mobile drawer */}
       <AnimatePresence>
         {drawer && (
-          <motion.div className="fixed inset-0 z-[80] bg-black/60 backdrop-blur-sm lg:hidden" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setDrawer(false)}>
+          <motion.div className="fixed inset-0 z-[80] bg-black/60 lg:hidden" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setDrawer(false)}>
             <motion.div
               className="h-full w-[85vw] max-w-sm overflow-y-auto bg-obsidian-950 p-4"
               initial={{ x: -40 }}
@@ -406,7 +406,7 @@ export function NotesApp() {
               ))}
             </nav>
           )}
-          <button className="ml-auto flex items-center gap-1.5 rounded-full border border-gold/15 px-2.5 py-1 hover:text-parchment" onClick={() => setSwitcher(true)}>
+          <button className="ml-auto flex items-center gap-1.5 rounded-full border border-parchment/10 px-2.5 py-1 hover:text-parchment" onClick={() => setSwitcher(true)}>
             <Search size={12} /> Jump to page{" "}
             <span className="hidden sm:inline">
               <Kbd combo={bindings.jump} />
@@ -448,7 +448,7 @@ export function NotesApp() {
             <NoteEditor key={current.id} pageId={current.id} pages={pageRefs} createPage={createFromLink} openPage={open} onSaved={onSaved} bindings={getBindings} />
 
             {(subPages.length > 0 || backlinks.length > 0) && (
-              <footer className="mt-4 grid gap-4 border-t border-gold/10 pt-5 sm:grid-cols-2">
+              <footer className="mt-4 grid gap-4 border-t border-parchment/[0.08] pt-5 sm:grid-cols-2">
                 {subPages.length > 0 && (
                   <div>
                     <p className="eyebrow mb-2">Sub-pages</p>
@@ -627,7 +627,7 @@ function Sidebar(s: SidebarProps) {
                     />
                   </div>
                   {!c.collapsed && (
-                    <div className="ml-2 border-l border-gold/10 pl-1">
+                    <div className="ml-2 border-l border-parchment/[0.08] pl-1">
                       {count ? (
                         tree(c.id, null, 0)
                       ) : (
@@ -640,7 +640,7 @@ function Sidebar(s: SidebarProps) {
                 </div>
               );
             })}
-            <button onClick={s.addCourse} className="mt-1 flex w-full items-center gap-2 rounded-lg border border-dashed border-gold/20 px-3 py-2 text-sm text-parchment-muted hover:border-gold/40 hover:text-parchment">
+            <button onClick={s.addCourse} className="mt-1 flex w-full items-center gap-2 rounded-lg border border-dashed border-parchment/[0.14] px-3 py-2 text-sm text-parchment-muted hover:border-gold/40 hover:text-parchment">
               <Plus size={14} /> New course
             </button>
           </div>
@@ -669,7 +669,7 @@ function Menu({ items, label, icon }: { items: MenuEntry[]; label: string; icon?
         {icon ?? <MoreHorizontal size={14} />}
       </button>
       {open && (
-        <div className="glass absolute right-0 z-40 mt-1 w-52 p-1 shadow-glass" role="menu">
+        <div className="glass absolute right-0 z-40 mt-1 w-52 p-1 shadow-pop" role="menu">
           {items.map(([text, Icon, fn, danger]) => (
             <button
               key={text}
@@ -725,7 +725,7 @@ function PageHeader({
             {page.icon}
           </button>
           {picker && (
-            <div className="glass absolute left-0 top-full z-30 mt-1 grid w-64 grid-cols-5 gap-1 p-2 shadow-glass">
+            <div className="glass absolute left-0 top-full z-30 mt-1 grid w-64 grid-cols-5 gap-1 p-2 shadow-pop">
               {PAGE_ICONS.map((i) => (
                 <button
                   key={i}
@@ -780,14 +780,14 @@ function PageHeader({
         Edited {ago(page.updatedAt)} · {words} word{words === 1 ? "" : "s"}
       </p>
       {moving && (
-        <div className="mt-3 flex flex-wrap items-center gap-2 rounded-lg border border-gold/15 p-2 text-sm">
+        <div className="mt-3 flex flex-wrap items-center gap-2 rounded-lg border border-parchment/10 p-2 text-sm">
           <span className="text-parchment-muted">Move to</span>
           {courses
             .filter((c) => c.id !== page.courseId)
             .map((c) => (
               <button
                 key={c.id}
-                className="chip border-gold/20 px-2.5 py-1 hover:text-gold-light"
+                className="chip border-parchment/[0.14] px-2.5 py-1 hover:text-gold-light"
                 onClick={() => {
                   actions.move(c.id);
                   setMoving(false);
@@ -853,11 +853,11 @@ function Switcher({
   return createPortal(
     <AnimatePresence>
       {open && (
-        <motion.div className="fixed inset-0 z-[90] flex items-start justify-center bg-black/60 p-4 pt-[15vh] backdrop-blur-sm" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose}>
+        <motion.div className="fixed inset-0 z-[90] flex items-start justify-center bg-black/60 p-4 pt-[15vh]" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose}>
           <motion.div
             role="dialog"
             aria-label="Jump to page"
-            className="glass w-full max-w-lg p-2 shadow-glass"
+            className="glass w-full max-w-lg p-2 shadow-pop"
             initial={{ y: -10, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
             exit={{ y: -10, opacity: 0 }}

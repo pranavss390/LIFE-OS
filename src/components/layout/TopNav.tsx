@@ -15,7 +15,7 @@ function Crest() {
   return (
     <a href="#command" className="flex shrink-0 items-baseline gap-1.5 pr-2" aria-label="Sepra OS home">
       <span className="font-display text-[22px] leading-none tracking-[-0.02em] text-parchment">Sepra</span>
-      <span className="font-mono text-[10px] uppercase tracking-[0.08em] text-gold">OS</span>
+      <span className="font-mono text-[10px] uppercase tracking-[0.06em] text-gold">OS</span>
     </a>
   );
 }
@@ -88,7 +88,7 @@ export function TopNav({ active }: { active: Chapter }) {
 export function ModuleTabs({ chapter, activeId }: { chapter: Chapter; activeId: string }) {
   const { isPro, status } = usePro();
   return (
-    <div className="sticky top-[97px] z-40 -mx-4 mb-8 border-b border-parchment/10 bg-obsidian px-4 sm:-mx-6 sm:px-6 md:top-[57px] lg:-mx-8 lg:px-8">
+    <div className="sticky top-[103px] z-40 -mx-4 mb-8 border-b border-parchment/10 bg-obsidian px-4 sm:-mx-6 sm:px-6 md:top-[58px] md:mx-0 md:px-0">
       <nav className="no-scrollbar fade-x -mb-px flex overflow-x-auto" aria-label={`${chapter.short} sections`}>
         {chapter.modules.map((m) => {
           const on = m.id === activeId;
