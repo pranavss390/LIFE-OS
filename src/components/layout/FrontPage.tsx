@@ -13,6 +13,7 @@ import { cn, dayKey, formatTime12, toMinutes } from "@/lib/utils";
 import { KINDS, type Term, type TermEvent } from "@/components/command/TermPlanner";
 import { TASK_SEED, type Task } from "@/components/command/PriorityTasks";
 import type { Reminder } from "@/components/command/reminderCore";
+import { classesOf, nextSitting, type SittingLog } from "@/lib/classes";
 
 /* ---------- small helpers ---------- */
 
@@ -76,6 +77,12 @@ interface Notice {
 function useNotices(today: string, now: Date | null): Notice[] {
   const [events] = useLocalStorage<TermEvent[]>("term-events", []);
   const [reminders] = useLocalStorage<Reminder[]>("reminders", []);
+  const [schedule] = useLocalStorage<Block[]>("schedule", SCHEDULE_SEED);
+  const [sittings] = useLocalStorage<SittingLog>("class-sessions", {});
+  const next = now ? nextSitting(classesOf(schedule), sittings, now, 7) : null;
+  const fromClasses: Notice[] = next
+    ? [{ id: "next-class", title: `Next class: ${next.block.title}`, days: diffDays(today, next.date), when: `${withDay(next.date)}, ${formatTime12(next.block.start)}${next.block.place ? ` · ${next.block.place}` : ""}`, verb: "" }]
+    : [];
   const fromTerm: Notice[] = events
     .filter((e) => (e.end && e.end > e.start ? e.end : e.start) >= today)
     .map((e) => {
@@ -105,7 +112,7 @@ function useNotices(today: string, now: Date | null): Notice[] {
           };
         })
     : [];
-  return [...fromTerm, ...fromReminders].sort((a, b) => a.days - b.days).slice(0, 5);
+  return [...fromClasses, ...fromTerm, ...fromReminders].sort((a, b) => a.days - b.days).slice(0, 5);
 }
 
 function TermBar({ term, events, today }: { term: Term; events: TermEvent[]; today: string }) {

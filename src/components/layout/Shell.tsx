@@ -15,8 +15,15 @@ import { Assistant } from "@/components/ai/Assistant";
 import { SyncProvider } from "@/components/sync/Sync";
 import { ReminderDaemon } from "@/components/command/reminderCore";
 import { AuthGate, AuthProvider, PENDING_REDEEM, useAuth } from "@/components/auth/Auth";
+import { catchSync } from "@/lib/digicampus";
 
 export function Shell() {
+  // Opened by the DigiCampus bookmarklet: keep the numbers, drop them from the address bar.
+  useEffect(() => {
+    catchSync();
+    window.addEventListener("hashchange", catchSync);
+    return () => window.removeEventListener("hashchange", catchSync);
+  }, []);
   return (
     <AuthProvider>
       <AuthGate>

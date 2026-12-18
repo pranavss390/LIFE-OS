@@ -19,8 +19,10 @@ export interface Block {
   /** Dates a repeating block is skipped on. */
   skip?: string[];
   place?: string;
-  /** Made by the timetable import, so a re-import can replace it. */
-  src?: "timetable";
+  /** Made by the timetable import or a DigiCampus sync, so a re-import can replace it. */
+  src?: "timetable" | "digicampus";
+  /** A weekly class: shows in Classes and Attendance, as well as the schedule. */
+  kind?: "class";
 }
 
 export const CATEGORY: Record<Category, { label: string; dot: string; bar: string }> = {

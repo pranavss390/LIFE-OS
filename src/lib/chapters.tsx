@@ -4,6 +4,8 @@ import {
   BookOpen,
   Brain,
   CalendarClock,
+  CalendarCheck,
+  ClipboardCheck,
   Award,
   Droplets,
   Dumbbell,
@@ -35,6 +37,8 @@ import { Citations } from "@/components/studies/Citations";
 import { Flashcards } from "@/components/studies/Flashcards";
 import { PomodoroHub } from "@/components/studies/PomodoroHub";
 import { ReadingList } from "@/components/studies/ReadingList";
+import { Classes } from "@/components/studies/Classes";
+import { Attendance } from "@/components/studies/Attendance";
 import { Habits, Hydration } from "@/components/health/Habits";
 import { Metrics } from "@/components/health/Metrics";
 import { TrainingRecords } from "@/components/health/TrainingRecords";
@@ -119,6 +123,8 @@ export const CHAPTERS: Chapter[] = [
     Art: LibraryScene,
     quotes: QUOTES.studies,
     modules: [
+      { id: "classes", label: "Classes", icon: CalendarCheck, blurb: "Your weekly timetable, the next class, and what happened in every one.", Component: Classes },
+      { id: "attendance", label: "Attendance", icon: ClipboardCheck, blurb: "Every course against the requirement, what you can miss, and a one-tap DigiCampus sync.", Component: Attendance },
       { id: "briefs", label: "Case Briefs", icon: Gavel, blurb: "Facts, issue, holding, reasoning — the discipline of the brief.", Component: CaseBriefs },
       { id: "reading", label: "Reading List", icon: BookOpen, blurb: "Casebooks, treatises and articles, page by page.", Component: ReadingList },
       { id: "flashcards", label: "Flashcards", icon: Layers, blurb: "Recite until doctrine becomes reflex.", Component: Flashcards, pro: true },
