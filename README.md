@@ -171,7 +171,7 @@ Setup, once (Google Cloud, free):
 2. *Google Auth Platform → Branding*: app name and support email. *Audience*: User type **External**, keep publishing status **Testing**, and add every Google account that will use it under **Test users** (up to 100, including college accounts).
 3. *Data Access → Add scope*: `https://www.googleapis.com/auth/gmail.readonly`.
 4. *Clients → Create client → Web application*. Under **Authorized JavaScript origins** add the site's address (e.g. `https://your-site.vercel.app`) and `http://localhost:3000`. No redirect URI is needed.
-5. Put the client ID in Vercel as `NEXT_PUBLIC_GOOGLE_CLIENT_ID` and redeploy (or paste it in College Mail → ⚙ on each browser).
+5. Sepra's client ID (for https://sepra.in) is built into `src/lib/gmail.ts`. For another deployment, set `NEXT_PUBLIC_GOOGLE_CLIENT_ID` in Vercel to override it, and add that site's address to the client's origins.
 
 Things to know:
 

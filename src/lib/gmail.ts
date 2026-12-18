@@ -39,7 +39,12 @@ export interface GmailSettings {
 }
 export const DEFAULT_SETTINGS: GmailSettings = { clientId: "", domain: "", filter: "", days: 7 };
 
-export const builtInClientId = () => (process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID ?? "").trim();
+/**
+ * Sepra's own Google OAuth client (public by design; it only works from the origins
+ * listed on it in Google Cloud, currently https://sepra.in). An env value overrides it.
+ */
+const SEPRA_CLIENT_ID = "56817747812-mfkrc6lns959u8d3hsgab52egkic0kfq.apps.googleusercontent.com";
+export const builtInClientId = () => (process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID ?? "").trim() || SEPRA_CLIENT_ID;
 
 /* ───────────────────────── Google sign-in ───────────────────────── */
 
