@@ -28,7 +28,7 @@ import { useAuth } from "@/components/auth/Auth";
 import { usePro } from "@/components/pro/Pro";
 import { CLOUD } from "@/lib/supabase";
 import { cn, dayKey, formatTime12, uid } from "@/lib/utils";
-import { alertAt, deleteEmailReminder, saveEmailReminder, type Reminder } from "./reminderCore";
+import { alertAt, deleteServerReminder, needsServer, saveServerReminder, type Reminder } from "./reminderCore";
 
 export type TermKind = "exam" | "submission" | "oncall" | "test" | "holiday" | "other";
 
@@ -203,12 +203,13 @@ export function TermPlanner() {
       return next ? [...rest, next] : rest;
     });
     if (!canEmail) return;
-    if (next?.email) {
-      const ok = await saveEmailReminder(next);
-      setReminders((all) => all.map((r) => (r.id === rid ? { ...r, lastResult: ok ? "email scheduled" : "email ✗ not saved, check connection" } : r)));
-      if (!ok) flash("The email reminder couldn't be saved. Check your connection and save again.");
-    } else if (prev?.email) {
-      await deleteEmailReminder(rid);
+    if (next && !next.fired && needsServer(next)) {
+      const ok = await saveServerReminder(next);
+      const what = next.email ? "email" : "closed-tab alert";
+      setReminders((all) => all.map((r) => (r.id === rid ? { ...r, lastResult: ok ? `${what} scheduled` : `${what} ✗ not saved, check connection` } : r)));
+      if (!ok) flash(`The ${what} reminder couldn't be saved. Check your connection and save again.`);
+    } else if (prev) {
+      await deleteServerReminder(rid);
     }
   };
 

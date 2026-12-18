@@ -53,15 +53,13 @@ Fonts: Playfair Display (headings), Cormorant Garamond (italic/serif body), Inte
 
 ## Reminders
 
-- **Push** uses the browser Notification API — enable it from the ⚙ in the Reminders panel.
+- **Alert** is a browser notification shown through the service worker (`public/sw.js`), so it also works on Android. Enable it from the ⚙ in the Reminders panel.
 - **Webhook** POSTs `{ source, text, content, reminder }`, which Slack and Discord incoming webhooks accept as-is; ntfy, Zapier and n8n work too.
-- The scheduler checks every 15 s while a Sepra OS tab is open. For delivery with the tab closed, the next step is a service worker + Web Push subscription and a small server-side scheduler; `src/lib/notifications.ts` is the single place to change.
+- The in-browser checker runs every 15 s while a Sepra OS tab is open. With every tab closed, reminders arrive by email and, once switched on, as alerts (see *Alerts with the site closed* below).
 
 ## Next steps
 
 - Move persistence behind a small repository layer (e.g. Supabase/Postgres or SQLite + server actions), keeping `useLocalStorage` as an offline cache.
-- Service worker + Web Push for closed-tab reminders; PWA manifest.
-- Export/import of all `lifeos:*` data as JSON.
 
 ## Pro passes (redeem codes)
 
@@ -136,6 +134,27 @@ Notes for owners: free-tier limits change often (see each provider's page). On f
 Each reminder has a lead time (at the time, 5/10/15/30 min, 1 hour, 1 day before, or a custom number of minutes) and any mix of **Alert** (browser notification while a tab is open), **Email** and **Webhook**.
 
 Email reminders work even when the site is closed: the app copies just that reminder (title, note, time) to the Supabase `reminders` table, and a database job runs every minute and sends due ones through Resend. Set up with `supabase/reminders.sql`, plus a Resend sending key saved in Supabase Vault as `resend_key`. Reminders without Email never leave the device.
+
+## Alerts with the site closed (Web Push)
+
+Optional, needs the Supabase setup above. In **Reminders → ⚙ → Alerts with the site closed**, each person switches it on per device. From then on, reminders with **Alert** on (including Term dates and ones the assistant sets) also arrive as notifications with every Sepra OS tab closed, on every device they switched on. A **Test** button sends one straight away. On iPhone and iPad this only works after *Share → Add to Home Screen*, opened from the Home Screen icon.
+
+How it works: the device's push address goes to `public.push_subscriptions`, the reminder (title, note, time) goes to `public.reminders` with `send_push`, and the same 1-minute database timer that sends emails asks the `send-push` Edge Function to deliver it. If a tab is open too, the two alerts share a tag, so you see one.
+
+Setup, once:
+
+1. `node scripts/generate-vapid-keys.mjs`. It prints two values and saves them in `secrets/vapid.json` (never commit it). Make the pair once: a new pair means everyone has to switch alerts off and on again.
+2. Add `NEXT_PUBLIC_VAPID_PUBLIC_KEY` to Vercel (and `.env.local`), then redeploy. Without it the switch doesn't appear.
+3. Deploy the function and its secrets (Supabase CLI):
+   ```bash
+   supabase functions deploy send-push --no-verify-jwt
+   supabase secrets set VAPID_KEYS='…printed by step 1…' VAPID_SUBJECT='mailto:you@example.com' PUSH_SECRET='a-long-random-string'
+   ```
+4. Re-run `supabase/reminders.sql` in the SQL Editor (safe to repeat), then tell the timer where the function is:
+   ```sql
+   select vault.create_secret('https://YOUR-PROJECT.supabase.co/functions/v1/send-push', 'push_url');
+   select vault.create_secret('a-long-random-string', 'push_secret');  -- same as PUSH_SECRET
+   ```
 
 ## The Term Ahead (Command → Overview)
 

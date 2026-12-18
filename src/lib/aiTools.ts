@@ -8,7 +8,7 @@ import { addDays, blocksOn, DAY_LONG, repeatLabel, SCHEDULE_SEED, weekKeys, type
 import { addDone, removeDoneRef } from "@/lib/done";
 import { TASK_SEED, type Priority, type Task } from "@/components/command/PriorityTasks";
 import { KINDS, reminderFor, type Term, type TermEvent, type TermKind } from "@/components/command/TermPlanner";
-import { alertAt, saveEmailReminder, type Reminder } from "@/components/command/reminderCore";
+import { alertAt, deleteServerReminder, needsServer, saveServerReminder, type Reminder } from "@/components/command/reminderCore";
 import type { ToolDef } from "@/lib/ai";
 import { dayKey, uid } from "@/lib/utils";
 
@@ -280,7 +280,7 @@ export async function runTool(name: string, a: Record<string, unknown>, ctx: Too
           if (r) {
             if (new Date(r.dueAt).getTime() < Date.now()) r.fired = true;
             put("reminders", [...get<Reminder[]>("reminders", []).filter((x) => x.id !== r.id), r]);
-            if (r.email) await saveEmailReminder(r);
+            if (ctx.canEmail && !r.fired && needsServer(r)) await saveServerReminder(r);
             extra = ` Reminder set ${days === 0 ? "on the day" : `${days} day${days === 1 ? "" : "s"} before`}${r.email ? ", with an email" : ""}.`;
           }
         }
@@ -293,6 +293,7 @@ export async function runTool(name: string, a: Record<string, unknown>, ctx: Too
         if (!e) return { result: "Error: no term date with that id." };
         put("term-events", events.filter((x) => x.id !== e.id));
         put("reminders", get<Reminder[]>("reminders", []).filter((r) => r.id !== `term-${e.id}`));
+        if (ctx.canEmail) await deleteServerReminder(`term-${e.id}`);
         return { result: `Removed "${e.title}".`, done: `Removed: ${e.title}` };
       }
       case "add_reminder": {
@@ -305,7 +306,7 @@ export async function runTool(name: string, a: Record<string, unknown>, ctx: Too
         const r: Reminder = { id: uid(), title, note: "", dueAt: when.toISOString(), channel: "push", repeat: "none", fired: false, lead, alert: true, hook: false, email };
         if (alertAt(r) <= Date.now()) return { result: "Error: that time has already passed." };
         put("reminders", [...get<Reminder[]>("reminders", []), r]);
-        if (email) await saveEmailReminder(r);
+        if (ctx.canEmail && needsServer(r)) await saveServerReminder(r);
         return {
           result: `Reminder set for ${when.toLocaleString()}${lead ? `, ${lead} min before` : ""}${email ? ", with an email" : ""}.${a.email === true && !ctx.canEmail ? " (Email needs sign-in, so alert only.)" : ""}`,
           done: `Reminder: ${title}, ${when.toLocaleString(undefined, { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" })}`,

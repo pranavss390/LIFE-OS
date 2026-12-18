@@ -4,6 +4,8 @@ import { useEffect, useRef } from "react";
 import { useLocalStorage } from "@/hooks/useLocalStorage";
 import { sendPush, sendWebhook, type ReminderChannel, type ReminderPayload } from "@/lib/notifications";
 import { sb } from "@/lib/supabase";
+import { closedPushOn, refreshClosedPush, registerServiceWorker } from "@/lib/webpush";
+import { useAuth } from "@/components/auth/Auth";
 
 export interface Reminder {
   id: string;
@@ -40,8 +42,18 @@ export function norm(r: Reminder): Required<Pick<Reminder, "lead" | "alert" | "h
 
 export const alertAt = (r: Reminder) => new Date(r.dueAt).getTime() - (r.lead ?? 0) * 60_000;
 
-/* Email reminders are copied to Supabase, which sends them on a 1-minute timer even when no tab is open. */
-export async function saveEmailReminder(r: Reminder) {
+/**
+ * A reminder goes to the server (Supabase `reminders`) when it should arrive with every tab closed:
+ * by email, or as a closed-tab alert if this device has those switched on. The server's 1-minute
+ * timer sends it. Everything else never leaves the device.
+ */
+export function needsServer(r: Reminder) {
+  const n = norm(r);
+  return n.email || (n.alert && closedPushOn());
+}
+
+export async function saveServerReminder(r: Reminder) {
+  const n = norm(r);
   const { error } = await sb()
     .from("reminders")
     .upsert({
@@ -52,11 +64,35 @@ export async function saveEmailReminder(r: Reminder) {
       lead_minutes: r.lead ?? 0,
       repeat: r.repeat,
       tz: Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC",
+      send_email: n.email,
+      send_push: n.alert && closedPushOn(),
     });
   return !error;
 }
-export async function deleteEmailReminder(id: string) {
+export async function deleteServerReminder(id: string) {
   await sb().from("reminders").delete().eq("id", id);
+}
+
+/** Saves the reminder on the server if it needs it there, otherwise removes any server copy. Returns false on a failed save. */
+export async function placeServerReminder(r: Reminder) {
+  if (needsServer(r)) return saveServerReminder(r);
+  await deleteServerReminder(r.id);
+  return true;
+}
+
+/** What to show under a reminder once it is on the server. */
+export function serverNote(r: Reminder, ok: boolean, email: string) {
+  const n = norm(r);
+  if (!ok) return n.email ? "email ✗ not saved, check connection" : "closed-tab alert ✗ not saved, check connection";
+  if (n.email) return email ? `email to ${email}` : "email scheduled";
+  return "alert, even with the site closed";
+}
+
+/** After closed-tab alerts are switched on or off: bring every upcoming reminder's server copy in line. */
+export async function resyncServerReminders(all: Reminder[]) {
+  let failed = 0;
+  for (const r of all) if (!r.fired && !(await placeServerReminder(r))) failed++;
+  return failed;
 }
 
 /** Runs on every page: checks every 15s and sends browser alerts and webhooks for due reminders. */
@@ -65,6 +101,13 @@ export function ReminderDaemon() {
   const [webhookUrl] = useLocalStorage<string>("webhook-url", "");
   const ref = useRef({ reminders, webhookUrl });
   ref.current = { reminders, webhookUrl };
+  const { email } = useAuth();
+
+  // The service worker shows alerts (needed on Android) and receives closed-tab pushes.
+  useEffect(() => {
+    registerServiceWorker();
+    if (email) void refreshClosedPush();
+  }, [email]);
 
   useEffect(() => {
     if (!hydrated) return;
@@ -79,7 +122,7 @@ export function ReminderDaemon() {
           const r = norm(raw);
           const p: ReminderPayload = { id: r.id, title: r.title, note: r.note, dueAt: r.dueAt, lead: r.lead };
           const results: string[] = [];
-          if (r.alert) results.push(sendPush(p) ? "alert ✓" : "alert ✗");
+          if (r.alert) results.push((await sendPush(p)) ? "alert ✓" : "alert ✗");
           if (r.hook) results.push((await sendWebhook(ref.current.webhookUrl, p)) ? "webhook ✓" : "webhook ✗");
           if (r.email) results.push("email by server");
           const result = results.join(" · ");
