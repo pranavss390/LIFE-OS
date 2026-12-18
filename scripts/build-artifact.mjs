@@ -36,3 +36,9 @@ for (const f of walk(dest)) {
 // RSC payload files aren't needed for a single static page
 for (const f of walk(dest)) if (f.endsWith(".txt")) rmSync(f);
 console.log("artifact ready:", walk(dest).length, "files", existsSync(join(dest, "index.html")) ? "" : "(missing index!)");
+
+// Security headers for static hosts that read a _headers file (Netlify, Cloudflare Pages).
+// Other hosts: copy these into the host's own header settings.
+process.env.NODE_ENV = "production";
+const { securityHeaders } = await import("../next.config.mjs");
+writeFileSync(join(dest, "_headers"), "/*\n" + securityHeaders.map((h) => `  ${h.key}: ${h.value}`).join("\n") + "\n");

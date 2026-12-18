@@ -156,6 +156,12 @@ Setup, once:
    select vault.create_secret('a-long-random-string', 'push_secret');  -- same as PUSH_SECRET
    ```
 
+## Security settings
+
+- **Headers:** `next.config.mjs` sends a Content Security Policy and the usual security headers on every page. The static build writes the same headers to `artifact/_headers` (Netlify and Cloudflare Pages read it; other hosts need them copied in). Before adding a new in-page video provider, add its host to `frame-src` there.
+- **Supabase → Authentication**, set once by hand: *Confirm email* on, *Secure email change* on, *Secure password change* on (the password dialog then asks for an emailed code when the sign-in is over a day old), minimum password length 8, email OTP expiry 600 seconds, sensible rate limits, and CAPTCHA on sign-up and sign-in. Admin and Pro checks trust the signed-in email, so *Confirm email* must stay on.
+- **Private rooms:** each account may look up 20 different private rooms per 15 minutes, and new room and Privè codes need 8 characters. Re-run `supabase/study.sql` after updating.
+
 ## The Term Ahead (Command → Overview)
 
 Below *The Day So Far* sits the long view of the trimester:
