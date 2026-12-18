@@ -117,7 +117,7 @@ export function Assistant() {
       <button
         onClick={() => setOpen((o) => !o)}
         aria-label={open ? "Close assistant" : "Open assistant"}
-        className="fixed bottom-5 right-5 z-[60] flex h-12 w-12 items-center justify-center rounded-full border border-parchment/15 bg-obsidian-700 text-gold-light shadow-pop transition-colors duration-150 hover:bg-obsidian-600"
+        className="fixed bottom-5 right-5 z-[60] flex h-12 w-12 items-center justify-center border-[1.5px] border-parchment bg-parchment text-obsidian shadow-pop transition-colors duration-200 hover:border-gold hover:bg-gold"
       >
         {open ? <X size={20} /> : <Sparkles size={20} />}
       </button>

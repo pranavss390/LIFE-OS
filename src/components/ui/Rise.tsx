@@ -1,13 +1,11 @@
 "use client";
 
-import { motion, useReducedMotion } from "framer-motion";
+import { motion } from "framer-motion";
 import { Fragment } from "react";
 
 /** A headline whose words rise out of a mask, one after another. */
 export function Rise({ text, className, delay = 0, as = "h1" }: { text: string; className?: string; delay?: number; as?: "h1" | "h2" | "p" }) {
-  const reduce = useReducedMotion();
   const Tag = as;
-  if (reduce) return <Tag className={className}>{text}</Tag>;
   return (
     <Tag className={className} aria-label={text}>
       {text.split(" ").map((w, i) => (

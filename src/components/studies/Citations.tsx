@@ -100,7 +100,7 @@ export function Citations() {
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
-                className="group rounded-lg border-l-2 border-gold/40 bg-white/[0.015] px-3 py-2"
+                className="group rounded-lg border-l-2 border-gold/40 bg-parchment/[0.05] px-3 py-2"
               >
                 <div className="flex items-start justify-between gap-2">
                   <p className="font-serif text-[15px] italic text-gold-light">{c.cite}</p>

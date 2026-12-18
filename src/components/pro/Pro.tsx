@@ -367,8 +367,8 @@ export function ProBadge() {
     <button
       onClick={() => openDialog()}
       className={cn(
-        "flex items-center gap-1.5 rounded px-2.5 py-1 text-xs font-medium transition-colors duration-150",
-        status === "expired" ? "border border-oxblood-500/60 bg-oxblood-700/40 text-parchment" : "border border-gold/60 text-gold-light hover:bg-gold hover:text-obsidian-950",
+        "flex items-center gap-1.5 px-2.5 py-1 font-sans text-[13px] font-semibold transition-colors duration-200",
+        status === "expired" ? "border border-oxblood-500/60 bg-oxblood-700/40 text-parchment" : "border border-parchment text-parchment hover:border-gold hover:bg-gold hover:text-obsidian-950",
       )}
     >
       <Crown size={13} />

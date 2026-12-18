@@ -377,7 +377,7 @@ export function Reminders() {
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
-                className={cn("group flex items-start gap-3 rounded-lg px-2 py-1.5 hover:bg-white/[0.02]", r.fired && "opacity-50")}
+                className={cn("group flex items-start gap-3 rounded-lg px-2 py-1.5 hover:bg-parchment/[0.05]", r.fired && "opacity-50")}
               >
                 <span className="mt-0.5 text-gold/70">
                   {r.fired ? <Check size={14} /> : norm(r).email ? <Mail size={14} /> : norm(r).alert ? <Bell size={14} /> : <Link2 size={14} />}

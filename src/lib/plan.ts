@@ -27,7 +27,7 @@ export const CATEGORY: Record<Category, { label: string; dot: string; bar: strin
   study: { label: "Study", dot: "bg-gold", bar: "border-l-gold" },
   body: { label: "Body", dot: "bg-racing-500", bar: "border-l-racing-500" },
   mind: { label: "Mind", dot: "bg-parchment-dim", bar: "border-l-parchment-dim" },
-  admin: { label: "Admin", dot: "bg-oxblood-500", bar: "border-l-oxblood-500" },
+  admin: { label: "Admin", dot: "bg-parchment-muted", bar: "border-l-parchment-muted" },
 };
 
 export const SCHEDULE_SEED: Block[] = [

@@ -175,7 +175,7 @@ export function Flashcards() {
           </div>
           <ul className="mt-5 max-h-52 space-y-1 overflow-y-auto pr-1 text-sm">
             {pool.map((c) => (
-              <li key={c.id} className="group flex items-center gap-2 rounded px-1 py-1 hover:bg-white/[0.02]">
+              <li key={c.id} className="group flex items-center gap-2 rounded px-1 py-1 hover:bg-parchment/[0.05]">
                 <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-gold" style={{ opacity: 0.2 + c.box * 0.16 }} />
                 <span className="flex-1 truncate text-parchment-dim">{c.front}</span>
                 <button className="icon-btn h-6 w-6 opacity-0 group-hover:opacity-100" aria-label="Delete card" onClick={() => setCards((all) => all.filter((x) => x.id !== c.id))}>

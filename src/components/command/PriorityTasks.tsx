@@ -90,7 +90,7 @@ export function PriorityTasks() {
                 initial={{ opacity: 0, y: -6 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, height: 0 }}
-                className="group flex items-center gap-3 rounded-lg px-2 py-1.5 hover:bg-white/[0.02]"
+                className="group flex items-center gap-3 rounded-lg px-2 py-1.5 hover:bg-parchment/[0.05]"
               >
                 <button
                   onClick={() => {

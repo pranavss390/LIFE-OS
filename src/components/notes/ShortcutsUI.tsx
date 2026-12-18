@@ -40,7 +40,7 @@ export function ShortcutCard({ bindings, open, setOpen, customise }: { bindings:
       <button
         onClick={() => setOpen(!open)}
         aria-expanded={open}
-        className="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-sm text-parchment-dim hover:bg-white/[0.03] hover:text-parchment"
+        className="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-sm text-parchment-dim hover:bg-parchment/[0.05] hover:text-parchment"
       >
         <span>⌨️</span>
         <span className="flex-1">Shortcuts</span>
@@ -178,7 +178,7 @@ export function ShortcutsDialog({ open, onClose, custom, setCustom, bindings }: 
                             aria-label={`Change shortcut for ${a.label}`}
                             className={cn(
                               "flex w-full items-center justify-between gap-2 rounded-lg border px-2.5 py-1.5 text-left text-sm transition",
-                              rec ? "border-gold bg-gold/10" : "border-transparent hover:border-parchment/[0.14] hover:bg-white/[0.02]",
+                              rec ? "border-gold bg-gold/10" : "border-transparent hover:border-parchment/[0.14] hover:bg-parchment/[0.05]",
                             )}
                           >
                             <span className="flex items-center gap-1.5 text-parchment-dim">

@@ -260,7 +260,7 @@ function SignIn() {
         <div className="mb-6 flex flex-col items-center text-center">
           <span className="mb-4 flex items-baseline gap-1.5">
             <span className="font-display text-3xl tracking-[-0.02em] text-parchment">Sepra</span>
-            <span className="font-mono text-[11px] uppercase text-gold">OS</span>
+            <span className="font-sans text-[13px] font-semibold text-gold">OS</span>
           </span>
           <p className="eyebrow mb-1">Vita bene ordinata</p>
           <h1 className="font-display text-4xl">Sepra OS</h1>

@@ -40,18 +40,17 @@ function Stat({
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true }}
       transition={{ delay, duration: 0.5 }}
-      whileHover={{ y: -3 }}
-      className="glass group block p-4 transition hover:border-gold/40"
+      className="group block border-t-2 border-parchment pt-3 transition-colors duration-200 hover:border-gold"
     >
       <div className="flex items-center justify-between">
-        <span className="flex h-9 w-9 items-center justify-center rounded-lg border border-gold/25 bg-gold/[0.06] text-gold">
+        <span className="flex h-6 items-center text-gold">
           <Icon size={17} strokeWidth={1.6} />
         </span>
         <ArrowUpRight size={15} className="text-parchment-muted opacity-0 transition group-hover:opacity-100" />
       </div>
-      <p className="mt-3 text-xs text-parchment-muted">{label}</p>
-      <p className="font-display text-3xl tabular">{value}</p>
-      <p className="text-xs text-parchment-dim">{sub}</p>
+      <p className="mt-2 font-sans text-[13px] font-semibold text-parchment-dim group-hover:text-gold">{label}</p>
+      <p className="font-display text-[40px] font-bold leading-none tracking-[-0.02em] tabular">{value}</p>
+      <p className="mt-1 text-[14px] italic text-parchment-muted">{sub}</p>
       {progress !== undefined && <ProgressBar value={progress} tone={tone} className="mt-3" />}
     </motion.a>
   );

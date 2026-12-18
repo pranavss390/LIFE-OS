@@ -406,7 +406,7 @@ export function TermPlanner() {
             <div className="absolute inset-x-0 top-4 h-px bg-gold/20" />
             {months.map((m) => (
               <div key={m.ymd} className="absolute top-2 h-5 border-l border-parchment/10" style={{ left: `${pos(m.ymd)}%` }}>
-                <span className="absolute left-1 top-6 text-[10px] font-mono uppercase tracking-[0.06em] text-parchment-dim">{m.label}</span>
+                <span className="absolute left-1 top-6 font-sans text-[12.5px] font-semibold text-parchment-dim">{m.label}</span>
               </div>
             ))}
             {sorted.map((e) => {
@@ -450,7 +450,7 @@ export function TermPlanner() {
 
       {/* upcoming */}
       <div className="mb-2 flex items-center justify-between">
-        <p className="text-[11px] font-mono uppercase tracking-[0.06em] text-parchment-muted">Dates to keep</p>
+        <p className="font-sans text-[12.5px] font-semibold text-parchment-muted">Dates to keep</p>
         {!formOpen && (
           <button className="btn-ghost py-1 text-xs" onClick={openNew}>
             <Plus size={13} /> Add date

@@ -1,6 +1,6 @@
 "use client";
 
-import { motion, useReducedMotion } from "framer-motion";
+import { motion } from "framer-motion";
 import type { LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -21,15 +21,14 @@ interface PanelProps {
  * No box around it; columns sit side by side like a printed page.
  */
 export function Panel({ title, eyebrow, icon: Icon, action, tone = "default", className, bodyClassName, children, delay = 0 }: PanelProps) {
-  const reduce = useReducedMotion();
   const rule = tone === "green" ? "border-racing-500" : tone === "oxblood" ? "border-gold" : "border-parchment";
   return (
     <motion.section
-      initial={reduce ? false : { opacity: 0, y: 28 }}
+      initial={{ opacity: 0, y: 28 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "0px 0px -60px 0px" }}
       transition={{ duration: 0.8, delay: Math.min(delay, 0.3), ease: [0.16, 1, 0.3, 1] }}
-      className={cn("relative flex flex-col border-t-2", rule, className)}
+      className={cn("relative flex min-w-0 flex-col border-t-2", rule, className)}
     >
       {(title || action) && (
         <header className="flex items-start justify-between gap-3 pt-3">

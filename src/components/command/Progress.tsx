@@ -56,8 +56,8 @@ function DoneList({ items }: { items: Item[] }) {
       {sorted.map((i) => {
         const Icon = ICON[i.kind];
         return (
-          <li key={i.id} className="flex items-center gap-3 rounded-lg border border-parchment/[0.08] bg-white/[0.02] px-3 py-2">
-            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-parchment/[0.14] bg-gold/[0.06] text-gold">
+          <li key={i.id} className="flex items-center gap-3 rounded-lg border border-parchment/[0.08] bg-parchment/[0.05] px-3 py-2">
+            <span className="flex h-7 w-5 shrink-0 items-center text-gold">
               <Icon size={14} strokeWidth={1.6} />
             </span>
             <div className="min-w-0 flex-1">

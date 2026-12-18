@@ -26,7 +26,7 @@ export function MiniBars({
       <div className="relative flex items-end gap-1.5" style={{ height }}>
         {target !== undefined && (
           <div className="absolute inset-x-0 border-t border-dashed border-gold/30" style={{ bottom: (target / max) * height }}>
-            <span className="absolute -top-4 right-0 font-mono text-[10px] text-parchment-muted">goal</span>
+            <span className="absolute -top-4 right-0 font-sans text-[11px] font-semibold text-parchment-muted">goal</span>
           </div>
         )}
         {values.map((v, i) => (

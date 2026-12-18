@@ -101,7 +101,7 @@ export function Week({ onOpenDay }: { onOpenDay?: (key: string) => void }) {
               ) : (
                 <ul className="space-y-1.5">
                   {list.map((b) => (
-                    <li key={b.id} className={cn("group rounded-lg border border-l-2 border-parchment/[0.08] bg-white/[0.02] px-2 py-1.5", CATEGORY[b.category].bar, dn.includes(b.id) && "opacity-50")}>
+                    <li key={b.id} className={cn("group rounded-lg border border-l-2 border-parchment/[0.08] bg-parchment/[0.05] px-2 py-1.5", CATEGORY[b.category].bar, dn.includes(b.id) && "opacity-50")}>
                       <div className="flex items-start justify-between gap-1">
                         <p className={cn("text-[13px] leading-snug", dn.includes(b.id) && "line-through decoration-gold/30")}>{b.title}</p>
                         <button className="icon-btn -mr-1 -mt-0.5 h-6 w-6 shrink-0 opacity-0 group-hover:opacity-100 focus:opacity-100" aria-label={`Delete ${b.title}`} onClick={() => removeBlock(setBlocks, b, k)}>

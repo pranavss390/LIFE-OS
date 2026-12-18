@@ -522,7 +522,7 @@ function Sidebar(s: SidebarProps) {
             <div
               className={cn(
                 "group flex items-center gap-1 rounded-lg pr-1 text-sm transition",
-                p.id === s.currentId ? "bg-gold/15 text-parchment" : "text-parchment-dim hover:bg-white/[0.03] hover:text-parchment",
+                p.id === s.currentId ? "bg-gold/15 text-parchment" : "text-parchment-dim hover:bg-parchment/[0.05] hover:text-parchment",
               )}
               style={{ paddingLeft: 6 + depth * 14 }}
             >
@@ -587,7 +587,7 @@ function Sidebar(s: SidebarProps) {
                 <button
                   key={p.id}
                   onClick={() => s.open(p.id)}
-                  className={cn("flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-sm", p.id === s.currentId ? "bg-gold/15 text-parchment" : "text-parchment-dim hover:bg-white/[0.03]")}
+                  className={cn("flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-sm", p.id === s.currentId ? "bg-gold/15 text-parchment" : "text-parchment-dim hover:bg-parchment/[0.05]")}
                 >
                   <span>{p.icon}</span> <span className="truncate">{p.title || "Untitled"}</span>
                 </button>
@@ -606,7 +606,7 @@ function Sidebar(s: SidebarProps) {
               const count = s.pages.filter((p) => p.courseId === c.id).length;
               return (
                 <div key={c.id} className="mb-1.5">
-                  <div className="group flex items-center gap-1 rounded-lg px-1 py-1 hover:bg-white/[0.02]">
+                  <div className="group flex items-center gap-1 rounded-lg px-1 py-1 hover:bg-parchment/[0.05]">
                     <button className="flex min-w-0 flex-1 items-center gap-2 text-left" onClick={() => s.toggleCourse(c)} aria-expanded={!c.collapsed}>
                       {c.collapsed ? <ChevronRight size={13} className="text-parchment-muted" /> : <ChevronDown size={13} className="text-parchment-muted" />}
                       <span className={cn("h-2.5 w-2.5 shrink-0 rounded-full", COURSE_COLOR_CLASS[c.color])} />

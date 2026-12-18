@@ -1,6 +1,6 @@
 "use client";
 
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, MotionConfig, motion } from "framer-motion";
 import { useEffect, useRef } from "react";
 import { useHashRoute } from "@/hooks/useHashRoute";
 import { Hero } from "./Hero";
@@ -24,7 +24,9 @@ export function Shell() {
           <SyncProvider>
             <ReminderDaemon />
             <SmoothScroll />
-            <ShellInner />
+            <MotionConfig reducedMotion="user">
+              <ShellInner />
+            </MotionConfig>
             <Assistant />
           </SyncProvider>
         </ProProvider>
