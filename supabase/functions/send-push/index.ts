@@ -19,7 +19,18 @@ const cors = {
 };
 const json = (status: number, body: unknown) => new Response(JSON.stringify(body), { status, headers: { ...cors, "Content-Type": "application/json" } });
 
-const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
+// Newer projects only have the new-style secret keys; older ones have the legacy service-role key.
+function serviceKey() {
+  const legacy = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  if (legacy) return legacy;
+  try {
+    const keys = JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS") ?? "{}");
+    return keys.default ?? Object.values(keys)[0];
+  } catch {
+    return undefined;
+  }
+}
+const admin = createClient(Deno.env.get("SUPABASE_URL")!, serviceKey()!, { auth: { persistSession: false } });
 
 let server: Promise<webpush.ApplicationServer> | null = null;
 function appServer() {
