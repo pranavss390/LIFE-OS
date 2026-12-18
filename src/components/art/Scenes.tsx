@@ -18,7 +18,8 @@ function Stop({ o, c, a = 1 }: { o: number; c: string; a?: number }) {
 /** Deterministic pseudo-random so server and client draw the same picture */
 const rnd = (i: number) => {
   const x = Math.sin(i * 999.1) * 10000;
-  return x - Math.floor(x);
+  // Rounded so tiny Math.sin differences between server and browser can't cause a hydration mismatch
+  return Math.round((x - Math.floor(x)) * 1000) / 1000;
 };
 
 function Stars({ n, w, h, seed = 1 }: { n: number; w: number; h: number; seed?: number }) {
