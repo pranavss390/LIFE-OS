@@ -239,6 +239,14 @@
       "source": "nutlope/hallmark",
       "sourceType": "github"
     },
+    "image-to-code": {
+      "commit": "beb16b0d0f4dae9a6f5cb04ea41e97b93a54ab8e",
+      "computedHash": "95eb38f750f046fafe47f4c053f2a075ed07f2ae1925774a6f435c81f503fba8",
+      "installMode": "copy",
+      "skillPath": "skills/image-to-code/SKILL.md",
+      "source": "Leonxlnx/imagegen-skills",
+      "sourceType": "github"
+    },
     "impeccable": {
       "commit": "e27f603ee6259fd7a7bc1429b9006a1bb3f16bca",
       "computedHash": "b8aa2b17eacffd2d44122e1fe104c456d1998e3a8272a8ad33329980e9b2113a",
@@ -293,6 +301,14 @@
       "installMode": "copy",
       "skillPath": "skills/pick-ui-library/SKILL.md",
       "source": "emilkowalski/skills",
+      "sourceType": "github"
+    },
+    "playwright-cli": {
+      "commit": "d699ce8a1bab86b75e25caf3c465b821b1ca24a1",
+      "computedHash": "96f6387ae279535deef88f8cb397c60b5bc4a3902c7f987e1b44920f746cd277",
+      "installMode": "copy",
+      "skillPath": "skills/playwright-cli/SKILL.md",
+      "source": "microsoft/playwright-cli",
       "sourceType": "github"
     },
     "prototype": {
@@ -476,6 +492,14 @@
       "computedHash": "bba8c8f1847a58f3b66f7277f2d669cd6591aa073bfd92fa83aaf7b8186b3526",
       "skillPath": "vocabulary-board/SKILL.md",
       "source": "olafBobryk/skills",
+      "sourceType": "github"
+    },
+    "web-design-guidelines": {
+      "commit": "18e8440f8e9eebe072fe1617bf19af957e942a97",
+      "computedHash": "5994e4cfd86144903d2ba750f862b9e36af15e3297aac983679e347b99f6cb71",
+      "installMode": "copy",
+      "skillPath": "skills/web-design-guidelines/SKILL.md",
+      "source": "vercel-labs/agent-skills",
       "sourceType": "github"
     },
     "write-swift": {
