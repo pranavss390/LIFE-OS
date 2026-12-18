@@ -74,7 +74,7 @@ export function Assistant() {
       const done: string[] = [];
       try {
         const convo: ChatMsg[] = [
-          { role: "system", content: `${SYSTEM_PROMPT}\n\n--- THEIR DATA ---\n${buildContext()}` },
+          { role: "system", content: `${SYSTEM_PROMPT}\n\n<<<DATA\n${buildContext().replace(/<<<DATA|DATA>>>/g, "")}\nDATA>>>` },
           ...history.slice(-14).map((m) => ({ role: m.role, content: m.text }) as ChatMsg),
         ];
         let answer = "";
@@ -90,7 +90,7 @@ export function Assistant() {
             try {
               args = JSON.parse(call.function.arguments || "{}");
             } catch {}
-            const r = await runTool(call.function.name, args, { isPro, canEmail });
+            const r = await runTool(call.function.name, args, { isPro, canEmail, confirm: (q) => window.confirm(q) });
             if (r.done) done.push(r.done);
             convo.push({ role: "tool", tool_call_id: call.id, content: r.result });
           }

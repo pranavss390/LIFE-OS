@@ -391,6 +391,9 @@ function PasswordDialog({ email, onClose }: { email: string; onClose: () => void
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [done, setDone] = useState(false);
+  // With "Secure password change" on in Supabase, an older sign-in must confirm with an emailed code first.
+  const [nonceSent, setNonceSent] = useState(false);
+  const [nonce, setNonce] = useState("");
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
@@ -404,9 +407,27 @@ function PasswordDialog({ email, onClose }: { email: string; onClose: () => void
     if (pw !== pw2) return setError("The two passwords don't match.");
     setBusy(true);
     setError("");
-    const { error } = await sb().auth.updateUser({ password: pw });
+    if (nonceSent && !nonce.trim()) {
+      setBusy(false);
+      return setError("Enter the code we emailed you.");
+    }
+    const { error } = await sb().auth.updateUser(nonceSent ? { password: pw, nonce: nonce.trim() } : { password: pw });
+    if (error && !nonceSent && (error.code === "reauthentication_needed" || /reauthenticat/i.test(error.message))) {
+      const { error: e2 } = await sb().auth.reauthenticate();
+      setBusy(false);
+      if (e2) return setError(e2.message);
+      setNonceSent(true);
+      return setError("");
+    }
     setBusy(false);
-    if (error) return setError(/different from the old/i.test(error.message) ? "That's already your password. Pick a new one." : error.message);
+    if (error)
+      return setError(
+        /different from the old/i.test(error.message)
+          ? "That's already your password. Pick a new one."
+          : nonceSent && /nonce|otp|expired|invalid/i.test(error.message)
+            ? "That code isn't right or has expired. Check the latest email."
+            : error.message,
+      );
     setDone(true);
   };
 
@@ -443,6 +464,12 @@ function PasswordDialog({ email, onClose }: { email: string; onClose: () => void
             <input type="email" className="hidden" autoComplete="username" value={email} readOnly />
             <PasswordInput label="New password" value={pw} onChange={setPw} autoComplete="new-password" autoFocus />
             <PasswordInput label="Confirm password" value={pw2} onChange={setPw2} autoComplete="new-password" />
+            {nonceSent && (
+              <label className="mt-3 block">
+                <span className="text-xs text-parchment-dim">To keep your account safe, enter the code we just emailed to {email}.</span>
+                <input className="input mt-1" inputMode="numeric" autoComplete="one-time-code" aria-label="Confirmation code" value={nonce} onChange={(e) => setNonce(e.target.value)} autoFocus />
+              </label>
+            )}
             {error && <p className="mt-3 text-xs text-oxblood-500">{error}</p>}
             <button className="btn-gold mt-5 w-full" disabled={busy || !pw || !pw2}>
               {busy ? <Loader2 size={15} className="animate-spin" /> : <KeyRound size={15} />} Save password

@@ -48,15 +48,7 @@ create policy "own presence delete" on public.study_presence for delete to authe
 revoke all on public.study_presence from anon;
 grant select, insert, update, delete on public.study_presence to authenticated;
 
--- Who is in one specific (private) room right now; needs the room code.
-create or replace function public.room_members(r text)
-  returns table (name text, status text, since timestamptz)
-  language sql stable security definer set search_path = public as $$
-  select p.name, p.status, p.since from public.study_presence p
-  where public.has_pro() and p.room = r and p.updated_at > now() - interval '75 seconds'
-$$;
-revoke all on function public.room_members(text) from public, anon;
-grant execute on function public.room_members(text) to authenticated;
+-- Who is in one specific (private) room: room_members(), further down with the lookup throttle.
 
 -- Tidy up rows nobody has refreshed for a day.
 select cron.schedule('sepra-presence-cleanup', '17 * * * *', $$delete from public.study_presence where updated_at < now() - interval '1 day'$$);
@@ -95,26 +87,8 @@ create trigger room_links_stamp before insert or update on public.room_links for
 revoke all on public.room_links from anon;
 grant select, insert, update, delete on public.room_links to authenticated;
 
-create or replace function public.get_room_link(r text)
-  returns table (url text, set_by text, updated_at timestamptz)
-  language sql stable security definer set search_path = public as $$
-  select l.url, l.set_by, l.updated_at from public.room_links l
-  where public.has_pro() and l.room = r and r like 'priv:%'
-$$;
-create or replace function public.set_room_link(r text, u text, n text) returns void
-  language plpgsql security definer set search_path = public as $$
-begin
-  if not public.has_pro() or r not like 'priv:%' then raise exception 'not allowed'; end if;
-  insert into public.room_links (room, url, set_by) values (r, u, left(n, 30))
-  on conflict (room) do update set url = excluded.url, set_by = excluded.set_by;
-end $$;
-create or replace function public.clear_room_link(r text) returns void
-  language plpgsql security definer set search_path = public as $$
-begin
-  if public.has_pro() and r like 'priv:%' then delete from public.room_links where room = r; end if;
-end $$;
-revoke all on function public.get_room_link(text), public.set_room_link(text, text, text), public.clear_room_link(text) from public, anon;
-grant execute on function public.get_room_link(text), public.set_room_link(text, text, text), public.clear_room_link(text) to authenticated;
+-- Private-room links are read and set through get_room_link(), set_room_link() and clear_room_link(),
+-- further down with the lookup throttle.
 
 -- Private-room links nobody has touched for a day are tidied away too.
 select cron.schedule('sepra-links-cleanup', '23 * * * *', $$delete from public.room_links where updated_at < now() - interval '1 day'$$);
@@ -141,7 +115,7 @@ create or replace function public.set_prive_code(c text) returns void
 declare s text := encode(extensions.gen_random_bytes(12), 'hex');
 begin
   if not public.is_admin() then raise exception 'not allowed'; end if;
-  if length(trim(c)) < 4 or length(c) > 40 then raise exception 'code_short'; end if;
+  if length(trim(c)) < 8 or length(c) > 40 then raise exception 'code_short'; end if;
   insert into public.app_settings (key, value) values ('prive_salt', s)
     on conflict (key) do update set value = excluded.value;
   insert into public.app_settings (key, value) values ('prive_hash', public.prive_hash(trim(c), s))
@@ -202,3 +176,74 @@ end $$;
 revoke all on function public.prive_usage() from public, anon;
 grant execute on function public.prive_usage() to authenticated;
 select cron.schedule('sepra-prive-joins-cleanup', '41 * * * *', $$delete from public.prive_joins where at < now() - interval '90 days'$$);
+
+-- ── Private-room lookups are throttled, so room codes can't be guessed by trying many. ──
+-- Each account may look up at most 20 different private rooms in 15 minutes. Staying in one room
+-- (the page refreshes it every few seconds) counts once.
+create table if not exists public.room_tries (
+  user_id uuid not null,
+  room    text not null,
+  at      timestamptz not null default now(),
+  primary key (user_id, room)
+);
+alter table public.room_tries enable row level security;           -- no policies: only the functions below touch it
+revoke all on public.room_tries from anon, authenticated;
+
+create or replace function public.room_probe(r text) returns void
+  language plpgsql security definer set search_path = public as $$
+declare me uuid := auth.uid();
+begin
+  if me is null then raise exception 'not allowed'; end if;
+  if r not like 'priv:%' then return; end if;
+  if not exists (select 1 from public.room_tries where user_id = me and room = r and at > now() - interval '15 minutes')
+     and (select count(*) from public.room_tries where user_id = me and at > now() - interval '15 minutes') >= 20 then
+    raise exception 'too_many';
+  end if;
+  insert into public.room_tries (user_id, room) values (me, r)
+    on conflict (user_id, room) do update set at = case when public.room_tries.at > now() - interval '15 minutes' then public.room_tries.at else now() end;
+end $$;
+revoke all on function public.room_probe(text) from public, anon, authenticated;
+
+-- The three private-room functions, now through room_probe (plpgsql, so they can record the lookup).
+
+create or replace function public.room_members(r text)
+  returns table (name text, status text, since timestamptz)
+  language plpgsql security definer set search_path = public as $$
+begin
+  if not public.has_pro() then return; end if;
+  perform public.room_probe(r);
+  return query select p.name, p.status, p.since from public.study_presence p
+    where p.room = r and p.updated_at > now() - interval '75 seconds';
+end $$;
+
+
+create or replace function public.get_room_link(r text)
+  returns table (url text, set_by text, updated_at timestamptz)
+  language plpgsql security definer set search_path = public as $$
+begin
+  if not public.has_pro() or r not like 'priv:%' then return; end if;
+  perform public.room_probe(r);
+  return query select l.url, l.set_by, l.updated_at from public.room_links l where l.room = r;
+end $$;
+
+create or replace function public.set_room_link(r text, u text, n text) returns void
+  language plpgsql security definer set search_path = public as $$
+begin
+  if not public.has_pro() or r not like 'priv:%' then raise exception 'not allowed'; end if;
+  perform public.room_probe(r);
+  insert into public.room_links (room, url, set_by) values (r, u, left(n, 30))
+  on conflict (room) do update set url = excluded.url, set_by = excluded.set_by;
+end $$;
+
+create or replace function public.clear_room_link(r text) returns void
+  language plpgsql security definer set search_path = public as $$
+begin
+  if public.has_pro() and r like 'priv:%' then
+    perform public.room_probe(r);
+    delete from public.room_links where room = r;
+  end if;
+end $$;
+
+revoke all on function public.room_members(text), public.get_room_link(text), public.set_room_link(text, text, text), public.clear_room_link(text) from public, anon;
+grant execute on function public.room_members(text), public.get_room_link(text), public.set_room_link(text, text, text), public.clear_room_link(text) to authenticated;
+select cron.schedule('sepra-room-tries-cleanup', '47 * * * *', $$delete from public.room_tries where at < now() - interval '1 day'$$);

@@ -83,7 +83,8 @@ export function StudyRooms() {
     void loadMeet(key);
     if (key.startsWith("pub:")) setMembers((await loadPublic())[key] ?? []);
     else {
-      const { data } = await sb().rpc("room_members", { r: key });
+      const { data, error: e } = await sb().rpc("room_members", { r: key });
+      if (e?.message.includes("too_many")) return setError("You've tried too many room codes. Wait 15 minutes and try again.");
       setMembers((data ?? []) as Member[]);
     }
   }, [loadPublic, loadMeet]);
@@ -182,7 +183,7 @@ export function StudyRooms() {
   };
 
   const joinPrivate = async () => {
-    if (code.trim().length < 4) return setError("Pick a room code of at least 4 characters and share it with the people you study with.");
+    if (code.trim().length < 8) return setError("Pick a room code of at least 8 characters and share it with the people you study with. Longer codes are harder to guess.");
     join(await roomKey(code), "Private room");
   };
 
