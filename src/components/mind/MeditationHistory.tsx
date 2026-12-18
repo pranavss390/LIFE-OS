@@ -36,7 +36,7 @@ export function MeditationHistory() {
           ["Days sat", `${sessionsDays}`],
           ["Streak", `${streak}`],
         ].map(([l, v]) => (
-          <div key={l} className="rounded-xl border border-gold/10 bg-obsidian-950/30 p-3">
+          <div key={l} className="rounded-xl border border-parchment/[0.08] bg-obsidian-950/30 p-3">
             <p className="text-[11px] text-parchment-muted">{l}</p>
             <p className="font-display text-2xl tabular text-gold-light">{v}</p>
           </div>
@@ -48,7 +48,7 @@ export function MeditationHistory() {
         {MILESTONES.map((m) => {
           const got = total >= m.mins;
           return (
-            <li key={m.mins} className={cn("flex items-center gap-3 rounded-lg border px-3 py-2 text-sm", got ? "border-gold/40 bg-gold/[0.06]" : "border-gold/10 opacity-60")}>
+            <li key={m.mins} className={cn("flex items-center gap-3 rounded-lg border px-3 py-2 text-sm", got ? "border-gold/40 bg-gold/[0.06]" : "border-parchment/[0.08] opacity-60")}>
               <Award size={16} className={got ? "text-gold" : "text-parchment-muted"} />
               <span className="flex-1">{m.name}</span>
               <span className="text-xs tabular text-parchment-muted">{m.mins} min</span>

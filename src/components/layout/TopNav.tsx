@@ -1,8 +1,11 @@
 "use client";
 
 import { motion } from "framer-motion";
+import { useEffect, useRef, useState } from "react";
 import { CHAPTERS, type Chapter } from "@/lib/chapters";
-import { cn } from "@/lib/utils";
+import { cn, dayKey } from "@/lib/utils";
+import { useLocalStorage } from "@/hooks/useLocalStorage";
+import type { Term } from "@/components/command/TermPlanner";
 import { useNow } from "@/hooks/useNow";
 import { ThemeButton } from "./ThemePicker";
 import { DataVault } from "./DataVault";
@@ -11,47 +14,29 @@ import { ProBadge, usePro } from "@/components/pro/Pro";
 import { AccountButton } from "@/components/auth/Auth";
 import { Lock } from "lucide-react";
 
-function Crest() {
-  return (
-    <a href="#command" className="flex shrink-0 items-center gap-2.5">
-      <span className="relative flex h-9 w-9 items-center justify-center rounded-full border border-gold/50 bg-gradient-to-br from-oxblood-700/70 to-racing-900/90 shadow-glow">
-        <span className="font-display text-base italic text-gold-light">S</span>
-        <span className="absolute inset-[3px] rounded-full border border-gold/20" />
-      </span>
-      <span className="hidden leading-tight sm:block">
-        <span className="block font-display text-lg text-parchment">Sepra OS</span>
-        <span className="block font-serif text-[11px] italic text-parchment-muted">Vita bene ordinata</span>
-      </span>
-    </a>
-  );
-}
-
 function ChapterTabs({ active, id }: { active: Chapter; id: string }) {
   return (
-    <nav className="no-scrollbar fade-x flex gap-1 overflow-x-auto px-1" aria-label="Chapters">
+    <nav className="no-scrollbar fade-x flex overflow-x-auto" aria-label="Chapters">
       {CHAPTERS.map((c) => {
         const on = c.id === active.id;
-        const Icon = c.icon;
         return (
           <a
             key={c.id}
             href={`#${c.id}`}
             aria-current={on ? "page" : undefined}
             className={cn(
-              "relative flex shrink-0 items-center gap-2 rounded-full px-3.5 py-2 text-sm transition-colors",
-              on ? "text-obsidian" : "text-parchment-dim hover:text-parchment",
+              "relative flex shrink-0 items-baseline px-3 py-3 font-sans text-[14px] font-semibold transition-colors duration-200 md:py-4",
+              on ? "text-gold" : "text-parchment hover:text-gold",
             )}
           >
+            {c.short}
             {on && (
               <motion.span
-                layoutId={`chapter-pill-${id}`}
-                className="absolute inset-0 rounded-full bg-gradient-to-b from-gold-light to-gold shadow-glow"
-                transition={{ type: "spring", stiffness: 380, damping: 32 }}
+                layoutId={`chapter-bar-${id}`}
+                className="absolute inset-x-3 bottom-2 h-[2px] bg-gold md:bottom-3"
+                transition={{ type: "spring", stiffness: 500, damping: 40 }}
               />
             )}
-            <Icon size={15} strokeWidth={1.8} className="relative" />
-            <span className="relative font-medium">{c.short}</span>
-            <span className={cn("relative font-display text-[11px] italic", on ? "text-obsidian/60" : "text-gold/50")}>{c.numeral}</span>
           </a>
         );
       })}
@@ -62,69 +47,115 @@ function ChapterTabs({ active, id }: { active: Chapter; id: string }) {
 function Clock() {
   const now = useNow(15_000);
   return (
-    <span className="hidden text-right leading-tight lg:block" suppressHydrationWarning>
-      <span className="block font-display text-lg tabular text-gold-light">
-        {now ? now.toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" }) : " "}
-      </span>
-      <span className="block text-[10px] uppercase tracking-[0.2em] text-parchment-muted">
-        {now ? now.toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" }) : " "}
-      </span>
+    <span className="hidden font-sans text-[14px] font-semibold tabular text-parchment-dim lg:block" suppressHydrationWarning>
+      {now ? now.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" }) : " "}
     </span>
   );
 }
 
-export function TopNav({ active }: { active: Chapter }) {
+/** The nameplate: blackletter title between the ears, then the dateline. */
+function Nameplate({ active, onVisible }: { active: Chapter; onVisible: (v: boolean) => void }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const now = useNow(60_000);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const io = new IntersectionObserver(([e]) => onVisible(e.isIntersecting), { rootMargin: "-60px 0px 0px 0px" });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [onVisible]);
+  const [term] = useLocalStorage<Term | null>("term", null);
+  const today = now ? dayKey(now) : "";
+  const inTerm = term && today && today >= term.start && today <= term.end;
+  const week = inTerm ? Math.floor((+new Date(today) - +new Date(term.start)) / (7 * 864e5)) + 1 : 0;
   return (
-    <header className="sticky top-0 z-50 border-b border-gold/10 bg-obsidian-950/75 backdrop-blur-xl">
-      <div className="mx-auto flex max-w-7xl items-center gap-3 px-4 py-2.5 sm:px-6 lg:px-8">
-        <Crest />
-        <div className="hidden min-w-0 flex-1 justify-center md:flex">
-          <ChapterTabs active={active} id="wide" />
-        </div>
-        <div className="ml-auto flex items-center gap-4 md:ml-0">
-          <Clock />
-          <ProBadge />
-          <SyncButton />
-          <DataVault />
-          <AccountButton />
-          <ThemeButton />
-        </div>
+    <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8" suppressHydrationWarning>
+      <div ref={ref} className="flex justify-center pb-3 pt-4 md:pt-5">
+        <motion.a
+          href="#command"
+          className="mx-auto block text-center font-blackletter text-[56px] leading-[0.9] text-parchment sm:text-[84px] lg:text-[112px]"
+          initial={{ opacity: 0, y: 14 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 1.1, ease: [0.16, 1, 0.3, 1] }}
+        >
+          The Sepra
+        </motion.a>
       </div>
-      <div className="border-t border-gold/5 px-2 py-1.5 md:hidden">
-        <ChapterTabs active={active} id="narrow" />
+      <div className="flex items-center justify-between gap-3 border-y border-parchment py-1.5 font-sans text-[13px] font-semibold sm:border-b-[3px] sm:border-double">
+        <span>{now ? now.toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long", year: "numeric" }) : " "}</span>
+        <span className="hidden text-parchment-dim sm:block">
+          {inTerm ? `Week ${week}${term.name ? ` of ${term.name}` : ""}` : `Chapter ${active.numeral} · ${active.scene}`}
+        </span>
+        <span className="hidden sm:block">{now ? `Edition of ${now.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" })}` : " "}</span>
       </div>
-    </header>
+    </div>
+  );
+}
+
+export function TopNav({ active }: { active: Chapter }) {
+  const [plateVisible, setPlateVisible] = useState(true);
+  return (
+    <>
+      <header className="sticky top-0 z-50 border-b border-parchment/20 bg-obsidian">
+        <div className="mx-auto flex max-w-7xl items-center gap-3 px-4 py-1.5 sm:px-6 md:py-0 lg:px-8">
+          <a
+            href="#command"
+            aria-label="Sepra home"
+            className={cn(
+              "shrink-0 font-blackletter text-[26px] leading-none transition-all duration-500",
+              plateVisible ? "md:pointer-events-none md:w-0 md:-translate-y-1 md:overflow-hidden md:opacity-0" : "opacity-100",
+            )}
+          >
+            Sepra
+          </a>
+          <div className="hidden min-w-0 flex-1 md:flex">
+            <ChapterTabs active={active} id="wide" />
+          </div>
+          <div className="ml-auto flex items-center gap-1 md:ml-0">
+            <Clock />
+            <ProBadge />
+            <SyncButton />
+            <DataVault />
+            <AccountButton />
+            <ThemeButton />
+          </div>
+        </div>
+        <div className="border-t border-parchment/15 px-1 md:hidden">
+          <ChapterTabs active={active} id="narrow" />
+        </div>
+      </header>
+      <Nameplate active={active} onVisible={setPlateVisible} />
+    </>
   );
 }
 
 export function ModuleTabs({ chapter, activeId }: { chapter: Chapter; activeId: string }) {
   const { isPro, status } = usePro();
   return (
-    <div className="sticky top-[104px] z-40 -mx-4 mb-6 border-y border-gold/10 bg-obsidian-900/80 px-4 py-2 backdrop-blur-xl sm:-mx-6 sm:px-6 md:top-[61px] md:mx-0 md:rounded-2xl md:border md:px-2">
+    <div className="sticky top-[var(--nav-h)] z-40 -mx-4 mb-10 border-b border-t border-parchment bg-obsidian px-4 sm:-mx-6 sm:px-6 md:mx-0 md:px-0">
       <nav className="no-scrollbar fade-x flex gap-1 overflow-x-auto" aria-label={`${chapter.short} sections`}>
+        <span className="hidden shrink-0 self-center pr-4 font-sans text-[13px] font-semibold text-parchment-muted md:block">In this section</span>
         {chapter.modules.map((m) => {
           const on = m.id === activeId;
-          const Icon = m.icon;
           return (
             <a
               key={m.id}
               href={`#${chapter.id}-${m.id}`}
               aria-current={on ? "page" : undefined}
               className={cn(
-                "group relative flex shrink-0 items-center gap-2 rounded-xl px-3.5 py-2 text-sm transition-colors",
-                on ? "text-parchment" : "text-parchment-muted hover:text-parchment",
+                "relative flex shrink-0 items-center gap-1.5 px-3 py-2.5 font-sans text-[15px] font-semibold transition-colors duration-200 first:pl-0 md:first:pl-3",
+                on ? "text-gold" : "text-parchment hover:text-gold",
               )}
             >
+              {m.label}
+              {m.pro && !isPro && status !== "checking" && <Lock size={11} className="text-parchment-muted" aria-label="Pro" />}
               {on && (
                 <motion.span
-                  layoutId={`module-pill-${chapter.id}`}
-                  className="absolute inset-0 rounded-xl border border-gold/35 bg-gradient-to-b from-racing-700/60 to-racing-900/40"
-                  transition={{ type: "spring", stiffness: 380, damping: 34 }}
+                  layoutId={`module-bar-${chapter.id}`}
+                  className="absolute inset-x-3 -bottom-px h-[3px] bg-gold first:left-0"
+                  transition={{ type: "spring", stiffness: 500, damping: 40 }}
                 />
               )}
-              <Icon size={15} strokeWidth={1.7} className={cn("relative", on ? "text-gold" : "group-hover:text-gold/80")} />
-              <span className="relative">{m.label}</span>
-              {m.pro && !isPro && status !== "checking" && <Lock size={11} className="relative text-gold/60" aria-label="Pro" />}
             </a>
           );
         })}

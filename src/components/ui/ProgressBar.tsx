@@ -15,17 +15,17 @@ export function ProgressBar({
   const pct = Math.max(0, Math.min(1, value)) * 100;
   const fill =
     tone === "green"
-      ? "from-racing-700 to-racing-500"
+      ? "bg-racing-500"
       : tone === "oxblood"
-        ? "from-oxblood-900 to-oxblood-500"
-        : "from-gold-dark to-gold-light";
+        ? "bg-oxblood-500"
+        : "bg-parchment";
   return (
-    <div className={cn("h-1.5 w-full overflow-hidden rounded-full bg-obsidian-600/70", className)}>
+    <div className={cn("h-1.5 w-full overflow-hidden border border-parchment/60", className)}>
       <motion.div
-        className={cn("h-full rounded-full bg-gradient-to-r", fill)}
+        className={cn("h-full", fill)}
         initial={false}
         animate={{ width: `${pct}%` }}
-        transition={{ type: "spring", stiffness: 120, damping: 20 }}
+        transition={{ duration: 0.3, ease: "easeOut" }}
       />
     </div>
   );

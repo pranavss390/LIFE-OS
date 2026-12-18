@@ -252,14 +252,15 @@ function SignIn() {
   return (
     <main className="relative z-10 flex min-h-screen items-center justify-center px-4 py-12">
       <motion.div
-        initial={{ opacity: 0, y: 16, filter: "blur(8px)" }}
-        animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-        transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+        initial={{ opacity: 0, y: 6 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.25, ease: "easeOut" }}
         className="glass w-full max-w-md p-8"
       >
         <div className="mb-6 flex flex-col items-center text-center">
-          <span className="mb-4 flex h-14 w-14 items-center justify-center rounded-full border border-gold/50 bg-gradient-to-b from-oxblood-700 to-oxblood-deep font-display text-2xl italic text-gold-light shadow-glow">
-            S
+          <span className="mb-4 flex items-baseline gap-1.5">
+            <span className="font-display text-3xl tracking-[-0.02em] text-parchment">Sepra</span>
+            <span className="font-sans text-[13px] font-semibold text-gold">OS</span>
           </span>
           <p className="eyebrow mb-1">Vita bene ordinata</p>
           <h1 className="font-display text-4xl">Sepra OS</h1>
@@ -432,7 +433,7 @@ function PasswordDialog({ email, onClose }: { email: string; onClose: () => void
   };
 
   return (
-    <div className="fixed inset-0 z-[80] flex items-center justify-center bg-black/60 px-4 backdrop-blur-sm" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+    <div className="fixed inset-0 z-[80] flex items-center justify-center bg-black/60 px-4" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
       <motion.form
         onSubmit={save}
         initial={{ opacity: 0, y: 12 }}

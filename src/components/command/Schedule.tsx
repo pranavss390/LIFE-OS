@@ -40,7 +40,7 @@ export function BlockForm({ date, onAdd, onClose }: { date: string; onAdd: (b: B
     onClose();
   };
   return (
-    <form onSubmit={submit} className="mb-4 rounded-xl border border-gold/15 bg-obsidian-950/40 p-3">
+    <form onSubmit={submit} className="mb-4 rounded-xl border border-parchment/10 bg-obsidian-950/40 p-3">
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-[1fr_auto_auto_auto]">
         <input autoFocus className="input col-span-2 sm:col-span-1" placeholder="What will you give this hour to?" aria-label="Block title" value={d.title} onChange={(e) => setD({ ...d, title: e.target.value })} />
         <input type="time" className="input" aria-label="Start" value={d.start} onChange={(e) => setD({ ...d, start: e.target.value })} />
@@ -63,7 +63,7 @@ export function BlockForm({ date, onAdd, onClose }: { date: string; onAdd: (b: B
             ["pick", "Pick days"],
           ] as [Repeat, string][]
         ).map(([k, l]) => (
-          <button key={k} type="button" onClick={() => setRepeat(k)} className={cn("rounded-full border px-2.5 py-1 transition", repeat === k ? "border-gold bg-gold/15 text-gold-light" : "border-gold/15 text-parchment-dim hover:border-gold/40")}>
+          <button key={k} type="button" onClick={() => setRepeat(k)} className={cn("rounded-full border px-2.5 py-1 transition", repeat === k ? "border-gold bg-gold/15 text-gold-light" : "border-parchment/10 text-parchment-dim hover:border-gold/40")}>
             {l}
           </button>
         ))}
@@ -71,7 +71,7 @@ export function BlockForm({ date, onAdd, onClose }: { date: string; onAdd: (b: B
       {repeat === "pick" && (
         <div className="mt-2 flex flex-wrap gap-1.5">
           {WEEK_ORDER.map((n) => (
-            <button key={n} type="button" aria-pressed={days.includes(n)} onClick={() => setDays((a) => (a.includes(n) ? a.filter((x) => x !== n) : [...a, n]))} className={cn("h-8 w-11 rounded-md border text-xs transition", days.includes(n) ? "border-gold bg-gold/15 text-gold-light" : "border-gold/15 text-parchment-dim")}>
+            <button key={n} type="button" aria-pressed={days.includes(n)} onClick={() => setDays((a) => (a.includes(n) ? a.filter((x) => x !== n) : [...a, n]))} className={cn("h-8 w-11 rounded-md border text-xs transition", days.includes(n) ? "border-gold bg-gold/15 text-gold-light" : "border-parchment/10 text-parchment-dim")}>
               {DAY_SHORT[n]}
             </button>
           ))}
@@ -180,7 +180,7 @@ export function Schedule() {
                 <motion.li key={b.id} layout initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 10 }} className="group relative grid grid-cols-[60px_1fr] items-stretch gap-4">
                   <div className="pt-2 text-right text-[11px] tabular text-parchment-muted">{formatTime12(b.start)}</div>
                   <span className={cn("absolute left-[64px] top-3 h-2 w-2 rounded-full ring-4 ring-obsidian", CATEGORY[b.category].dot, live && "animate-pulse")} />
-                  <div className={cn("relative ml-3 overflow-hidden rounded-lg border border-l-2 border-gold/10 px-3 py-2 transition", CATEGORY[b.category].bar, live ? "border-gold/30 bg-racing-700/25 shadow-glow" : "bg-white/[0.015]", past && "opacity-60")}>
+                  <div className={cn("relative ml-3 overflow-hidden rounded-lg border border-l-2 border-parchment/[0.08] px-3 py-2 transition", CATEGORY[b.category].bar, live ? "border-gold/30 bg-racing-700/25 shadow-glow" : "bg-parchment/[0.05]", past && "opacity-60")}>
                     {live && <motion.div className="absolute inset-y-0 left-0 bg-gold/[0.06]" initial={false} animate={{ width: `${progress * 100}%` }} />}
                     <div className="relative flex items-center gap-2">
                       <button

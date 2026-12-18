@@ -54,7 +54,7 @@ export function Citations() {
 
   return (
     <Panel title="Citations & Notes" eyebrow="Authority repository" icon={Library} delay={0.15}>
-      <form onSubmit={add} className="mb-4 space-y-2 rounded-xl border border-gold/10 bg-obsidian-950/30 p-3">
+      <form onSubmit={add} className="mb-4 space-y-2 rounded-xl border border-parchment/[0.08] bg-obsidian-950/30 p-3">
         <input className="input font-serif text-[15px] italic" placeholder="Citation — e.g. 347 U.S. 483 (1954)" value={draft.cite} onChange={(e) => setDraft({ ...draft, cite: e.target.value })} />
         <textarea className="input min-h-[56px] resize-none" placeholder="Why it matters…" value={draft.note} onChange={(e) => setDraft({ ...draft, note: e.target.value })} />
         <div className="flex gap-2">
@@ -100,7 +100,7 @@ export function Citations() {
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
-                className="group rounded-lg border-l-2 border-gold/40 bg-white/[0.015] px-3 py-2"
+                className="group rounded-lg border-l-2 border-gold/40 bg-parchment/[0.05] px-3 py-2"
               >
                 <div className="flex items-start justify-between gap-2">
                   <p className="font-serif text-[15px] italic text-gold-light">{c.cite}</p>

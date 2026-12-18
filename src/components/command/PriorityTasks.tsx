@@ -60,7 +60,7 @@ export function PriorityTasks() {
     >
       <ProgressBar value={tasks.length ? done / tasks.length : 0} tone="green" className="mb-4" />
       <form onSubmit={add} className="mb-4 flex gap-2">
-        <div className="flex shrink-0 rounded-lg border border-gold/15 p-0.5">
+        <div className="flex shrink-0 rounded-lg border border-parchment/10 p-0.5">
           {(["A", "B", "C"] as Priority[]).map((p) => (
             <button
               key={p}
@@ -90,7 +90,7 @@ export function PriorityTasks() {
                 initial={{ opacity: 0, y: -6 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, height: 0 }}
-                className="group flex items-center gap-3 rounded-lg px-2 py-1.5 hover:bg-white/[0.02]"
+                className="group flex items-center gap-3 rounded-lg px-2 py-1.5 hover:bg-parchment/[0.05]"
               >
                 <button
                   onClick={() => {

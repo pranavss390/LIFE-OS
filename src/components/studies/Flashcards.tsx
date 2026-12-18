@@ -81,7 +81,7 @@ export function Flashcards() {
             <button
               key={d}
               onClick={() => { setDeck(d); setPos(0); setOrder(null); setFlipped(false); }}
-              className={cn("chip", d === deck ? "border-gold bg-gold/15 text-gold-light" : "border-gold/15 text-parchment-muted hover:text-parchment")}
+              className={cn("chip", d === deck ? "border-gold bg-gold/15 text-gold-light" : "border-parchment/10 text-parchment-muted hover:text-parchment")}
             >
               {d} {d !== "All" && <span className="opacity-60">{cards.filter((c) => c.deck === d).length}</span>}
             </button>
@@ -105,7 +105,7 @@ export function Flashcards() {
                   className="relative block h-64 w-full [transform-style:preserve-3d]"
                   aria-label={flipped ? "Show question" : "Reveal answer"}
                 >
-                  <div className="absolute inset-0 flex flex-col rounded-2xl border border-gold/30 bg-gradient-to-br from-obsidian-700 to-obsidian-950 p-6 text-left shadow-glass [backface-visibility:hidden]">
+                  <div className="absolute inset-0 flex flex-col rounded-2xl border border-parchment/15 bg-obsidian-700 p-6 text-left shadow-pop [backface-visibility:hidden]">
                     <div className="flex justify-between">
                       <span className="eyebrow">{card.deck}</span>
                       <span className="text-[11px] text-parchment-muted">{BOX_LABEL[card.box]}</span>
@@ -113,7 +113,7 @@ export function Flashcards() {
                     <p className="my-auto font-display text-2xl leading-snug md:text-3xl">{card.front}</p>
                     <p className="text-center text-[11px] text-parchment-muted">Tap to reveal</p>
                   </div>
-                  <div className="absolute inset-0 flex flex-col rounded-2xl border border-racing-500/50 bg-gradient-to-br from-racing-700/80 to-racing-deep p-6 text-left shadow-glass [backface-visibility:hidden] [transform:rotateY(180deg)]">
+                  <div className="absolute inset-0 flex flex-col rounded-2xl border border-racing-500/50 bg-racing-900 p-6 text-left shadow-pop [backface-visibility:hidden] [transform:rotateY(180deg)]">
                     <span className="eyebrow">Answer</span>
                     <p className="my-auto font-serif text-xl leading-relaxed md:text-2xl">{card.back}</p>
                   </div>
@@ -159,9 +159,9 @@ export function Flashcards() {
               const n = pool.filter((c) => c.box === b).length;
               return (
                 <div key={b} className="text-center">
-                  <div className="flex h-24 items-end justify-center rounded-lg border border-gold/10 bg-obsidian-950/40 p-1">
+                  <div className="flex h-24 items-end justify-center rounded-lg border border-parchment/[0.08] bg-obsidian-950/40 p-1">
                     <motion.div
-                      className="w-full rounded bg-gradient-to-t from-gold-dark to-gold-light"
+                      className="w-full rounded-sm bg-gold"
                       initial={{ height: 0 }}
                       animate={{ height: `${pool.length ? (n / pool.length) * 100 : 0}%` }}
                       transition={{ duration: 0.6 }}
@@ -175,7 +175,7 @@ export function Flashcards() {
           </div>
           <ul className="mt-5 max-h-52 space-y-1 overflow-y-auto pr-1 text-sm">
             {pool.map((c) => (
-              <li key={c.id} className="group flex items-center gap-2 rounded px-1 py-1 hover:bg-white/[0.02]">
+              <li key={c.id} className="group flex items-center gap-2 rounded px-1 py-1 hover:bg-parchment/[0.05]">
                 <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-gold" style={{ opacity: 0.2 + c.box * 0.16 }} />
                 <span className="flex-1 truncate text-parchment-dim">{c.front}</span>
                 <button className="icon-btn h-6 w-6 opacity-0 group-hover:opacity-100" aria-label="Delete card" onClick={() => setCards((all) => all.filter((x) => x.id !== c.id))}>

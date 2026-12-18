@@ -16,43 +16,35 @@ interface PanelProps {
   delay?: number;
 }
 
-export function Panel({
-  title,
-  eyebrow,
-  icon: Icon,
-  action,
-  tone = "default",
-  className,
-  bodyClassName,
-  children,
-  delay = 0,
-}: PanelProps) {
-  const toneClass = tone === "green" ? "glass-green" : tone === "oxblood" ? "glass-oxblood" : "glass";
+/**
+ * A story on the front page: a column rule, a kicker, a headline and the body.
+ * No box around it; columns sit side by side like a printed page.
+ */
+export function Panel({ title, eyebrow, icon: Icon, action, tone = "default", className, bodyClassName, children, delay = 0 }: PanelProps) {
+  const rule = tone === "green" ? "border-racing-500" : tone === "oxblood" ? "border-gold" : "border-parchment";
   return (
     <motion.section
-      initial={{ opacity: 0, y: 18 }}
+      initial={{ opacity: 0, y: 28 }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-40px" }}
-      transition={{ duration: 0.5, delay, ease: [0.22, 1, 0.36, 1] }}
-      className={cn(toneClass, "flex flex-col overflow-hidden", className)}
+      viewport={{ once: true, margin: "0px 0px -60px 0px" }}
+      transition={{ duration: 0.8, delay: Math.min(delay, 0.3), ease: [0.16, 1, 0.3, 1] }}
+      className={cn("relative flex min-w-0 flex-col border-t-2", rule, className)}
     >
       {(title || action) && (
-        <header className="flex items-start justify-between gap-3 px-5 pt-5">
-          <div className="flex items-center gap-3">
-            {Icon && (
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-gold/25 bg-gold/[0.06] text-gold">
-                <Icon size={17} strokeWidth={1.6} />
-              </span>
+        <header className="flex items-start justify-between gap-3 pt-3">
+          <div className="min-w-0">
+            {eyebrow && (
+              <p className="eyebrow mb-1 flex items-center gap-1.5">
+                {Icon && <Icon size={13} strokeWidth={2} className="shrink-0" />}
+                {eyebrow}
+              </p>
             )}
-            <div>
-              {eyebrow && <p className="eyebrow mb-0.5">{eyebrow}</p>}
-              {title && <h2 className="font-display text-xl leading-tight">{title}</h2>}
-            </div>
+            {title && <h2 className="font-display text-[26px] font-extrabold leading-[1.05] tracking-[-0.02em]">{title}</h2>}
           </div>
           {action && <div className="shrink-0">{action}</div>}
         </header>
       )}
-      <div className={cn("flex-1 p-5", bodyClassName)}>{children}</div>
+      <div className={cn("flex-1 pb-2 pt-4", bodyClassName)}>{children}</div>
     </motion.section>
   );
 }

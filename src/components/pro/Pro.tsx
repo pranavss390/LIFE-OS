@@ -277,7 +277,7 @@ function RedeemDialog({ open, prefill, onClose }: { open: boolean; prefill: stri
     <AnimatePresence>
       {open && (
         <motion.div
-          className="fixed inset-0 z-[90] flex items-end justify-center bg-black/70 backdrop-blur-md sm:items-center sm:p-6"
+          className="fixed inset-0 z-[90] flex items-end justify-center bg-black/70 sm:items-center sm:p-6"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
@@ -304,7 +304,7 @@ function RedeemDialog({ open, prefill, onClose }: { open: boolean; prefill: stri
             </div>
 
             {status === "pro" && license ? (
-              <div className="rounded-xl border border-gold/40 bg-gradient-to-br from-gold/10 to-transparent p-4">
+              <div className="rounded-xl border border-gold/40 bg-gold/[0.06] p-4">
                 <p className="flex items-center gap-2 font-display text-xl">
                   <Crown size={18} className="text-gold" /> Pro · {license.n}
                 </p>
@@ -367,8 +367,8 @@ export function ProBadge() {
     <button
       onClick={() => openDialog()}
       className={cn(
-        "flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium transition",
-        status === "expired" ? "border border-oxblood-500/60 bg-oxblood-700/40 text-parchment" : "bg-gradient-to-b from-gold-light to-gold text-obsidian shadow-glow hover:brightness-110",
+        "flex items-center gap-1.5 px-2.5 py-1 font-sans text-[13px] font-semibold transition-colors duration-200",
+        status === "expired" ? "border border-oxblood-500/60 bg-oxblood-700/40 text-parchment" : "border border-parchment text-parchment hover:border-gold hover:bg-gold hover:text-obsidian-950",
       )}
     >
       <Crown size={13} />
@@ -382,21 +382,21 @@ export function LockedModule({ mod }: { mod: Module }) {
   const { status, license } = usePro();
   const Icon = mod.icon;
   return (
-    <div className="relative overflow-hidden rounded-2xl border border-gold/15">
+    <div className="relative overflow-hidden rounded-2xl border border-parchment/10">
       {/* faded preview */}
       <div aria-hidden className="pointer-events-none absolute inset-0 select-none overflow-hidden p-6 opacity-30 blur-[3px]">
         <div className="grid gap-4 md:grid-cols-[1.4fr_1fr]">
-          <div className="space-y-3 rounded-2xl border border-gold/20 bg-obsidian-800/60 p-5">
+          <div className="space-y-3 rounded-2xl border border-parchment/[0.14] bg-obsidian-800/60 p-5">
             <div className="h-4 w-40 rounded bg-gold/50" />
             <div className="h-3 w-full rounded bg-parchment/20" />
             <div className="h-3 w-5/6 rounded bg-parchment/20" />
-            <div className="h-40 rounded-xl bg-gradient-to-br from-racing-700/60 to-obsidian-950" />
+            <div className="h-40 rounded-xl bg-racing-900/60" />
             <div className="flex gap-2">
               <div className="h-8 w-24 rounded bg-gold/40" />
               <div className="h-8 w-24 rounded bg-racing-500/40" />
             </div>
           </div>
-          <div className="space-y-3 rounded-2xl border border-gold/20 bg-obsidian-800/60 p-5">
+          <div className="space-y-3 rounded-2xl border border-parchment/[0.14] bg-obsidian-800/60 p-5">
             {[0, 1, 2, 3, 4].map((i) => (
               <div key={i} className="flex items-center gap-2">
                 <div className="h-3 w-3 rounded-full bg-gold/50" />
@@ -412,7 +412,7 @@ export function LockedModule({ mod }: { mod: Module }) {
         </div>
       </div>
 
-      <div className="absolute inset-0 bg-gradient-to-b from-obsidian-900/40 via-obsidian-900/80 to-obsidian-900/95" />
+      <div className="absolute inset-0 bg-obsidian/85" />
 
       <motion.div
         initial={{ opacity: 0, y: 14 }}
@@ -421,7 +421,7 @@ export function LockedModule({ mod }: { mod: Module }) {
         className="absolute inset-0 flex items-center justify-center p-4"
       >
         <div className="glass w-full max-w-md p-6 text-center">
-          <div className="relative mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-full border border-gold/50 bg-gradient-to-br from-oxblood-700/60 to-racing-900/80 shadow-glow">
+          <div className="relative mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-full border border-parchment/15 bg-obsidian-700">
             <Icon size={22} className="text-gold-light" />
             <span className="absolute -bottom-1 -right-1 flex h-6 w-6 items-center justify-center rounded-full bg-gold text-obsidian">
               <Lock size={12} strokeWidth={2.5} />

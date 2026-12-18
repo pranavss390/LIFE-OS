@@ -30,7 +30,7 @@ export function Ring({
           r={r}
           style={{ stroke: color }}
           strokeWidth={stroke}
-          strokeLinecap="round"
+          strokeLinecap="butt"
           fill="none"
           strokeDasharray={c}
           initial={false}

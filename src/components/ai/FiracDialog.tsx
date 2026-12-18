@@ -87,7 +87,7 @@ export function FiracDialog({
   if (typeof document === "undefined" || !ready) return null;
 
   return createPortal(
-    <div className="fixed inset-0 z-[90] flex items-center justify-center bg-black/60 px-4 backdrop-blur-sm" onMouseDown={(e) => e.target === e.currentTarget && !busy && onClose()}>
+    <div className="fixed inset-0 z-[90] flex items-center justify-center bg-black/60 px-4" onMouseDown={(e) => e.target === e.currentTarget && !busy && onClose()}>
       <motion.div
         role="dialog"
         aria-label={mode === "brief" ? "Fill this case brief" : "Make notes"}
@@ -148,7 +148,7 @@ export function FiracDialog({
                   ["text", "Paste text", FileText],
                 ] as const
               ).map(([id, label, Icon]) => (
-                <button key={id} onClick={() => setTab(id)} aria-pressed={tab === id} className={cn("flex items-center justify-center gap-1.5 rounded-lg border py-2 text-sm transition", tab === id ? "border-gold bg-gold/10 text-gold-light" : "border-gold/15 text-parchment-muted hover:text-parchment")}>
+                <button key={id} onClick={() => setTab(id)} aria-pressed={tab === id} className={cn("flex items-center justify-center gap-1.5 rounded-lg border py-2 text-sm transition", tab === id ? "border-gold bg-gold/10 text-gold-light" : "border-parchment/10 text-parchment-muted hover:text-parchment")}>
                   <Icon size={14} /> {label}
                 </button>
               ))}
@@ -216,7 +216,7 @@ export function FiracDialog({
                       key={id}
                       aria-pressed={style === id}
                       onClick={() => setStyle(id)}
-                      className={cn("rounded-lg border px-2 py-2 text-left transition", style === id ? "border-gold bg-gold/10" : "border-gold/15 hover:border-gold/40")}
+                      className={cn("rounded-lg border px-2 py-2 text-left transition", style === id ? "border-gold bg-gold/10" : "border-parchment/10 hover:border-gold/40")}
                     >
                       <span className={cn("flex items-center gap-1.5 text-sm", style === id ? "text-gold-light" : "text-parchment-dim")}>
                         <Icon size={13} /> {label}
@@ -248,7 +248,7 @@ export function FiracDialog({
                   [false, "More careful"],
                 ] as const
               ).map(([v, label]) => (
-                <button key={label} aria-pressed={fast === v} onClick={() => setFast(v)} className={cn("chip", fast === v ? "border-gold bg-gold/15 text-gold-light" : "border-gold/15 text-parchment-muted")}>
+                <button key={label} aria-pressed={fast === v} onClick={() => setFast(v)} className={cn("chip", fast === v ? "border-gold bg-gold/15 text-gold-light" : "border-parchment/10 text-parchment-muted")}>
                   {label}
                 </button>
               ))}
@@ -262,7 +262,7 @@ export function FiracDialog({
                     ["append", "Add to this page"],
                   ] as const
                 ).map(([id, label]) => (
-                  <button key={id} aria-pressed={dest === id} onClick={() => setDest(id)} className={cn("chip", dest === id ? "border-gold bg-gold/15 text-gold-light" : "border-gold/15 text-parchment-muted")}>
+                  <button key={id} aria-pressed={dest === id} onClick={() => setDest(id)} className={cn("chip", dest === id ? "border-gold bg-gold/15 text-gold-light" : "border-parchment/10 text-parchment-muted")}>
                     {label}
                   </button>
                 ))}

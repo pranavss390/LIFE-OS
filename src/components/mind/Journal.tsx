@@ -1,7 +1,7 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
-import { BookMarked, Quote } from "lucide-react";
+import { BookMarked } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Panel } from "@/components/ui/Panel";
 import { Segmented } from "@/components/ui/Segmented";
@@ -50,10 +50,10 @@ export function Journal() {
 
   return (
     <Panel title="Stoic Journal" eyebrow="Meditations & reflection" icon={BookMarked} delay={0.05}>
-      <figure className="relative mb-5 rounded-xl border border-gold/15 bg-gradient-to-br from-oxblood-deep/50 to-transparent px-5 py-4">
-        <Quote size={28} className="absolute -top-3 left-4 rotate-180 text-gold/40" />
+      <figure className="relative mb-5 border-l-2 border-oxblood-500/70 py-1 pl-5">
+        
         <blockquote className="font-serif text-xl italic leading-snug text-parchment">{m.text}</blockquote>
-        <figcaption className="mt-2 text-xs uppercase tracking-[0.25em] text-gold/80">— {m.author}</figcaption>
+        <figcaption className="mt-2 text-xs text-parchment-muted">— {m.author}</figcaption>
       </figure>
 
       <div className="mb-3 flex items-center justify-between">
@@ -89,14 +89,14 @@ export function Journal() {
       </label>
 
       {past.length > 0 && (
-        <div className="mt-5 border-t border-gold/10 pt-4">
+        <div className="mt-5 border-t border-parchment/[0.08] pt-4">
           <p className="eyebrow mb-2">Previous pages</p>
           <div className="flex flex-wrap gap-1.5">
             {past.map(([d]) => (
               <button
                 key={d}
                 onClick={() => setViewing(viewing === d ? null : d)}
-                className={viewing === d ? "chip border-gold bg-gold/15 text-gold-light" : "chip border-gold/15 text-parchment-muted hover:text-parchment"}
+                className={viewing === d ? "chip border-gold bg-gold/15 text-gold-light" : "chip border-parchment/10 text-parchment-muted hover:text-parchment"}
               >
                 {d}
               </button>
@@ -105,7 +105,7 @@ export function Journal() {
           <AnimatePresence>
             {viewing && entries[viewing] && (
               <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden">
-                <div className="mt-3 space-y-2 rounded-lg border border-gold/10 bg-obsidian-950/30 p-3 font-serif text-[15px] text-parchment-dim">
+                <div className="mt-3 space-y-2 rounded-lg border border-parchment/[0.08] bg-obsidian-950/30 p-3 font-serif text-[15px] text-parchment-dim">
                   {entries[viewing].morning && <p><span className="eyebrow mr-2">AM</span>{entries[viewing].morning}</p>}
                   {entries[viewing].evening && <p><span className="eyebrow mr-2">PM</span>{entries[viewing].evening}</p>}
                   {entries[viewing].gratitude && <p><span className="eyebrow mr-2">Gratitude</span>{entries[viewing].gratitude}</p>}

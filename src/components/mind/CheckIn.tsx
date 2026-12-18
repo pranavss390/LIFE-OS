@@ -65,7 +65,7 @@ export function CheckIns() {
                         ? "border-gold bg-gold text-obsidian"
                         : n <= draft[d.key]
                           ? "border-gold/30 bg-gold/10 text-gold-light"
-                          : "border-gold/10 text-parchment-muted hover:border-gold/30",
+                          : "border-parchment/[0.08] text-parchment-muted hover:border-gold/30",
                     )}
                   >
                     <Icon size={d.key === "focus" ? 10 + n * 2.5 : 18} strokeWidth={1.6} />
@@ -82,7 +82,7 @@ export function CheckIns() {
         </button>
       </div>
 
-      <div className="mt-6 border-t border-gold/10 pt-4">
+      <div className="mt-6 border-t border-parchment/[0.08] pt-4">
         <div className="mb-3 flex items-center justify-between">
           <p className="eyebrow">Last {recent.length || 0} check-ins</p>
           {recent.length > 0 && (

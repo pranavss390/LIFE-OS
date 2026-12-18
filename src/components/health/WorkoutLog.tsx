@@ -77,10 +77,10 @@ export function WorkoutLog() {
             key={d}
             className={cn(
               "rounded-lg border p-1.5 text-center",
-              i === todayIdx ? "border-gold/50 bg-racing-700/40 shadow-glow" : "border-gold/10 bg-obsidian-950/30",
+              i === todayIdx ? "border-gold/50 bg-racing-700/40 shadow-glow" : "border-parchment/[0.08] bg-obsidian-950/30",
             )}
           >
-            <p className={cn("text-[10px] uppercase tracking-widest", i === todayIdx ? "text-gold" : "text-parchment-muted")}>{d}</p>
+            <p className={cn("font-sans text-[12.5px] font-semibold", i === todayIdx ? "text-gold" : "text-parchment-muted")}>{d}</p>
             <select
               className="mt-1 w-full cursor-pointer appearance-none bg-transparent text-center text-[11px] text-parchment outline-none"
               value={plan[i]}
@@ -131,7 +131,7 @@ export function WorkoutLog() {
             {SUGGESTED[session.split]
               .filter((n) => !session.exercises.some((e) => e.name === n))
               .map((n) => (
-                <button key={n} className="chip border-gold/15 text-parchment-muted hover:border-gold/40 hover:text-parchment" onClick={() => setDraft({ ...draft, name: n })}>
+                <button key={n} className="chip border-parchment/10 text-parchment-muted hover:border-gold/40 hover:text-parchment" onClick={() => setDraft({ ...draft, name: n })}>
                   + {n}
                 </button>
               ))}
@@ -142,7 +142,7 @@ export function WorkoutLog() {
           ) : (
             <table className="w-full text-sm">
               <thead>
-                <tr className="text-[10px] uppercase tracking-widest text-parchment-muted">
+                <tr className="font-sans text-[12.5px] font-semibold text-parchment-muted">
                   <th className="pb-2 text-left font-medium">Exercise</th>
                   <th className="pb-2 font-medium">Sets × Reps</th>
                   <th className="pb-2 font-medium">Load</th>
@@ -157,7 +157,7 @@ export function WorkoutLog() {
                       initial={{ opacity: 0 }}
                       animate={{ opacity: 1 }}
                       exit={{ opacity: 0 }}
-                      className="group border-t border-gold/5"
+                      className="group border-t border-parchment/[0.05]"
                     >
                       <td className="py-2">{e.name}</td>
                       <td className="py-2 text-center tabular text-parchment-dim">
@@ -183,7 +183,7 @@ export function WorkoutLog() {
       )}
 
       {history.length > 0 && (
-        <div className="mt-5 border-t border-gold/10 pt-4">
+        <div className="mt-5 border-t border-parchment/[0.08] pt-4">
           <p className="eyebrow mb-2">Recent sessions</p>
           <ul className="space-y-1 text-sm">
             {history.map((s) => (

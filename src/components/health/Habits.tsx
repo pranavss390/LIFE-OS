@@ -42,7 +42,7 @@ export function Hydration() {
               aria-label={`Glass ${i + 1}`}
               className={cn(
                 "flex h-11 w-9 items-center justify-center rounded-md border transition",
-                filled ? "border-gold/50 bg-gold/15 text-gold-light" : "border-gold/10 text-parchment-muted/50 hover:border-gold/30",
+                filled ? "border-gold/50 bg-gold/15 text-gold-light" : "border-parchment/[0.08] text-parchment-muted/50 hover:border-gold/30",
               )}
             >
               <GlassWater size={18} strokeWidth={1.5} />
@@ -173,7 +173,7 @@ export function Habits() {
                             ? "border-racing-500 bg-racing-700/70 text-gold-light"
                             : d === today
                               ? "border-gold/40 hover:bg-gold/10"
-                              : "border-gold/10 hover:border-gold/30",
+                              : "border-parchment/[0.08] hover:border-gold/30",
                         )}
                       >
                         {on && <Check size={13} strokeWidth={2.5} />}

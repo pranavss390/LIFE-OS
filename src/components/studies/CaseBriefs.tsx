@@ -156,7 +156,7 @@ export function CaseBriefs() {
             onClick={() => setFilter(s)}
             className={cn(
               "chip transition",
-              filter === s ? "border-gold bg-gold/15 text-gold-light" : "border-gold/15 text-parchment-muted hover:text-parchment",
+              filter === s ? "border-gold bg-gold/15 text-gold-light" : "border-parchment/10 text-parchment-muted hover:text-parchment",
             )}
           >
             {s === "all" ? `All ${briefs.length}` : `${STATUS[s].label} ${counts(s)}`}
@@ -171,7 +171,7 @@ export function CaseBriefs() {
           {visible.map((b) => {
             const isOpen = open === b.id;
             return (
-              <motion.li layout key={b.id} className="overflow-hidden rounded-xl border border-gold/10 bg-obsidian-950/30">
+              <motion.li layout key={b.id} className="overflow-hidden rounded-xl border border-parchment/[0.08] bg-obsidian-950/30">
                 <div className="flex items-center gap-3 px-4 py-3">
                   <button className="flex min-w-0 flex-1 items-center gap-3 text-left" onClick={() => setOpen(isOpen ? null : b.id)}>
                     <motion.span animate={{ rotate: isOpen ? 0 : -90 }} className="text-gold/60">
@@ -201,7 +201,7 @@ export function CaseBriefs() {
                       exit={{ height: 0, opacity: 0 }}
                       transition={{ duration: 0.3 }}
                     >
-                      <div className="space-y-3 border-t border-gold/10 px-4 py-4">
+                      <div className="space-y-3 border-t border-parchment/[0.08] px-4 py-4">
                         <div className="grid gap-2 sm:grid-cols-3">
                           <input className="input font-display italic" value={b.name} onChange={(e) => update(b.id, { name: e.target.value })} placeholder="Case name" />
                           <input className="input" value={b.citation} onChange={(e) => update(b.id, { citation: e.target.value })} placeholder="Citation" />

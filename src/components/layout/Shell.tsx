@@ -1,9 +1,12 @@
 "use client";
 
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, MotionConfig, motion } from "framer-motion";
 import { useEffect, useRef } from "react";
 import { useHashRoute } from "@/hooks/useHashRoute";
-import { Hero } from "./Hero";
+import { FrontPage } from "./FrontPage";
+import { SmoothScroll } from "./SmoothScroll";
+import { Rise } from "@/components/ui/Rise";
+import { QUOTES } from "@/lib/quotes";
 import { ModuleTabs, TopNav } from "./TopNav";
 import { LockedModule, ProProvider, usePro } from "@/components/pro/Pro";
 import { Mint } from "@/components/pro/Mint";
@@ -20,7 +23,10 @@ export function Shell() {
         <ProProvider>
           <SyncProvider>
             <ReminderDaemon />
-            <ShellInner />
+            <SmoothScroll />
+            <MotionConfig reducedMotion="user">
+              <ShellInner />
+            </MotionConfig>
             <Assistant />
           </SyncProvider>
         </ProProvider>
@@ -71,7 +77,7 @@ function ShellInner() {
       return;
     }
     const tabs = document.getElementById("module-anchor");
-    if (tabs && tabs.getBoundingClientRect().top < 0) tabs.scrollIntoView({ behavior: "smooth" });
+    if (tabs && tabs.getBoundingClientRect().top < 120) tabs.scrollIntoView({ behavior: "smooth" });
   }, [mod.id]);
 
   useEffect(() => {
@@ -91,52 +97,49 @@ function ShellInner() {
   return (
     <>
       <TopNav active={chapter} />
-      <main className="relative z-10 mx-auto max-w-7xl px-4 pb-24 pt-6 sm:px-6 lg:px-8">
+      <main className="relative z-10 mx-auto max-w-7xl px-4 pb-24 pt-2 sm:px-6 lg:px-8">
         <AnimatePresence mode="wait">
           <motion.div
             key={chapter.id}
-            initial={{ opacity: 0, y: 18, filter: "blur(10px)" }}
-            // clear the filter afterwards so the subtree isn't kept on a blur layer
-            animate={{ opacity: 1, y: 0, filter: "blur(0px)", transitionEnd: { filter: "none" } }}
-            exit={{ opacity: 0, y: -12, filter: "blur(10px)" }}
-            transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }}
+            transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
           >
             {chapter.workspace ? (
               <>
-                <header className="mb-5 flex flex-wrap items-end justify-between gap-2">
-                  <div>
-                    <p className="eyebrow mb-1">
+                <header className="mb-8 mt-6 grid gap-4 md:grid-cols-12 md:items-end">
+                  <div className="md:col-span-8">
+                    <p className="eyebrow mb-2">
                       Chapter {chapter.numeral} · {chapter.scene}
                     </p>
-                    <h1 className="font-display text-4xl md:text-5xl">{chapter.title}</h1>
+                    <Rise key={chapter.id} text={chapter.title} className="font-display text-[44px] font-extrabold leading-[0.95] tracking-[-0.03em] md:text-[64px]" />
                   </div>
-                  <p className="hidden max-w-sm text-right font-serif text-base italic text-parchment-dim md:block">
-                    “{chapter.quotes[0].text}” <span className="not-italic text-parchment-muted">· {chapter.quotes[0].author}</span>
+                  <p className="font-display text-[18px] italic leading-snug text-parchment-dim md:col-span-4 md:border-l md:border-parchment/30 md:pl-6">
+                    “{chapter.quotes[0].text}” <span className="whitespace-nowrap font-sans text-[13px] font-semibold not-italic text-parchment">{chapter.quotes[0].author}</span>
                   </p>
                 </header>
                 <Module />
               </>
             ) : (
               <>
-            <Hero chapter={chapter} />
-            <div id="module-anchor" className="scroll-mt-24" />
+            <FrontPage chapter={chapter} />
+            <div id="module-anchor" className="scroll-mt-[calc(var(--nav-h)+8px)]" />
             <ModuleTabs chapter={chapter} activeId={mod.id} />
             <AnimatePresence mode="wait">
               <motion.div
                 key={mod.id}
-                initial={{ opacity: 0, y: 16 }}
+                initial={{ opacity: 0, y: 18 }}
                 animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -10, transition: { duration: 0.2 } }}
-                transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+                exit={{ opacity: 0, transition: { duration: 0.15 } }}
+                transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
               >
-                <div className="mb-5 flex flex-wrap items-end justify-between gap-2">
-                  <div>
-                    <h2 className="flex items-center gap-3 font-display text-3xl">
-                      {mod.label}
-                      {mod.pro && <span className="chip border-gold/40 font-sans text-gold">Pro</span>}
-                    </h2>
-                    <p className="mt-1 font-serif text-lg italic text-parchment-dim">{mod.blurb}</p>
-                  </div>
+                <div className="mb-8 max-w-3xl">
+                  <h2 className="flex items-center gap-3 font-display text-[40px] font-extrabold leading-none tracking-[-0.025em] md:text-[48px]">
+                    {mod.label}
+                    {mod.pro && <span className="chip border-gold text-gold">Pro</span>}
+                  </h2>
+                  <p className="mt-2 font-display text-[20px] italic leading-snug text-parchment-dim">{mod.blurb}</p>
                 </div>
                 {mod.pro && status === "checking" ? (
                   <div className="h-[520px]" />
@@ -152,9 +155,24 @@ function ShellInner() {
           </motion.div>
         </AnimatePresence>
       </main>
-      <footer className="relative z-10 border-t border-gold/10 py-8 text-center">
-        <p className="font-display italic text-gold/70">Vita bene ordinata</p>
-        <p className="mt-1 text-[11px] text-parchment-muted">Private by design: everything you enter stays on this device. Back it up from the drive icon at the top.</p>
+      <footer className="relative z-10 mt-8">
+        <div className="ticker border-y border-parchment py-2.5 font-display text-[17px] italic" style={{ ["--ticker-s" as string]: "120s" }} aria-hidden>
+          <div>
+            {[0, 1].map((k) => (
+              <span key={k} className="flex">
+                {Object.values(QUOTES).flat().slice(0, 14).map((q, i) => (
+                  <span key={i} className="pr-10">
+                    “{q.text}” <span className="font-sans text-[13px] font-semibold not-italic text-gold">{q.author}</span>
+                  </span>
+                ))}
+              </span>
+            ))}
+          </div>
+        </div>
+        <div className="mx-auto flex max-w-7xl flex-col items-center gap-1 px-4 py-8 text-center sm:px-6 lg:px-8">
+          <p className="font-blackletter text-4xl">The Sepra</p>
+          <p className="font-sans text-[13px] font-semibold text-parchment-dim">Printed on this device only. Back it up from the drive icon at the top.</p>
+        </div>
       </footer>
     </>
   );

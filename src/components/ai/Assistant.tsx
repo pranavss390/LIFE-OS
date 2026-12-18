@@ -117,7 +117,7 @@ export function Assistant() {
       <button
         onClick={() => setOpen((o) => !o)}
         aria-label={open ? "Close assistant" : "Open assistant"}
-        className="fixed bottom-5 right-5 z-[60] flex h-12 w-12 items-center justify-center rounded-full border border-gold/50 bg-gradient-to-b from-oxblood-700 to-oxblood-deep text-gold-light shadow-glow transition hover:scale-105"
+        className="fixed bottom-5 right-5 z-[60] flex h-12 w-12 items-center justify-center border-[1.5px] border-parchment bg-parchment text-obsidian shadow-pop transition-colors duration-200 hover:border-gold hover:bg-gold"
       >
         {open ? <X size={20} /> : <Sparkles size={20} />}
       </button>
@@ -133,7 +133,7 @@ export function Assistant() {
             transition={{ duration: 0.2 }}
             className="glass fixed bottom-20 right-4 z-[60] flex h-[min(620px,calc(100vh-7rem))] w-[min(420px,calc(100vw-2rem))] flex-col overflow-hidden !p-0"
           >
-            <header className="flex items-center justify-between border-b border-gold/10 px-4 py-3">
+            <header className="flex items-center justify-between border-b border-parchment/[0.08] px-4 py-3">
               <div>
                 <p className="eyebrow">Assistant</p>
                 <p className="font-display text-xl leading-tight">Ask or tell me anything</p>
@@ -174,7 +174,7 @@ export function Assistant() {
                     <button
                       key={id}
                       onClick={() => setProvider(id)}
-                      className={cn("rounded-lg border px-3 py-2 text-left text-sm transition", provider === id ? "border-gold bg-gold/10" : "border-gold/15 hover:border-gold/40")}
+                      className={cn("rounded-lg border px-3 py-2 text-left text-sm transition", provider === id ? "border-gold bg-gold/10" : "border-parchment/10 hover:border-gold/40")}
                       aria-pressed={provider === id}
                     >
                       <span className="font-medium">{CHAT_PROVIDERS[id].name}</span>
@@ -203,7 +203,7 @@ export function Assistant() {
                         Tell me what to plan and I'll put it on the site: schedule blocks, tasks, exam dates and reminders. Or just ask a question.
                       </p>
                       {SUGGEST.map((s) => (
-                        <button key={s} className="block w-full rounded-lg border border-gold/15 px-3 py-2 text-left text-xs text-parchment-dim transition hover:border-gold/40 hover:text-parchment" onClick={() => void send(s)}>
+                        <button key={s} className="block w-full rounded-lg border border-parchment/10 px-3 py-2 text-left text-xs text-parchment-dim transition hover:border-gold/40 hover:text-parchment" onClick={() => void send(s)}>
                           {s}
                         </button>
                       ))}
@@ -234,7 +234,7 @@ export function Assistant() {
                   <div ref={end} />
                 </div>
                 <form
-                  className="flex items-end gap-2 border-t border-gold/10 p-3"
+                  className="flex items-end gap-2 border-t border-parchment/[0.08] p-3"
                   onSubmit={(e) => {
                     e.preventDefault();
                     void send(input);

@@ -33,7 +33,7 @@ function Duration({ months, setMonths, until, setUntil }: { months: number | "cu
             key={m}
             type="button"
             onClick={() => setMonths(m)}
-            className={cn("chip px-3 py-1.5", months === m ? "border-gold bg-gold/15 text-gold-light" : "border-gold/15 text-parchment-muted hover:text-parchment")}
+            className={cn("chip px-3 py-1.5", months === m ? "border-gold bg-gold/15 text-gold-light" : "border-parchment/10 text-parchment-muted hover:text-parchment")}
           >
             {m === "custom" ? "Pick a date" : m === 12 ? "1 year" : `${m} month${m > 1 ? "s" : ""}`}
           </button>
@@ -161,7 +161,7 @@ export function Members() {
         <div className="space-y-6">
           <PriveCode />
           <Panel title="Give Pro" eyebrow="New pass" icon={Stamp}>
-            <div className="mb-4 grid grid-cols-2 gap-1 rounded-full border border-gold/15 p-1 text-sm">
+            <div className="mb-4 grid grid-cols-2 gap-1 rounded-full border border-parchment/10 p-1 text-sm">
               {(
                 [
                   ["code", "Make a code", Ticket],
@@ -213,15 +213,15 @@ export function Members() {
             {issued && tab === "code" && (
               <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>
                 <Panel title={`For ${issued.name}`} eyebrow={`Valid until ${fmt(issued.ends_on)}`} icon={Check} tone="green">
-                  <p className="rounded-lg border border-gold/20 bg-obsidian-950/60 p-3 text-center font-mono text-2xl tracking-widest text-gold-light">{issued.code}</p>
+                  <p className="rounded-lg border border-parchment/[0.14] bg-obsidian-950/60 p-3 text-center font-mono text-2xl tracking-widest text-gold-light">{issued.code}</p>
                   <div className="mt-3 grid gap-2 sm:grid-cols-3">
                     <button className="btn-gold" onClick={() => copy(message(issued), "msg")}>
                       {copied === "msg" ? <Check size={14} /> : <ClipboardCopy size={14} />} Message
                     </button>
-                    <button className="btn-ghost border-gold/20" onClick={() => copy(link(issued.code), "link")}>
+                    <button className="btn-ghost border-parchment/[0.14]" onClick={() => copy(link(issued.code), "link")}>
                       {copied === "link" ? <Check size={14} /> : <Link2 size={14} />} Link
                     </button>
-                    <button className="btn-ghost border-gold/20" onClick={() => copy(issued.code, "code")}>
+                    <button className="btn-ghost border-parchment/[0.14]" onClick={() => copy(issued.code, "code")}>
                       {copied === "code" ? <Check size={14} /> : <ClipboardCopy size={14} />} Code
                     </button>
                   </div>
@@ -250,7 +250,7 @@ export function Members() {
                 {passes.map((p) => {
                   const active = !p.revoked && p.ends_on >= today;
                   return (
-                    <li key={p.email} className="rounded-lg border border-gold/10 bg-obsidian-950/30 px-3 py-2">
+                    <li key={p.email} className="rounded-lg border border-parchment/[0.08] bg-obsidian-950/30 px-3 py-2">
                       <div className="flex items-center justify-between gap-2">
                         <span className="min-w-0">
                           <span className="font-display text-lg">{p.name || p.email.split("@")[0]}</span>
@@ -293,7 +293,7 @@ export function Members() {
             ) : (
               <ul className="space-y-2">
                 {unclaimed.map((c) => (
-                  <li key={c.code} className="flex items-center justify-between gap-2 rounded-lg border border-gold/10 bg-obsidian-950/30 px-3 py-2 text-sm">
+                  <li key={c.code} className="flex items-center justify-between gap-2 rounded-lg border border-parchment/[0.08] bg-obsidian-950/30 px-3 py-2 text-sm">
                     <span className="min-w-0">
                       <span className="font-mono text-gold-light">{c.code}</span>
                       <span className="block text-xs text-parchment-muted">

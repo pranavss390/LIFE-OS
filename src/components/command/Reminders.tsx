@@ -190,7 +190,7 @@ export function Reminders() {
             exit={{ height: 0, opacity: 0 }}
             className="overflow-hidden"
           >
-            <div className="mb-4 space-y-3 rounded-xl border border-gold/15 bg-obsidian-950/50 p-3">
+            <div className="mb-4 space-y-3 rounded-xl border border-parchment/10 bg-obsidian-950/50 p-3">
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2 text-sm">
                   <Bell size={14} className="text-gold" />
@@ -216,7 +216,7 @@ export function Reminders() {
                     <div className="flex items-center gap-2 text-sm">
                       <MoonStar size={14} className="text-gold" />
                       Alerts with the site closed
-                      <span className={cn("chip", closedOn ? "border-racing-500/50 text-racing-500" : "border-gold/20 text-parchment-muted")}>
+                      <span className={cn("chip", closedOn ? "border-racing-500/50 text-racing-500" : "border-parchment/[0.14] text-parchment-muted")}>
                         {closedOn ? "on" : "off"}
                       </span>
                     </div>
@@ -341,7 +341,7 @@ export function Reminders() {
                 onClick={() => setDraft({ ...draft, [key]: !draft[key] })}
                 className={cn(
                   "chip gap-1 px-2.5 py-1.5",
-                  draft[key] && enabled ? "border-gold bg-gold/15 text-gold-light" : "border-gold/15 text-parchment-muted hover:text-parchment",
+                  draft[key] && enabled ? "border-gold bg-gold/15 text-gold-light" : "border-parchment/10 text-parchment-muted hover:text-parchment",
                   !enabled && "cursor-not-allowed opacity-40",
                 )}
               >
@@ -377,7 +377,7 @@ export function Reminders() {
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
-                className={cn("group flex items-start gap-3 rounded-lg px-2 py-1.5 hover:bg-white/[0.02]", r.fired && "opacity-50")}
+                className={cn("group flex items-start gap-3 rounded-lg px-2 py-1.5 hover:bg-parchment/[0.05]", r.fired && "opacity-50")}
               >
                 <span className="mt-0.5 text-gold/70">
                   {r.fired ? <Check size={14} /> : norm(r).email ? <Mail size={14} /> : norm(r).alert ? <Bell size={14} /> : <Link2 size={14} />}

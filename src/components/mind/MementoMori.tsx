@@ -88,16 +88,16 @@ export function MementoMori() {
               <span>Spent</span>
               <span>{(pct * 100).toFixed(1)}%</span>
             </div>
-            <div className="h-1.5 overflow-hidden rounded-full bg-obsidian-600">
-              <motion.div className="h-full bg-gradient-to-r from-gold-dark to-gold-light" animate={{ width: `${pct * 100}%` }} />
+            <div className="h-1 overflow-hidden bg-parchment/10">
+              <motion.div className="h-full bg-gold" animate={{ width: `${pct * 100}%` }} />
             </div>
           </div>
           <div className="mt-5 grid grid-cols-2 gap-3 text-center">
-            <div className="rounded-xl border border-gold/10 p-3">
+            <div className="rounded-xl border border-parchment/[0.08] p-3">
               <p className="font-display text-2xl tabular text-gold-light">{(total - lived).toLocaleString()}</p>
               <p className="text-[11px] text-parchment-muted">weeks remain</p>
             </div>
-            <div className="rounded-xl border border-gold/10 p-3">
+            <div className="rounded-xl border border-parchment/[0.08] p-3">
               <p className="font-display text-2xl tabular text-gold-light">{Math.round((total - lived) / 52)}</p>
               <p className="text-[11px] text-parchment-muted">summers left</p>
             </div>
@@ -107,7 +107,7 @@ export function MementoMori() {
           <blockquote className="font-serif text-xl italic leading-snug">
             “You could leave life right now. Let that determine what you do and say and think.”
           </blockquote>
-          <p className="mt-2 text-[11px] uppercase tracking-[0.25em] text-gold">— Marcus Aurelius · Meditations</p>
+          <p className="mt-2 text-xs text-parchment-muted">— Marcus Aurelius · Meditations</p>
           <p className="mt-4 text-sm leading-relaxed text-parchment-dim">
             Not a morbid exercise: a clarifying one. Each gold square is a week already given. The pulsing square is this one — spend it on
             what you would defend.

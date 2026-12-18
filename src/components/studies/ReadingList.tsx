@@ -67,7 +67,7 @@ export function ReadingList() {
             exit={{ height: 0, opacity: 0 }}
             className="overflow-hidden"
           >
-            <div className="mb-4 grid gap-2 rounded-xl border border-gold/15 bg-obsidian-950/40 p-3 sm:grid-cols-2">
+            <div className="mb-4 grid gap-2 rounded-xl border border-parchment/10 bg-obsidian-950/40 p-3 sm:grid-cols-2">
               <input autoFocus className="input sm:col-span-2" placeholder="Title" value={draft.title} onChange={(e) => setDraft({ ...draft, title: e.target.value })} />
               <input className="input" placeholder="Author" value={draft.author} onChange={(e) => setDraft({ ...draft, author: e.target.value })} />
               <div className="flex gap-2">

@@ -51,7 +51,7 @@ export function TimetableDialog({ hasImported, onApply, onClose }: { hasImported
   const chosen = (found ?? []).filter((b) => !off.includes(b.id));
 
   return createPortal(
-    <div className="fixed inset-0 z-[90] flex items-center justify-center bg-black/60 px-4 backdrop-blur-sm" onMouseDown={(e) => e.target === e.currentTarget && !busy && onClose()}>
+    <div className="fixed inset-0 z-[90] flex items-center justify-center bg-black/60 px-4" onMouseDown={(e) => e.target === e.currentTarget && !busy && onClose()}>
       <motion.div role="dialog" aria-label="Import timetable" initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} className="glass no-scrollbar max-h-[90vh] w-full max-w-lg overflow-y-auto p-6">
         <div className="mb-3 flex items-start justify-between">
           <div>
@@ -89,7 +89,7 @@ export function TimetableDialog({ hasImported, onApply, onClose }: { hasImported
             <ul className="mb-3 max-h-[40vh] space-y-1.5 overflow-y-auto no-scrollbar">
               {found.map((b) => (
                 <li key={b.id}>
-                  <label className="flex cursor-pointer items-start gap-2.5 rounded-lg border border-gold/10 bg-obsidian-950/30 px-3 py-2">
+                  <label className="flex cursor-pointer items-start gap-2.5 rounded-lg border border-parchment/[0.08] bg-obsidian-950/30 px-3 py-2">
                     <input type="checkbox" className="mt-1" checked={!off.includes(b.id)} onChange={() => setOff((o) => (o.includes(b.id) ? o.filter((x) => x !== b.id) : [...o, b.id]))} />
                     <span className="min-w-0 text-sm">
                       <span className="block truncate">{b.title}</span>
@@ -127,7 +127,7 @@ export function TimetableDialog({ hasImported, onApply, onClose }: { hasImported
                   ["text", "Paste text", AlignLeft],
                 ] as const
               ).map(([k, l, Icon]) => (
-                <button key={k} onClick={() => setTab(k)} className={cn("flex items-center justify-center gap-2 rounded-lg border px-3 py-2 text-sm transition", tab === k ? "border-gold bg-gold/15 text-gold-light" : "border-gold/15 text-parchment-dim hover:border-gold/40")}>
+                <button key={k} onClick={() => setTab(k)} className={cn("flex items-center justify-center gap-2 rounded-lg border px-3 py-2 text-sm transition", tab === k ? "border-gold bg-gold/15 text-gold-light" : "border-parchment/10 text-parchment-dim hover:border-gold/40")}>
                   <Icon size={14} /> {l}
                 </button>
               ))}

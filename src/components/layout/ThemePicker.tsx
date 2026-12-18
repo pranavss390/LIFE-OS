@@ -1,11 +1,12 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
-import { Check, Lock, Palette, X } from "lucide-react";
+import { Check, Lock, Monitor, Moon, Sun, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { useLocalStorage } from "@/hooks/useLocalStorage";
-import { DEFAULT_THEME, THEMES, themeVars, type Theme } from "@/lib/themes";
+import { applyMode, DEFAULT_THEME, THEMES, themeCss, type Mode, type Theme } from "@/lib/themes";
+import { Segmented } from "@/components/ui/Segmented";
 import { FREE_THEMES } from "@/lib/pro";
 import { usePro } from "@/components/pro/Pro";
 import { cn } from "@/lib/utils";
@@ -22,55 +23,37 @@ function applyTheme(t: Theme, animate: boolean) {
     el.id = "lifeos-theme";
     document.head.appendChild(el);
   }
-  el.textContent = `:root{${themeVars(t)}}`;
+  el.textContent = themeCss(t);
   root.dataset.lifeosTheme = t.id;
 }
 
-/** A miniature of the app drawn in the theme's own colours. */
+/** A folded corner of the paper: day edition on the left, night edition on the right. */
 function ThemePreview({ t }: { t: Theme }) {
-  const c = t.colors;
+  const half = (c: Theme["light"], label: string) => (
+    <div className="flex flex-1 flex-col justify-between p-3" style={{ background: c["obsidian-900"], color: c.parchment }}>
+      <span className="font-blackletter text-[26px] leading-none">Sepra</span>
+      <span className="block h-px w-full" style={{ background: c.parchment }} />
+      <span className="font-display text-[15px] font-bold leading-tight">Offer meets acceptance</span>
+      <span className="flex items-center justify-between font-sans text-[11px]" style={{ color: c["parchment-muted"] }}>
+        {label}
+        <span className="h-2 w-6" style={{ background: c.gold }} />
+      </span>
+    </div>
+  );
   return (
-    <svg viewBox="0 0 220 124" className="block w-full" aria-hidden>
-      <defs>
-        <radialGradient id={`g-${t.id}`} cx="85%" cy="0%" r="90%">
-          <stop offset="0" stopColor={c["racing-700"]} stopOpacity="0.55" />
-          <stop offset="1" stopColor={c["obsidian-900"]} stopOpacity="0" />
-        </radialGradient>
-        <linearGradient id={`h-${t.id}`} x1="0" x2="0" y1="0" y2="1">
-          <stop offset="0" stopColor={c["oxblood-700"]} />
-          <stop offset="1" stopColor={c["obsidian-900"]} />
-        </linearGradient>
-      </defs>
-      <rect width="220" height="124" fill={c["obsidian-900"]} />
-      <rect width="220" height="124" fill={`url(#g-${t.id})`} />
-      {/* top bar */}
-      <rect width="220" height="16" fill={c["obsidian-950"]} />
-      <circle cx="10" cy="8" r="4.5" fill={c["oxblood-700"]} stroke={c.gold} strokeWidth="0.8" />
-      {[0, 1, 2, 3].map((i) => (
-        <rect key={i} x={60 + i * 30} y="5.5" width="24" height="5" rx="2.5" fill={i === 0 ? c.gold : c["parchment-muted"]} opacity={i === 0 ? 1 : 0.35} />
-      ))}
-      {/* hero */}
-      <rect x="8" y="22" width="204" height="40" rx="5" fill={`url(#h-${t.id})`} opacity="0.85" />
-      <circle cx="186" cy="36" r="8" fill={c["gold-light"]} opacity="0.85" />
-      <path d="M8 62 L40 44 L70 54 L104 38 L140 52 L170 42 L212 58 L212 62 Z" fill={c["racing-900"]} />
-      <rect x="16" y="30" width="62" height="6" rx="1.5" fill={c.parchment} />
-      <rect x="16" y="40" width="44" height="3" rx="1.5" fill={c["parchment-dim"]} opacity="0.7" />
-      {/* panels */}
-      <rect x="8" y="68" width="124" height="48" rx="5" fill={c["obsidian-800"]} stroke={c.gold} strokeOpacity="0.3" strokeWidth="0.7" />
-      <rect x="16" y="76" width="36" height="4" rx="1" fill={c.gold} />
-      <rect x="16" y="86" width="100" height="3" rx="1.5" fill={c["obsidian-600"]} />
-      <rect x="16" y="86" width="62" height="3" rx="1.5" fill={c.gold} />
-      <rect x="16" y="95" width="80" height="3" rx="1.5" fill={c["parchment-muted"]} opacity="0.5" />
-      <rect x="16" y="103" width="64" height="3" rx="1.5" fill={c["parchment-muted"]} opacity="0.5" />
-      <rect x="138" y="68" width="74" height="48" rx="5" fill={c["racing-deep"]} stroke={c["racing-500"]} strokeOpacity="0.6" strokeWidth="0.7" />
-      <circle cx="175" cy="92" r="14" fill="none" stroke={c["obsidian-600"]} strokeWidth="2.5" />
-      <path d="M175 78 A14 14 0 0 1 188 97" fill="none" stroke={c.gold} strokeWidth="2.5" strokeLinecap="round" />
-    </svg>
+    <div className="flex h-36 w-full">
+      {half(t.light, "Day")}
+      {half(t.dark, "Night")}
+    </div>
   );
 }
 
 export function ThemeButton() {
   const [themeId, setThemeId, { hydrated }] = useLocalStorage<string>("theme", DEFAULT_THEME.id);
+  const [mode, setMode, { hydrated: modeReady }] = useLocalStorage<Mode>("mode", "auto");
+  useEffect(() => {
+    if (modeReady) applyMode(mode);
+  }, [mode, modeReady]);
   const [open, setOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
   const { isPro, status, openDialog } = usePro();
@@ -103,15 +86,10 @@ export function ThemeButton() {
     <>
       <button
         onClick={() => setOpen(true)}
-        className="group flex items-center gap-2 rounded-full border border-gold/25 bg-obsidian-950/50 py-1 pl-1 pr-3 text-xs text-parchment-dim transition hover:border-gold/60 hover:text-parchment"
-        aria-label="Choose theme"
+        className="icon-btn w-auto gap-1.5 px-2 font-sans text-[13px] font-semibold"
+        aria-label="Edition and light or dark mode"
       >
-        <span className="flex -space-x-1.5">
-          {(["oxblood-700", "racing-700", "gold"] as const).map((k) => (
-            <span key={k} className="h-5 w-5 rounded-full border border-obsidian-950" style={{ background: active.colors[k] }} />
-          ))}
-        </span>
-        <Palette size={13} className="text-gold transition group-hover:rotate-12" />
+        {mode === "dark" ? <Moon size={14} /> : mode === "light" ? <Sun size={14} /> : <Monitor size={14} />}
         <span className="hidden sm:inline">{active.name}</span>
       </button>
 
@@ -120,7 +98,7 @@ export function ThemeButton() {
           <AnimatePresence>
             {open && (
               <motion.div
-                className="fixed inset-0 z-[80] flex items-end justify-center bg-black/70 p-0 backdrop-blur-md sm:items-center sm:p-6"
+                className="fixed inset-0 z-[80] flex items-end justify-center bg-black/70 p-0 sm:items-center sm:p-6"
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
@@ -138,14 +116,24 @@ export function ThemeButton() {
                 >
                   <div className="mb-5 flex items-start justify-between gap-4">
                     <div>
-                      <p className="eyebrow mb-1">Atelier</p>
-                      <h2 className="font-display text-3xl">Choose your rooms</h2>
-                      <p className="mt-1 font-serif italic text-parchment-dim">Every panel, chart and painting takes on the palette you pick.</p>
+                      <p className="eyebrow mb-1">Editions</p>
+                      <h2 className="font-display text-3xl font-bold">Paper &amp; ink</h2>
+                      <p className="mt-1 text-parchment-dim">Each edition has a day and a night printing. Auto follows your device.</p>
                     </div>
                     <button className="icon-btn" onClick={() => setOpen(false)} aria-label="Close">
                       <X size={18} />
                     </button>
                   </div>
+                  <Segmented<Mode>
+                    className="mb-5"
+                    value={mode}
+                    onChange={setMode}
+                    options={[
+                      { value: "auto", label: "Auto" },
+                      { value: "light", label: "Day" },
+                      { value: "dark", label: "Night" },
+                    ]}
+                  />
                   <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                     {THEMES.map((t, i) => {
                       const selected = t.id === themeId;
@@ -155,7 +143,6 @@ export function ThemeButton() {
                           initial={{ opacity: 0, y: 12 }}
                           animate={{ opacity: 1, y: 0 }}
                           transition={{ delay: 0.05 * i }}
-                          whileHover={{ y: -3 }}
                           onClick={() => {
                             if (locked(t.id)) {
                               setOpen(false);
@@ -163,31 +150,18 @@ export function ThemeButton() {
                             } else setThemeId(t.id);
                           }}
                           className={cn(
-                            "relative overflow-hidden rounded-xl border text-left transition",
-                            selected ? "border-gold shadow-glow" : "border-gold/15 hover:border-gold/40",
+                            "relative overflow-hidden border text-left transition-colors",
+                            selected ? "border-parchment ring-1 ring-parchment" : "border-parchment/20 hover:border-parchment/60",
                           )}
                         >
                           <ThemePreview t={t} />
-                          <div className="p-3.5" style={{ background: t.colors["obsidian-950"] }}>
-                            <div className="flex items-center justify-between">
-                              <p className="font-display text-lg" style={{ color: t.colors.parchment }}>
-                                {t.name}
-                              </p>
-                              <div className="flex gap-1">
-                                {(["obsidian-800", "oxblood-700", "racing-700", "gold", "parchment"] as const).map((k) => (
-                                  <span key={k} className="h-3.5 w-3.5 rounded-full border border-white/10" style={{ background: t.colors[k] }} />
-                                ))}
-                              </div>
-                            </div>
-                            <p className="text-xs" style={{ color: t.colors.gold }}>
-                              {t.tagline}
-                            </p>
-                            <p className="mt-1.5 font-serif text-sm italic" style={{ color: t.colors["parchment-dim"] }}>
-                              {t.motif}
-                            </p>
+                          <div className="border-t border-parchment/20 p-3.5">
+                            <p className="font-display text-lg font-bold">{t.name}</p>
+                            <p className="font-sans text-xs font-semibold text-gold">{t.tagline}</p>
+                            <p className="mt-1 text-sm italic text-parchment-dim">{t.motif}</p>
                           </div>
                           {locked(t.id) && (
-                            <span className="absolute bottom-[45%] right-2.5 flex items-center gap-1 rounded-full border border-gold/30 bg-obsidian-950/90 px-2 py-1 text-[10px] font-medium text-gold-light">
+                            <span className="absolute right-2.5 top-2.5 flex items-center gap-1 border border-parchment/30 bg-obsidian-950 px-2 py-0.5 font-sans text-[11px] font-semibold text-parchment">
                               <Lock size={11} /> Pro
                             </span>
                           )}
@@ -197,7 +171,7 @@ export function ThemeButton() {
                                 initial={{ scale: 0, opacity: 0 }}
                                 animate={{ scale: 1, opacity: 1 }}
                                 exit={{ scale: 0, opacity: 0 }}
-                                className="absolute right-2.5 top-6 flex h-7 w-7 items-center justify-center rounded-full bg-gold text-obsidian"
+                                className="absolute right-2.5 top-2.5 flex h-7 w-7 items-center justify-center bg-gold text-obsidian-950"
                               >
                                 <Check size={15} strokeWidth={3} />
                               </motion.span>

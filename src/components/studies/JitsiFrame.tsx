@@ -58,7 +58,7 @@ export function JitsiFrame({ appId, room, jwt, name, onClose, height = 460 }: { 
   }, [appId, room, jwt, name]);
 
   return (
-    <div className="relative overflow-hidden rounded-xl border border-gold/15 bg-black" style={{ height }}>
+    <div className="relative overflow-hidden rounded-xl border border-parchment/10 bg-black" style={{ height }}>
       <div ref={box} className="h-full w-full" />
       {state === "loading" && (
         <div className="absolute inset-0 flex items-center justify-center text-sm text-parchment-muted">

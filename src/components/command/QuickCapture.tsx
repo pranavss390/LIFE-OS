@@ -64,7 +64,7 @@ export function QuickCapture() {
                 exit={{ opacity: 0, scale: 0.97 }}
                 className={cn(
                   "group rounded-lg border px-3 py-2",
-                  n.pinned ? "border-gold/30 bg-gold/[0.04]" : "border-gold/10 bg-obsidian-950/30",
+                  n.pinned ? "border-gold/30 bg-gold/[0.04]" : "border-parchment/[0.08] bg-obsidian-950/30",
                 )}
               >
                 <p className="whitespace-pre-wrap font-serif text-[15px] leading-snug text-parchment">{n.text}</p>
