@@ -4,6 +4,9 @@ import { AnimatePresence, motion } from "framer-motion";
 import { useEffect, useRef } from "react";
 import { useHashRoute } from "@/hooks/useHashRoute";
 import { Hero } from "./Hero";
+import { SmoothScroll } from "./SmoothScroll";
+import { Rise } from "@/components/ui/Rise";
+import { QUOTES } from "@/lib/quotes";
 import { ModuleTabs, TopNav } from "./TopNav";
 import { LockedModule, ProProvider, usePro } from "@/components/pro/Pro";
 import { Mint } from "@/components/pro/Mint";
@@ -20,6 +23,7 @@ export function Shell() {
         <ProProvider>
           <SyncProvider>
             <ReminderDaemon />
+            <SmoothScroll />
             <ShellInner />
             <Assistant />
           </SyncProvider>
@@ -71,7 +75,7 @@ function ShellInner() {
       return;
     }
     const tabs = document.getElementById("module-anchor");
-    if (tabs && tabs.getBoundingClientRect().top < 0) tabs.scrollIntoView({ behavior: "smooth" });
+    if (tabs && tabs.getBoundingClientRect().top < 120) tabs.scrollIntoView({ behavior: "smooth" });
   }, [mod.id]);
 
   useEffect(() => {
@@ -95,24 +99,22 @@ function ShellInner() {
         <AnimatePresence mode="wait">
           <motion.div
             key={chapter.id}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.16, ease: "easeOut" }}
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }}
+            transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
           >
             {chapter.workspace ? (
               <>
-                <header className="mb-6 flex flex-wrap items-end justify-between gap-4 border-b border-parchment/10 pb-4 pt-2">
-                  <div>
-                    <p className="eyebrow mb-2 flex items-center gap-2">
-                      <span className="text-gold">Ch. {chapter.numeral}</span>
-                      <span aria-hidden className="h-px w-6 bg-parchment/20" />
-                      <span>{chapter.scene}</span>
+                <header className="mb-8 mt-6 grid gap-4 md:grid-cols-12 md:items-end">
+                  <div className="md:col-span-8">
+                    <p className="eyebrow mb-2">
+                      Chapter {chapter.numeral} · {chapter.scene}
                     </p>
-                    <h1 className="font-display text-4xl tracking-[-0.025em] md:text-[44px]">{chapter.title}</h1>
+                    <Rise key={chapter.id} text={chapter.title} className="font-display text-[44px] font-extrabold leading-[0.95] tracking-[-0.03em] md:text-[64px]" />
                   </div>
-                  <p className="hidden max-w-sm text-right font-display text-[15px] italic leading-snug text-parchment-muted md:block">
-                    “{chapter.quotes[0].text}” <span className="whitespace-nowrap not-italic">· {chapter.quotes[0].author}</span>
+                  <p className="font-display text-[18px] italic leading-snug text-parchment-dim md:col-span-4 md:border-l md:border-parchment/30 md:pl-6">
+                    “{chapter.quotes[0].text}” <span className="whitespace-nowrap font-sans text-[13px] font-semibold not-italic text-parchment">{chapter.quotes[0].author}</span>
                   </p>
                 </header>
                 <Module />
@@ -120,22 +122,22 @@ function ShellInner() {
             ) : (
               <>
             <Hero chapter={chapter} />
-            <div id="module-anchor" className="scroll-mt-24" />
+            <div id="module-anchor" className="scroll-mt-[calc(var(--nav-h)+8px)]" />
             <ModuleTabs chapter={chapter} activeId={mod.id} />
             <AnimatePresence mode="wait">
               <motion.div
                 key={mod.id}
-                initial={{ opacity: 0, y: 4 }}
+                initial={{ opacity: 0, y: 18 }}
                 animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, transition: { duration: 0.1 } }}
-                transition={{ duration: 0.2, ease: "easeOut" }}
+                exit={{ opacity: 0, transition: { duration: 0.15 } }}
+                transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
               >
-                <div className="mb-6 flex flex-wrap items-baseline gap-x-4 gap-y-1">
-                  <h2 className="flex items-center gap-2.5 font-display text-[28px] leading-tight tracking-[-0.02em]">
+                <div className="mb-8 max-w-3xl">
+                  <h2 className="flex items-center gap-3 font-display text-[40px] font-extrabold leading-none tracking-[-0.025em] md:text-[48px]">
                     {mod.label}
-                    {mod.pro && <span className="chip border-gold/50 text-gold">Pro</span>}
+                    {mod.pro && <span className="chip border-gold text-gold">Pro</span>}
                   </h2>
-                  <p className="text-sm text-parchment-muted">{mod.blurb}</p>
+                  <p className="mt-2 font-display text-[20px] italic leading-snug text-parchment-dim">{mod.blurb}</p>
                 </div>
                 {mod.pro && status === "checking" ? (
                   <div className="h-[520px]" />
@@ -151,10 +153,23 @@ function ShellInner() {
           </motion.div>
         </AnimatePresence>
       </main>
-      <footer className="relative z-10 border-t border-parchment/10">
-        <div className="mx-auto flex max-w-7xl flex-col gap-1 px-4 py-6 text-xs text-parchment-muted sm:flex-row sm:items-baseline sm:justify-between sm:px-6 lg:px-8">
-          <p className="font-display text-sm italic text-parchment-dim">Vita bene ordinata</p>
-          <p>Everything you enter stays on this device. Back it up from the drive icon at the top.</p>
+      <footer className="relative z-10 mt-8">
+        <div className="ticker border-y border-parchment py-2.5 font-display text-[17px] italic" style={{ ["--ticker-s" as string]: "120s" }} aria-hidden>
+          <div>
+            {[0, 1].map((k) => (
+              <span key={k} className="flex">
+                {Object.values(QUOTES).flat().slice(0, 14).map((q, i) => (
+                  <span key={i} className="pr-10">
+                    “{q.text}” <span className="font-sans text-[13px] font-semibold not-italic text-gold">{q.author}</span>
+                  </span>
+                ))}
+              </span>
+            ))}
+          </div>
+        </div>
+        <div className="mx-auto flex max-w-7xl flex-col items-center gap-1 px-4 py-8 text-center sm:px-6 lg:px-8">
+          <p className="font-blackletter text-4xl">The Sepra</p>
+          <p className="font-sans text-[13px] font-semibold text-parchment-dim">Printed on this device only. Back it up from the drive icon at the top.</p>
         </div>
       </footer>
     </>

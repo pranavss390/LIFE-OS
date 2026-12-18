@@ -18,9 +18,9 @@ export function ProgressBar({
       ? "bg-racing-500"
       : tone === "oxblood"
         ? "bg-oxblood-500"
-        : "bg-gold";
+        : "bg-parchment";
   return (
-    <div className={cn("h-1 w-full overflow-hidden bg-parchment/10", className)}>
+    <div className={cn("h-1.5 w-full overflow-hidden border border-parchment/60", className)}>
       <motion.div
         className={cn("h-full", fill)}
         initial={false}

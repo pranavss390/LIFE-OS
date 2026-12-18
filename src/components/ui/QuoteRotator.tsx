@@ -30,16 +30,16 @@ export function QuoteRotator({ quotes, interval = 9000, className }: { quotes: Q
             exit={{ opacity: 0 }}
             transition={{ duration: 0.2, ease: "easeOut" }}
           >
-            <blockquote className="font-display text-lg italic leading-snug text-parchment-dim md:text-xl">“{q.text}”</blockquote>
-            <figcaption className="mt-2 text-xs text-parchment-muted">
+            <blockquote className="font-display text-[21px] italic leading-snug text-parchment-dim md:text-[24px]">“{q.text}”</blockquote>
+            <figcaption className="mt-2 font-sans text-[13px] font-semibold text-parchment">
               {q.author}
-              {q.source && <span className="italic"> · {q.source}</span>}
+              {q.source && <span className="font-normal italic text-parchment-muted"> · {q.source}</span>}
             </figcaption>
           </motion.figure>
         </AnimatePresence>
       </div>
       {quotes.length > 1 && (
-        <div className="mt-2 flex items-center gap-1 font-mono text-[11px] tabular text-parchment-muted">
+        <div className="mt-2 flex items-center gap-1 font-sans text-[13px] font-semibold tabular text-parchment-muted">
           <button className="icon-btn h-7 w-7 -ml-2" onClick={() => go(-1)} aria-label="Previous quote">
             <ChevronLeft size={14} />
           </button>

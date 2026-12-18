@@ -1,35 +1,40 @@
 import type { Metadata, Viewport } from "next";
-import { IBM_Plex_Mono, IBM_Plex_Sans, Newsreader } from "next/font/google";
+import { Archivo_Narrow, IBM_Plex_Mono, Newsreader, UnifrakturMaguntia } from "next/font/google";
 import { themeBootScript } from "@/lib/themes";
 import "./globals.css";
 
-// One editorial serif for headings and quotes, one plain grotesk for the UI,
-// and a mono for labels, clocks and figures.
+// The Broadsheet: a blackletter nameplate, a newspaper serif for headlines and
+// reading, a narrow grotesk for labels and controls, and a mono for key caps.
 const display = Newsreader({
   subsets: ["latin"],
   variable: "--font-display",
+  weight: ["400", "500", "600", "700", "800"],
   style: ["normal", "italic"],
   display: "swap",
 });
-const sans = IBM_Plex_Sans({ subsets: ["latin"], variable: "--font-sans", weight: ["400", "500", "600"], display: "swap" });
+const sans = Archivo_Narrow({ subsets: ["latin"], variable: "--font-sans", weight: ["400", "500", "600", "700"], display: "swap" });
 const mono = IBM_Plex_Mono({ subsets: ["latin"], variable: "--font-mono", weight: ["400", "500"], display: "swap" });
+const blackletter = UnifrakturMaguntia({ subsets: ["latin"], variable: "--font-blackletter", weight: "400", display: "swap" });
 
 export const metadata: Metadata = {
   title: { default: "Sepra OS", template: "%s · Sepra OS" },
   description: "A personal operating system for study, body and mind.",
   other: {
     "claude:search":
-      "A personal Sepra OS dashboard in a dark academia style: obsidian, oxblood, racing green and antique gold. Plan a time-blocked day, track priorities and reminders, brief law cases, log readings and citations, run a Pomodoro, log workouts, hydration, habits and body metrics, and meditate with breathing guidance, ambient sound, a stoic journal and mood check-ins.",
+      "A personal Sepra OS dashboard laid out like a newspaper front page, in day and night editions that follow the device. Plan a time-blocked day, track priorities and reminders, brief law cases, log readings and citations, run a Pomodoro, log workouts, hydration, habits and body metrics, and meditate with breathing guidance, ambient sound, a stoic journal and mood check-ins.",
   },
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0D0F0E",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#ECE7DB" },
+    { media: "(prefers-color-scheme: dark)", color: "#131210" },
+  ],
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${display.variable} ${sans.variable} ${mono.variable}`} suppressHydrationWarning>
+    <html lang="en" className={`${display.variable} ${sans.variable} ${mono.variable} ${blackletter.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeBootScript() }} />
         {/* relative paths so the site works at a domain root or in a sub-folder */}

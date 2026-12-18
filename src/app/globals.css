@@ -4,48 +4,57 @@
 
 @layer base {
   :root {
-    color-scheme: dark;
-    --c-obsidian-950: 8 9 8;
-    --c-obsidian-900: 13 15 14;
-    --c-obsidian-800: 20 23 22;
-    --c-obsidian-700: 27 31 29;
-    --c-obsidian-600: 37 42 39;
-    --c-oxblood-deep: 63 17 18;
-    --c-oxblood-900: 92 26 27;
-    --c-oxblood-700: 128 36 38;
-    --c-oxblood-500: 163 58 60;
-    --c-racing-deep: 12 33 25;
-    --c-racing-900: 20 51 38;
-    --c-racing-700: 30 77 59;
-    --c-racing-500: 46 107 83;
-    --c-parchment: 229 222 201;
-    --c-parchment-dim: 189 182 162;
-    --c-parchment-muted: 140 134 118;
-    --c-gold: 184 159 93;
-    --c-gold-light: 212 191 133;
-    --c-gold-dark: 138 119 67;
+    color-scheme: light;
+    --nav-h: 93px;
+    --c-obsidian-950: 245 242 235;
+    --c-obsidian-900: 236 231 219;
+    --c-obsidian-800: 240 236 226;
+    --c-obsidian-700: 221 216 205;
+    --c-obsidian-600: 206 201 191;
+    --c-oxblood-deep: 227 202 189;
+    --c-oxblood-900: 221 183 170;
+    --c-oxblood-700: 211 150 136;
+    --c-oxblood-500: 179 48 31;
+    --c-racing-deep: 206 211 196;
+    --c-racing-900: 187 198 182;
+    --c-racing-700: 153 176 157;
+    --c-racing-500: 47 106 78;
+    --c-parchment: 21 19 17;
+    --c-parchment-dim: 73 70 65;
+    --c-parchment-muted: 124 121 114;
+    --c-gold: 196 49 29;
+    --c-gold-light: 164 44 27;
+    --c-gold-dark: 135 38 25;
+  }
+
+  @media (min-width: 768px) {
+    :root {
+      --nav-h: 56px;
+    }
   }
 
   html,
   body {
-    @apply bg-obsidian text-parchment font-sans antialiased;
+    @apply bg-obsidian text-parchment font-display antialiased;
   }
 
   body {
     /* Flat ground. Depth comes from stepped surfaces and hairlines, not glows. */
     transition: background-color 0.4s ease;
     min-height: 100vh;
-    font-feature-settings: "ss02", "cv01";
+    font-size: 16.5px;
+    font-optical-sizing: auto;
   }
 
-  /* A trace of paper tooth so the flat darks don't read as a screen default */
+  /* Paper tooth: a faint fibre in the stock, printed under everything */
   body::before {
     content: "";
     position: fixed;
     inset: 0;
     pointer-events: none;
     z-index: 0;
-    opacity: 0.025;
+    opacity: 0.05;
+    mix-blend-mode: multiply;
     background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
   }
 
@@ -53,12 +62,12 @@
   h2,
   h3,
   h4 {
-    @apply font-display font-normal text-parchment;
-    letter-spacing: -0.015em;
+    @apply font-display font-bold text-parchment;
+    letter-spacing: -0.018em;
   }
 
   ::selection {
-    background: rgb(var(--c-oxblood-700) / 0.6);
+    background: rgb(var(--c-gold) / 0.22);
     color: rgb(var(--c-parchment));
   }
 
@@ -89,58 +98,117 @@
 }
 
 @layer components {
-  /* Surfaces: a flat sheet with a hairline edge. Tones are a tint, never a glow. */
+  /* A boxed item on the page: paper stock with a printed ink border.
+     Used for dialogs, popovers and inset boxes. Sections use .sheet instead. */
   .glass {
-    @apply relative rounded-lg border border-parchment/[0.09] bg-obsidian-800;
+    @apply relative border border-parchment/25 bg-obsidian-800;
   }
   .glass-green {
-    @apply relative rounded-lg border border-parchment/[0.09] border-t-racing-500/70 bg-obsidian-800;
-    border-top-width: 2px;
+    @apply relative border border-parchment/25 bg-obsidian-800;
+    box-shadow: inset 0 3px 0 0 rgb(var(--c-racing-500));
   }
   .glass-oxblood {
-    @apply relative rounded-lg border border-parchment/[0.09] border-t-oxblood-500/70 bg-obsidian-800;
-    border-top-width: 2px;
+    @apply relative border border-parchment/25 bg-obsidian-800;
+    box-shadow: inset 0 3px 0 0 rgb(var(--c-gold));
   }
 
-  /* Small label: set in mono like a field name on a form, not spaced-out caps */
+  /* A section of the front page: no box, just the column rule above it */
+  .sheet {
+    @apply relative border-t-2 border-parchment;
+  }
+  .sheet-double {
+    @apply relative border-t-[3px] border-double border-parchment;
+  }
+
+  /* Kicker: the small line above a headline */
   .eyebrow {
-    @apply font-mono text-[11px] font-normal uppercase tracking-[0.06em] text-parchment-muted;
+    @apply font-sans text-[13px] font-semibold tracking-[0.01em] text-gold;
   }
 
   .input {
-    @apply w-full rounded border border-parchment/[0.12] bg-obsidian-950 px-3 py-2 text-sm text-parchment
-      placeholder:text-parchment-muted/70 outline-none transition-colors
-      hover:border-parchment/20 focus:border-gold/70;
+    @apply w-full rounded-none border-0 border-b border-parchment/40 bg-transparent px-0.5 py-2 font-display text-[16px] text-parchment
+      placeholder:italic placeholder:text-parchment-muted outline-none transition-colors
+      hover:border-parchment/70 focus:border-gold focus:shadow-[0_1px_0_0_rgb(var(--c-gold))];
+  }
+  textarea.input,
+  select.input {
+    @apply border border-parchment/30 bg-obsidian-950/60 px-2.5;
   }
 
   .btn {
-    @apply inline-flex items-center justify-center gap-2 rounded px-3.5 py-2 text-sm font-medium transition-colors duration-150
-      disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/60 focus-visible:ring-offset-1 focus-visible:ring-offset-obsidian-950;
+    @apply inline-flex min-h-[40px] items-center justify-center gap-2 rounded-none px-4 py-2 font-sans text-[14.5px] font-semibold transition-colors duration-200
+      disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2 focus-visible:ring-offset-obsidian;
   }
-  /* Primary action: the one solid fill on a screen */
+  /* Primary: solid ink that turns to the accent ink on hover */
   .btn-gold {
-    @apply btn border border-gold bg-gold text-obsidian-950 hover:border-gold-light hover:bg-gold-light;
+    @apply btn border-[1.5px] border-parchment bg-parchment text-obsidian hover:border-gold hover:bg-gold hover:text-obsidian-950;
   }
   .btn-green {
-    @apply btn border border-racing-500/60 bg-racing-900 text-parchment hover:bg-racing-700;
+    @apply btn border-[1.5px] border-racing-500 bg-racing-500 text-obsidian-950 hover:bg-transparent hover:text-racing-500;
   }
   .btn-oxblood {
-    @apply btn border border-oxblood-500/60 bg-oxblood-900 text-parchment hover:bg-oxblood-700;
+    @apply btn border-[1.5px] border-oxblood-500 bg-transparent text-oxblood-500 hover:bg-oxblood-500 hover:text-obsidian-950;
   }
   .btn-ghost {
-    @apply btn border border-parchment/[0.12] text-parchment-dim hover:border-parchment/25 hover:text-parchment;
+    @apply btn border-[1.5px] border-parchment/70 text-parchment hover:border-parchment hover:bg-parchment hover:text-obsidian;
   }
   .icon-btn {
-    @apply inline-flex h-8 w-8 items-center justify-center rounded text-parchment-muted transition-colors
-      hover:bg-parchment/[0.06] hover:text-parchment focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/60;
+    @apply inline-flex h-9 w-9 items-center justify-center rounded-none text-parchment-dim transition-colors
+      hover:bg-parchment/[0.08] hover:text-parchment focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold;
   }
 
   .chip {
-    @apply inline-flex items-center gap-1 rounded-sm border px-1.5 py-px text-[11px] font-medium;
+    @apply inline-flex items-center gap-1 rounded-none border px-1.5 py-px font-sans text-[12px] font-semibold;
   }
 
   .gold-rule {
-    @apply h-px w-full bg-parchment/10;
+    @apply h-px w-full bg-parchment/30;
+  }
+
+  /* Masked word for rising headlines */
+  .rise-w {
+    display: inline-block;
+    overflow: hidden;
+    vertical-align: top;
+    padding-bottom: 0.12em;
+    margin-bottom: -0.12em;
+  }
+  .rise-w > span {
+    display: inline-block;
+  }
+
+  /* Ticker tape */
+  .ticker {
+    @apply overflow-hidden whitespace-nowrap;
+  }
+  .ticker > div {
+    display: inline-flex;
+    animation: ticker var(--ticker-s, 60s) linear infinite;
+  }
+  .ticker:hover > div {
+    animation-play-state: paused;
+  }
+  @keyframes ticker {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+
+  /* Press photo: night paintings print in halftone grey on the day edition */
+  .press-photo {
+    filter: grayscale(1) contrast(1.1) brightness(1.08);
+    transition: filter 0.8s ease;
+  }
+  .press-photo:hover {
+    filter: none;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-mode="light"]) .press-photo {
+      filter: saturate(0.85);
+    }
+  }
+  :root[data-mode="dark"] .press-photo {
+    filter: saturate(0.85);
   }
 }
 
@@ -169,6 +237,12 @@
   }
 }
 
+/* Lenis smooth scroll */
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+.lenis.lenis-smooth [data-lenis-prevent] { overscroll-behavior: contain; }
+.lenis.lenis-stopped { overflow: hidden; }
+
 /* Theme switch: let colours glide rather than snap */
 html.theme-transition *,
 html.theme-transition *::before,
@@ -188,8 +262,8 @@ html.theme-transition *::after {
 /* ── Notes editor ─────────────────────────────────────────── */
 .notes-prose {
   outline: none;
-  font-family: var(--font-sans), system-ui, sans-serif;
-  font-size: 15.5px;
+  font-family: var(--font-display), Georgia, serif;
+  font-size: 17px;
   line-height: 1.7;
   color: rgb(var(--c-parchment) / 0.92);
   caret-color: rgb(var(--c-gold));

@@ -1,5 +1,6 @@
 "use client";
 
+import { motion, useReducedMotion } from "framer-motion";
 import type { LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -12,43 +13,39 @@ interface PanelProps {
   className?: string;
   bodyClassName?: string;
   children: React.ReactNode;
-  /** kept for callers; panels no longer animate in */
   delay?: number;
 }
 
-export function Panel({
-  title,
-  eyebrow,
-  icon: Icon,
-  action,
-  tone = "default",
-  className,
-  bodyClassName,
-  children,
-}: PanelProps) {
-  const toneClass = tone === "green" ? "glass-green" : tone === "oxblood" ? "glass-oxblood" : "glass";
+/**
+ * A story on the front page: a column rule, a kicker, a headline and the body.
+ * No box around it; columns sit side by side like a printed page.
+ */
+export function Panel({ title, eyebrow, icon: Icon, action, tone = "default", className, bodyClassName, children, delay = 0 }: PanelProps) {
+  const reduce = useReducedMotion();
+  const rule = tone === "green" ? "border-racing-500" : tone === "oxblood" ? "border-gold" : "border-parchment";
   return (
-    <section className={cn(toneClass, "flex flex-col overflow-hidden", className)}>
+    <motion.section
+      initial={reduce ? false : { opacity: 0, y: 28 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, margin: "0px 0px -60px 0px" }}
+      transition={{ duration: 0.8, delay: Math.min(delay, 0.3), ease: [0.16, 1, 0.3, 1] }}
+      className={cn("relative flex flex-col border-t-2", rule, className)}
+    >
       {(title || action) && (
-        <header className="flex items-start justify-between gap-3 border-b border-parchment/[0.07] px-5 pb-3.5 pt-4">
+        <header className="flex items-start justify-between gap-3 pt-3">
           <div className="min-w-0">
             {eyebrow && (
               <p className="eyebrow mb-1 flex items-center gap-1.5">
-                {Icon && <Icon size={12} strokeWidth={1.75} className="shrink-0" />}
+                {Icon && <Icon size={13} strokeWidth={2} className="shrink-0" />}
                 {eyebrow}
               </p>
             )}
-            {title && (
-              <h2 className="flex items-center gap-2 font-display text-[19px] leading-tight tracking-[-0.01em]">
-                {Icon && !eyebrow && <Icon size={15} strokeWidth={1.75} className="shrink-0 text-parchment-muted" />}
-                {title}
-              </h2>
-            )}
+            {title && <h2 className="font-display text-[26px] font-extrabold leading-[1.05] tracking-[-0.02em]">{title}</h2>}
           </div>
           {action && <div className="shrink-0">{action}</div>}
         </header>
       )}
-      <div className={cn("flex-1 p-5", bodyClassName)}>{children}</div>
-    </section>
+      <div className={cn("flex-1 pb-2 pt-4", bodyClassName)}>{children}</div>
+    </motion.section>
   );
 }
