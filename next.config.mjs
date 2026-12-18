@@ -3,20 +3,20 @@ const spa = process.env.NEXT_PUBLIC_SPA === "1";
 const dev = process.env.NODE_ENV !== "production";
 
 // Content Security Policy and the other security headers, sent on every page.
-// - scripts: only this site and the 8x8 (JaaS) call library. Inline scripts are still allowed because
+// - scripts: only this site, the 8x8 (JaaS) call library and Google sign-in (college mail). Inline scripts are still allowed because
 //   Next.js writes its page data inline; a nonce-based policy would need every page rendered per request.
 // - connect: https/wss anywhere, because reminder webhooks go to whatever URL the user sets.
 //   Supabase and the AI services are covered by that too.
 // - frames: only the in-page call providers. Add a host here before using it as an "embed" room.
 const csp = [
   "default-src 'self'",
-  `script-src 'self' 'unsafe-inline' https://8x8.vc${dev ? " 'unsafe-eval'" : ""}`,
+  `script-src 'self' 'unsafe-inline' https://8x8.vc https://accounts.google.com${dev ? " 'unsafe-eval'" : ""}`,
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob: https:",
   "font-src 'self' data:",
   "connect-src 'self' https: wss:",
   "media-src 'self' blob:",
-  "frame-src 'self' https://8x8.vc https://*.8x8.vc https://*.daily.co",
+  "frame-src 'self' https://accounts.google.com https://8x8.vc https://*.8x8.vc https://*.daily.co",
   "worker-src 'self'",
   "manifest-src 'self'",
   "object-src 'none'",

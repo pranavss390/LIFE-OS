@@ -15,7 +15,7 @@ One page with two rows of tabs: the four chapters in the sticky top bar, and eac
 
 | Chapter | Sections |
 |---|---|
-| **I · Command** `#command` | Overview (today across all chapters) · Schedule + balance · Priorities · Commonplace notes · Reminders (push + webhook) |
+| **I · Command** `#command` | Overview (today across all chapters) · Schedule + balance · Priorities · College Mail (Gmail summaries + schedule suggestions) · Commonplace notes · Reminders (push + webhook) |
 | **II · Studies** `#studies` | Case Briefs · Reading List · Flashcards (Leitner boxes, flip cards) · Authorities · Pomodoro + 14-day ledger |
 | **III · Health** `#health` | Training split + honours board (PRs, est. 1RM, volume) · Disciplines · Hydration · Metrics |
 | **IV · Mind** `#mind` | Meditate (breathing orb, painted ambience cards) + practice history · Stoic Journal · Check-in · Memento Mori (life in weeks) |
@@ -158,6 +158,26 @@ Setup, once:
    select vault.create_secret('https://YOUR-PROJECT.supabase.co/functions/v1/send-push', 'push_url');
    select vault.create_secret('a-long-random-string', 'push_secret');  -- same as PUSH_SECRET
    ```
+
+## College Mail (Gmail)
+
+**Command → College Mail** connects a college Google account, reads the last few days of mail (read-only), summarises it with your own AI key (Gemini, or the assistant's key) and lists the schedule changes the mail asks for: a class cancelled, moved or added, or an exam, deadline or break. Nothing changes until you press **Apply** on a suggestion. Cancelling a weekly class skips it on that one date; moving it skips the usual slot and adds a one-off block on the new day.
+
+Privacy: it all runs in the browser. Google's sign-in gives the page a one-hour, read-only token that is kept in memory only; mail goes from Gmail to the page and then to your AI provider, never to Sepra's servers. Summaries are saved under `lifeos-gmail:*`, which isn't synced or included in backups. The disconnect button revokes the token and clears them.
+
+Setup, once (Google Cloud, free):
+
+1. [console.cloud.google.com](https://console.cloud.google.com) → create a project → *APIs & Services → Library* → enable **Gmail API**.
+2. *Google Auth Platform → Branding*: app name and support email. *Audience*: User type **External**, keep publishing status **Testing**, and add every Google account that will use it under **Test users** (up to 100, including college accounts).
+3. *Data Access → Add scope*: `https://www.googleapis.com/auth/gmail.readonly`.
+4. *Clients → Create client → Web application*. Under **Authorized JavaScript origins** add the site's address (e.g. `https://your-site.vercel.app`) and `http://localhost:3000`. No redirect URI is needed.
+5. Put the client ID in Vercel as `NEXT_PUBLIC_GOOGLE_CLIENT_ID` and redeploy (or paste it in College Mail → ⚙ on each browser).
+
+Things to know:
+
+- `gmail.readonly` is a *restricted* scope. In Testing mode Google shows an "unverified app" screen (click *Advanced → Go to …*) and only listed test users can connect. Opening it to anyone needs Google's verification plus a yearly third-party security assessment (CASA).
+- A college Google Workspace admin can block outside apps. If sign-in says access is blocked, ask IT to allow the client ID, or forward college mail to a personal Gmail and connect that.
+- Sign-in lasts about an hour; **Check again** after that asks Google again (usually one click).
 
 ## Security settings
 
