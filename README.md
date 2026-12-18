@@ -37,19 +37,22 @@ src/
 scripts/build-artifact.mjs   static single-file build with relative paths (npm run build:artifact)
 ```
 
-## Themes
+## Look: The Broadsheet
 
-Five themes, chosen from the palette button in the top bar (Old Money, Bodleian, Paddock, Ink & Claret, Marble Hall). All colours are CSS variables defined in `src/lib/themes.ts`; Tailwind classes such as `bg-gold/20` read them. Old Money uses your original palette:
+Sepra OS is set like a private morning newspaper: a blackletter nameplate, ruled columns and a front page for each chapter (`src/components/layout/FrontPage.tsx`).
 
-| Token | Hex |
-|---|---|
-| `obsidian` | `#0D0F0E` |
-| `oxblood` / `oxblood-700` | `#5C1A1B` / `#802426` |
-| `racing` / `racing-700` | `#143326` / `#1E4D3B` |
-| `parchment` | `#E5DEC9` |
-| `gold` | `#B89F5D` |
+**Editions.** Five paper-and-ink editions, chosen from the Editions button in the top bar: Newsprint (free), Sepia, Salmon, Blue ink and Mono (Pro). Each has a day (light) and a night (dark) version; Auto follows the device. All colours are CSS variables built in `src/lib/themes.ts`; Tailwind classes such as `bg-gold/20` read them (`obsidian` = paper, `parchment` = ink, `gold` = accent ink).
 
-Fonts: Playfair Display (headings), Cormorant Garamond (italic/serif body), Inter (UI & data) — via `next/font/google`.
+| Newsprint | Paper | Ink | Accent |
+|---|---|---|---|
+| Day | `#ECE7DB` | `#151311` | `#C4311D` |
+| Night | `#131210` | `#ECE5D4` | `#EC5A43` |
+
+**Type.** UnifrakturMaguntia (nameplate), Newsreader (headlines and body), Archivo Narrow (labels and controls), IBM Plex Mono (keys), via `next/font/google`.
+
+**Motion.** Lenis smooth scroll, headlines that rise word by word, and press photos that unmask and drift. All of it switches off with the system's reduced-motion setting.
+
+**Icon and emails.** `public/icon.svg` (blackletter S on newsprint) and the PNGs made from it; `public/email-nameplate.png` heads the reminder email in `supabase/reminders.sql` and the sign-in email in `supabase/email-templates/magic-link.html`.
 
 ## Reminders
 
@@ -63,7 +66,7 @@ Fonts: Playfair Display (headings), Cormorant Garamond (italic/serif body), Inte
 
 ## Pro passes (redeem codes)
 
-Free: Overview, Schedule, Priorities, Notes, Case Briefs, Reading List, Training, Hydration, Meditate, Journal, the Old Money theme, backups.
+Free: Overview, Schedule, Priorities, Notes, Case Briefs, Reading List, Training, Hydration, Meditate, Journal, the Newsprint edition, backups.
 Pro: Reminders, Flashcards, Authorities, Pomodoro, Disciplines, Metrics, Check-in, Memento Mori, and the other four themes.
 
 - **Mint a code:** open `yourdomain.com/#mint` on your own device, paste your mint key (`secrets/mint-key.txt`), enter a name and length, press *Strike code*, then copy the ready-made message and send it.
@@ -81,7 +84,7 @@ Optional. When the two Supabase settings below are present, Sepra OS asks everyo
 2. **SQL Editor:** paste and run `supabase/schema.sql`. Then make yourself the owner by running, with your own email:
    `insert into public.admins (email) values ('you@example.com');`
 3. **Authentication → URL Configuration:** set *Site URL* to `https://yourdomain.com`, and add `https://yourdomain.com/**` and your `*.vercel.app` address under *Redirect URLs*.
-4. **Authentication → Emails → Magic Link:** add the code to the template so people can type it in, e.g. `<p>Your code: <strong>{{ .Token }}</strong></p>`, next to the existing link.
+4. **Authentication → Emails → Magic Link:** paste `supabase/email-templates/magic-link.html` as the template. It shows the code people can type in, next to the link.
 5. **Sending emails:** Supabase's built-in email sender is only for testing (it sends very few emails, and only to your own team's addresses). Under *Authentication → Emails → SMTP Settings*, connect a sender such as Resend (free tier), Brevo or Gmail.
 6. **Project Settings → API:** copy the *Project URL* and the *anon / publishable key* into Vercel → *Settings → Environment Variables* as `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` (see `.env.example`), then redeploy.
 

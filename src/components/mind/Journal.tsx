@@ -75,7 +75,7 @@ export function Journal() {
           </p>
           <textarea
             className="input min-h-[150px] resize-y bg-obsidian-950/40 font-serif text-[17px] leading-relaxed"
-            style={{ backgroundImage: "repeating-linear-gradient(transparent, transparent 27px, rgba(184,159,93,0.07) 28px)" }}
+            style={{ backgroundImage: "repeating-linear-gradient(transparent, transparent 27px, rgb(var(--c-parchment) / 0.12) 28px)" }}
             value={entry[tab]}
             onChange={(e) => update({ [tab]: e.target.value })}
             placeholder="Write freely…"

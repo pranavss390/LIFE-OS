@@ -386,68 +386,27 @@ export function ProBadge() {
   );
 }
 
-/** Shown in place of a Pro section: a faded sketch of the room behind a locked door. */
+/** Shown in place of a Pro section: a subscribers-only notice set like a page of the paper. */
 export function LockedModule({ mod }: { mod: Module }) {
   const { status, license } = usePro();
-  const Icon = mod.icon;
   return (
-    <div className="relative overflow-hidden rounded-2xl border border-parchment/10">
-      {/* faded preview */}
-      <div aria-hidden className="pointer-events-none absolute inset-0 select-none overflow-hidden p-6 opacity-30 blur-[3px]">
-        <div className="grid gap-4 md:grid-cols-[1.4fr_1fr]">
-          <div className="space-y-3 rounded-2xl border border-parchment/[0.14] bg-obsidian-800/60 p-5">
-            <div className="h-4 w-40 rounded bg-gold/50" />
-            <div className="h-3 w-full rounded bg-parchment/20" />
-            <div className="h-3 w-5/6 rounded bg-parchment/20" />
-            <div className="h-40 rounded-xl bg-racing-900/60" />
-            <div className="flex gap-2">
-              <div className="h-8 w-24 rounded bg-gold/40" />
-              <div className="h-8 w-24 rounded bg-racing-500/40" />
-            </div>
-          </div>
-          <div className="space-y-3 rounded-2xl border border-parchment/[0.14] bg-obsidian-800/60 p-5">
-            {[0, 1, 2, 3, 4].map((i) => (
-              <div key={i} className="flex items-center gap-2">
-                <div className="h-3 w-3 rounded-full bg-gold/50" />
-                <div className="h-3 flex-1 rounded bg-parchment/20" />
-              </div>
-            ))}
-            <div className="flex h-24 items-end gap-1.5">
-              {[40, 70, 30, 90, 60, 80, 50].map((h, i) => (
-                <div key={i} className="flex-1 rounded-t bg-gold/40" style={{ height: `${h}%` }} />
-              ))}
-            </div>
-          </div>
-        </div>
+    <motion.section
+      initial={{ opacity: 0, y: 14 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.5, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
+      className="mx-auto max-w-xl border-y-[3px] border-double border-parchment py-10 text-center"
+    >
+      <p className="flex items-center justify-center gap-1.5 font-sans text-[13px] font-semibold text-gold">
+        <Lock size={12} strokeWidth={2.5} /> For Pro readers
+      </p>
+      <h3 className="mt-2 font-display text-[40px] font-extrabold leading-none tracking-[-0.025em]">{mod.label}</h3>
+      <p className="mx-auto mt-3 max-w-md font-display text-[18px] italic leading-snug text-parchment-dim">
+        {status === "expired" && license ? `Your pass ended on ${fmt(license.e)}. Your entries are safe and waiting.` : mod.blurb}
+      </p>
+      <div className="mx-auto mt-6 max-w-sm text-left">
+        <RedeemForm />
       </div>
-
-      <div className="absolute inset-0 bg-obsidian/85" />
-
-      <motion.div
-        initial={{ opacity: 0, y: 14 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5, delay: 0.1 }}
-        className="absolute inset-0 flex items-center justify-center p-4"
-      >
-        <div className="glass w-full max-w-md p-6 text-center">
-          <div className="relative mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-full border border-parchment/15 bg-obsidian-700">
-            <Icon size={22} className="text-gold-light" />
-            <span className="absolute -bottom-1 -right-1 flex h-6 w-6 items-center justify-center rounded-full bg-gold text-obsidian">
-              <Lock size={12} strokeWidth={2.5} />
-            </span>
-          </div>
-          <p className="eyebrow">A Pro room</p>
-          <h3 className="mt-1 font-display text-2xl">{mod.label}</h3>
-          <p className="mt-1 font-serif italic text-parchment-dim">
-            {status === "expired" && license ? `Your pass ended on ${fmt(license.e)} — your entries are safe and waiting.` : mod.blurb}
-          </p>
-          <div className="mt-4 text-left">
-            <RedeemForm />
-          </div>
-          <p className="mt-3 text-xs text-parchment-muted">{PRO_CONTACT}</p>
-        </div>
-      </motion.div>
-      <div className="h-[520px]" />
-    </div>
+      <p className="mt-4 font-sans text-[13px] font-semibold text-parchment-muted">{PRO_CONTACT}</p>
+    </motion.section>
   );
 }

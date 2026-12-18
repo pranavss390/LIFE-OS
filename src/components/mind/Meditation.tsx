@@ -198,10 +198,10 @@ export function Meditation() {
         <div className="flex flex-col items-center">
           {/* Breathing orb */}
           <div className="relative flex h-72 w-72 items-center justify-center">
-            <div className="absolute inset-0 rounded-full border border-parchment/[0.08]" />
-            <div className="absolute inset-6 rounded-full border border-gold/[0.06]" />
+            <div className="absolute inset-0 rounded-full border border-parchment/25" />
+            <div className="absolute inset-6 rounded-full border border-parchment/15" />
             <motion.div
-              className="absolute h-56 w-56 rounded-full bg-[radial-gradient(circle_at_35%_30%,rgba(212,191,133,0.35),rgba(30,77,59,0.55)_45%,rgba(20,51,38,0.2)_75%)] shadow-[0_0_80px_-10px_rgba(184,159,93,0.35)]"
+              className="absolute h-56 w-56 rounded-full border-2 border-gold bg-gold/[0.07]"
               animate={{ scale: running ? scale : 0.8 }}
               transition={{ duration: running && pattern ? secs : 1.2, ease: "easeInOut" }}
             />

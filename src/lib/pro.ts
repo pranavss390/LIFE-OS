@@ -22,7 +22,7 @@ export const PRO_PERKS = [
   "Reminders by browser alert, email & webhook",
   "Disciplines & body metrics",
   "Mood check-ins & Memento Mori",
-  "Four more themes",
+  "Four more paper editions",
 ];
 
 export interface License {
