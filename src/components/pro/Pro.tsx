@@ -369,15 +369,19 @@ export function ProBadge() {
     <button
       onClick={() => openDialog()}
       className={cn(
-        "group relative mr-2 flex items-baseline gap-1.5 border px-3 pb-1.5 pt-1 text-obsidian-950",
-        "shadow-[3px_3px_0_0_rgb(var(--c-parchment))] transition-[transform,box-shadow,background-color] duration-150 ease-out",
-        "hover:-translate-x-px hover:-translate-y-px hover:shadow-[4px_4px_0_0_rgb(var(--c-parchment))]",
-        "active:translate-x-[3px] active:translate-y-[3px] active:shadow-none",
-        expired ? "border-oxblood-500 bg-oxblood-500" : "border-gold bg-gold",
+        "group relative mr-2 flex items-center gap-1.5 px-1 py-1 transition-colors duration-200",
+        expired ? "text-oxblood-500" : "text-parchment hover:text-gold",
       )}
     >
-      <span className="font-sans text-[13px] font-semibold leading-none">{expired ? "Renew" : "Unlock"}</span>
-      <span className="font-display text-[18px] font-extrabold italic leading-none tracking-[-0.01em]">Pro</span>
+      <Crown size={14} className="text-gold" />
+      <span className="flex items-baseline gap-1">
+        <span className="font-sans text-[13.5px] font-semibold leading-none">{expired ? "Renew" : "Unlock"}</span>
+        <span className="font-display text-[17px] font-bold italic leading-none text-gold">Pro</span>
+      </span>
+      <span
+        aria-hidden
+        className="absolute inset-x-1 -bottom-0.5 h-px origin-left scale-x-0 bg-gold transition-transform duration-300 ease-out group-hover:scale-x-100"
+      />
     </button>
   );
 }
