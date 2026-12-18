@@ -369,10 +369,7 @@ export function ProBadge() {
     <button
       onClick={() => openDialog()}
       className={cn(
-        "group relative mr-2 flex items-baseline gap-1.5 border px-3 pb-1.5 pt-1 text-obsidian-950",
-        "shadow-[3px_3px_0_0_rgb(var(--c-parchment))] transition-[transform,box-shadow,background-color] duration-150 ease-out",
-        "hover:-translate-x-px hover:-translate-y-px hover:shadow-[4px_4px_0_0_rgb(var(--c-parchment))]",
-        "active:translate-x-[3px] active:translate-y-[3px] active:shadow-none",
+        "mr-2 flex items-baseline gap-1.5 border px-3 pb-1.5 pt-1 text-obsidian-950 transition-opacity duration-150 hover:opacity-85",
         expired ? "border-oxblood-500 bg-oxblood-500" : "border-gold bg-gold",
       )}
     >
