@@ -1,0 +1,15 @@
+{
+  "permissions": {
+    "deny": [
+      "Read(./package-lock.json)",
+      "Read(./node_modules/**)",
+      "Read(./.next/**)",
+      "Read(./.next-artifact/**)",
+      "Read(./out/**)",
+      "Read(./artifact/**)",
+      "Read(./public/**/*.png)",
+      "Read(./secrets/**)",
+      "Read(./.env*.local)"
+    ]
+  }
+}
