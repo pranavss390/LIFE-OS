@@ -29,7 +29,7 @@ export function PriveCode() {
   const save = async (e: React.FormEvent) => {
     e.preventDefault();
     const c = code.trim();
-    if (c.length < 4) return setMsg({ ok: false, text: "Use at least 4 characters." });
+    if (c.length < 8) return setMsg({ ok: false, text: "Use at least 8 characters." });
     setBusy(true);
     const { error } = await sb().rpc("set_prive_code", { c });
     setBusy(false);
