@@ -12,8 +12,12 @@ import {
   FileText,
   FolderPlus,
   Link2,
+  Maximize2,
+  Minimize2,
   MoreHorizontal,
   PanelLeft,
+  PanelLeftClose,
+  PanelLeftOpen,
   Pencil,
   Pin,
   PinOff,
@@ -33,7 +37,7 @@ import { FiracDialog, type FiracResult } from "@/components/ai/FiracDialog";
 import { firacToDoc, notesToDoc } from "@/lib/firac";
 import { SYNC_APPLIED } from "@/lib/sync";
 import type { PageRef } from "./extensions";
-import { comboFromEvent, resolveBindings, type Bindings } from "./shortcuts";
+import { comboFromEvent, comboKeys, resolveBindings, type Bindings } from "./shortcuts";
 import { Kbd, ShortcutCard, ShortcutsDialog } from "./ShortcutsUI";
 import {
   COURSE_COLORS,
@@ -79,6 +83,10 @@ export function NotesApp() {
   const [keysOpen, setKeysOpen] = useLocalStorage<boolean>("notes-shortcuts-open", true);
   const [keysDialog, setKeysDialog] = useState(false);
   const [firacOpen, setFiracOpen] = useState(false);
+  const [sidebarOpen, setSidebarOpen] = useLocalStorage<boolean>("notes-sidebar", true);
+  const [focus, setFocus] = useState(false);
+  const overlayOpen = useRef(false);
+  overlayOpen.current = switcher || keysDialog || firacOpen || drawer;
   const bindings = useMemo(() => resolveBindings(customKeys), [customKeys]);
   const bindingsRef = useRef(bindings);
   bindingsRef.current = bindings;
@@ -135,6 +143,12 @@ export function NotesApp() {
       } else if (combo === b.newPage) {
         e.preventDefault();
         pageKeys.current.newPage();
+      } else if (combo === b.sidebar) {
+        e.preventDefault();
+        toggleSidebar();
+      } else if (combo === b.focus) {
+        e.preventDefault();
+        setFocus((f) => !f);
       } else if (combo === b.search) {
         e.preventDefault();
         const box = document.querySelectorAll<HTMLInputElement>("#notes-search");
@@ -148,7 +162,44 @@ export function NotesApp() {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [keysDialog, setDrawer]);
+  }, [keysDialog, setDrawer]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  /* sidebar: slides away on wide screens, opens the drawer on narrow ones */
+  const toggleSidebar = () => {
+    if (window.matchMedia("(min-width: 1024px)").matches) setSidebarOpen((o) => !o);
+    else setDrawer((d) => !d);
+  };
+
+  /* full-screen writing: covers the app, asks the browser for real full screen where it can,
+     locks the page behind it, and leaves on Esc */
+  useEffect(() => {
+    if (!focus) return;
+    const root = document.documentElement;
+    const prevOverflow = root.style.overflow;
+    root.style.overflow = "hidden";
+    root.dataset.notesFocus = ""; // lifts <main> above the masthead (globals.css)
+    let askedBrowser = false;
+    if (root.requestFullscreen && !document.fullscreenElement && window.matchMedia("(min-width: 768px)").matches) {
+      root.requestFullscreen().then(() => (askedBrowser = true)).catch(() => {});
+    }
+    const onFs = () => {
+      if (askedBrowser && !document.fullscreenElement) setFocus(false);
+    };
+    const onEsc = (e: KeyboardEvent) => {
+      if (e.key !== "Escape" || e.defaultPrevented) return;
+      if (overlayOpen.current) return; // Esc closes the open dialog first
+      setFocus(false);
+    };
+    document.addEventListener("fullscreenchange", onFs);
+    window.addEventListener("keydown", onEsc);
+    return () => {
+      root.style.overflow = prevOverflow;
+      delete root.dataset.notesFocus;
+      document.removeEventListener("fullscreenchange", onFs);
+      window.removeEventListener("keydown", onEsc);
+      if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {});
+    };
+  }, [focus]);
 
   /* ── page & course actions ── */
 
@@ -362,10 +413,22 @@ export function NotesApp() {
   );
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[290px_minmax(0,1fr)]">
-      {/* desktop sidebar */}
-      <aside className="hidden lg:block">
-        <div className="no-scrollbar sticky top-[80px] max-h-[calc(100vh-100px)] overflow-y-auto">{sidebar}</div>
+    <div
+      className={cn(
+        "grid gap-y-6 transition-[grid-template-columns,column-gap] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none",
+        sidebarOpen ? "gap-x-6 lg:grid-cols-[290px_minmax(0,1fr)]" : "gap-x-0 lg:grid-cols-[0px_minmax(0,1fr)]",
+      )}
+    >
+      {/* desktop sidebar: slides off to the left and back */}
+      <aside className="hidden min-w-0 overflow-x-clip lg:block" aria-hidden={!sidebarOpen} inert={!sidebarOpen}>
+        <div
+          className={cn(
+            "no-scrollbar sticky top-[80px] max-h-[calc(100vh-100px)] w-[290px] overflow-y-auto transition-[transform,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none",
+            sidebarOpen ? "translate-x-0 opacity-100" : "-translate-x-6 opacity-0",
+          )}
+        >
+          {sidebar}
+        </div>
       </aside>
 
       {/* mobile drawer */}
@@ -385,11 +448,33 @@ export function NotesApp() {
         )}
       </AnimatePresence>
 
-      <section className="min-w-0">
-        <div className="mb-3 flex items-center gap-2 text-xs text-parchment-muted">
-          <button className="icon-btn lg:hidden" onClick={() => setDrawer(true)} aria-label="Courses and pages">
-            <PanelLeft size={16} />
-          </button>
+      <section
+        className={cn("min-w-0", focus && "fixed inset-0 z-[75] overflow-y-auto overscroll-contain bg-obsidian px-4 pb-24 sm:px-8")}
+        style={focus ? ({ "--notes-toolbar-top": "52px", "--notes-toolbar-top-md": "52px" } as React.CSSProperties) : undefined}
+        data-lenis-prevent={focus ? "" : undefined}
+      >
+        <div
+          className={cn(
+            "mb-3 flex items-center gap-2 text-xs text-parchment-muted",
+            focus && "sticky top-0 z-30 -mx-4 border-b border-parchment/10 bg-obsidian px-4 py-2.5 sm:-mx-8 sm:px-8",
+          )}
+        >
+          {!focus && (
+            <>
+              <button className="icon-btn lg:hidden" onClick={() => setDrawer(true)} aria-label="Courses and pages">
+                <PanelLeft size={16} />
+              </button>
+              <button
+                className="icon-btn hidden lg:inline-flex"
+                onClick={() => setSidebarOpen((o) => !o)}
+                aria-label={sidebarOpen ? "Hide sidebar" : "Show sidebar"}
+                aria-expanded={sidebarOpen}
+                title={`${sidebarOpen ? "Hide" : "Show"} sidebar (${comboKeys(bindings.sidebar).join(" ")})`}
+              >
+                {sidebarOpen ? <PanelLeftClose size={16} /> : <PanelLeftOpen size={16} />}
+              </button>
+            </>
+          )}
           {current && (
             <nav className="flex min-w-0 flex-wrap items-center gap-1" aria-label="Breadcrumb">
               <span className="flex items-center gap-1.5">
@@ -412,6 +497,17 @@ export function NotesApp() {
               <Kbd combo={bindings.jump} />
             </span>
           </button>
+          {current && (
+            <button
+              className="flex items-center gap-1.5 rounded-full border border-parchment/10 px-2.5 py-1 hover:text-parchment"
+              onClick={() => setFocus((f) => !f)}
+              aria-pressed={focus}
+              title={`${focus ? "Leave full screen (Esc)" : "Full-screen writing"} · ${comboKeys(bindings.focus).join(" ")}`}
+            >
+              {focus ? <Minimize2 size={12} /> : <Maximize2 size={12} />}
+              <span className="hidden sm:inline">{focus ? "Exit" : "Full screen"}</span>
+            </button>
+          )}
         </div>
 
         {!current ? (
@@ -423,7 +519,7 @@ export function NotesApp() {
             </button>
           </div>
         ) : (
-          <motion.article key={current.id} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3 }} className="glass px-5 py-6 sm:px-10 sm:py-8">
+          <motion.article key={current.id} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3 }} className={cn("glass px-5 py-6 sm:px-10 sm:py-8", focus && "mx-auto max-w-3xl border-transparent bg-transparent shadow-none")}>
             <PageHeader
               page={current}
               words={stats.words}

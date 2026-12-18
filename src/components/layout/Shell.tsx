@@ -13,6 +13,7 @@ import { Mint } from "@/components/pro/Mint";
 import { Members } from "@/components/pro/Members";
 import { Assistant } from "@/components/ai/Assistant";
 import { SyncProvider } from "@/components/sync/Sync";
+import { RoomCallProvider } from "@/components/studies/RoomCall";
 import { ReminderDaemon } from "@/components/command/reminderCore";
 import { AuthGate, AuthProvider, PENDING_REDEEM, useAuth } from "@/components/auth/Auth";
 import { catchSync } from "@/lib/digicampus";
@@ -29,12 +30,14 @@ export function Shell() {
       <AuthGate>
         <ProProvider>
           <SyncProvider>
-            <ReminderDaemon />
-            <SmoothScroll />
-            <MotionConfig reducedMotion="user">
-              <ShellInner />
-            </MotionConfig>
-            <Assistant />
+            <RoomCallProvider>
+              <ReminderDaemon />
+              <SmoothScroll />
+              <MotionConfig reducedMotion="user">
+                <ShellInner />
+              </MotionConfig>
+              <Assistant />
+            </RoomCallProvider>
           </SyncProvider>
         </ProProvider>
       </AuthGate>

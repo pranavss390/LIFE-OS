@@ -182,8 +182,11 @@ export interface ToolDef {
   function: { name: string; description: string; parameters: Record<string, unknown> };
 }
 
-/** One model turn. If a model's free allowance is spent (or it misbehaves), the next one is tried. */
-export async function chatComplete(cfg: ChatCfg, messages: ChatMsg[], tools: ToolDef[]) {
+/**
+ * One model turn. If a model's free allowance is spent (or it misbehaves), the next one is tried.
+ * With no tools and `json`, the model is asked for a single JSON object instead.
+ */
+export async function chatComplete(cfg: ChatCfg, messages: ChatMsg[], tools: ToolDef[], json = false) {
   const p = CHAT_PROVIDERS[cfg.provider];
   const models = await chatModels(cfg);
   let last: AiError | null = null;
@@ -193,7 +196,13 @@ export async function chatComplete(cfg: ChatCfg, messages: ChatMsg[], tools: Too
       r = await fetch(`${p.base}/chat/completions`, {
         method: "POST",
         headers: { Authorization: `Bearer ${cfg.key}`, "Content-Type": "application/json" },
-        body: JSON.stringify({ model, messages, tools, tool_choice: "auto", temperature: 0.3 }),
+        body: JSON.stringify({
+          model,
+          messages,
+          ...(tools.length ? { tools, tool_choice: "auto" } : {}),
+          ...(json ? { response_format: { type: "json_object" } } : {}),
+          temperature: json ? 0.2 : 0.3,
+        }),
         signal: AbortSignal.timeout(60_000),
       });
     } catch (e) {

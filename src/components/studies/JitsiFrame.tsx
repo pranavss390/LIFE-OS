@@ -26,7 +26,7 @@ function loadApi(appId: string) {
 }
 
 /** A Jitsi (8x8 JaaS) call shown right here in the page. Camera and microphone start off. */
-export function JitsiFrame({ appId, room, jwt, name, onClose, height = 460 }: { appId: string; room: string; jwt?: string; name: string; onClose?: () => void; height?: number }) {
+export function JitsiFrame({ appId, room, jwt, name, onClose, height = 460 }: { appId: string; room: string; jwt?: string; name: string; onClose?: () => void; height?: number | string }) {
   const box = useRef<HTMLDivElement>(null);
   const [state, setState] = useState<"loading" | "ready" | "error">("loading");
 

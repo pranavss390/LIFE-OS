@@ -350,3 +350,7 @@ html.theme-transition *::after {
 .notes-prose li .is-empty::before { content: none; }
 .notes-prose .ProseMirror-gapcursor::after { border-top-color: rgb(var(--c-gold)); }
 .notes-menu { scrollbar-width: thin; }
+
+/* Notes full-screen writing: <main> sits under the sticky masthead (z-10 vs z-50),
+   so while a page is open full screen, lift it above everything but dialogs. */
+html[data-notes-focus] main { z-index: 75; }
