@@ -1,25 +1,25 @@
 "use client";
 
 import { Camera, DoorOpen, ExternalLink, Lock, LogOut, Users, Video } from "lucide-react";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useAuth } from "@/components/auth/Auth";
 import { usePro } from "@/components/pro/Pro";
 import { Panel } from "@/components/ui/Panel";
 import { useLocalStorage } from "@/hooks/useLocalStorage";
-import { getPomoStatus, onPomoStatus, type PomoStatus } from "@/lib/pomoState";
+import { onPomoStatus, type PomoStatus } from "@/lib/pomoState";
 import { sb } from "@/lib/supabase";
 import { PUBLIC_ROOMS } from "@/lib/studyRooms";
-import { JitsiFrame } from "./JitsiFrame";
+import { CallSlot, roomVideo, useRoomCall } from "./RoomCall";
 import { cn } from "@/lib/utils";
 
 const FRESH = 75_000; // someone is "in" if they checked in within this long
-const BEAT = 20_000;
 
 interface Member {
   name: string;
   status: PomoStatus;
   since: string;
 }
+const MINI_HINT = "Open another page and the call keeps going in a mini player.";
 const STATUS_LABEL: Record<PomoStatus, string> = { focus: "Focusing", break: "On a break", idle: "Here" };
 
 async function roomKey(code: string) {
@@ -38,22 +38,15 @@ export function StudyRooms() {
   const { isPro, openDialog } = usePro();
   const uid = session?.user.id ?? "";
   const [name, setName] = useLocalStorage<string>("study-name", "");
-  const [room, setRoom] = useState<{ key: string; label: string; prive?: { token: string; appId: string; room: string } } | null>(null);
+  const { room, setRoom, video, setVideo, beatError } = useRoomCall();
   const [priveCode, setPriveCode] = useState("");
   const [priveBusy, setPriveBusy] = useState(false);
   const [counts, setCounts] = useState<Record<string, Member[]>>({});
   const [members, setMembers] = useState<Member[]>([]);
   const [code, setCode] = useState("");
-  const [video, setVideo] = useState(false);
   const [error, setError] = useState("");
   const [meet, setMeet] = useState<{ url: string; set_by: string; updated_at: string } | null>(null);
   const [meetIn, setMeetIn] = useState("");
-  const [status, setStatus] = useState<PomoStatus>(getPomoStatus());
-  const statusRef = useRef(status);
-  statusRef.current = status;
-
-  useEffect(() => onPomoStatus(setStatus), []);
-
   const cutoff = () => new Date(Date.now() - FRESH).toISOString();
 
   /** Who is in the public rooms */
@@ -89,14 +82,6 @@ export function StudyRooms() {
     }
   }, [loadPublic, loadMeet]);
 
-  const beat = useCallback(async (key: string) => {
-    const { error } = await sb()
-      .from("study_presence")
-      .upsert({ user_id: uid, room: key, name: name.trim().slice(0, 30), status: statusRef.current }, { onConflict: "user_id" });
-    if (error) setError("Couldn't check in to the room. Check your connection.");
-    else setError("");
-  }, [uid, name]);
-
   // browsing rooms: refresh who's where
   useEffect(() => {
     if (!cloud || !session || !isPro || room) return;
@@ -105,27 +90,20 @@ export function StudyRooms() {
     return () => clearInterval(t);
   }, [cloud, session, isPro, room, loadPublic]);
 
-  // in a room: check in every 20s and refresh the member list
+  // in a room: refresh the member list (checking in happens in RoomCallProvider, so it carries on on other pages)
+  const roomKeyNow = room?.key;
   useEffect(() => {
-    if (!room || !uid) return;
-    void beat(room.key).then(() => loadRoom(room.key));
-    const t = setInterval(() => void beat(room.key), BEAT);
-    const t2 = setInterval(() => void loadRoom(room.key), 12_000);
-    // (the query only runs once awaited, hence the .then)
-    const bye = () => void sb().from("study_presence").delete().eq("user_id", uid).then(() => {});
-    window.addEventListener("pagehide", bye);
+    if (!roomKeyNow || !uid) return;
+    const first = setTimeout(() => void loadRoom(roomKeyNow), 600);
+    const t2 = setInterval(() => void loadRoom(roomKeyNow), 12_000);
+    // a change of timer status shows up straight away, once the provider has checked in
+    const off = onPomoStatus(() => setTimeout(() => void loadRoom(roomKeyNow), 600));
     return () => {
-      clearInterval(t);
+      clearTimeout(first);
       clearInterval(t2);
-      window.removeEventListener("pagehide", bye);
-      bye();
+      off();
     };
-  }, [room, uid, beat, loadRoom]);
-
-  // a change of timer status shows up straight away
-  useEffect(() => {
-    if (room) void beat(room.key).then(() => loadRoom(room.key));
-  }, [status]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [roomKeyNow, uid, loadRoom]);
 
   const shareMeet = async (key: string) => {
     const isPriv = key.startsWith("priv:");
@@ -155,8 +133,7 @@ export function StudyRooms() {
     setMeet(null);
     if (!name.trim()) return setError("Add a name first — it's what others in the room will see.");
     setError("");
-    setVideo(false);
-    setRoom({ key, label });
+    setRoom({ key, label, me: name.trim() });
   };
   const joinPrive = async () => {
     if (!name.trim()) return setError("Add a name first — it's what others in the room will see.");
@@ -174,8 +151,7 @@ export function StudyRooms() {
         return;
       }
       const key = await roomKey("prive:" + priveCode.trim());
-      setVideo(true);
-      setRoom({ key, label: "Privè", prive: data as { token: string; appId: string; room: string } });
+      setRoom({ key, label: "Privè", me: name.trim(), prive: data as { token: string; appId: string; room: string } });
       setPriveCode("");
     } finally {
       setPriveBusy(false);
@@ -214,7 +190,7 @@ export function StudyRooms() {
 
   if (room) {
     const isPriv = room.key.startsWith("priv:") && !room.prive;
-    const v = room.prive ? ({ kind: "jitsi", appId: room.prive.appId, room: room.prive.room, jwt: room.prive.token } as const) : isPriv ? ({ kind: "meet", label: "your call" } as const) : PUBLIC_ROOMS.find((r) => "pub:" + r.id === room.key)?.video;
+    const v = roomVideo(room);
     const host = (u: string) => u.replace(/^https?:\/\//, "").split("/")[0];
     const me = members.some((m) => m.name === name.trim());
     return (
@@ -244,15 +220,18 @@ export function StudyRooms() {
             </li>
           ))}
         </ul>
-        {error && <p className="mb-3 text-sm text-oxblood-500">{error}</p>}
+        {(error || beatError) && <p className="mb-3 text-sm text-oxblood-500">{error || beatError}</p>}
 
         {v?.kind === "jitsi" ? (
           video ? (
             <div>
-              <JitsiFrame appId={v.appId} room={v.room} jwt={v.jwt} name={name.trim() || "Student"} height={480} onClose={() => setVideo(false)} />
-              <button className="btn-ghost mt-2 text-xs" onClick={() => setVideo(false)}>
-                Close video
-              </button>
+              <CallSlot height={480} />
+              <div className="mt-2 flex flex-wrap items-center gap-3 text-xs">
+                <button className="btn-ghost" onClick={() => setVideo(false)}>
+                  Close video
+                </button>
+                <span className="text-parchment-muted">{MINI_HINT}</span>
+              </div>
             </div>
           ) : (
             <button className="btn-gold" onClick={() => setVideo(true)}>
@@ -293,9 +272,7 @@ export function StudyRooms() {
         ) : v.kind === "embed" ? (
           video ? (
             <div>
-              <div className="overflow-hidden rounded-xl border border-parchment/10">
-                <iframe title="Study room video" src={v.url} allow="camera; microphone; display-capture; fullscreen; autoplay" className="h-[420px] w-full bg-black" />
-              </div>
+              <CallSlot height={420} />
               <div className="mt-2 flex flex-wrap items-center gap-3 text-xs">
                 <button className="btn-ghost" onClick={() => setVideo(false)}>
                   Close video
@@ -303,6 +280,7 @@ export function StudyRooms() {
                 <a className="inline-flex items-center gap-1 text-gold hover:underline" href={v.url} target="_blank" rel="noopener noreferrer">
                   Open in a new tab <ExternalLink size={12} />
                 </a>
+                <span className="text-parchment-muted">{MINI_HINT}</span>
               </div>
             </div>
           ) : (
