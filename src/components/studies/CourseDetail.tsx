@@ -2,7 +2,7 @@
 
 import { DAY_SHORT, prettyDate, WEEK_ORDER } from "@/lib/plan";
 import { courseKey, exact, spare, type CourseStats } from "@/lib/classes";
-import { cn, formatTime12 } from "@/lib/utils";
+import { cn, formatTime12, toMinutes } from "@/lib/utils";
 import type { useClassData } from "./useClassData";
 
 type Data = ReturnType<typeof useClassData>;
@@ -18,6 +18,27 @@ export function CourseDetail({ s, data }: { s: CourseStats; data: Data }) {
   const reg = s.history;
   const counted = reg.filter((e) => COUNTS(e.mark));
   const absent = s.held - s.attended;
+
+  // Hours and what's still to come, from DigiCampus's lesson list (it lists scheduled lessons ahead too)
+  const now = data.now;
+  const nowMin = now ? now.getHours() * 60 + now.getMinutes() : 0;
+  const mins = (e: Entry) => Math.max(0, toMinutes(e.end || e.start) - toMinutes(e.start));
+  const hrs = (m: number) => {
+    const h = m / 60;
+    return `${Number.isInteger(h) ? h : h.toFixed(1)} h`;
+  };
+  const isUpcoming = (e: Entry) => !e.mark && (e.date > data.today || (e.date === data.today && toMinutes(e.start) > nowMin));
+  const scheduled = reg.filter((e) => e.mark === "present" || e.mark === "absent" || isUpcoming(e));
+  const upcoming = reg.filter(isUpcoming);
+  const attMins = reg.filter((e) => e.mark === "present").reduce((a, e) => a + mins(e), 0);
+  const upMins = upcoming.reduce((a, e) => a + mins(e), 0);
+  const absMins = reg.filter((e) => e.mark === "absent").reduce((a, e) => a + mins(e), 0);
+  // Total = attended + absent + yet to attend
+  const schedMins = attMins + absMins + upMins;
+  // Prefer DigiCampus's own upcoming lessons; fall back to the timetable until term end
+  const left = upcoming.length ? upcoming.length : (s.remaining ?? 0);
+  const leftUntil = upcoming.length ? upcoming[upcoming.length - 1].date : data.termEnd;
+  const mustOfLeft = Math.max(0, Math.ceil(t * (s.held + left) - s.attended - 1e-9));
   const after = (attend: number, miss: number) => (s.held + attend + miss ? ((s.attended + attend) / (s.held + attend + miss)) * 100 : null);
 
   // Streaks over the marked register
@@ -56,8 +77,8 @@ export function CourseDetail({ s, data }: { s: CourseStats; data: Data }) {
             ["Attended", s.attended],
             ["Absent", absent],
             ["Held", s.held],
-            ["Not counted", s.notCounted],
-            ["Since sync", s.sinceSync],
+            ["Total hours", schedMins ? hrs(schedMins) : "—"],
+            ["Classes left", left],
           ] as const
         ).map(([k, v]) => (
           <div key={k}>
@@ -66,6 +87,28 @@ export function CourseDetail({ s, data }: { s: CourseStats; data: Data }) {
           </div>
         ))}
       </dl>
+      {(schedMins > 0 || left > 0) && (
+        <p className="font-sans text-[13.5px] leading-relaxed">
+          {schedMins > 0 && (
+            <>
+              <b className="tabular-nums">{hrs(schedMins)}</b> in total this term ({scheduled.length} classes on DigiCampus): <b className="tabular-nums">{hrs(attMins)}</b> attended, <b className="tabular-nums">{hrs(absMins)}</b> absent, <b className="tabular-nums">{hrs(upMins)}</b> yet to attend.{" "}
+            </>
+          )}
+          {left > 0 && (
+            <>
+              <b className="tabular-nums">{left}</b> {left === 1 ? "class" : "classes"} left to attend{leftUntil ? ` up to ${prettyDate(leftUntil, { weekday: "short", day: "numeric", month: "short" })}` : ""}
+              {upcoming.length ? " on DigiCampus" : " on your timetable"}.{" "}
+              {mustOfLeft > left ? (
+                <span className="font-semibold text-gold">Even all {left} won&apos;t reach {data.cfg.target}%.</span>
+              ) : (
+                <>
+                  Attend at least <b>{mustOfLeft}</b> of them to be at {data.cfg.target}% or above after the last one{left - mustOfLeft > 0 ? ` (you can miss ${left - mustOfLeft})` : ""}.
+                </>
+              )}
+            </>
+          )}
+        </p>
+      )}
       {s.baseline ? (
         <p className="text-[12px] text-parchment-muted">
           Exactly as DigiCampus had it on {prettyDate(s.baseline.asOf, { weekday: "short", day: "numeric", month: "short" })}.
@@ -185,19 +228,19 @@ export function CourseDetail({ s, data }: { s: CourseStats; data: Data }) {
             {recent.map((e) => (
               <li key={e.date + e.start} className="flex flex-col items-center">
               <span
-                title={`${prettyDate(e.date, { weekday: "short", day: "numeric", month: "short" })}, ${formatTime12(e.start)}: ${e.mark ? LABEL[e.mark] : "Not marked yet"}`}
+                title={`${prettyDate(e.date, { weekday: "short", day: "numeric", month: "short" })}, ${formatTime12(e.start)}: ${e.mark ? LABEL[e.mark] : isUpcoming(e) ? "Scheduled" : "Not marked yet"}`}
                 className={cn(
                   "flex h-6 w-6 items-center justify-center border font-sans text-[10.5px] font-bold",
                   e.mark === "absent" ? "border-oxblood-500 bg-oxblood-500 text-obsidian-950" : e.mark === "present" ? "border-parchment bg-parchment text-obsidian" : "border-dashed border-parchment/40 text-parchment-muted",
                 )}
               >
-                {e.mark ? SHORT[e.mark] : "?"}
+                {e.mark ? SHORT[e.mark] : isUpcoming(e) ? "·" : "?"}
               </span>
               <span className="mt-0.5 font-sans text-[9.5px] tabular-nums text-parchment-muted">{Number(e.date.slice(8))}/{Number(e.date.slice(5, 7))}</span>
               </li>
             ))}
           </ol>
-          <p className="mt-1 text-[11.5px] text-parchment-muted">From DigiCampus, oldest to newest, with the date under each. P present, A absent, X not counted, ? not marked yet.</p>
+          <p className="mt-1 text-[11.5px] text-parchment-muted">From DigiCampus, oldest to newest, with the date under each. P present, A absent, X not counted, ? not marked yet, · scheduled.</p>
         </div>
       )}
     </div>
