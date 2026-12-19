@@ -10,6 +10,8 @@
 import { addDays, type Block } from "@/lib/plan";
 import { dayKey, uid } from "@/lib/utils";
 import { courseKey, type Baseline } from "@/lib/classes";
+import type { Term, TermEvent } from "@/components/command/TermPlanner";
+import { layOut, TERM_SYSTEM_DEFAULT, withAuto, type TermSystem } from "@/lib/termSystem";
 
 export type DcStatus = "P" | "A" | "X" | "";
 /** [date YYYY-MM-DD, start HH:MM, end HH:MM, status] */
@@ -27,7 +29,7 @@ export interface DcData {
   portal: string;
   /** When the sync ran (ISO). */
   at: string;
-  term?: { name: string; starts: string; ends: string };
+  term?: { name: string; starts: string; ends: string; classesTill?: string };
   courses: DcCourse[];
 }
 
@@ -47,7 +49,7 @@ const t=ts.find(x=>x.active)||ts.find(x=>!x.past&&!x.future)||ts[0];if(!t)throw 
 const a=await g("/api/attendance/student/"+p.ukid+"/term/"+t.id);
 const st=r=>r.doNotConsiderForAttendance?"X":r.present?"P":(r.status||r.finalStatus||r.statusId)?"A":"";
 const c=(a.courseAttendance||[]).map(c=>({n:c.courseName,c:c.courseCode,p:c.totalPresent,a:c.totalAbsent,k:(c.components||[]).map(x=>({t:x.courseComponentTypeName,p:x.totalPresent,a:x.totalAbsent,l:(x.attendance||[]).map(r=>[r.lessonStartTime,r.lessonEndTime,st(r)])}))}));
-const d={v:1,o:location.origin,at:new Date().toISOString(),t:{n:t.name,s:t.starts,e:t.ends},c};
+const d={v:1,o:location.origin,at:new Date().toISOString(),t:{n:t.name,s:t.starts,e:t.ends,c:t.classesTill},c};
 const s=btoa(unescape(encodeURIComponent(JSON.stringify(d)))).replace(/\\+/g,"-").replace(/\\//g,"_").replace(/=+$/,"");
 const u=S+"${HASH}"+s;if(!window.open(u,"_blank"))location.href=u}catch(e){alert("Sepra couldn't read DigiCampus. "+(e&&e.message||e))}})()`;
 
@@ -106,7 +108,7 @@ export function decodeSync(fragment: string): DcData | null {
     return {
       portal,
       at: typeof raw.at === "string" && !isNaN(Date.parse(raw.at)) ? raw.at : new Date().toISOString(),
-      ...(t ? { term: { name: String(t.n ?? "").slice(0, 80), starts: day(t.s), ends: day(t.e) } } : {}),
+      ...(t ? { term: { name: String(t.n ?? "").slice(0, 80), starts: day(t.s), ends: day(t.e), ...(day(t.c) ? { classesTill: day(t.c) } : {}) } } : {}),
       courses,
     };
   } catch {
@@ -119,7 +121,21 @@ export function decodeSync(fragment: string): DcData | null {
  * to the Attendance page. Clears the fragment straight away so it isn't kept in history.
  */
 export function catchSync() {
-  if (typeof window === "undefined" || !window.location.hash.startsWith(HASH)) return;
+  if (typeof window === "undefined") return;
+  if (!window.location.hash.startsWith(HASH)) {
+    // A sync from before this version (or from another device): make sure the term follows it
+    try {
+      const raw = localStorage.getItem(DC_KEY);
+      const dc = raw ? (JSON.parse(raw) as DcData) : null;
+      const term = JSON.parse(localStorage.getItem("lifeos:term") ?? "null") as Term | null;
+      // Once per device take the term from DigiCampus; after that only refresh a term it set,
+      // so a term edited by hand in the Term planner stays until the next bookmark sync.
+      const first = !localStorage.getItem("lifeos-dc:term-v1");
+      if (dc && (first || (term?.src === "digicampus" && term.classesEnd !== classesEnd(dc)))) applyTrimester(dc);
+      if (dc) localStorage.setItem("lifeos-dc:term-v1", "1");
+    } catch {}
+    return;
+  }
   const data = decodeSync(window.location.hash.slice(HASH.length));
   history.replaceState(null, "", window.location.pathname + window.location.search + "#studies-attendance");
   if (data) {
@@ -128,9 +144,54 @@ export function catchSync() {
       localStorage.setItem(DC_KEY, raw);
       window.dispatchEvent(new CustomEvent("lifeos-storage", { detail: { key: DC_KEY, raw } }));
       sessionStorage.setItem("lifeos-dc-fresh", "1");
+      applyTrimester(data);
     } catch {}
   }
   window.dispatchEvent(new HashChangeEvent("hashchange"));
+}
+
+/* ---------- the trimester ---------- */
+
+/** Last day of classes: DigiCampus's "classes till" date, else its last scheduled lesson. */
+export function classesEnd(dc: DcData): string {
+  if (dc.term?.classesTill) return dc.term.classesTill;
+  let last = "";
+  for (const c of dc.courses) for (const [d, , , st] of c.lessons) if (st !== "X" && d > last) last = d;
+  return last;
+}
+
+function put(key: string, value: unknown) {
+  const raw = JSON.stringify(value);
+  localStorage.setItem(key, raw);
+  window.dispatchEvent(new CustomEvent("lifeos-storage", { detail: { key, raw } }));
+}
+function get<T>(key: string, fallback: T): T {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? (JSON.parse(raw) as T) : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+/**
+ * Set the site's term from DigiCampus: it starts when DigiCampus says, classes stop at the last
+ * scheduled class, and the student's term pattern adds the exams (where the term ends), the
+ * break and any repeat exams.
+ */
+export function applyTrimester(dc: DcData) {
+  const t = dc.term;
+  const last = classesEnd(dc);
+  if (!t?.starts || !last) return;
+  const sys = get<TermSystem>("lifeos:term-system", TERM_SYSTEM_DEFAULT);
+  const current = get<Term | null>("lifeos:term", null);
+  const name = t.name && !/^\d+$/.test(t.name) ? t.name : current?.name || sys.unit;
+  const { term, events } = layOut({ name, start: t.starts, classesEnd: last, endCap: t.ends || undefined }, sys);
+  const next: Term = { ...term, src: "digicampus" };
+  if (JSON.stringify(current) !== JSON.stringify(next)) put("lifeos:term", next);
+  const old = get<TermEvent[]>("lifeos:term-events", []);
+  const merged = withAuto(old, events);
+  if (JSON.stringify(old) !== JSON.stringify(merged)) put("lifeos:term-events", merged);
 }
 
 /* ---------- using the data ---------- */

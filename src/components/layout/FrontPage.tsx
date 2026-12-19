@@ -143,7 +143,10 @@ function TermBar({ term, events, today }: { term: Term; events: TermEvent[]; tod
           );
         })}
       </div>
-      <span className="shrink-0">{left} days left</span>
+      <span className="shrink-0">
+        {term.classesEnd && today <= term.classesEnd ? `Classes end ${withDay(term.classesEnd)}, exams after · ` : term.classesEnd && today > term.classesEnd ? "Exams · " : ""}
+        {left} days left
+      </span>
     </div>
   );
 }

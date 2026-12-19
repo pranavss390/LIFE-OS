@@ -27,7 +27,8 @@ export function useClassData() {
   const marks = useMemo(() => dcMarks(dc), [dc]);
   const lessons = useMemo(() => dcRegister(dc), [dc]);
   const from = term?.start && term.start <= today ? term.start : dc?.term?.starts && dc.term.starts <= today ? dc.term.starts : today ? addDays(today, -56) : "";
-  const termEnd = term?.end || dc?.term?.ends || undefined;
+  // Attendance counts classes only: up to the last class, not through the exams after it
+  const termEnd = term?.classesEnd || term?.end || dc?.term?.ends || undefined;
   const stats = useMemo(
     () => (now ? courseStats({ classes, base, lessons, target: cfg.target, from, now, termEnd }) : []),
     // `now` ticks each minute; that is often enough for "has this class started"
