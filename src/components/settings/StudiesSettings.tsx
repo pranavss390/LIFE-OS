@@ -32,7 +32,7 @@ export function StudiesSettings() {
 function AttendanceRow() {
   const [cfg, setCfg] = useLocalStorage<AttendanceCfg>("attendance", ATTENDANCE_DEFAULT);
   return (
-    <Row id="attendance-target" title="Required attendance" about="Every course is measured against this: what you can miss, and how many classes in a row bring you back.">
+    <Row id="attendance-target" title="Attendance" about="Every course is measured against this: what you can miss, and how many classes in a row bring you back.">
       <label className="flex items-center gap-2 font-sans text-[14px] font-semibold">
         <input
           type="number"
@@ -45,6 +45,21 @@ function AttendanceRow() {
         />
         % of classes held
       </label>
+      <label className="mt-4 flex items-center gap-2 font-sans text-[14px] font-semibold">
+        One class is
+        <input
+          type="number"
+          min={0.25}
+          max={6}
+          step={0.25}
+          className="input w-20 text-center tabular-nums"
+          aria-label="Length of one class in hours"
+          value={cfg.classHours ?? 1}
+          onChange={(e) => setCfg((c) => ({ ...c, classHours: Math.min(6, Math.max(0.25, Number(e.target.value) || 1)) }))}
+        />
+        {(cfg.classHours ?? 1) === 1 ? "hour" : "hours"}
+      </label>
+      <p className="mt-1 text-[12.5px] text-parchment-muted">Total hours in each course count every class as this long.</p>
     </Row>
   );
 }
