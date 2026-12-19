@@ -2,7 +2,7 @@
 
 import { AnimatePresence, MotionConfig, motion } from "framer-motion";
 import { useEffect, useRef } from "react";
-import { useHashRoute } from "@/hooks/useHashRoute";
+import { parseHash, useHashRoute } from "@/hooks/useHashRoute";
 import { FrontPage } from "./FrontPage";
 import { SmoothScroll } from "./SmoothScroll";
 import { Rise } from "@/components/ui/Rise";
@@ -73,22 +73,26 @@ function ShellInner() {
     } catch {}
     if (pending) openDialog(pending);
   }, [cloud, status, openDialog]);
-  const first = useRef(true);
   const Module = mod.Component;
 
-  // New chapter: back to the top. New section: bring its tabs into view.
+  // Every route change scrolls; the first one is the page load, already at the top.
+  const loaded = useRef(false);
   useEffect(() => {
-    if (first.current) return;
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  }, [chapter.id]);
+    if (!hash) return;
+    reveal(hash, !loaded.current);
+    loaded.current = true;
+  }, [hash]);
+
+  // A link to where the address already points fires no hashchange, so reveal it by hand.
   useEffect(() => {
-    if (first.current) {
-      first.current = false;
-      return;
-    }
-    const tabs = document.getElementById("module-anchor");
-    if (tabs && tabs.getBoundingClientRect().top < 120) tabs.scrollIntoView({ behavior: "smooth" });
-  }, [mod.id]);
+    const onClick = (e: MouseEvent) => {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      const a = (e.target as Element | null)?.closest?.("a[href^='#']");
+      if (a && a.getAttribute("href") === window.location.hash) reveal(window.location.hash, false);
+    };
+    document.addEventListener("click", onClick);
+    return () => document.removeEventListener("click", onClick);
+  }, []);
 
   useEffect(() => {
     document.title = isMint ? "The Mint · Sepra OS" : chapter.workspace ? `${chapter.title} · Sepra OS` : `${mod.label} · ${chapter.short} · Sepra OS`;
@@ -134,7 +138,9 @@ function ShellInner() {
             ) : (
               <>
             <FrontPage chapter={chapter} />
-            <div id="module-anchor" className="scroll-mt-[calc(var(--nav-h)+8px)]" />
+            <div id="module-anchor" data-chapter={chapter.id} className="scroll-mt-[calc(var(--nav-h)+8px)]" />
+            {/* min height: while sections swap the page must stay tall enough to scroll the tabs to the top */}
+            <div className="min-h-[100svh]">
             <ModuleTabs chapter={chapter} activeId={mod.id} />
             <AnimatePresence mode="wait">
               <motion.div
@@ -160,6 +166,7 @@ function ShellInner() {
                 )}
               </motion.div>
             </AnimatePresence>
+            </div>
               </>
             )}
           </motion.div>
@@ -186,4 +193,24 @@ function ShellInner() {
       </footer>
     </>
   );
+}
+
+/**
+ * A section link (#command-schedule) opens below the chapter's front page, so bring its tabs
+ * into view; a chapter link (#studies) goes to the top. A new chapter fades in after the old
+ * one leaves, so wait for its tabs to mount.
+ */
+function reveal(hash: string, onLoad: boolean) {
+  const { chapter } = parseHash(hash);
+  if (chapter.workspace || !hash.startsWith(`#${chapter.id}-`)) {
+    if (!onLoad) window.scrollTo({ top: 0, behavior: "smooth" });
+    return;
+  }
+  const until = performance.now() + 2000;
+  const seek = () => {
+    const tabs = document.querySelector<HTMLElement>(`#module-anchor[data-chapter="${chapter.id}"]`);
+    if (tabs) tabs.scrollIntoView({ behavior: "smooth" });
+    else if (performance.now() < until) requestAnimationFrame(seek);
+  };
+  seek();
 }
