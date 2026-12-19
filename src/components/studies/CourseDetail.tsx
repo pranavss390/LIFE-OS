@@ -22,7 +22,9 @@ export function CourseDetail({ s, data }: { s: CourseStats; data: Data }) {
   // Hours and what's still to come, from DigiCampus's lesson list (it lists scheduled lessons ahead too)
   const now = data.now;
   const nowMin = now ? now.getHours() * 60 + now.getMinutes() : 0;
-  const mins = (e: Entry) => Math.max(0, toMinutes(e.end || e.start) - toMinutes(e.start));
+  // Every class counts as one block of the length set in Studies › Settings (1 hour unless changed)
+  const block = Math.round((data.cfg.classHours || 1) * 60);
+  const mins = (_e: Entry) => block;
   const hrs = (m: number) => {
     const h = m / 60;
     return `${Number.isInteger(h) ? h : h.toFixed(1)} h`;

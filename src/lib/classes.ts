@@ -32,6 +32,8 @@ export interface AttendanceCfg {
   base: Record<string, Baseline>;
   /** Address of the college's DigiCampus, for the "open" link. */
   portal?: string;
+  /** How long one class counts for, in hours (1 unless set). */
+  classHours?: number;
 }
 export const ATTENDANCE_DEFAULT: AttendanceCfg = { target: 75, base: {} };
 
