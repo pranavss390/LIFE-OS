@@ -7,7 +7,7 @@ import { Segmented } from "@/components/ui/Segmented";
 import { Empty } from "@/components/ui/Empty";
 import { TimetableDialog } from "@/components/ai/TimetableDialog";
 import { addDays, blocksOn, DAY_LONG, DAY_SHORT, prettyDate, repeatLabel, weekKeys, weekStart, WEEK_ORDER, type Block } from "@/lib/plan";
-import { begun, courseKey, currentSitting, MARKS, nextSitting, occurrences, sittingKey, type Mark, type Occurrence, type Sitting } from "@/lib/classes";
+import { begun, courseKey, currentSitting, nextSitting, occurrences, sittingKey, type Occurrence, type Sitting } from "@/lib/classes";
 import { dcTimetable, type DcStatus } from "@/lib/digicampus";
 import { cn, formatTime12, toMinutes, uid } from "@/lib/utils";
 import { useClassData } from "./useClassData";
@@ -19,39 +19,6 @@ const when = (today: string, d: string) => {
   return n === 0 ? "today" : n === 1 ? "tomorrow" : `in ${n} days`;
 };
 const DC_LABEL: Record<Exclude<DcStatus, "">, string> = { P: "Present", A: "Absent", X: "Not counted" };
-
-/** Present / Late / Absent / Cancelled, as a row of small stamps. */
-export function MarkButtons({ value, onChange, future, label }: { value?: Mark; onChange: (m: Mark | undefined) => void; future?: boolean; label: string }) {
-  const options = (future ? ["cancelled"] : ["present", "late", "absent", "cancelled"]) as Mark[];
-  return (
-    <div className="flex shrink-0 gap-1" role="group" aria-label={`Attendance for ${label}`}>
-      {options.map((m) => {
-        const on = value === m;
-        return (
-          <button
-            key={m}
-            type="button"
-            title={MARKS[m].label}
-            aria-pressed={on}
-            onClick={() => onChange(on ? undefined : m)}
-            className={cn(
-              "h-7 min-w-7 border px-1.5 font-sans text-[12px] font-bold transition-colors",
-              on
-                ? m === "absent"
-                  ? "border-oxblood-500 bg-oxblood-500 text-obsidian-950"
-                  : m === "cancelled"
-                    ? "border-parchment-muted bg-parchment-muted text-obsidian-950"
-                    : "border-parchment bg-parchment text-obsidian"
-                : "border-parchment/30 text-parchment-dim hover:border-parchment",
-            )}
-          >
-            {future ? MARKS[m].label : MARKS[m].short}
-          </button>
-        );
-      })}
-    </div>
-  );
-}
 
 /** The class tracker: the next class up front, the weekly timetable, and a log of every sitting. */
 export function Classes() {
@@ -172,7 +139,7 @@ function Sessions({ data }: { data: Data }) {
       }
     >
       {!classes.length ? (
-        <Empty>Add your weekly classes and every sitting appears here, dated, ready to mark and note.</Empty>
+        <Empty>Add your weekly classes and every sitting appears here, dated, with what DigiCampus recorded and your notes.</Empty>
       ) : (
         <div className="divide-y divide-parchment/20">
           {keys.map((k) => {
@@ -203,17 +170,25 @@ function SittingRow({ o, data, started, showDate }: { o: Occurrence; data: Data;
   const [open, setOpen] = useState(false);
   const dc = data.marks.get(`${courseKey(o.block.title)}|${o.date}`)?.filter(Boolean) as Exclude<DcStatus, "">[] | undefined;
   return (
-    <li className={cn("py-1.5", s.mark === "cancelled" && "opacity-55")}>
+    <li className="py-1.5">
       <div className="flex items-start gap-3">
         <span className="w-[74px] shrink-0 pt-0.5 font-sans text-[12.5px] tabular-nums text-parchment-muted">{showDate ? prettyDate(o.date, { day: "numeric", month: "short" }) : formatTime12(o.block.start)}</span>
         <button type="button" className="min-w-0 flex-1 text-left" onClick={() => setOpen((x) => !x)} aria-expanded={open}>
-          <span className={cn("block font-display text-[17px] font-bold leading-snug", s.mark === "cancelled" && "line-through")}>{showDate ? DAY_SHORT[new Date(o.date + "T12:00").getDay()] + " · " : ""}{o.block.title}</span>
+          <span className="block font-display text-[17px] font-bold leading-snug">{showDate ? DAY_SHORT[new Date(o.date + "T12:00").getDay()] + " · " : ""}{o.block.title}</span>
           <span className="block truncate text-[12.5px] text-parchment-dim">
             {s.topic ? s.topic : <span className="italic text-parchment-muted">{started ? "What was covered? Tap to note it" : "Tap to add a note for this class"}</span>}
-            {dc?.length ? <span className="ml-2 not-italic text-parchment-muted">· DigiCampus: {dc.map((x) => DC_LABEL[x]).join(", ")}</span> : null}
+            {dc?.length ? <span className="ml-2 not-italic text-parchment-muted">· DigiCampus: {dc.map((x) => DC_LABEL[x]).join(", ")}</span> : started ? <span className="ml-2 not-italic text-parchment-muted">· attendance comes from DigiCampus</span> : null}
           </span>
         </button>
-        <MarkButtons value={s.mark} future={!started} label={`${o.block.title}, ${prettyDate(o.date)}`} onChange={(m) => data.mark(o.block.id, o.date, m)} />
+        {dc?.length ? (
+          <span className="flex shrink-0 gap-1" title="From DigiCampus">
+            {dc.map((x, i) => (
+              <span key={i} className={cn("flex h-7 min-w-7 items-center justify-center border px-1.5 font-sans text-[12px] font-bold", x === "A" ? "border-oxblood-500 bg-oxblood-500 text-obsidian-950" : x === "P" ? "border-parchment bg-parchment text-obsidian" : "border-dashed border-parchment/40 text-parchment-muted")}>
+                {x}
+              </span>
+            ))}
+          </span>
+        ) : null}
       </div>
       {open && (
         <div className="ml-[86px] mt-2 space-y-2">

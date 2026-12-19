@@ -5,13 +5,19 @@
  *  - the general assistant uses an OpenAI-style chat service (Groq by default),
  *  - the FIRAC maker uses Google Gemini, which reads whole PDFs.
  *
- * Keys live only in this browser (`lifeos-ai:*`, never synced or backed up) and
- * requests go straight from the browser to the provider.
+ * Keys live in this browser (`lifeos:ai-*`), sync to the account's other devices with
+ * Pro sync, stay out of backup files, and requests go straight from the browser to
+ * the provider.
  */
 import { useEffect, useState } from "react";
 
-const CHAT_KEY = "lifeos-ai:chat";
-const GEM_KEY = "lifeos-ai:gemini";
+// Under lifeos: so Pro sync carries the linked AI keys to every signed-in device.
+const CHAT_KEY = "lifeos:ai-chat";
+const GEM_KEY = "lifeos:ai-gemini";
+const OLD_KEYS: [string, string][] = [
+  ["lifeos-ai:chat", CHAT_KEY],
+  ["lifeos-ai:gemini", GEM_KEY],
+];
 const EVT = "lifeos-ai-config";
 
 /* ───────────────────────── providers & stored settings ───────────────────────── */
@@ -62,7 +68,24 @@ export interface GeminiCfg {
   key: string;
 }
 
+let migrated = false;
+/** Move keys saved under the old device-only names. */
+function migrate() {
+  if (migrated) return;
+  migrated = true;
+  try {
+    for (const [from, to] of OLD_KEYS) {
+      const v = localStorage.getItem(from);
+      if (v !== null) {
+        if (localStorage.getItem(to) === null) localStorage.setItem(to, v);
+        localStorage.removeItem(from);
+      }
+    }
+  } catch {}
+}
+
 function read<T>(k: string): T | null {
+  migrate();
   try {
     const raw = localStorage.getItem(k);
     return raw ? (JSON.parse(raw) as T) : null;
@@ -97,9 +120,11 @@ export function useAiConfig() {
     sync();
     window.addEventListener(EVT, sync);
     window.addEventListener("storage", sync);
+    window.addEventListener("lifeos-sync-applied", sync);
     return () => {
       window.removeEventListener(EVT, sync);
       window.removeEventListener("storage", sync);
+      window.removeEventListener("lifeos-sync-applied", sync);
     };
   }, []);
   return cfg;

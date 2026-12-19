@@ -8,7 +8,7 @@
  * a server. Endpoints follow the open-source fijii SDK and digii-campus-mcp.
  */
 import { addDays, type Block } from "@/lib/plan";
-import { uid } from "@/lib/utils";
+import { dayKey, uid } from "@/lib/utils";
 import { courseKey, type Baseline } from "@/lib/classes";
 
 export type DcStatus = "P" | "A" | "X" | "";
@@ -139,8 +139,17 @@ export function catchSync() {
 export function dcBaselines(dc: DcData | null): Record<string, Baseline> {
   const out: Record<string, Baseline> = {};
   if (!dc) return out;
-  const asOf = dc.at.slice(0, 10);
+  // The sync day in local time: classes on it are already in DigiCampus's totals
+  const asOf = dayKey(new Date(dc.at));
   for (const c of dc.courses) out[courseKey(c.name)] = { name: c.name, held: c.present + c.absent, attended: c.present, asOf };
+  return out;
+}
+
+/** course key → DigiCampus's register for it, oldest first. */
+export function dcRegister(dc: DcData | null) {
+  const out = new Map<string, { date: string; start: string; mark: "present" | "absent" | "cancelled" | null }[]>();
+  const map = { P: "present", A: "absent", X: "cancelled", "": null } as const;
+  for (const c of dc?.courses ?? []) out.set(courseKey(c.name), c.lessons.map(([date, start, , st]) => ({ date, start, mark: map[st] })));
   return out;
 }
 
@@ -160,7 +169,7 @@ export function dcMarks(dc: DcData | null) {
  * weeks before the sync. Slots seen only once are kept only if the course has little history.
  */
 export function dcTimetable(dc: DcData): Block[] {
-  const end = dc.at.slice(0, 10);
+  const end = dayKey(new Date(dc.at));
   const from = addDays(end, -35);
   const blocks: Block[] = [];
   for (const c of dc.courses) {

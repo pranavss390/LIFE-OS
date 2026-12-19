@@ -72,7 +72,7 @@ export function TimetableDialog({ hasImported, onApply, onClose }: { hasImported
 
         {!gemini || keys ? (
           <KeyBox
-            intro="Timetable reading uses Google Gemini, which can read photos and PDFs. It runs on your own free key, stored only in this browser."
+            intro="Timetable reading uses Google Gemini, which can read photos and PDFs. It runs on your own free key, kept in this browser and synced to your other devices with Pro."
             steps={["Open the Google AI Studio link below and sign in with a Google account.", 'Click "Create API key" and copy it.', "Paste it here."]}
             link={{ href: "https://aistudio.google.com/apikey", label: "aistudio.google.com/apikey" }}
             test={(key) => geminiModels(key, true)}
