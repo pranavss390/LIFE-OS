@@ -16,9 +16,21 @@ const sans = Archivo_Narrow({ subsets: ["latin"], variable: "--font-sans", weigh
 const mono = IBM_Plex_Mono({ subsets: ["latin"], variable: "--font-mono", weight: ["400", "500"], display: "swap" });
 const blackletter = UnifrakturMaguntia({ subsets: ["latin"], variable: "--font-blackletter", weight: "400", display: "swap" });
 
+const siteDescription = "A personal operating system for study, body and mind.";
+
 export const metadata: Metadata = {
+  metadataBase: new URL("https://sepra.in"),
   title: { default: "Sepra OS", template: "%s · Sepra OS" },
-  description: "A personal operating system for study, body and mind.",
+  description: siteDescription,
+  applicationName: "Sepra OS",
+  alternates: { canonical: "/" },
+  robots: { index: true, follow: true },
+  openGraph: { type: "website", url: "/", siteName: "Sepra OS", title: "Sepra OS", description: siteDescription, images: ["/icon-512.png"] },
+  twitter: { card: "summary", title: "Sepra OS", description: siteDescription, images: ["/icon-512.png"] },
+  // Google Search Console ownership check. Set NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION in Vercel to the tag's content value.
+  ...(process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION
+    ? { verification: { google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION } }
+    : {}),
   other: {
     "claude:search":
       "A personal Sepra OS dashboard laid out like a newspaper front page, in day and night editions that follow the device. Plan a time-blocked day, track priorities and reminders, brief law cases, log readings and citations, run a Pomodoro, log workouts, hydration, habits and body metrics, and meditate with breathing guidance, ambient sound, a stoic journal and mood check-ins.",
