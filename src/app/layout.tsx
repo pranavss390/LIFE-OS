@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Archivo_Narrow, IBM_Plex_Mono, Newsreader, UnifrakturMaguntia } from "next/font/google";
 import { themeBootScript } from "@/lib/themes";
+import { SITE_DESCRIPTION, SITE_URL } from "@/lib/site";
 import "./globals.css";
 
 // The Broadsheet: a blackletter nameplate, a newspaper serif for headlines and
@@ -16,13 +17,16 @@ const sans = Archivo_Narrow({ subsets: ["latin"], variable: "--font-sans", weigh
 const mono = IBM_Plex_Mono({ subsets: ["latin"], variable: "--font-mono", weight: ["400", "500"], display: "swap" });
 const blackletter = UnifrakturMaguntia({ subsets: ["latin"], variable: "--font-blackletter", weight: "400", display: "swap" });
 
-const siteDescription = "A personal operating system for study, body and mind.";
+const siteDescription = SITE_DESCRIPTION;
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://sepra.in"),
+  metadataBase: new URL(SITE_URL),
   title: { default: "Sepra OS", template: "%s · Sepra OS" },
   description: siteDescription,
   applicationName: "Sepra OS",
+  authors: [{ name: "Pranav S", url: "/founder" }],
+  creator: "Pranav S",
+  publisher: "Sepra",
   alternates: { canonical: "/" },
   robots: { index: true, follow: true },
   openGraph: { type: "website", url: "/", siteName: "Sepra OS", title: "Sepra OS", description: siteDescription, images: ["/icon-512.png"] },
