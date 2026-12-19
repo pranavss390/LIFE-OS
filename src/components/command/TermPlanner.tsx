@@ -379,98 +379,7 @@ export function TermPlanner() {
       eyebrow={term ? `${term.name} · ${short(term.start)} – ${short(term.end)}` : "Your trimester at a glance"}
       icon={CalendarRange}
       delay={0.05}
-      action={
-        <button className={cn("icon-btn", editTerm && "text-gold")} onClick={openTerm} aria-label="Set term dates">
-          <Settings2 size={16} />
-        </button>
-      }
     >
-      <AnimatePresence initial={false}>
-        {editTerm && (
-          <motion.form
-            onSubmit={saveTerm}
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: "auto", opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
-            className="overflow-hidden"
-          >
-            <div className="mb-4 space-y-3 border border-parchment/30 p-3">
-              <div>
-                <p className="mb-1.5 font-sans text-[13px] font-bold">How terms work at my college</p>
-                <div className="flex flex-wrap gap-1" role="radiogroup" aria-label="Term pattern">
-                  {Object.values(TERM_SYSTEMS).map((p) => (
-                    <button
-                      key={p.id}
-                      type="button"
-                      role="radio"
-                      aria-checked={sysDraft.id === p.id}
-                      onClick={() => setSysDraft(p.id === "custom" && sysDraft.id === "custom" ? sysDraft : { id: p.id, unit: p.unit, examWeeks: p.examWeeks, breakWeeks: p.breakWeeks, breakLabel: p.breakLabel, repeatExams: p.repeatExams })}
-                      className={cn("border px-2.5 py-1 font-sans text-[13px] font-semibold", sysDraft.id === p.id ? "border-parchment bg-parchment text-obsidian" : "border-parchment/30 text-parchment-dim hover:border-parchment")}
-                    >
-                      {p.label}
-                    </button>
-                  ))}
-                </div>
-                <p className="mt-1.5 text-[12.5px] text-parchment-muted">{TERM_SYSTEMS[sysDraft.id].about}</p>
-                {sysDraft.id === "custom" && (
-                  <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
-                    <label className="text-[12px] text-parchment-muted">
-                      Called
-                      <input className="input" value={sysDraft.unit} onChange={(e) => setSysDraft({ ...sysDraft, unit: e.target.value || "Term" })} />
-                    </label>
-                    <label className="text-[12px] text-parchment-muted">
-                      Exam weeks
-                      <input type="number" min={0} max={8} className="input" value={sysDraft.examWeeks} onChange={(e) => setSysDraft({ ...sysDraft, examWeeks: Math.max(0, Math.min(8, Number(e.target.value) || 0)) })} />
-                    </label>
-                    <label className="text-[12px] text-parchment-muted">
-                      Break weeks
-                      <input type="number" min={0} max={16} className="input" value={sysDraft.breakWeeks} onChange={(e) => setSysDraft({ ...sysDraft, breakWeeks: Math.max(0, Math.min(16, Number(e.target.value) || 0)) })} />
-                    </label>
-                    <label className="flex items-end gap-2 pb-2 text-[12px] text-parchment-muted">
-                      <input type="checkbox" checked={sysDraft.repeatExams} onChange={(e) => setSysDraft({ ...sysDraft, repeatExams: e.target.checked })} />
-                      Repeat exams next term
-                    </label>
-                  </div>
-                )}
-              </div>
-              <div className="grid gap-2 sm:grid-cols-[1.4fr_1fr_1fr_1fr_auto] sm:items-end">
-                <label className="text-[12px] text-parchment-muted">
-                  Name
-                  <input className="input" aria-label="Term name" placeholder={`${sysDraft.unit} II`} value={termDraft.name} onChange={(e) => setTermDraft({ ...termDraft, name: e.target.value })} />
-                </label>
-                <label className="text-[12px] text-parchment-muted">
-                  Classes start
-                  <input type="date" className="input" aria-label="Term starts" value={termDraft.start} onChange={(e) => setTermDraft({ ...termDraft, start: e.target.value })} />
-                </label>
-                <label className="text-[12px] text-parchment-muted">
-                  Last class
-                  <input type="date" className="input" aria-label="Last day of classes" value={termDraft.classesEnd ?? ""} min={termDraft.start} onChange={(e) => setTermDraft({ ...termDraft, classesEnd: e.target.value || undefined })} />
-                </label>
-                <label className="text-[12px] text-parchment-muted">
-                  Term ends
-                  <input
-                    type="date"
-                    className="input"
-                    aria-label="Term ends"
-                    disabled={!!termDraft.classesEnd}
-                    title={termDraft.classesEnd ? "Set from the last class and the exam weeks" : undefined}
-                    value={termDraft.classesEnd ? layOut({ name: "", start: termDraft.start || termDraft.classesEnd, classesEnd: termDraft.classesEnd }, sysDraft).term.end : termDraft.end}
-                    min={termDraft.start}
-                    onChange={(e) => setTermDraft({ ...termDraft, end: e.target.value })}
-                  />
-                </label>
-                <button className="btn-gold" disabled={!termDraft.start || (!termDraft.classesEnd && (!termDraft.end || termDraft.end <= termDraft.start))}>
-                  Save term
-                </button>
-              </div>
-              <p className="text-[12px] text-parchment-muted">
-                With a last class, the term ends after the exams, and the exams, {sysDraft.breakLabel.toLowerCase()}
-                {sysDraft.repeatExams ? " and repeat exams" : ""} go on the calendar. A DigiCampus sync fills these in for you.
-              </p>
-            </div>
-          </motion.form>
-        )}
-      </AnimatePresence>
 
       {term && (
         <>
@@ -678,6 +587,99 @@ export function TermPlanner() {
           {showPast && <ul className="mt-2 space-y-2">{past.map((e) => row(e, true))}</ul>}
         </div>
       )}
+
+      {/* term settings sit at the end, not above the term */}
+      <div className="mt-6 border-t border-parchment/30 pt-3">
+        <button type="button" className="flex items-center gap-1.5 font-sans text-[13px] font-semibold underline-offset-4 hover:underline" onClick={openTerm} aria-expanded={editTerm}>
+          <Settings2 size={13} /> {editTerm ? "Close term settings" : "Term settings: dates and how terms work at my college"}
+        </button>
+      </div>
+      <AnimatePresence initial={false}>
+        {editTerm && (
+          <motion.form
+            onSubmit={saveTerm}
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: "auto", opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            className="overflow-hidden"
+          >
+            <div className="mt-3 space-y-3 border border-parchment/30 p-3">
+              <div>
+                <p className="mb-1.5 font-sans text-[13px] font-bold">How terms work at my college</p>
+                <div className="flex flex-wrap gap-1" role="radiogroup" aria-label="Term pattern">
+                  {Object.values(TERM_SYSTEMS).map((p) => (
+                    <button
+                      key={p.id}
+                      type="button"
+                      role="radio"
+                      aria-checked={sysDraft.id === p.id}
+                      onClick={() => setSysDraft(p.id === "custom" && sysDraft.id === "custom" ? sysDraft : { id: p.id, unit: p.unit, examWeeks: p.examWeeks, breakWeeks: p.breakWeeks, breakLabel: p.breakLabel, repeatExams: p.repeatExams })}
+                      className={cn("border px-2.5 py-1 font-sans text-[13px] font-semibold", sysDraft.id === p.id ? "border-parchment bg-parchment text-obsidian" : "border-parchment/30 text-parchment-dim hover:border-parchment")}
+                    >
+                      {p.label}
+                    </button>
+                  ))}
+                </div>
+                <p className="mt-1.5 text-[12.5px] text-parchment-muted">{TERM_SYSTEMS[sysDraft.id].about}</p>
+                {sysDraft.id === "custom" && (
+                  <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
+                    <label className="text-[12px] text-parchment-muted">
+                      Called
+                      <input className="input" value={sysDraft.unit} onChange={(e) => setSysDraft({ ...sysDraft, unit: e.target.value || "Term" })} />
+                    </label>
+                    <label className="text-[12px] text-parchment-muted">
+                      Exam weeks
+                      <input type="number" min={0} max={8} className="input" value={sysDraft.examWeeks} onChange={(e) => setSysDraft({ ...sysDraft, examWeeks: Math.max(0, Math.min(8, Number(e.target.value) || 0)) })} />
+                    </label>
+                    <label className="text-[12px] text-parchment-muted">
+                      Break weeks
+                      <input type="number" min={0} max={16} className="input" value={sysDraft.breakWeeks} onChange={(e) => setSysDraft({ ...sysDraft, breakWeeks: Math.max(0, Math.min(16, Number(e.target.value) || 0)) })} />
+                    </label>
+                    <label className="flex items-end gap-2 pb-2 text-[12px] text-parchment-muted">
+                      <input type="checkbox" checked={sysDraft.repeatExams} onChange={(e) => setSysDraft({ ...sysDraft, repeatExams: e.target.checked })} />
+                      Repeat exams next term
+                    </label>
+                  </div>
+                )}
+              </div>
+              <div className="grid gap-2 sm:grid-cols-[1.4fr_1fr_1fr_1fr_auto] sm:items-end">
+                <label className="text-[12px] text-parchment-muted">
+                  Name
+                  <input className="input" aria-label="Term name" placeholder={`${sysDraft.unit} II`} value={termDraft.name} onChange={(e) => setTermDraft({ ...termDraft, name: e.target.value })} />
+                </label>
+                <label className="text-[12px] text-parchment-muted">
+                  Classes start
+                  <input type="date" className="input" aria-label="Term starts" value={termDraft.start} onChange={(e) => setTermDraft({ ...termDraft, start: e.target.value })} />
+                </label>
+                <label className="text-[12px] text-parchment-muted">
+                  Last class
+                  <input type="date" className="input" aria-label="Last day of classes" value={termDraft.classesEnd ?? ""} min={termDraft.start} onChange={(e) => setTermDraft({ ...termDraft, classesEnd: e.target.value || undefined })} />
+                </label>
+                <label className="text-[12px] text-parchment-muted">
+                  Term ends
+                  <input
+                    type="date"
+                    className="input"
+                    aria-label="Term ends"
+                    disabled={!!termDraft.classesEnd}
+                    title={termDraft.classesEnd ? "Set from the last class and the exam weeks" : undefined}
+                    value={termDraft.classesEnd ? layOut({ name: "", start: termDraft.start || termDraft.classesEnd, classesEnd: termDraft.classesEnd }, sysDraft).term.end : termDraft.end}
+                    min={termDraft.start}
+                    onChange={(e) => setTermDraft({ ...termDraft, end: e.target.value })}
+                  />
+                </label>
+                <button className="btn-gold" disabled={!termDraft.start || (!termDraft.classesEnd && (!termDraft.end || termDraft.end <= termDraft.start))}>
+                  Save term
+                </button>
+              </div>
+              <p className="text-[12px] text-parchment-muted">
+                With a last class, the term ends after the exams, and the exams, the {sysDraft.breakLabel.toLowerCase()}
+                {sysDraft.repeatExams ? ", and repeat exams" : ""} go on the calendar. A DigiCampus sync fills these in for you.
+              </p>
+            </div>
+          </motion.form>
+        )}
+      </AnimatePresence>
     </Panel>
   );
 }

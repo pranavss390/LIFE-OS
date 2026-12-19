@@ -5,6 +5,7 @@ import {
   Brain,
   CalendarClock,
   CalendarCheck,
+  CalendarRange,
   ClipboardCheck,
   Award,
   Droplets,
@@ -41,6 +42,7 @@ import { PomodoroHub } from "@/components/studies/PomodoroHub";
 import { ReadingList } from "@/components/studies/ReadingList";
 import { Classes } from "@/components/studies/Classes";
 import { Attendance } from "@/components/studies/Attendance";
+import { TermPlanner } from "@/components/command/TermPlanner";
 import { Habits, Hydration } from "@/components/health/Habits";
 import { Metrics } from "@/components/health/Metrics";
 import { TrainingRecords } from "@/components/health/TrainingRecords";
@@ -133,6 +135,7 @@ export const CHAPTERS: Chapter[] = [
       { id: "flashcards", label: "Flashcards", icon: Layers, blurb: "Recite until doctrine becomes reflex.", Component: Flashcards, pro: true },
       { id: "citations", label: "Authorities", icon: Library, blurb: "Your private repository of citations and why they matter.", Component: narrow(Citations), pro: true },
       { id: "focus", label: "Pomodoro", icon: Timer, blurb: "Twenty-five minutes of undivided attention — alone, or together in a study room.", Component: PomodoroHub, pro: true },
+      { id: "term", label: "Term", icon: CalendarRange, blurb: "The trimester at a glance: classes, exams, the break after, and the dates to keep.", Component: TermPlanner },
     ],
   },
   {

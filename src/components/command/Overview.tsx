@@ -11,7 +11,6 @@ import { TASK_SEED, type Task } from "./PriorityTasks";
 import { HABIT_SEED, type Habit } from "@/components/health/Habits";
 import { READING_SEED, type Reading } from "@/components/studies/ReadingList";
 import { QUOTES } from "@/lib/quotes";
-import { TermPlanner } from "./TermPlanner";
 import { cn, dayKey, formatTime12, toMinutes } from "@/lib/utils";
 
 function Stat({
@@ -149,8 +148,6 @@ export function Overview() {
           </ol>
         </Panel>
       </div>
-
-      <TermPlanner />
 
       <div className="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-6">
         <Stat href="#command-priorities" icon={ListChecks} label="Priorities" value={`${done}/${tasks.length}`} sub="tasks complete" progress={tasks.length ? done / tasks.length : 0} tone="green" />
