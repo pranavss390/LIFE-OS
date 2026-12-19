@@ -109,7 +109,7 @@ export interface CourseStats {
   /** Lessons DigiCampus didn't count (excused, "do not consider"). */
   notCounted: number;
   /** DigiCampus's lesson-by-lesson register, oldest first. */
-  history: { date: string; start: string; mark: "present" | "absent" | "cancelled" | null }[];
+  history: { date: string; start: string; end: string; mark: "present" | "absent" | "cancelled" | null }[];
   baseline?: Baseline;
 }
 
