@@ -10,8 +10,8 @@ const WEEK = 7 * 864e5;
 
 /** A life in weeks: each square is one week; the gold ones are spent. */
 export function MementoMori() {
-  const [birth, setBirth] = useLocalStorage<string>("memento-birth", "2000-01-01");
-  const [years, setYears] = useLocalStorage<number>("memento-years", 80);
+  const [birth] = useLocalStorage<string>("memento-birth", "2000-01-01");
+  const [years] = useLocalStorage<number>("memento-years", 80);
   const [now, setNow] = useState<number | null>(null);
   useEffect(() => setNow(Date.now()), []);
 
@@ -74,15 +74,13 @@ export function MementoMori() {
         </div>
       </Panel>
       <div className="space-y-6">
-        <Panel title="Your Span" eyebrow="Settings" icon={Skull} tone="oxblood" delay={0.05}>
-          <label className="block text-sm">
-            <span className="eyebrow">Date of birth</span>
-            <input type="date" className="input mt-1" value={birth} onChange={(e) => setBirth(e.target.value)} />
-          </label>
-          <label className="mt-3 block text-sm">
-            <span className="eyebrow">Years to plan for · {years}</span>
-            <input type="range" min={50} max={100} value={years} onChange={(e) => setYears(Number(e.target.value))} className="mt-2 w-full accent-gold" />
-          </label>
+        <Panel title="Your Span" eyebrow="Spent so far" icon={Skull} tone="oxblood" delay={0.05}>
+          <p className="font-sans text-[13px] text-parchment-muted">
+            Born {new Date(birth + "T00:00:00").toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" })} · planning for {years} years.{" "}
+            <a href="#mind-settings" className="font-semibold underline-offset-4 hover:text-parchment hover:underline">
+              Change
+            </a>
+          </p>
           <div className="mt-5">
             <div className="mb-1 flex justify-between text-xs text-parchment-muted">
               <span>Spent</span>

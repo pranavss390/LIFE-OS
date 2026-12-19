@@ -73,10 +73,7 @@ export function CollegeMail() {
   const [busy, setBusy] = useState("");
   const [error, setError] = useState("");
   const [note, setNote] = useState("");
-  const [setup, setSetup] = useState(false);
   const [showAll, setShowAll] = useState(false);
-  const [draft, setDraft] = useState<GmailSettings>(settings);
-  useEffect(() => setDraft(settings), [settings]);
 
   const clientId = builtInClientId() || settings.clientId.trim();
   const hasAi = !!gemini || !!chat;
@@ -135,51 +132,6 @@ export function CollegeMail() {
   const shown = showAll ? mails : mails.filter((m) => m.important).concat(mails.filter((m) => !m.important).slice(0, mails.some((m) => m.important) ? 0 : 6));
   const gmailLink = (threadId: string) => `https://mail.google.com/mail/?authuser=${encodeURIComponent(digest?.account ?? "")}#all/${threadId}`;
 
-  const setupForm = (
-    <form
-      className="space-y-3"
-      onSubmit={(e) => {
-        e.preventDefault();
-        setSettings({ ...draft, days: Math.max(1, Math.min(30, Number(draft.days) || 7)) });
-        setSetup(false);
-      }}
-    >
-      {!builtInClientId() && (
-        <label className="block">
-          <span className="eyebrow">Google OAuth client ID</span>
-          <input className="input mt-1 font-mono text-xs" spellCheck={false} autoComplete="off" placeholder="1234…apps.googleusercontent.com" value={draft.clientId} onChange={(e) => setDraft({ ...draft, clientId: e.target.value })} />
-          <span className="mt-1 block text-[11px] text-parchment-muted">From Google Cloud → APIs &amp; Services → Credentials (type: Web application). The site owner can also set it once for everyone.</span>
-        </label>
-      )}
-      <label className="block">
-        <span className="eyebrow">College email domain (optional)</span>
-        <input className="input mt-1" placeholder="e.g. nls.ac.in" value={draft.domain} onChange={(e) => setDraft({ ...draft, domain: e.target.value.replace(/^@/, "") })} />
-        <span className="mt-1 block text-[11px] text-parchment-muted">Google will only offer accounts on this domain when you connect.</span>
-      </label>
-      <label className="block">
-        <span className="eyebrow">Only mail matching (optional Gmail search)</span>
-        <input className="input mt-1" placeholder="e.g. from:(@nls.ac.in) OR label:college" value={draft.filter} onChange={(e) => setDraft({ ...draft, filter: e.target.value })} />
-      </label>
-      <label className="block">
-        <span className="eyebrow">Look back (days)</span>
-        <input className="input mt-1 w-24" type="number" min={1} max={30} value={draft.days} onChange={(e) => setDraft({ ...draft, days: Number(e.target.value) })} />
-      </label>
-      <p className="text-[11px] text-parchment-muted">
-        Search used: <code className="font-mono">{searchQuery(draft)}</code>
-      </p>
-      <div className="flex gap-2">
-        {setup && (
-          <button type="button" className="btn-ghost" onClick={() => setSetup(false)}>
-            Back
-          </button>
-        )}
-        <button className="btn-gold flex-1" disabled={!builtInClientId() && !draft.clientId.trim()}>
-          Save
-        </button>
-      </div>
-    </form>
-  );
-
   return (
     <div className="grid items-start gap-6 xl:grid-cols-[1.5fr_1fr]">
       <Panel
@@ -188,9 +140,9 @@ export function CollegeMail() {
         title={digest ? "This week in your inbox" : "Summarise your college mail"}
         action={
           <div className="flex items-center gap-1">
-            <button className={cn("icon-btn", setup && "text-gold")} aria-label="Mail settings" onClick={() => setSetup((v) => !v)}>
+            <a href="#command-settings" className="icon-btn" aria-label="Mail settings" title="Mail settings">
               <Settings2 size={16} />
-            </button>
+            </a>
             {digest && (
               <button className="icon-btn" aria-label="Disconnect Gmail and clear summaries" title="Disconnect and clear" onClick={disconnect}>
                 <LogOut size={16} />
@@ -199,8 +151,8 @@ export function CollegeMail() {
           </div>
         }
       >
-        {setup || !clientId ? (
-          setupForm
+        {!clientId ? (
+          <MailSettings onSaved={setSettings} />
         ) : !hasAi ? (
           <KeyBox
             intro="Summaries run on your own AI key, in this browser. Gemini is free and handles long mail well. (If you already set a key for the assistant, that works too.)"
@@ -305,5 +257,56 @@ export function CollegeMail() {
         <p className="mt-4 text-[11px] leading-relaxed text-parchment-muted">Suggestions come from the AI reading your mail. Nothing changes until you press Apply; check the date against the email first.</p>
       </Panel>
     </div>
+  );
+}
+
+/** Which mail to read and how far back. Lives in Command › Settings (and shows here before the first setup). */
+export function MailSettings({ onSaved }: { onSaved?: (s: GmailSettings) => void }) {
+  const [settings, setSettings] = useLocal<GmailSettings>(GMAIL_SETTINGS, DEFAULT_SETTINGS);
+  const [draft, setDraft] = useState<GmailSettings>(settings);
+  const [saved, setSaved] = useState(false);
+  useEffect(() => setDraft(settings), [settings]);
+  return (
+    <form
+      className="space-y-3"
+      onSubmit={(e) => {
+        e.preventDefault();
+        const next = { ...draft, days: Math.max(1, Math.min(30, Number(draft.days) || 7)) };
+        setSettings(next);
+        onSaved?.(next);
+        setSaved(true);
+        setTimeout(() => setSaved(false), 2500);
+      }}
+    >
+      {!builtInClientId() && (
+        <label className="block">
+          <span className="eyebrow">Google OAuth client ID</span>
+          <input className="input mt-1 font-mono text-xs" spellCheck={false} autoComplete="off" placeholder="1234…apps.googleusercontent.com" value={draft.clientId} onChange={(e) => setDraft({ ...draft, clientId: e.target.value })} />
+          <span className="mt-1 block text-[11px] text-parchment-muted">From Google Cloud → APIs &amp; Services → Credentials (type: Web application). The site owner can also set it once for everyone.</span>
+        </label>
+      )}
+      <label className="block">
+        <span className="eyebrow">College email domain (optional)</span>
+        <input className="input mt-1" placeholder="e.g. nls.ac.in" value={draft.domain} onChange={(e) => setDraft({ ...draft, domain: e.target.value.replace(/^@/, "") })} />
+        <span className="mt-1 block text-[11px] text-parchment-muted">Google will only offer accounts on this domain when you connect.</span>
+      </label>
+      <label className="block">
+        <span className="eyebrow">Only mail matching (optional Gmail search)</span>
+        <input className="input mt-1" placeholder="e.g. from:(@nls.ac.in) OR label:college" value={draft.filter} onChange={(e) => setDraft({ ...draft, filter: e.target.value })} />
+      </label>
+      <label className="block">
+        <span className="eyebrow">Look back (days)</span>
+        <input className="input mt-1 w-24" type="number" min={1} max={30} value={draft.days} onChange={(e) => setDraft({ ...draft, days: Number(e.target.value) })} />
+      </label>
+      <p className="text-[11px] text-parchment-muted">
+        Search used: <code className="font-mono">{searchQuery(draft)}</code>
+      </p>
+      <div className="flex items-center gap-3">
+        <button className="btn-gold" disabled={!builtInClientId() && !draft.clientId.trim()}>
+          Save mail settings
+        </button>
+        {saved && <span className="font-sans text-[13px] font-semibold">Saved</span>}
+      </div>
+    </form>
   );
 }

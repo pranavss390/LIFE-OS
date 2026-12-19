@@ -44,7 +44,7 @@ export function Attendance() {
           <Insights data={data} />
         </div>
       </div>
-      <DigiCampus data={data} />
+      <DcStatus data={data} />
     </div>
   );
 }
@@ -72,19 +72,12 @@ function Summary({ data }: { data: Data }) {
         <p className={cn("font-display text-[clamp(56px,8vw,96px)] font-extrabold leading-[0.9] tracking-[-0.04em] tabular-nums", overall !== null && overall < cfg.target && "text-gold")}>{overall === null ? "—" : pct(overall)}</p>
       </div>
       <p className="max-w-xl font-display text-[19px] italic leading-snug text-parchment-dim">{deck}</p>
-      <label className="flex items-center gap-2 font-sans text-[13px] font-semibold">
-        Required
-        <input
-          type="number"
-          min={0}
-          max={100}
-          className="input w-16 text-center tabular-nums"
-          aria-label="Required attendance percentage"
-          value={cfg.target}
-          onChange={(e) => setCfg((c) => ({ ...c, target: Math.min(100, Math.max(0, Number(e.target.value) || 0)) }))}
-        />
-        %
-      </label>
+      <p className="font-sans text-[13px] font-semibold">
+        Required {cfg.target}%
+        <a href="#studies-settings" className="ml-2 font-semibold text-parchment-muted underline-offset-4 hover:text-parchment hover:underline">
+          Change
+        </a>
+      </p>
     </section>
   );
 }
@@ -105,7 +98,7 @@ function Courses({ data }: { data: Data }) {
   return (
     <Panel title="By course" eyebrow={`Against ${cfg.target}% · tap a course for more`} icon={Percent}>
       {!list.length ? (
-        <Empty>Add your weekly classes on the Classes page, or sync from DigiCampus below.</Empty>
+        <Empty>Add your weekly classes on the Classes page, or sync from DigiCampus (set it up in Settings).</Empty>
       ) : (
         <ul className="divide-y divide-parchment/20">
           {list.map((s) => {
@@ -198,7 +191,7 @@ function Insights({ data }: { data: Data }) {
   if (doomed) notes.push(`Even attending every remaining ${doomed.name} class, you'd finish at ${pct(doomed.best!)}. Ask about condonation or medical leave early.`);
   const since = stats.filter((s) => s.baseline).reduce((a, s) => a + s.sinceSync, 0);
   if (since) notes.push(`${since} class${since === 1 ? " has" : "es have"} happened since your last DigiCampus sync. Sync again to bring the numbers up to date.`);
-  if (!dc) notes.push("Nothing is synced from DigiCampus yet. Set up the Sync to Sepra button below to see your attendance.");
+  if (!dc) notes.push("Nothing is synced from DigiCampus yet. Set up the Sync to Sepra button in Studies › Settings to see your attendance.");
   if (dc && now) {
     const days = Math.floor((now.getTime() - Date.parse(dc.at)) / 864e5);
     if (days >= 7) notes.push(`Your last DigiCampus sync was ${days} days ago. Tap the bookmark again to refresh.`);
@@ -220,116 +213,20 @@ function Insights({ data }: { data: Data }) {
   );
 }
 
-/* ---------- DigiCampus ---------- */
+/* ---------- DigiCampus status; setting it up lives in Studies › Settings ---------- */
 
-function DigiCampus({ data }: { data: Data }) {
-  const { dc, setDc, cfg, setCfg, now } = data;
-  const [copied, setCopied] = useState(false);
-  const link = useRef<HTMLAnchorElement>(null);
-  const [code, setCode] = useState("");
-  useEffect(() => {
-    const c = bookmarklet(window.location.origin + window.location.pathname);
-    setCode(c);
-    // React refuses javascript: URLs in JSX, so set it directly.
-    link.current?.setAttribute("href", c);
-  }, []);
-  // Only link to a DigiCampus address, never anything else typed here
-  const portal = dc?.portal || (/^https:\/\/[a-z0-9-]+(\.[a-z0-9-]+)*\.digiicampus\.com\/?$/i.test(cfg.portal ?? "") ? cfg.portal! : "");
+function DcStatus({ data }: { data: Data }) {
+  const { dc, now } = data;
   const ago = dc && now ? Math.max(0, Math.round((now.getTime() - Date.parse(dc.at)) / 6e4)) : null;
   const agoText = ago === null ? "" : ago < 60 ? `${ago} min ago` : ago < 1440 ? `${Math.round(ago / 60)} hr ago` : `${Math.round(ago / 1440)} days ago`;
-
   return (
-    <Panel title="DigiCampus" eyebrow={dc ? `Synced ${agoText}${dc.term?.name ? ` · ${dc.term.name}` : ""}` : "Not synced yet"} icon={Link2} action={dc ? <button className="flex items-center gap-1.5 font-sans text-[13px] font-semibold underline-offset-4 hover:underline" onClick={() => setDc(null)}><Unplug size={13} /> Forget sync</button> : undefined}>
-      <div className="grid gap-8 md:grid-cols-[1.3fr_1fr]">
-        <div>
-          <p className="mb-4 max-w-2xl font-display text-[17px] leading-snug">
-            Sync your attendance with one tap while you&apos;re signed in to DigiCampus. Sepra never sees your password: the button reads your attendance inside your own DigiCampus tab and brings only the numbers back here.
-          </p>
-          <ol className="space-y-3 font-sans text-[14px]">
-            <li className="grid grid-cols-[22px_1fr] gap-2">
-              <span className="font-bold">1</span>
-              <span>
-                Drag this button to your bookmarks bar:{" "}
-                <a
-                  ref={link}
-                  onClick={(e) => e.preventDefault()}
-                  className="ml-1 inline-flex items-center gap-1.5 border-[1.5px] border-parchment bg-parchment px-3 py-1 font-semibold text-obsidian"
-                  title="Drag me to your bookmarks bar"
-                >
-                  Sync to Sepra
-                </a>
-                <span className="mt-1 block text-[12.5px] text-parchment-muted">
-                  On a phone or if dragging doesn&apos;t work: bookmark any page, then edit the bookmark, name it &ldquo;Sync to Sepra&rdquo; and paste this as its address.{" "}
-                  <button
-                    className="inline-flex items-center gap-1 font-semibold text-parchment underline underline-offset-4"
-                    onClick={async () => {
-                      try {
-                        await navigator.clipboard.writeText(code);
-                        setCopied(true);
-                        setTimeout(() => setCopied(false), 2000);
-                      } catch {}
-                    }}
-                  >
-                    {copied ? <Check size={12} /> : <ClipboardCopy size={12} />} {copied ? "Copied" : "Copy the bookmark address"}
-                  </button>
-                </span>
-              </span>
-            </li>
-            <li className="grid grid-cols-[22px_1fr] gap-2">
-              <span className="font-bold">2</span>
-              <span>
-                Open your college&apos;s DigiCampus and sign in as usual.
-                {portal ? (
-                  <a href={portal} target="_blank" rel="noopener noreferrer" className="ml-2 inline-flex items-center gap-1 font-semibold underline underline-offset-4">
-                    Open DigiCampus <ExternalLink size={12} />
-                  </a>
-                ) : null}
-              </span>
-            </li>
-            <li className="grid grid-cols-[22px_1fr] gap-2">
-              <span className="font-bold">3</span>
-              <span>Tap &ldquo;Sync to Sepra&rdquo;. Sepra opens on this page with every course&apos;s attendance. Do it again whenever you want fresh numbers.</span>
-            </li>
-          </ol>
-          {!dc && (
-            <label className="mt-5 block max-w-md">
-              <span className="font-sans text-[13px] font-semibold text-parchment-muted">Your DigiCampus address (optional, for the link above)</span>
-              <input className="input" placeholder="https://yourcollege.digiicampus.com" value={cfg.portal ?? ""} onChange={(e) => setCfg((c) => ({ ...c, portal: e.target.value.trim() || undefined }))} />
-            </label>
-          )}
-        </div>
-        <div className="space-y-3 border-t border-parchment/30 pt-4 md:border-l md:border-t-0 md:pl-8 md:pt-0">
-          <p className="font-sans text-[13px] font-bold">On your other devices</p>
-          <DeviceSync />
-        </div>
-      </div>
-    </Panel>
+    <p className="flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-parchment/30 pt-3 font-sans text-[13px]">
+      <Link2 size={13} aria-hidden />
+      <span className="font-semibold">DigiCampus</span>
+      <span className="text-parchment-muted">{dc ? `Synced ${agoText}${dc.term?.name ? ` · ${dc.term.name}` : ""}. Tap “Sync to Sepra” on DigiCampus for fresh numbers.` : "Not synced yet."}</span>
+      <a href="#studies-settings" className="font-semibold underline-offset-4 hover:underline">
+        {dc ? "Sync settings" : "Set up the Sync to Sepra button"}
+      </a>
+    </p>
   );
-}
-
-/** Whether this device is carrying attendance (and everything else) to the account's other devices. */
-function DeviceSync() {
-  const { active, status } = useSync();
-  const { isPro, openDialog } = usePro();
-  const { cloud, session } = useAuth();
-  let text: React.ReactNode;
-  if (!cloud) text = "This copy of Sepra has no accounts, so data stays on this device. Use Data Vault (the drive icon) to move a backup.";
-  else if (!session) text = "Sign in to sync. Sync one device with DigiCampus and every device signed in to the same Pro account shows the same attendance.";
-  else if (!isPro)
-    text = (
-      <>
-        Syncing across devices is part of Pro. With it, one DigiCampus sync shows up on your phone, laptop and every other signed-in device, along with your timetable, notes and linked AI keys.{" "}
-        <button className="font-semibold underline underline-offset-4" onClick={() => openDialog()}>
-          Unlock Pro
-        </button>
-      </>
-    );
-  else
-    text = (
-      <>
-        <span className="font-semibold">On.</span> Attendance, your timetable, settings and linked AI keys sync to every device signed in as {session.user.email}.
-        {status.state === "error" || status.state === "offline" ? <span className="block text-gold">{status.message ?? "Sync is having trouble; it will retry."}</span> : null}
-      </>
-    );
-  return <p className={cn("font-sans text-[13.5px] leading-relaxed", active ? "" : "text-parchment-dim")}>{text}</p>;
 }

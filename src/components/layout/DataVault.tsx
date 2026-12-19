@@ -38,7 +38,7 @@ function sizeOf() {
   return bytes * 2; // UTF-16
 }
 
-export function DataVault() {
+export function DataVault({ asText }: { asText?: boolean } = {}) {
   const [open, setOpen] = useState(false);
   const { active: syncing, syncNow } = useSync();
   const { cloud } = useAuth();
@@ -132,6 +132,11 @@ export function DataVault() {
 
   return (
     <>
+      {asText ? (
+        <button onClick={() => setOpen(true)} className="btn-ghost">
+          Open Data Vault: back up, restore or erase
+        </button>
+      ) : (
       <button
         onClick={() => setOpen(true)}
         className="flex h-8 w-8 items-center justify-center rounded-full border border-gold/25 bg-obsidian-950/50 text-gold transition hover:border-gold/60"
@@ -140,6 +145,7 @@ export function DataVault() {
       >
         <HardDrive size={14} />
       </button>
+      )}
 
       {mounted &&
         createPortal(

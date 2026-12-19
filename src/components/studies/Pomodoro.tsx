@@ -11,11 +11,12 @@ import { setPomoStatus } from "@/lib/pomoState";
 import { cn, dayKey, formatClock } from "@/lib/utils";
 
 type Mode = "focus" | "short" | "long";
-const DEFAULTS: Record<Mode, number> = { focus: 25, short: 5, long: 15 };
+export const POMO_DEFAULTS: Record<Mode, number> = { focus: 25, short: 5, long: 15 };
+const DEFAULTS = POMO_DEFAULTS;
 const LABEL: Record<Mode, string> = { focus: "Deep Work", short: "Short Rest", long: "Long Rest" };
 
 export function Pomodoro() {
-  const [saved, setDurations] = useLocalStorage<Partial<Record<Mode, number>>>("pomodoro-durations", DEFAULTS);
+  const [saved] = useLocalStorage<Partial<Record<Mode, number>>>("pomodoro-durations", DEFAULTS);
   // Fill in any length that was never saved, so a break can't come out as NaN.
   const durations: Record<Mode, number> = {
     focus: saved.focus || DEFAULTS.focus,
@@ -138,21 +139,12 @@ export function Pomodoro() {
           {completedToday} session{completedToday === 1 ? "" : "s"} · {completedToday * durations.focus} min today
         </p>
 
-        <div className="mt-5 grid w-full grid-cols-3 gap-2 border-t border-parchment/[0.08] pt-4">
-          {(Object.keys(LABEL) as Mode[]).map((m) => (
-            <label key={m} className="text-center">
-              <span className="block font-sans text-[12.5px] font-semibold text-parchment-muted">{m}</span>
-              <input
-                type="number"
-                min={1}
-                max={120}
-                className="input mt-1 py-1 text-center tabular"
-                value={durations[m]}
-                onChange={(e) => setDurations({ ...durations, [m]: Math.max(1, Number(e.target.value) || 1) })}
-              />
-            </label>
-          ))}
-        </div>
+        <p className="mt-5 w-full border-t border-parchment/[0.08] pt-3 text-center font-sans text-[12.5px] text-parchment-muted">
+          {durations.focus} · {durations.short} · {durations.long} min.{" "}
+          <a href="#studies-settings" className="font-semibold underline-offset-4 hover:text-parchment hover:underline">
+            Change lengths in Settings
+          </a>
+        </p>
       </div>
     </Panel>
   );
