@@ -22,7 +22,8 @@ export const HABIT_SEED: Habit[] = [
 
 export function Hydration() {
   const [log, setLog] = useLocalStorage<Record<string, number>>("hydration", {});
-  const [target, setTarget] = useLocalStorage<number>("hydration-target", 8);
+  const [target] = useLocalStorage<number>("hydration-target", 8);
+  const [glass] = useLocalStorage<number>("hydration-glass", 250);
   const [week, setWeek] = useState<string[]>([]);
   useEffect(() => setWeek(lastNDays(7)), []);
   const today = week[week.length - 1] ?? "";
@@ -30,7 +31,7 @@ export function Hydration() {
   const set = (n: number) => today && setLog((l) => ({ ...l, [today]: Math.max(0, n) }));
 
   return (
-    <Panel title="Hydration" eyebrow={`${glasses * 250} ml of ${target * 250} ml`} icon={Droplets} tone="green" delay={0.05}>
+    <Panel title="Hydration" eyebrow={`${glasses * glass} ml of ${target * glass} ml`} icon={Droplets} tone="green" delay={0.05}>
       <div className="flex flex-wrap gap-2">
         {Array.from({ length: Math.max(target, glasses) }).map((_, i) => {
           const filled = i < glasses;
@@ -63,10 +64,9 @@ export function Hydration() {
             <Plus size={15} />
           </button>
         </div>
-        <label className="flex items-center gap-2 text-xs text-parchment-muted">
-          Target
-          <input type="number" min={1} max={20} className="input w-16 py-1 text-center" value={target} onChange={(e) => setTarget(Math.max(1, Number(e.target.value) || 1))} />
-        </label>
+        <a href="#health-settings" className="font-sans text-[12.5px] font-semibold text-parchment-muted underline-offset-4 hover:text-parchment hover:underline">
+          Change target
+        </a>
       </div>
       <div className="mt-4 flex h-12 items-end gap-1.5">
         {week.map((d) => {

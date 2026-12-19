@@ -1,6 +1,7 @@
 "use client";
 
 import { AnimatePresence, MotionConfig, motion } from "framer-motion";
+import { Settings2 } from "lucide-react";
 import { useEffect, useRef } from "react";
 import { parseHash, useHashRoute } from "@/hooks/useHashRoute";
 import { FrontPage } from "./FrontPage";
@@ -133,6 +134,18 @@ function ShellInner() {
                     “{chapter.quotes[0].text}” <span className="whitespace-nowrap font-sans text-[13px] font-semibold not-italic text-parchment">{chapter.quotes[0].author}</span>
                   </p>
                 </header>
+                {/* a workspace has no tab row, so its settings sit behind a link */}
+                <p className="-mt-4 mb-4 flex justify-end">
+                  {mod.settings ? (
+                    <a href={`#${chapter.id}`} className="font-sans text-[13px] font-semibold underline-offset-4 hover:underline">
+                      Back to the {chapter.modules[0].label.toLowerCase()}
+                    </a>
+                  ) : (
+                    <a href={`#${chapter.id}-settings`} className="flex items-center gap-1.5 font-sans text-[13px] font-semibold text-parchment-dim underline-offset-4 hover:text-parchment hover:underline">
+                      <Settings2 size={13} aria-hidden /> {chapter.short} settings
+                    </a>
+                  )}
+                </p>
                 <Module />
               </>
             ) : (

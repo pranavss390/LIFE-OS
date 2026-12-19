@@ -28,7 +28,7 @@ function applyTheme(t: Theme, animate: boolean) {
 }
 
 /** A folded corner of the paper: day edition on the left, night edition on the right. */
-function ThemePreview({ t }: { t: Theme }) {
+export function ThemePreview({ t }: { t: Theme }) {
   const half = (c: Theme["light"], label: string) => (
     <div className="flex flex-1 flex-col justify-between p-3" style={{ background: c["obsidian-900"], color: c.parchment }}>
       <span className="font-blackletter text-[26px] leading-none">Sepra</span>

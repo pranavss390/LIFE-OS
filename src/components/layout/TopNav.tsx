@@ -12,7 +12,7 @@ import { DataVault } from "./DataVault";
 import { SyncButton } from "@/components/sync/Sync";
 import { ProBadge, usePro } from "@/components/pro/Pro";
 import { AccountButton } from "@/components/auth/Auth";
-import { Lock } from "lucide-react";
+import { Lock, Settings2 } from "lucide-react";
 
 function ChapterTabs({ active, id }: { active: Chapter; id: string }) {
   return (
@@ -144,9 +144,12 @@ export function ModuleTabs({ chapter, activeId }: { chapter: Chapter; activeId: 
               aria-current={on ? "page" : undefined}
               className={cn(
                 "relative flex shrink-0 items-center gap-1.5 px-3 py-2.5 font-sans text-[15px] font-semibold transition-colors duration-200 first:pl-0 md:first:pl-3",
-                on ? "text-gold" : "text-parchment hover:text-gold",
+                // Settings sits last, set apart at the end of the row
+                m.settings && "ml-auto border-l border-parchment/30 pl-4",
+                on ? "text-gold" : m.settings ? "text-parchment-dim hover:text-gold" : "text-parchment hover:text-gold",
               )}
             >
+              {m.settings && <Settings2 size={14} aria-hidden />}
               {m.label}
               {m.pro && !isPro && status !== "checking" && <Lock size={11} className="text-parchment-muted" aria-label="Pro" />}
               {on && (

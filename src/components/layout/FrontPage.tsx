@@ -143,7 +143,10 @@ function TermBar({ term, events, today }: { term: Term; events: TermEvent[]; tod
           );
         })}
       </div>
-      <span className="shrink-0">{left} days left</span>
+      <span className="shrink-0">
+        {term.classesEnd && today <= term.classesEnd ? `Classes end ${withDay(term.classesEnd)}, exams after · ` : term.classesEnd && today > term.classesEnd ? "Exams · " : ""}
+        {left} days left
+      </span>
     </div>
   );
 }
@@ -325,7 +328,7 @@ function CommandFront({ chapter }: { chapter: Chapter }) {
               </ul>
             ) : (
               <p className="py-3 text-[15px] italic text-parchment-muted">
-                No dates ahead. <a href="#command-overview" className="not-italic text-gold underline underline-offset-2">Add term dates</a>
+                No dates ahead. <a href="#studies-term" className="not-italic text-gold underline underline-offset-2">Add term dates</a>
               </p>
             )}
           </div>

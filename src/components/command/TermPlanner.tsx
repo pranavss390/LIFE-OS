@@ -35,7 +35,12 @@ export type TermKind = "exam" | "submission" | "oncall" | "test" | "holiday" | "
 export interface Term {
   name: string;
   start: string; // YYYY-MM-DD
+  /** End of the trimester, exams included */
   end: string;
+  /** Last day of classes (from DigiCampus); exams follow until `end` */
+  classesEnd?: string;
+  /** Set by a DigiCampus sync, so the next sync may update it */
+  src?: "digicampus";
 }
 
 export interface TermEvent {
@@ -163,8 +168,6 @@ export function TermPlanner() {
   const { isPro, openDialog } = usePro();
   const canEmail = CLOUD && !!session;
 
-  const [editTerm, setEditTerm] = useState(false);
-  const [termDraft, setTermDraft] = useState<Term>({ name: "", start: "", end: "" });
   const [formOpen, setFormOpen] = useState(false);
   const [draft, setDraft] = useState(EMPTY_DRAFT);
   const [showPast, setShowPast] = useState(false);
@@ -266,18 +269,6 @@ export function TermPlanner() {
     void syncReminder(null, e.id);
   };
 
-  /* ---------- term ---------- */
-  const openTerm = () => {
-    setTermDraft(term ?? { name: "This trimester", start: today, end: addDays(today, 90) });
-    setEditTerm((o) => !o);
-  };
-  const saveTerm = (ev: React.FormEvent) => {
-    ev.preventDefault();
-    if (!termDraft.start || !termDraft.end || termDraft.end <= termDraft.start) return;
-    setTerm({ ...termDraft, name: termDraft.name.trim() || "This trimester" });
-    setEditTerm(false);
-  };
-
   /* ---------- derived ---------- */
   const total = term ? Math.max(1, diffDays(term.start, term.end)) : 1;
   const gone = term && today ? diffDays(term.start, today) : 0;
@@ -358,32 +349,7 @@ export function TermPlanner() {
       eyebrow={term ? `${term.name} · ${short(term.start)} – ${short(term.end)}` : "Your trimester at a glance"}
       icon={CalendarRange}
       delay={0.05}
-      action={
-        <button className={cn("icon-btn", editTerm && "text-gold")} onClick={openTerm} aria-label="Set term dates">
-          <Settings2 size={16} />
-        </button>
-      }
     >
-      <AnimatePresence initial={false}>
-        {editTerm && (
-          <motion.form
-            onSubmit={saveTerm}
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: "auto", opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
-            className="overflow-hidden"
-          >
-            <div className="mb-4 grid gap-2 rounded-xl border border-parchment/10 bg-obsidian-950/50 p-3 sm:grid-cols-[1.4fr_1fr_1fr_auto]">
-              <input className="input" aria-label="Term name" placeholder="Trimester II" value={termDraft.name} onChange={(e) => setTermDraft({ ...termDraft, name: e.target.value })} />
-              <input type="date" className="input" aria-label="Term starts" value={termDraft.start} onChange={(e) => setTermDraft({ ...termDraft, start: e.target.value })} />
-              <input type="date" className="input" aria-label="Term ends" value={termDraft.end} min={termDraft.start} onChange={(e) => setTermDraft({ ...termDraft, end: e.target.value })} />
-              <button className="btn-gold" disabled={!termDraft.start || !termDraft.end || termDraft.end <= termDraft.start}>
-                Save term
-              </button>
-            </div>
-          </motion.form>
-        )}
-      </AnimatePresence>
 
       {term && (
         <>
@@ -591,6 +557,12 @@ export function TermPlanner() {
           {showPast && <ul className="mt-2 space-y-2">{past.map((e) => row(e, true))}</ul>}
         </div>
       )}
+
+      <p className="mt-6 border-t border-parchment/30 pt-3">
+        <a href="#studies-settings" className="flex w-fit items-center gap-1.5 font-sans text-[13px] font-semibold underline-offset-4 hover:underline">
+          <Settings2 size={13} /> Term dates and how terms work at your college are in Studies › Settings
+        </a>
+      </p>
     </Panel>
   );
 }

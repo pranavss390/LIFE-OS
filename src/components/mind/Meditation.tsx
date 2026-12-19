@@ -9,7 +9,12 @@ import { useLocalStorage } from "@/hooks/useLocalStorage";
 import { chime, startAmbient, type AmbientKind } from "@/lib/audio";
 import { cn, dayKey, formatClock } from "@/lib/utils";
 
-type Guide = "silent" | "box" | "478";
+export type Guide = "silent" | "box" | "478";
+export interface MeditationPrefs {
+  minutes: number;
+  guide: Guide;
+}
+export const MEDITATION_DEFAULTS: MeditationPrefs = { minutes: 10, guide: "box" };
 
 /** Breath patterns: [label, seconds, target scale] */
 const PATTERNS: Record<Exclude<Guide, "silent">, [string, number, number][]> = {
@@ -112,8 +117,16 @@ function SoundArt({ kind, on }: { kind: AmbientKind; on: boolean }) {
 }
 
 export function Meditation() {
-  const [minutes, setMinutes] = useState(10);
-  const [guide, setGuide] = useState<Guide>("box");
+  const [prefs, , { hydrated: prefsReady }] = useLocalStorage<MeditationPrefs>("meditation-prefs", MEDITATION_DEFAULTS);
+  const [minutes, setMinutes] = useState(MEDITATION_DEFAULTS.minutes);
+  const [guide, setGuide] = useState<Guide>(MEDITATION_DEFAULTS.guide);
+  // Start each visit from the defaults set in Mind › Settings
+  useEffect(() => {
+    if (!prefsReady) return;
+    setMinutes(prefs.minutes || MEDITATION_DEFAULTS.minutes);
+    setGuide(prefs.guide || MEDITATION_DEFAULTS.guide);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [prefsReady]);
   const [remaining, setRemaining] = useState(600);
   const [running, setRunning] = useState(false);
   const [phase, setPhase] = useState(0);

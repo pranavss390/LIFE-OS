@@ -45,15 +45,11 @@ function toLocalInput(iso: string) {
 
 export function Reminders() {
   const [reminders, setReminders, { hydrated }] = useLocalStorage<Reminder[]>("reminders", []);
-  const [webhookUrl, setWebhookUrl] = useLocalStorage<string>("webhook-url", "");
-  const [permission, setPermission] = useState<string>("default");
-  const [showSettings, setShowSettings] = useState(false);
+  const [webhookUrl] = useLocalStorage<string>("webhook-url", "");
   const [toast, setToast] = useState<string | null>(null);
   const { session, email: myEmail } = useAuth();
   const canEmail = CLOUD && !!session;
   const [closedOn, setClosedOn] = useState(false);
-  const [closedBusy, setClosedBusy] = useState(false);
-  const [canClosed, setCanClosed] = useState(false);
   const [draft, setDraft] = useState({
     title: "",
     note: "",
@@ -68,9 +64,7 @@ export function Reminders() {
   });
 
   useEffect(() => {
-    setPermission(notificationsSupported() ? Notification.permission : "unsupported");
     setClosedOn(closedPushOn());
-    setCanClosed(pushSupported());
     setDraft((d) => ({ ...d, when: toLocalInput(inMinutes(30)) }));
   }, []);
 
@@ -146,27 +140,6 @@ export function Reminders() {
     if (canEmail) void deleteServerReminder(r.id);
   };
 
-  const toggleClosed = async () => {
-    setClosedBusy(true);
-    try {
-      if (closedOn) {
-        await disableClosedPush();
-        setClosedOn(false);
-        const failed = await resyncServerReminders(reminders);
-        flash(failed ? `Closed-tab alerts are off, but ${failed} reminder${failed === 1 ? "" : "s"} couldn't be updated.` : "Closed-tab alerts are off on this device.");
-      } else {
-        const why = await enableClosedPush();
-        if (why) return flash(why);
-        setClosedOn(true);
-        setPermission(Notification.permission);
-        const failed = await resyncServerReminders(reminders);
-        flash(failed ? `Closed-tab alerts are on, but ${failed} reminder${failed === 1 ? "" : "s"} couldn't be saved. Try again later.` : "Closed-tab alerts are on. Reminders with Alert now arrive even with the site closed.");
-      }
-    } finally {
-      setClosedBusy(false);
-    }
-  };
-
   const sorted = [...reminders].sort((a, b) => Number(a.fired) - Number(b.fired) || a.dueAt.localeCompare(b.dueAt));
 
   return (
@@ -177,107 +150,11 @@ export function Reminders() {
       delay={0.15}
       tone="oxblood"
       action={
-        <button className={cn("icon-btn", showSettings && "text-gold")} onClick={() => setShowSettings((s) => !s)} aria-label="Delivery settings">
+        <a href="#command-settings" className="icon-btn" aria-label="Delivery settings" title="Delivery settings">
           <Settings2 size={16} />
-        </button>
+        </a>
       }
     >
-      <AnimatePresence initial={false}>
-        {showSettings && (
-          <motion.div
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: "auto", opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
-            className="overflow-hidden"
-          >
-            <div className="mb-4 space-y-3 rounded-xl border border-parchment/10 bg-obsidian-950/50 p-3">
-              <div className="flex items-center justify-between gap-2">
-                <div className="flex items-center gap-2 text-sm">
-                  <Bell size={14} className="text-gold" />
-                  Browser push
-                  <span
-                    className={cn(
-                      "chip",
-                      permission === "granted" ? "border-racing-500/50 text-racing-500" : "border-oxblood-500/50 text-oxblood-500",
-                    )}
-                  >
-                    {permission}
-                  </span>
-                </div>
-                {permission !== "granted" && permission !== "unsupported" && (
-                  <button className="btn-gold py-1 text-xs" onClick={async () => setPermission(await requestPushPermission())}>
-                    Enable
-                  </button>
-                )}
-              </div>
-              {PUSH_CONFIGURED && (
-                <div>
-                  <div className="flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-2 text-sm">
-                      <MoonStar size={14} className="text-gold" />
-                      Alerts with the site closed
-                      <span className={cn("chip", closedOn ? "border-racing-500/50 text-racing-500" : "border-parchment/[0.14] text-parchment-muted")}>
-                        {closedOn ? "on" : "off"}
-                      </span>
-                    </div>
-                    <div className="flex shrink-0 gap-1.5">
-                      {closedOn && (
-                        <button className="btn-ghost py-1 text-xs" disabled={closedBusy} onClick={async () => flash(await sendTestPush())}>
-                          <Send size={12} /> Test
-                        </button>
-                      )}
-                      <button
-                        className={cn(closedOn ? "btn-ghost" : "btn-gold", "py-1 text-xs")}
-                        disabled={closedBusy || !canEmail || (!canClosed && !closedOn)}
-                        title={!canEmail ? "Sign in first" : !canClosed ? "This browser can't receive them" : undefined}
-                        onClick={toggleClosed}
-                      >
-                        {closedBusy ? "…" : closedOn ? "Turn off" : "Turn on"}
-                      </button>
-                    </div>
-                  </div>
-                  <p className="mt-1 text-[11px] leading-relaxed text-parchment-muted">
-                    {!canEmail
-                      ? "Sign in to get alerts on this device when no Sepra OS tab is open."
-                      : !canClosed
-                        ? "This browser can't receive alerts with the site closed."
-                        : closedOn
-                          ? "This device gets reminders with Alert on, even when no tab is open. To send them, each reminder's title and note are stored on the server."
-                          : "Get reminders with Alert on as notifications on this device, even when no tab is open. On iPhone, add Sepra OS to your Home Screen first."}
-                  </p>
-                </div>
-              )}
-              <div>
-                <label className="mb-1 flex items-center gap-2 text-sm">
-                  <Webhook size={14} className="text-gold" /> Webhook URL
-                </label>
-                <div className="flex gap-2">
-                  <input
-                    className="input text-xs"
-                    placeholder="https://hooks.slack.com/… · ntfy.sh/… · Zapier / n8n"
-                    value={webhookUrl}
-                    onChange={(e) => setWebhookUrl(e.target.value)}
-                  />
-                  <button
-                    className="btn-ghost shrink-0 text-xs"
-                    disabled={!webhookUrl}
-                    onClick={() => deliver({ id: "test", title: "Test reminder", note: "Webhook wired correctly.", dueAt: new Date().toISOString(), channel: "webhook", repeat: "none", fired: false, alert: false, hook: true })}
-                  >
-                    <Send size={13} /> Test
-                  </button>
-                </div>
-                <p className="mt-1 text-[11px] text-parchment-muted">
-                  POSTs JSON <code className="text-gold/80">{"{ text, content, reminder }"}</code> — readable by Slack &amp; Discord as-is.
-                </p>
-              </div>
-              <p className="text-[11px] leading-relaxed text-parchment-muted">
-                {closedOn ? "Webhooks go off while a Sepra OS tab is open; alerts also arrive with it closed." : "Browser alerts and webhooks go off while a Sepra OS tab is open."}{" "}
-                {canEmail ? "Email reminders are sent by the server, so they arrive even with every tab closed." : "Sign in to also get reminders by email when the site is closed."}
-              </p>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
 
       <form onSubmit={add} className="mb-4 space-y-2">
         <input className="input" placeholder="Remind me to…" value={draft.title} onChange={(e) => setDraft({ ...draft, title: e.target.value })} />
@@ -430,5 +307,139 @@ export function Reminders() {
         )}
       </AnimatePresence>
     </Panel>
+  );
+}
+
+/** How reminders reach you: browser alerts, alerts with the site closed, and a webhook. Lives in Command › Settings. */
+export function ReminderDelivery() {
+  const [reminders] = useLocalStorage<Reminder[]>("reminders", []);
+  const [webhookUrl, setWebhookUrl] = useLocalStorage<string>("webhook-url", "");
+  const [permission, setPermission] = useState<string>("default");
+  const [toast, setToast] = useState<string | null>(null);
+  const { session } = useAuth();
+  const canEmail = CLOUD && !!session;
+  const [closedOn, setClosedOn] = useState(false);
+  const [closedBusy, setClosedBusy] = useState(false);
+  const [canClosed, setCanClosed] = useState(false);
+  useEffect(() => {
+    setPermission(notificationsSupported() ? Notification.permission : "unsupported");
+    setClosedOn(closedPushOn());
+    setCanClosed(pushSupported());
+  }, []);
+  const flash = (msg: string) => {
+    setToast(msg);
+    setTimeout(() => setToast(null), 3200);
+  };
+
+  const toggleClosed = async () => {
+    setClosedBusy(true);
+    try {
+      if (closedOn) {
+        await disableClosedPush();
+        setClosedOn(false);
+        const failed = await resyncServerReminders(reminders);
+        flash(failed ? `Closed-tab alerts are off, but ${failed} reminder${failed === 1 ? "" : "s"} couldn't be updated.` : "Closed-tab alerts are off on this device.");
+      } else {
+        const why = await enableClosedPush();
+        if (why) return flash(why);
+        setClosedOn(true);
+        setPermission(Notification.permission);
+        const failed = await resyncServerReminders(reminders);
+        flash(failed ? `Closed-tab alerts are on, but ${failed} reminder${failed === 1 ? "" : "s"} couldn't be saved. Try again later.` : "Closed-tab alerts are on. Reminders with Alert now arrive even with the site closed.");
+      }
+    } finally {
+      setClosedBusy(false);
+    }
+  };
+
+  return (
+    <div>
+    <div className="space-y-4">
+      <div className="flex items-center justify-between gap-2">
+        <div className="flex items-center gap-2 text-sm">
+          <Bell size={14} className="text-gold" />
+          Browser push
+          <span
+            className={cn(
+              "chip",
+              permission === "granted" ? "border-racing-500/50 text-racing-500" : "border-oxblood-500/50 text-oxblood-500",
+            )}
+          >
+            {permission}
+          </span>
+        </div>
+        {permission !== "granted" && permission !== "unsupported" && (
+          <button className="btn-gold py-1 text-xs" onClick={async () => setPermission(await requestPushPermission())}>
+            Enable
+          </button>
+        )}
+      </div>
+      {PUSH_CONFIGURED && (
+        <div>
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2 text-sm">
+              <MoonStar size={14} className="text-gold" />
+              Alerts with the site closed
+              <span className={cn("chip", closedOn ? "border-racing-500/50 text-racing-500" : "border-parchment/[0.14] text-parchment-muted")}>
+                {closedOn ? "on" : "off"}
+              </span>
+            </div>
+            <div className="flex shrink-0 gap-1.5">
+              {closedOn && (
+                <button className="btn-ghost py-1 text-xs" disabled={closedBusy} onClick={async () => flash(await sendTestPush())}>
+                  <Send size={12} /> Test
+                </button>
+              )}
+              <button
+                className={cn(closedOn ? "btn-ghost" : "btn-gold", "py-1 text-xs")}
+                disabled={closedBusy || !canEmail || (!canClosed && !closedOn)}
+                title={!canEmail ? "Sign in first" : !canClosed ? "This browser can't receive them" : undefined}
+                onClick={toggleClosed}
+              >
+                {closedBusy ? "…" : closedOn ? "Turn off" : "Turn on"}
+              </button>
+            </div>
+          </div>
+          <p className="mt-1 text-[11px] leading-relaxed text-parchment-muted">
+            {!canEmail
+              ? "Sign in to get alerts on this device when no Sepra OS tab is open."
+              : !canClosed
+                ? "This browser can't receive alerts with the site closed."
+                : closedOn
+                  ? "This device gets reminders with Alert on, even when no tab is open. To send them, each reminder's title and note are stored on the server."
+                  : "Get reminders with Alert on as notifications on this device, even when no tab is open. On iPhone, add Sepra OS to your Home Screen first."}
+          </p>
+        </div>
+      )}
+      <div>
+        <label className="mb-1 flex items-center gap-2 text-sm">
+          <Webhook size={14} className="text-gold" /> Webhook URL
+        </label>
+        <div className="flex gap-2">
+          <input
+            className="input text-xs"
+            placeholder="https://hooks.slack.com/… · ntfy.sh/… · Zapier / n8n"
+            value={webhookUrl}
+            onChange={(e) => setWebhookUrl(e.target.value)}
+          />
+          <button
+            className="btn-ghost shrink-0 text-xs"
+            disabled={!webhookUrl}
+            onClick={async () => flash((await sendWebhook(webhookUrl, { id: "test", title: "Test reminder", note: "Webhook wired correctly.", dueAt: new Date().toISOString() })) ? "Test sent to your webhook." : "The webhook didn't answer. Check the address.")}
+          >
+            <Send size={13} /> Test
+          </button>
+        </div>
+        <p className="mt-1 text-[11px] text-parchment-muted">
+          POSTs JSON <code className="text-gold/80">{"{ text, content, reminder }"}</code> — readable by Slack &amp; Discord as-is.
+        </p>
+      </div>
+      <p className="text-[11px] leading-relaxed text-parchment-muted">
+        {closedOn ? "Webhooks go off while a Sepra OS tab is open; alerts also arrive with it closed." : "Browser alerts and webhooks go off while a Sepra OS tab is open."}{" "}
+        {canEmail ? "Email reminders are sent by the server, so they arrive even with every tab closed." : "Sign in to also get reminders by email when the site is closed."}
+      </p>
+    </div>
+      {toast && <p className="mt-3 font-sans text-[13px] font-semibold text-gold">{toast}</p>}
+    </div>
   );
 }

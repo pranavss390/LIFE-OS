@@ -5,6 +5,7 @@ import {
   Brain,
   CalendarClock,
   CalendarCheck,
+  CalendarRange,
   ClipboardCheck,
   Award,
   Droplets,
@@ -20,6 +21,7 @@ import {
   ListChecks,
   BellRing,
   Scale,
+  Settings2,
   Skull,
   Sprout,
   Timer,
@@ -41,6 +43,7 @@ import { PomodoroHub } from "@/components/studies/PomodoroHub";
 import { ReadingList } from "@/components/studies/ReadingList";
 import { Classes } from "@/components/studies/Classes";
 import { Attendance } from "@/components/studies/Attendance";
+import { TermPlanner } from "@/components/command/TermPlanner";
 import { Habits, Hydration } from "@/components/health/Habits";
 import { Metrics } from "@/components/health/Metrics";
 import { TrainingRecords } from "@/components/health/TrainingRecords";
@@ -52,6 +55,9 @@ import { MeditationHistory } from "@/components/mind/MeditationHistory";
 import { MementoMori } from "@/components/mind/MementoMori";
 import { QUOTES, type QuoteT } from "./quotes";
 import { NotesApp } from "@/components/notes/NotesApp";
+import { CommandSettings } from "@/components/settings/CommandSettings";
+import { StudiesSettings } from "@/components/settings/StudiesSettings";
+import { HealthSettings, MindSettings, NotesSettings } from "@/components/settings/OtherSettings";
 
 export interface Module {
   id: string;
@@ -61,6 +67,8 @@ export interface Module {
   Component: () => React.JSX.Element;
   /** Requires a Pro redeem code */
   pro?: boolean;
+  /** The section's settings tab, kept last */
+  settings?: boolean;
 }
 
 export interface Chapter {
@@ -114,6 +122,7 @@ export const CHAPTERS: Chapter[] = [
       { id: "mail", label: "College Mail", icon: Mail, blurb: "Your college inbox, summarised, with the schedule changes it asks for.", Component: CollegeMail },
       { id: "notes", label: "Commonplace", icon: Feather, blurb: "Catch the thought before it escapes.", Component: QuickCapture },
       { id: "reminders", label: "Reminders", icon: BellRing, blurb: "Alerts, emails and webhooks, as early as you like.", Component: narrow(Reminders), pro: true },
+      { id: "settings", label: "Settings", icon: Settings2, blurb: "Edition, AI keys, reminders, college mail and your data, for all of Sepra.", Component: CommandSettings, settings: true },
     ],
   },
   {
@@ -133,6 +142,8 @@ export const CHAPTERS: Chapter[] = [
       { id: "flashcards", label: "Flashcards", icon: Layers, blurb: "Recite until doctrine becomes reflex.", Component: Flashcards, pro: true },
       { id: "citations", label: "Authorities", icon: Library, blurb: "Your private repository of citations and why they matter.", Component: narrow(Citations), pro: true },
       { id: "focus", label: "Pomodoro", icon: Timer, blurb: "Twenty-five minutes of undivided attention — alone, or together in a study room.", Component: PomodoroHub, pro: true },
+      { id: "term", label: "Term", icon: CalendarRange, blurb: "The trimester at a glance: classes, exams, the break after, and the dates to keep.", Component: TermPlanner },
+      { id: "settings", label: "Settings", icon: Settings2, blurb: "How terms work at your college, this term's dates, attendance, DigiCampus and the Pomodoro.", Component: StudiesSettings, settings: true },
     ],
   },
   {
@@ -145,7 +156,10 @@ export const CHAPTERS: Chapter[] = [
     Art: LibraryScene,
     quotes: QUOTES.notes,
     workspace: true,
-    modules: [{ id: "notebook", label: "Notebook", icon: NotebookPen, blurb: "Course by course, page by page.", Component: NotesApp }],
+    modules: [
+      { id: "notebook", label: "Notebook", icon: NotebookPen, blurb: "Course by course, page by page.", Component: NotesApp },
+      { id: "settings", label: "Settings", icon: Settings2, blurb: "How the notebook opens, and its shortcuts.", Component: NotesSettings, settings: true },
+    ],
   },
   {
     id: "health",
@@ -161,6 +175,7 @@ export const CHAPTERS: Chapter[] = [
       { id: "disciplines", label: "Disciplines", icon: Sprout, blurb: "Small daily rules, kept without negotiation.", Component: narrow(Habits), pro: true },
       { id: "hydration", label: "Hydration", icon: Droplets, blurb: "Two litres, one glass at a time.", Component: narrow(Hydration) },
       { id: "metrics", label: "Metrics", icon: Activity, blurb: "Weight, composition, heart and sleep over time.", Component: narrow(Metrics), pro: true },
+      { id: "settings", label: "Settings", icon: Settings2, blurb: "Your hydration goal.", Component: HealthSettings, settings: true },
     ],
   },
   {
@@ -177,6 +192,7 @@ export const CHAPTERS: Chapter[] = [
       { id: "journal", label: "Stoic Journal", icon: BookMarked, blurb: "Morning intention, evening review.", Component: narrow(Journal) },
       { id: "checkin", label: "Check-in", icon: Gauge, blurb: "Name the weather inside.", Component: narrow(CheckIns), pro: true },
       { id: "memento", label: "Memento Mori", icon: Skull, blurb: "Your life in weeks — a reason to spend this one well.", Component: MementoMori, pro: true },
+      { id: "settings", label: "Settings", icon: Settings2, blurb: "Where each meditation starts, and the span for Memento Mori.", Component: MindSettings, settings: true },
     ],
   },
 ];
