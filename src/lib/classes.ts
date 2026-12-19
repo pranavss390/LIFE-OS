@@ -95,9 +95,8 @@ export interface CourseStats {
   name: string;
   held: number;
   attended: number;
-  late: number;
-  /** Past sittings with no mark yet. */
-  unmarked: number;
+  /** Classes on the timetable since the last DigiCampus sync, not in the numbers yet. */
+  sinceSync: number;
   pct: number | null;
   /** Classes you can still miss and stay at or above the target. */
   canMiss: number;
@@ -107,13 +106,10 @@ export interface CourseStats {
   remaining: number | null;
   /** Best percentage you can still finish on, if every remaining class is attended. */
   best: number | null;
-  /** Misses by weekday (0 = Sunday). */
-  missByDay: number[];
-  /** Counted classes by weekday (0 = Sunday). */
-  heldByDay: number[];
-  cancelled: number;
-  /** Every past sitting since the term began, oldest first (Sepra's own marks). */
-  history: { date: string; start: string; mark: Mark | null }[];
+  /** Lessons DigiCampus didn't count (excused, "do not consider"). */
+  notCounted: number;
+  /** DigiCampus's lesson-by-lesson register, oldest first. */
+  history: { date: string; start: string; mark: "present" | "absent" | "cancelled" | null }[];
   baseline?: Baseline;
 }
 
@@ -122,47 +118,35 @@ export const toRecover = (held: number, attended: number, t: number) => (t >= 1 
 /** Largest k with a / (h + k) ≥ t. */
 export const spare = (held: number, attended: number, t: number) => (t <= 0 ? Infinity : Math.max(0, Math.floor(attended / t - held + 1e-9)));
 
-export function courseStats(opts: { classes: Block[]; log: SittingLog; cfg: AttendanceCfg; from: string; now: Date; termEnd?: string }): CourseStats[] {
-  const { classes, log, cfg, from, now, termEnd } = opts;
-  const t = Math.min(100, Math.max(0, cfg.target)) / 100;
+/**
+ * Attendance comes only from DigiCampus: its totals (`base`) and lesson register (`lessons`).
+ * The Sepra timetable is used only to count classes since the sync and classes left in the term.
+ */
+export function courseStats(opts: {
+  classes: Block[];
+  base: Record<string, Baseline>;
+  lessons: Map<string, CourseStats["history"]>;
+  target: number;
+  from: string;
+  now: Date;
+  termEnd?: string;
+}): CourseStats[] {
+  const { classes, base: bases, lessons, target, from, now, termEnd } = opts;
+  const t = Math.min(100, Math.max(0, target)) / 100;
   const today = dayKey(now);
   const names = new Map<string, string>();
   for (const b of classes) names.set(courseKey(b.title), b.title.trim());
-  for (const [k, b] of Object.entries(cfg.base)) if (!names.has(k)) names.set(k, b.name);
+  for (const [k, b] of Object.entries(bases)) if (!names.has(k)) names.set(k, b.name);
 
   const past = occurrences(classes, from, today).filter((o) => begun(o, now));
-  const future = termEnd && termEnd >= today ? occurrences(classes, today, termEnd).filter((o) => !begun(o, now) && log[o.key]?.mark !== "cancelled") : null;
+  const future = termEnd && termEnd >= today ? occurrences(classes, today, termEnd).filter((o) => !begun(o, now)) : null;
 
   return [...names.entries()].map(([key, name]) => {
-    const base = cfg.base[key];
-    let held = base?.held ?? 0;
-    let attended = base?.attended ?? 0;
-    let late = 0;
-    let unmarked = 0;
-    let cancelled = 0;
-    const missByDay = [0, 0, 0, 0, 0, 0, 0];
-    const heldByDay = [0, 0, 0, 0, 0, 0, 0];
-    const history: CourseStats["history"] = [];
-    for (const o of past) {
-      if (courseKey(o.block.title) !== key) continue;
-      const m = log[o.key]?.mark;
-      history.push({ date: o.date, start: o.block.start, mark: m ?? null });
-      if (base && o.date <= base.asOf) continue;
-      if (!m) {
-        unmarked++;
-        continue;
-      }
-      if (!MARKS[m].counts) {
-        cancelled++;
-        continue;
-      }
-      held++;
-      const wd = new Date(o.date + "T12:00").getDay();
-      heldByDay[wd]++;
-      if (MARKS[m].attended) attended++;
-      else missByDay[wd]++;
-      if (m === "late") late++;
-    }
+    const base = bases[key];
+    const held = base?.held ?? 0;
+    const attended = base?.attended ?? 0;
+    const sinceSync = past.filter((o) => courseKey(o.block.title) === key && (!base || o.date > base.asOf)).length;
+    const history = lessons.get(key) ?? [];
     const remaining = future ? future.filter((o) => courseKey(o.block.title) === key).length : null;
     const pct = held ? (attended / held) * 100 : null;
     return {
@@ -170,16 +154,13 @@ export function courseStats(opts: { classes: Block[]; log: SittingLog; cfg: Atte
       name,
       held,
       attended,
-      late,
-      unmarked,
+      sinceSync,
       pct,
       canMiss: held ? spare(held, attended, t) : 0,
       needed: held ? toRecover(held, attended, t) : 0,
       remaining,
       best: remaining !== null && held + remaining > 0 ? ((attended + remaining) / (held + remaining)) * 100 : null,
-      missByDay,
-      heldByDay,
-      cancelled,
+      notCounted: history.filter((h) => h.mark === "cancelled").length,
       history,
       ...(base ? { baseline: base } : {}),
     };

@@ -145,6 +145,14 @@ export function dcBaselines(dc: DcData | null): Record<string, Baseline> {
   return out;
 }
 
+/** course key → DigiCampus's register for it, oldest first. */
+export function dcRegister(dc: DcData | null) {
+  const out = new Map<string, { date: string; start: string; mark: "present" | "absent" | "cancelled" | null }[]>();
+  const map = { P: "present", A: "absent", X: "cancelled", "": null } as const;
+  for (const c of dc?.courses ?? []) out.set(courseKey(c.name), c.lessons.map(([date, start, , st]) => ({ date, start, mark: map[st] })));
+  return out;
+}
+
 /** "course|date" → statuses DigiCampus recorded for that course on that day. */
 export function dcMarks(dc: DcData | null) {
   const out = new Map<string, DcStatus[]>();

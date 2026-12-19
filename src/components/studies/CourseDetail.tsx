@@ -1,30 +1,22 @@
 "use client";
 
 import { DAY_SHORT, prettyDate, WEEK_ORDER } from "@/lib/plan";
-import { exact, MARKS, spare, type CourseStats, type Mark } from "@/lib/classes";
+import { courseKey, exact, spare, type CourseStats } from "@/lib/classes";
 import { cn, formatTime12 } from "@/lib/utils";
 import type { useClassData } from "./useClassData";
 
 type Data = ReturnType<typeof useClassData>;
-type Entry = { date: string; start: string; mark: Mark | null; src: "sepra" | "digicampus" };
-
-const DC_TO_MARK = { P: "present", A: "absent", X: "cancelled", "": null } as const;
+type Entry = CourseStats["history"][number];
 const plural = (n: number, w: string) => `${n} ${w}${n === 1 ? "" : w.endsWith("s") ? "es" : "s"}`;
-
-/** One course's register: DigiCampus lessons up to the sync, Sepra's marks after it. */
-function register(s: CourseStats, data: Data): Entry[] {
-  const dc = data.dc?.courses.find((c) => c.name.trim().toLowerCase().replace(/\s+/g, " ") === s.key);
-  const cut = dc && s.baseline ? s.baseline.asOf : "";
-  const fromDc: Entry[] = dc ? dc.lessons.filter(([d]) => d <= cut).map(([date, start, , st]) => ({ date, start, mark: DC_TO_MARK[st], src: "digicampus" })) : [];
-  const fromSepra: Entry[] = s.history.filter((h) => !cut || h.date > cut).map((h) => ({ ...h, src: "sepra" }));
-  return [...fromDc, ...fromSepra].sort((a, b) => (a.date + a.start).localeCompare(b.date + b.start));
-}
+const COUNTS = (m: Entry["mark"]) => m === "present" || m === "absent";
+const SHORT = { present: "P", absent: "A", cancelled: "X" } as const;
+const LABEL = { present: "Present", absent: "Absent", cancelled: "Not counted" } as const;
 
 /** Tap a course: exact counts, what-ifs, the term outlook, weekdays, streaks and the register. */
 export function CourseDetail({ s, data }: { s: CourseStats; data: Data }) {
   const t = data.cfg.target / 100;
-  const reg = register(s, data);
-  const counted = reg.filter((e) => e.mark && MARKS[e.mark].counts);
+  const reg = s.history;
+  const counted = reg.filter((e) => COUNTS(e.mark));
   const absent = s.held - s.attended;
   const after = (attend: number, miss: number) => (s.held + attend + miss ? ((s.attended + attend) / (s.held + attend + miss)) * 100 : null);
 
@@ -33,16 +25,16 @@ export function CourseDetail({ s, data }: { s: CourseStats; data: Data }) {
   let best = 0;
   let run = 0;
   for (const e of counted) {
-    run = MARKS[e.mark!].attended ? run + 1 : 0;
+    run = e.mark === "present" ? run + 1 : 0;
     best = Math.max(best, run);
   }
-  for (let i = counted.length - 1; i >= 0 && MARKS[counted[i].mark!].attended; i--) cur++;
-  const lastMiss = [...counted].reverse().find((e) => !MARKS[e.mark!].attended);
+  for (let i = counted.length - 1; i >= 0 && counted[i].mark === "present"; i--) cur++;
+  const lastMiss = [...counted].reverse().find((e) => e.mark === "absent");
 
-  // Weekday breakdown from the full register (DigiCampus + Sepra)
+  // Weekday breakdown from DigiCampus's register
   const days = WEEK_ORDER.map((d) => {
     const list = counted.filter((e) => new Date(e.date + "T12:00").getDay() === d);
-    const att = list.filter((e) => MARKS[e.mark!].attended).length;
+    const att = list.filter((e) => e.mark === "present").length;
     return { d, held: list.length, att, pct: list.length ? (att / list.length) * 100 : null };
   }).filter((x) => x.held);
 
@@ -51,7 +43,7 @@ export function CourseDetail({ s, data }: { s: CourseStats; data: Data }) {
   const mustAttend = R !== null ? Math.max(0, Math.ceil(t * (s.held + R) - s.attended - 1e-9)) : null;
   const worst = R !== null && s.held + R > 0 ? (s.attended / (s.held + R)) * 100 : null;
 
-  const dcCourse = data.dc?.courses.find((c) => c.name.trim().toLowerCase().replace(/\s+/g, " ") === s.key);
+  const dcCourse = data.dc?.courses.find((c) => courseKey(c.name) === s.key);
   const recent = reg.slice(-40);
 
   return (
@@ -64,8 +56,8 @@ export function CourseDetail({ s, data }: { s: CourseStats; data: Data }) {
             ["Attended", s.attended],
             ["Absent", absent],
             ["Held", s.held],
-            ["Late", s.late],
-            ["Cancelled", s.cancelled],
+            ["Not counted", s.notCounted],
+            ["Since sync", s.sinceSync],
           ] as const
         ).map(([k, v]) => (
           <div key={k}>
@@ -74,12 +66,13 @@ export function CourseDetail({ s, data }: { s: CourseStats; data: Data }) {
           </div>
         ))}
       </dl>
-      {s.baseline && (
+      {s.baseline ? (
         <p className="text-[12px] text-parchment-muted">
-          {s.baseline.held} held and {s.baseline.attended} attended up to {prettyDate(s.baseline.asOf)} come from {data.dc && dcCourse ? "DigiCampus" : "the totals you entered"}
-          {s.held - s.baseline.held > 0 ? `; ${s.held - s.baseline.held} since then from your marks in Sepra` : ""}.
-          {s.unmarked ? ` ${plural(s.unmarked, "class")} after that ${s.unmarked === 1 ? "isn't" : "aren't"} marked yet, so ${s.unmarked === 1 ? "it isn't" : "they aren't"} counted.` : ""}
+          Exactly as DigiCampus had it on {prettyDate(s.baseline.asOf, { weekday: "short", day: "numeric", month: "short" })}.
+          {s.sinceSync ? ` ${plural(s.sinceSync, "class")} on your timetable since then ${s.sinceSync === 1 ? "isn't" : "aren't"} in these numbers until you sync again.` : ""}
         </p>
+      ) : (
+        <p className="text-[12px] text-parchment-muted">DigiCampus hasn&apos;t sent anything for this course yet. Check the name matches DigiCampus, or sync again.</p>
       )}
 
       {/* what-ifs */}
@@ -115,7 +108,7 @@ export function CourseDetail({ s, data }: { s: CourseStats; data: Data }) {
       {/* term outlook */}
       {R !== null && (
         <div>
-          <p className="mb-1.5 font-sans text-[13px] font-bold">Rest of the term</p>
+          <p className="mb-1.5 font-sans text-[13px] font-bold">Rest of the term (from your timetable)</p>
           <p className="font-sans text-[13.5px] leading-relaxed">
             {plural(R, "class")} left{data.termEnd ? ` until ${prettyDate(data.termEnd)}` : ""}. Attend all: <b className="tabular-nums">{exact(s.best)}</b>. Miss all: <b className="tabular-nums">{exact(worst)}</b>.{" "}
             {mustAttend !== null &&
@@ -192,19 +185,19 @@ export function CourseDetail({ s, data }: { s: CourseStats; data: Data }) {
             {recent.map((e) => (
               <li key={e.date + e.start} className="flex flex-col items-center">
               <span
-                title={`${prettyDate(e.date, { weekday: "short", day: "numeric", month: "short" })}, ${formatTime12(e.start)}: ${e.mark ? MARKS[e.mark].label : "Not marked"}${e.src === "digicampus" ? " (DigiCampus)" : ""}`}
+                title={`${prettyDate(e.date, { weekday: "short", day: "numeric", month: "short" })}, ${formatTime12(e.start)}: ${e.mark ? LABEL[e.mark] : "Not marked yet"}`}
                 className={cn(
                   "flex h-6 w-6 items-center justify-center border font-sans text-[10.5px] font-bold",
-                  e.mark === "absent" ? "border-oxblood-500 bg-oxblood-500 text-obsidian-950" : e.mark === "present" || e.mark === "late" ? "border-parchment bg-parchment text-obsidian" : "border-dashed border-parchment/40 text-parchment-muted",
+                  e.mark === "absent" ? "border-oxblood-500 bg-oxblood-500 text-obsidian-950" : e.mark === "present" ? "border-parchment bg-parchment text-obsidian" : "border-dashed border-parchment/40 text-parchment-muted",
                 )}
               >
-                {e.mark ? MARKS[e.mark].short : "?"}
+                {e.mark ? SHORT[e.mark] : "?"}
               </span>
               <span className="mt-0.5 font-sans text-[9.5px] tabular-nums text-parchment-muted">{Number(e.date.slice(8))}/{Number(e.date.slice(5, 7))}</span>
               </li>
             ))}
           </ol>
-          <p className="mt-1 text-[11.5px] text-parchment-muted">Oldest to newest, with the date under each. P present, L late, A absent, C cancelled, ? not marked.</p>
+          <p className="mt-1 text-[11.5px] text-parchment-muted">From DigiCampus, oldest to newest, with the date under each. P present, A absent, X not counted, ? not marked yet.</p>
         </div>
       )}
     </div>

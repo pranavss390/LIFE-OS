@@ -1,16 +1,17 @@
 "use client";
 
-import { Check, ChevronDown, ClipboardCopy, ExternalLink, Lightbulb, Link2, Percent, Sparkles, Unplug } from "lucide-react";
+import { Check, ChevronDown, ClipboardCopy, ExternalLink, Lightbulb, Link2, Percent, Unplug } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Panel } from "@/components/ui/Panel";
 import { Empty } from "@/components/ui/Empty";
-import { AttendanceDialog } from "@/components/ai/AttendanceDialog";
+import { useSync } from "@/components/sync/Sync";
+import { usePro } from "@/components/pro/Pro";
+import { useAuth } from "@/components/auth/Auth";
 import { blocksOn, DAY_LONG, prettyDate } from "@/lib/plan";
 import { begun, courseKey, exact, sittingKey, type CourseStats } from "@/lib/classes";
 import { CourseDetail } from "./CourseDetail";
 import { bookmarklet } from "@/lib/digicampus";
 import { cn, formatTime12 } from "@/lib/utils";
-import { MarkButtons } from "./Classes";
 import { useClassData } from "./useClassData";
 
 type Data = ReturnType<typeof useClassData>;
@@ -127,10 +128,10 @@ function Courses({ data }: { data: Data }) {
                 <p className="mt-1.5 flex flex-wrap gap-x-3 text-[12.5px] text-parchment-dim">
                   <span className={cn(v.warn && "font-semibold text-parchment")}>{v.text}</span>
                   <span className="tabular-nums text-parchment-muted">
-                    {s.attended}/{s.held} attended{s.late ? ` · ${s.late} late` : ""}
+                    {s.attended}/{s.held} attended
                   </span>
-                  {s.unmarked > 0 && <span className="text-parchment-muted">{s.unmarked} not marked</span>}
-                  {s.best !== null && s.remaining !== null && (
+                  {s.sinceSync > 0 && s.baseline && <span className="text-parchment-muted">{s.sinceSync} since last sync</span>}
+                  {s.held > 0 && s.best !== null && s.remaining !== null && (
                     <span className="text-parchment-muted">
                       {s.remaining} left this term · best finish {pct(s.best)}
                     </span>
@@ -147,33 +148,37 @@ function Courses({ data }: { data: Data }) {
   );
 }
 
-/* ---------- today's register ---------- */
+/* ---------- today, as DigiCampus has it ---------- */
 
 function Today({ data }: { data: Data }) {
-  const { classes, log, now, today, mark } = data;
+  const { classes, marks, now, today } = data;
   if (!now) return null;
   const list = blocksOn(classes, today);
+  const label = { P: "Present", A: "Absent", X: "Not counted" } as const;
   return (
-    <Panel title="Today's register" eyebrow={prettyDate(today, { weekday: "long", day: "numeric", month: "long" })} icon={Check}>
+    <Panel title="Today" eyebrow={prettyDate(today, { weekday: "long", day: "numeric", month: "long" })} icon={Check}>
       {!list.length ? (
         <p className="font-display italic text-parchment-muted">No classes today.</p>
       ) : (
         <ul className="space-y-2">
           {list.map((b) => {
-            const k = sittingKey(b.id, today);
-            const started = begun({ block: b, date: today, key: k }, now);
+            const started = begun({ block: b, date: today, key: sittingKey(b.id, today) }, now);
+            const st = (marks.get(`${courseKey(b.title)}|${today}`) ?? []).filter(Boolean) as ("P" | "A" | "X")[];
             return (
               <li key={b.id} className="flex items-center justify-between gap-3">
                 <span className="min-w-0">
                   <span className="block truncate font-display text-[16px] font-bold">{b.title}</span>
                   <span className="block text-[12px] tabular-nums text-parchment-muted">{formatTime12(b.start)}</span>
                 </span>
-                <MarkButtons value={log[k]?.mark} future={!started} label={b.title} onChange={(m) => mark(b.id, today, m)} />
+                <span className={cn("shrink-0 font-sans text-[13px] font-semibold", st.includes("A") ? "text-gold" : st.length ? "" : "text-parchment-muted")}>
+                  {st.length ? st.map((x) => label[x]).join(", ") : started ? "Not synced yet" : "Later today"}
+                </span>
               </li>
             );
           })}
         </ul>
       )}
+      <p className="mt-3 text-[12px] text-parchment-muted">Attendance is taken from DigiCampus. Tap &ldquo;Sync to Sepra&rdquo; after class to update it.</p>
     </Panel>
   );
 }
@@ -184,23 +189,22 @@ function Insights({ data }: { data: Data }) {
   const { stats, cfg, dc, now } = data;
   const notes: string[] = [];
   const counted = stats.filter((s) => s.held > 0);
-  const byDay = [0, 1, 2, 3, 4, 5, 6].map((d) => stats.reduce((a, s) => a + s.missByDay[d], 0));
+  const byDay = [0, 1, 2, 3, 4, 5, 6].map((d) => stats.reduce((a, s) => a + s.history.filter((h) => h.mark === "absent" && new Date(h.date + "T12:00").getDay() === d).length, 0));
   const worstDay = byDay.indexOf(Math.max(...byDay));
-  if (byDay[worstDay] >= 2) notes.push(`You miss the most classes on ${DAY_LONG[worstDay]}s (${byDay[worstDay]} so far in Sepra). Worth a look at what's in the way that day.`);
-  const late = stats.reduce((a, s) => a + s.late, 0);
-  if (late >= 3) notes.push(`${late} late arrivals marked. Some colleges count lates as absences after a few, so check your rules.`);
+  if (byDay[worstDay] >= 2) notes.push(`You miss the most classes on ${DAY_LONG[worstDay]}s (${byDay[worstDay]} absences on DigiCampus this term). Worth a look at what's in the way that day.`);
   const safe = counted.filter((s) => (s.pct ?? 0) >= cfg.target && s.canMiss >= 3).sort((a, b) => b.canMiss - a.canMiss)[0];
   if (safe) notes.push(`${safe.name} has the most room: ${safe.canMiss} classes to spare.`);
   const doomed = counted.find((s) => s.best !== null && s.best < cfg.target);
   if (doomed) notes.push(`Even attending every remaining ${doomed.name} class, you'd finish at ${pct(doomed.best!)}. Ask about condonation or medical leave early.`);
-  const unmarked = stats.reduce((a, s) => a + s.unmarked, 0);
-  if (unmarked) notes.push(`${unmarked} past class${unmarked === 1 ? " isn't" : "es aren't"} marked yet. Mark them on the Classes page, or sync from DigiCampus.`);
+  const since = stats.filter((s) => s.baseline).reduce((a, s) => a + s.sinceSync, 0);
+  if (since) notes.push(`${since} class${since === 1 ? " has" : "es have"} happened since your last DigiCampus sync. Sync again to bring the numbers up to date.`);
+  if (!dc) notes.push("Nothing is synced from DigiCampus yet. Set up the Sync to Sepra button below to see your attendance.");
   if (dc && now) {
     const days = Math.floor((now.getTime() - Date.parse(dc.at)) / 864e5);
     if (days >= 7) notes.push(`Your last DigiCampus sync was ${days} days ago. Tap the bookmark again to refresh.`);
   }
   return (
-    <Panel title="Insights" eyebrow="From your register" icon={Lightbulb}>
+    <Panel title="Insights" eyebrow="From DigiCampus" icon={Lightbulb}>
       {notes.length ? (
         <ul className="space-y-3">
           {notes.map((n) => (
@@ -210,7 +214,7 @@ function Insights({ data }: { data: Data }) {
           ))}
         </ul>
       ) : (
-        <p className="font-display italic text-parchment-muted">Patterns show up here once a few weeks are marked.</p>
+        <p className="font-display italic text-parchment-muted">Patterns show up here once DigiCampus has a few weeks of classes.</p>
       )}
     </Panel>
   );
@@ -219,10 +223,8 @@ function Insights({ data }: { data: Data }) {
 /* ---------- DigiCampus ---------- */
 
 function DigiCampus({ data }: { data: Data }) {
-  const { dc, setDc, cfg, setCfg, stats, today, now } = data;
-  const [importing, setImporting] = useState(false);
+  const { dc, setDc, cfg, setCfg, now } = data;
   const [copied, setCopied] = useState(false);
-  const [manual, setManual] = useState(false);
   const link = useRef<HTMLAnchorElement>(null);
   const [code, setCode] = useState("");
   useEffect(() => {
@@ -296,47 +298,38 @@ function DigiCampus({ data }: { data: Data }) {
             </label>
           )}
         </div>
-        <div className="space-y-4 border-t border-parchment/30 pt-4 md:border-l md:border-t-0 md:pl-8 md:pt-0">
-          <p className="font-sans text-[13px] font-bold">Other ways in</p>
-          <button className="flex items-center gap-1.5 font-sans text-[14px] font-semibold underline-offset-4 hover:underline" onClick={() => setImporting(true)}>
-            <Sparkles size={14} /> Import a screenshot of your attendance
-          </button>
-          <button className="flex items-center gap-1.5 font-sans text-[14px] font-semibold underline-offset-4 hover:underline" onClick={() => setManual((m) => !m)}>
-            <Percent size={14} /> {manual ? "Done typing totals" : "Type in totals by hand"}
-          </button>
-          {manual && (
-            <ul className="space-y-2">
-              {stats.length === 0 && <li className="text-sm text-parchment-muted">Add classes first.</li>}
-              {stats.map((s) => {
-                const b = cfg.base[s.key];
-                const set = (held: number, attended: number) =>
-                  setCfg((c) => ({ ...c, base: { ...c.base, [s.key]: { name: s.name, held: Math.max(0, held), attended: Math.max(0, Math.min(held, attended)), asOf: today } } }));
-                return (
-                  <li key={s.key} className="grid grid-cols-[1fr_56px_56px] items-end gap-2">
-                    <span className="truncate text-sm">{s.name}</span>
-                    <input type="number" min={0} className="input text-center text-[14px] tabular-nums" aria-label={`${s.name} attended`} placeholder="att." value={b?.attended ?? ""} onChange={(e) => set(b?.held ?? 0, Number(e.target.value) || 0)} />
-                    <input type="number" min={0} className="input text-center text-[14px] tabular-nums" aria-label={`${s.name} held`} placeholder="held" value={b?.held ?? ""} onChange={(e) => set(Number(e.target.value) || 0, b?.attended ?? 0)} />
-                  </li>
-                );
-              })}
-              <li className="text-[12px] text-parchment-muted">Attended, then held, up to today. Classes you mark in Sepra after today add on top. A DigiCampus sync replaces these for the same course.</li>
-            </ul>
-          )}
+        <div className="space-y-3 border-t border-parchment/30 pt-4 md:border-l md:border-t-0 md:pl-8 md:pt-0">
+          <p className="font-sans text-[13px] font-bold">On your other devices</p>
+          <DeviceSync />
         </div>
       </div>
-      {importing && (
-        <AttendanceDialog
-          onApply={(found) => {
-            setCfg((c) => {
-              const base = { ...c.base };
-              for (const f of found) base[courseKey(f.name)] = { name: f.name, held: f.held, attended: f.attended, asOf: today };
-              return { ...c, base };
-            });
-            setImporting(false);
-          }}
-          onClose={() => setImporting(false)}
-        />
-      )}
     </Panel>
   );
+}
+
+/** Whether this device is carrying attendance (and everything else) to the account's other devices. */
+function DeviceSync() {
+  const { active, status } = useSync();
+  const { isPro, openDialog } = usePro();
+  const { cloud, session } = useAuth();
+  let text: React.ReactNode;
+  if (!cloud) text = "This copy of Sepra has no accounts, so data stays on this device. Use Data Vault (the drive icon) to move a backup.";
+  else if (!session) text = "Sign in to sync. Sync one device with DigiCampus and every device signed in to the same Pro account shows the same attendance.";
+  else if (!isPro)
+    text = (
+      <>
+        Syncing across devices is part of Pro. With it, one DigiCampus sync shows up on your phone, laptop and every other signed-in device, along with your timetable, notes and linked AI keys.{" "}
+        <button className="font-semibold underline underline-offset-4" onClick={() => openDialog()}>
+          Unlock Pro
+        </button>
+      </>
+    );
+  else
+    text = (
+      <>
+        <span className="font-semibold">On.</span> Attendance, your timetable, settings and linked AI keys sync to every device signed in as {session.user.email}.
+        {status.state === "error" || status.state === "offline" ? <span className="block text-gold">{status.message ?? "Sync is having trouble; it will retry."}</span> : null}
+      </>
+    );
+  return <p className={cn("font-sans text-[13.5px] leading-relaxed", active ? "" : "text-parchment-dim")}>{text}</p>;
 }

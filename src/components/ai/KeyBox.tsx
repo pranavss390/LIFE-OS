@@ -76,7 +76,7 @@ export function KeyBox({
         {busy ? <Loader2 size={14} className="animate-spin" /> : <ShieldCheck size={14} />} Save and check
       </button>
       <p className="text-[11px] leading-relaxed text-parchment-muted">
-        {note ?? "Your key stays in this browser only; it isn't synced or backed up. What you send goes straight to the AI service. Free tiers may let the provider use it to improve their products, so don't send anything confidential."}
+        {note ?? "Your key is kept in this browser and, with Pro sync, on your other signed-in devices. It isn't put in backup files. What you send goes straight to the AI service. Free tiers may let the provider use it to improve their products, so don't send anything confidential."}
       </p>
     </form>
   );

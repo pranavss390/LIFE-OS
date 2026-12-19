@@ -26,7 +26,17 @@ const GIS_SRC = "https://accounts.google.com/gsi/client";
 /* ───────────────────────── settings (this browser only) ───────────────────────── */
 
 export const GMAIL_STATE = "lifeos-gmail:state";
-export const GMAIL_SETTINGS = "lifeos-gmail:settings";
+// Settings sync with Pro (lifeos: prefix); the mail digest itself stays on this device.
+export const GMAIL_SETTINGS = "lifeos:gmail-settings";
+if (typeof window !== "undefined") {
+  try {
+    const old = localStorage.getItem("lifeos-gmail:settings");
+    if (old !== null) {
+      if (localStorage.getItem(GMAIL_SETTINGS) === null) localStorage.setItem(GMAIL_SETTINGS, old);
+      localStorage.removeItem("lifeos-gmail:settings");
+    }
+  } catch {}
+}
 
 export interface GmailSettings {
   /** OAuth client id pasted in the app, used when the site has none built in */

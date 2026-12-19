@@ -18,7 +18,8 @@ function collect() {
   const data: Record<string, unknown> = {};
   for (let i = 0; i < localStorage.length; i++) {
     const k = localStorage.key(i);
-    if (!k || !k.startsWith(PREFIX)) continue;
+    // API keys stay out of backup files, which tend to get shared around
+    if (!k || !k.startsWith(PREFIX) || k.startsWith(PREFIX + "ai-")) continue;
     try {
       data[k.slice(PREFIX.length)] = JSON.parse(localStorage.getItem(k) ?? "null");
     } catch {
