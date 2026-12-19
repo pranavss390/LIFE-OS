@@ -51,8 +51,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <script dangerouslySetInnerHTML={{ __html: themeBootScript() }} />
         {/* relative paths so the site works at a domain root or in a sub-folder */}
         <link rel="manifest" href="manifest.webmanifest" />
-        <link rel="icon" href="icon.svg" type="image/svg+xml" />
-        <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+        {/* ?v= forces browsers (Safari above all) to drop a cached favicon; bump it when the icon changes */}
+        <link rel="icon" href="favicon.ico?v=2" sizes="any" />
+        <link rel="icon" href="icon.svg?v=2" type="image/svg+xml" />
+        <link rel="icon" href="icon-32.png?v=2" type="image/png" sizes="32x32" />
+        <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2" />
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-status-bar-style" content="default" />
         <meta name="apple-mobile-web-app-title" content="Sepra OS" />
