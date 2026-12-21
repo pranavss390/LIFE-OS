@@ -260,6 +260,23 @@ export async function chatComplete(cfg: ChatCfg, messages: ChatMsg[], tools: Too
 const GEM = "https://generativelanguage.googleapis.com/v1beta";
 let gemCache: { key: string; models: string[] } | null = null;
 
+// Google keeps listing some retired models (e.g. gemini-2.5-flash for new keys) but answers 404 for them.
+// Remember those on this device so they are skipped from then on.
+const GEM_DEAD = "lifeos:gemini-dead-models";
+function deadModels(): string[] {
+  try {
+    return JSON.parse(localStorage.getItem(GEM_DEAD) || "[]") as string[];
+  } catch {
+    return [];
+  }
+}
+function markDead(model: string) {
+  try {
+    localStorage.setItem(GEM_DEAD, JSON.stringify([...new Set([...deadModels(), model])].slice(-50)));
+  } catch {}
+  if (gemCache) gemCache = { ...gemCache, models: gemCache.models.filter((m) => m !== model) };
+}
+
 export async function geminiModels(key: string, fresh = false): Promise<string[]> {
   if (!fresh && gemCache?.key === key) return gemCache.models;
   let r: Response;
@@ -271,10 +288,16 @@ export async function geminiModels(key: string, fresh = false): Promise<string[]
   if (r.status === 400 || r.status === 401 || r.status === 403) throw new AiError("key", "Google didn't accept this key. Copy it again from aistudio.google.com/apikey.");
   if (!r.ok) throw new AiError("other", `Google said: ${(await bodyMessage(r)) || r.status}`);
   const j = (await r.json()) as { models?: { name: string; supportedGenerationMethods?: string[] }[] };
-  const names = (j.models ?? []).filter((m) => m.supportedGenerationMethods?.includes("generateContent")).map((m) => m.name.replace(/^models\//, ""));
+  const dead = fresh ? [] : deadModels();
+  if (fresh) localStorage.removeItem(GEM_DEAD);
+  const names = (j.models ?? [])
+    .filter((m) => m.supportedGenerationMethods?.includes("generateContent"))
+    .map((m) => m.name.replace(/^models\//, ""))
+    .filter((n) => !dead.includes(n));
   const ver = (n: string) => parseFloat(/gemini-(\d+(?:\.\d+)?)/.exec(n)?.[1] ?? "0");
   const stable = (re: RegExp) => names.filter((n) => re.test(n)).sort((a, b) => ver(b) - ver(a));
-  let models = [...stable(/^gemini-[\d.]+-flash$/), ...stable(/^gemini-[\d.]+-flash-lite$/)].slice(0, 5);
+  // The newest three of each kind, so the lighter models are never crowded out by older Flash ones.
+  let models = [...stable(/^gemini-[\d.]+-flash$/).slice(0, 3), ...stable(/^gemini-[\d.]+-flash-lite$/).slice(0, 3)];
   if (!models.length) models = names.filter((n) => /flash/.test(n) && !/image|tts|live|audio|embed|thinking|robotics/.test(n)).slice(0, 4);
   if (!models.length) throw new AiError("other", "Google has no suitable model available for this key right now.");
   gemCache = { key, models };
@@ -291,6 +314,7 @@ export async function geminiGenerate(key: string, opts: { system: string; parts:
   const full = all.filter((m) => !/lite/.test(m));
   const models = opts.fast ? [...lite, ...full] : [...full, ...lite];
   let last: AiError | null = null;
+  let quota = false;
   for (const model of models) {
     // Newer Flash models "think" before answering, which is slow for a plain summary. Ask for little or none.
     const thinking = opts.fast ? (/gemini-2\./.test(model) ? { thinkingBudget: 0 } : /gemini-([3-9])/.test(model) ? { thinkingLevel: "low" } : null) : null;
@@ -330,11 +354,14 @@ export async function geminiGenerate(key: string, opts: { system: string; parts:
     if (r.status === 400 && /api key|API_KEY/i.test(detail)) throw new AiError("key", "Google didn't accept this key. Open the key settings and paste it again.");
     if (r.status === 401 || r.status === 403) throw new AiError("key", `Google refused the request. ${detail}`.trim());
     if (r.status === 429) {
+      quota = true;
       last = new AiError("quota", QUOTA_MSG);
       continue;
     }
     if (r.status === 404 || r.status >= 500) {
-      last = new AiError("other", `Google had trouble with ${model}. ${detail}`.trim());
+      if (r.status === 404 || /no longer available|not found|deprecated|retired/i.test(detail)) markDead(model);
+      // a used-up allowance on another model is the more useful thing to tell the person
+      if (!quota) last = new AiError("other", `Google had trouble with ${model}. ${detail}`.trim());
       continue;
     }
     throw new AiError("other", `Google said: ${detail || r.status}`);
