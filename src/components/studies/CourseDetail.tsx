@@ -19,24 +19,16 @@ export function CourseDetail({ s, data }: { s: CourseStats; data: Data }) {
   const counted = reg.filter((e) => COUNTS(e.mark));
   const absent = s.held - s.attended;
 
-  // Hours and what's still to come, from DigiCampus's lesson list (it lists scheduled lessons ahead too)
+  // Classes so far and still to come, from DigiCampus's lesson list (it lists scheduled lessons ahead too)
   const now = data.now;
   const nowMin = now ? now.getHours() * 60 + now.getMinutes() : 0;
-  // Every class counts as one block of the length set in Studies › Settings (1 hour unless changed)
-  const block = Math.round((data.cfg.classHours || 1) * 60);
-  const mins = (_e: Entry) => block;
-  const hrs = (m: number) => {
-    const h = m / 60;
-    return `${Number.isInteger(h) ? h : h.toFixed(1)} h`;
-  };
   const isUpcoming = (e: Entry) => !e.mark && (e.date > data.today || (e.date === data.today && toMinutes(e.start) > nowMin));
-  const scheduled = reg.filter((e) => e.mark === "present" || e.mark === "absent" || isUpcoming(e));
   const upcoming = reg.filter(isUpcoming);
-  const attMins = reg.filter((e) => e.mark === "present").reduce((a, e) => a + mins(e), 0);
-  const upMins = upcoming.reduce((a, e) => a + mins(e), 0);
-  const absMins = reg.filter((e) => e.mark === "absent").reduce((a, e) => a + mins(e), 0);
+  const attN = reg.filter((e) => e.mark === "present").length;
+  const upN = upcoming.length;
+  const absN = reg.filter((e) => e.mark === "absent").length;
   // Total = attended + absent + yet to attend
-  const schedMins = attMins + absMins + upMins;
+  const total = attN + absN + upN;
   // Prefer DigiCampus's own upcoming lessons; fall back to the timetable until term end
   const left = upcoming.length ? upcoming.length : (s.remaining ?? 0);
   const leftUntil = upcoming.length ? upcoming[upcoming.length - 1].date : data.termEnd;
@@ -79,7 +71,7 @@ export function CourseDetail({ s, data }: { s: CourseStats; data: Data }) {
             ["Attended", s.attended],
             ["Absent", absent],
             ["Held", s.held],
-            ["Total hours", schedMins ? hrs(schedMins) : "—"],
+            ["Total classes", total || "—"],
             ["Classes left", left],
           ] as const
         ).map(([k, v]) => (
@@ -89,11 +81,11 @@ export function CourseDetail({ s, data }: { s: CourseStats; data: Data }) {
           </div>
         ))}
       </dl>
-      {(schedMins > 0 || left > 0) && (
+      {(total > 0 || left > 0) && (
         <p className="font-sans text-[13.5px] leading-relaxed">
-          {schedMins > 0 && (
+          {total > 0 && (
             <>
-              <b className="tabular-nums">{hrs(schedMins)}</b> in total this term ({scheduled.length} classes on DigiCampus): <b className="tabular-nums">{hrs(attMins)}</b> attended, <b className="tabular-nums">{hrs(absMins)}</b> absent, <b className="tabular-nums">{hrs(upMins)}</b> yet to attend.{" "}
+              <b className="tabular-nums">{total}</b> {total === 1 ? "class" : "classes"} in total this term on DigiCampus: <b className="tabular-nums">{attN}</b> attended, <b className="tabular-nums">{absN}</b> absent, <b className="tabular-nums">{upN}</b> yet to attend.{" "}
             </>
           )}
           {left > 0 && (
