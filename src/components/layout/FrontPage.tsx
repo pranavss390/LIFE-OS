@@ -11,7 +11,6 @@ import { CHAPTERS, type Chapter } from "@/lib/chapters";
 import { blockMins, blocksOn, CATEGORY, SCHEDULE_SEED, type Block, type Category } from "@/lib/plan";
 import { cn, dayKey, formatTime12, toMinutes } from "@/lib/utils";
 import { KINDS, type Term, type TermEvent } from "@/components/command/TermPlanner";
-import { DayCounters } from "@/components/command/DayCounters";
 import { TASK_SEED, type Task } from "@/components/command/PriorityTasks";
 import type { Reminder } from "@/components/command/reminderCore";
 import { classesOf, nextSitting, type SittingLog } from "@/lib/classes";
@@ -314,7 +313,7 @@ function CommandFront({ chapter }: { chapter: Chapter }) {
             <ColumnHead>Notices</ColumnHead>
             {notices.length ? (
               <ul>
-                {notices.map((n, i) => (
+                {notices.slice(0, 4).map((n, i) => (
                   <li key={n.id} className="grid grid-cols-[64px_1fr] items-baseline gap-2 border-b border-parchment/25 py-2.5 last:border-0">
                     <span className={cn("font-display text-[40px] font-extrabold leading-none tabular", i === 0 && "text-gold")}>{n.days}</span>
                     <span className="min-w-0">
@@ -336,12 +335,20 @@ function CommandFront({ chapter }: { chapter: Chapter }) {
         </aside>
       </div>
 
+      {notices.length > 0 && (
+        <p className="mt-10 flex flex-wrap gap-x-8 gap-y-1 border-b border-parchment pb-3 font-sans text-[13.5px] font-semibold">
+          {notices.map((n) => (
+            <span key={n.id}>
+              <span className="text-gold">{n.title}</span> {n.days === 0 ? "today" : n.days === 1 ? "tomorrow" : `in ${n.days} days`}
+            </span>
+          ))}
+        </p>
+      )}
       {term && today && (
-        <div className="mt-10">
+        <div className={cn(notices.length ? "mt-6" : "mt-10")}>
           <TermBar term={term} events={events} today={today} />
         </div>
       )}
-      <DayCounters />
     </section>
   );
 }
