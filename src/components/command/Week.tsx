@@ -7,7 +7,8 @@ import { useLocalStorage } from "@/hooks/useLocalStorage";
 import { TimetableDialog } from "@/components/ai/TimetableDialog";
 import { addDays, blockMins, blocksOn, CATEGORY, DAY_SHORT, prettyDate, repeatLabel, SCHEDULE_SEED, weekKeys, weekStart, type Block } from "@/lib/plan";
 import { cn, dayKey, formatTime12 } from "@/lib/utils";
-import { BlockForm, pickDate, removeBlock } from "./Schedule";
+import { BlockComposer } from "./BlockComposer";
+import { pickDate, removeBlock } from "./Schedule";
 import { useNow } from "@/hooks/useNow";
 
 /** The week at a glance: seven dated columns. Classes repeat weekly; one-off blocks sit on their date. */
@@ -69,7 +70,18 @@ export function Week({ onOpenDay }: { onOpenDay?: (key: string) => void }) {
         )}
       </div>
 
-      {adding && <BlockForm key={adding} date={adding} onAdd={(b) => setBlocks((all) => [...all, b])} onClose={() => setAdding(null)} />}
+      {adding && (
+        <BlockComposer
+          key={adding}
+          blocks={blocks}
+          date={adding}
+          onSave={(b, on) => {
+            setBlocks((all) => [...all, b]);
+            setAnchor(on);
+          }}
+          onClose={() => setAdding(null)}
+        />
+      )}
 
       <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-7">
         {keys.map((k) => {
