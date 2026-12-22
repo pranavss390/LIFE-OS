@@ -5,7 +5,8 @@
 @layer base {
   :root {
     color-scheme: light;
-    --nav-h: 93px;
+    --nav-h: 53px;
+    --bar-h: 60px;
     --c-obsidian-950: 245 242 235;
     --c-obsidian-900: 236 231 219;
     --c-obsidian-800: 240 236 226;
@@ -30,6 +31,7 @@
   @media (min-width: 768px) {
     :root {
       --nav-h: 56px;
+      --bar-h: 0px;
     }
   }
 
@@ -354,3 +356,8 @@ html.theme-transition *::after {
 /* Notes full-screen writing: <main> sits under the sticky masthead (z-10 vs z-50),
    so while a page is open full screen, lift it above everything but dialogs. */
 html[data-notes-focus] main { z-index: 75; }
+
+/* Phones: keep the page's end, the assistant and the room video clear of the bottom bar */
+body { padding-bottom: calc(var(--bar-h) + env(safe-area-inset-bottom)); }
+.above-bar { bottom: calc(1.25rem + var(--bar-h) + env(safe-area-inset-bottom)); }
+.above-assistant { bottom: calc(5rem + var(--bar-h) + env(safe-area-inset-bottom)); }

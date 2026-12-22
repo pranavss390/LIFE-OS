@@ -249,7 +249,7 @@ function CallDock({ slot }: { slot: HTMLElement | null }) {
       className={
         docked
           ? "fixed left-0 top-0 z-30 flex flex-col"
-          : "fixed bottom-5 left-5 z-[60] flex h-[204px] w-[min(320px,calc(100vw-2.5rem))] flex-col overflow-hidden border-[1.5px] border-parchment bg-obsidian shadow-pop"
+          : "above-bar fixed left-5 z-[60] flex h-[204px] w-[min(320px,calc(100vw-2.5rem))] flex-col overflow-hidden border-[1.5px] border-parchment bg-obsidian shadow-pop"
       }
     >
       {!docked && bar}
