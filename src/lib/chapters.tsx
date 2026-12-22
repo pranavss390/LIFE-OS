@@ -16,7 +16,6 @@ import {
   Layers,
   LayoutDashboard,
   Mail,
-  Library,
   ListChecks,
   BellRing,
   Scale,
@@ -35,7 +34,6 @@ import { Reminders } from "@/components/command/Reminders";
 import { Plan } from "@/components/command/Plan";
 import { CollegeMail } from "@/components/command/CollegeMail";
 import { CaseBriefs } from "@/components/studies/CaseBriefs";
-import { Citations } from "@/components/studies/Citations";
 import { Flashcards } from "@/components/studies/Flashcards";
 import { PomodoroHub } from "@/components/studies/PomodoroHub";
 import { ReadingList } from "@/components/studies/ReadingList";
@@ -134,10 +132,9 @@ export const CHAPTERS: Chapter[] = [
     modules: [
       { id: "classes", label: "Classes", icon: CalendarCheck, blurb: "Your weekly timetable, the next class, and what happened in every one.", Component: Classes },
       { id: "attendance", label: "Attendance", icon: ClipboardCheck, blurb: "Every course against the requirement, what you can miss, and a one-tap DigiCampus sync.", Component: Attendance },
-      { id: "briefs", label: "Case Briefs", icon: Gavel, blurb: "Facts, issue, holding, reasoning — the discipline of the brief.", Component: CaseBriefs },
+      { id: "briefs", label: "Cases & Authorities", icon: Gavel, blurb: "Your case briefs, and the citations worth keeping.", Component: CaseBriefs },
       { id: "reading", label: "Reading List", icon: BookOpen, blurb: "Casebooks, treatises and articles, page by page.", Component: ReadingList },
       { id: "flashcards", label: "Flashcards", icon: Layers, blurb: "Recite until doctrine becomes reflex.", Component: Flashcards, pro: true },
-      { id: "citations", label: "Authorities", icon: Library, blurb: "Your private repository of citations and why they matter.", Component: narrow(Citations), pro: true },
       { id: "focus", label: "Pomodoro", icon: Timer, blurb: "Twenty-five minutes of undivided attention — alone, or together in a study room.", Component: PomodoroHub, pro: true },
       { id: "term", label: "Term", icon: CalendarRange, blurb: "The trimester at a glance: classes, exams, the break after, and the dates to keep.", Component: TermPlanner },
       { id: "settings", label: "Settings", icon: Settings2, blurb: "How terms work at your college, this term's dates, attendance, DigiCampus and the Pomodoro.", Component: StudiesSettings, settings: true },

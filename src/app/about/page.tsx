@@ -33,10 +33,9 @@ const CHAPTERS: { numeral: string; title: string; href: string; sections: [strin
     sections: [
       ["Classes", "the weekly timetable, the next class, and what happened in every one"],
       ["Attendance", "every course against the requirement, what you can still miss, and a one-tap DigiCampus sync"],
-      ["Case Briefs", "facts, issue, holding and reasoning"],
+      ["Cases & Authorities", "briefs by facts, issue, holding and reasoning, beside a private repository of citations and why they matter"],
       ["Reading List", "casebooks, treatises and articles, page by page"],
       ["Flashcards", "spaced recitation until doctrine becomes reflex"],
-      ["Authorities", "a private repository of citations and why they matter"],
       ["Pomodoro", "focused study sessions, alone or together in a study room with video"],
     ],
   },

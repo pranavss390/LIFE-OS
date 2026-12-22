@@ -1,13 +1,15 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
-import { ChevronDown, Gavel, Plus, Search, Sparkles, Trash2 } from "lucide-react";
+import { ChevronDown, Gavel, Library, Lock, Plus, Search, Sparkles, Trash2 } from "lucide-react";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Panel } from "@/components/ui/Panel";
 import { Empty } from "@/components/ui/Empty";
 import { useLocalStorage } from "@/hooks/useLocalStorage";
 import { cn, uid } from "@/lib/utils";
 import { FiracDialog, type FiracResult } from "@/components/ai/FiracDialog";
+import { LockedModule, usePro } from "@/components/pro/Pro";
+import { CITATION_SEED, Citations, type Citation } from "./Citations";
 import { firacToBlocks, oldFiracToBlocks, type BriefFirac } from "@/lib/firac";
 
 type Status = "to-brief" | "briefed" | "reviewed";
@@ -59,6 +61,17 @@ const SEED: Brief[] = [
   { id: "c3", name: "Palsgraf v Long Island R.R.", citation: "248 N.Y. 339 (1928)", course: "Torts", facts: "", issue: "", holding: "", reasoning: "", status: "to-brief" },
 ];
 
+type Filter = Status | "all" | "authorities";
+
+/** Authorities stay a Pro section; without a pass their filter shows this lock. */
+const AUTHORITIES = {
+  id: "citations",
+  label: "Authorities",
+  icon: Library,
+  blurb: "Your private repository of citations and why they matter.",
+  Component: () => <></>,
+};
+
 const FIELDS: { key: keyof Pick<Brief, "facts" | "issue" | "holding" | "reasoning">; label: string }[] = [
   { key: "facts", label: "Facts" },
   { key: "issue", label: "Issue" },
@@ -83,12 +96,25 @@ function GrowArea({ label, value, onChange }: { label: string; value: string; on
   return <textarea ref={ref} aria-label={label} className="input mt-1 min-h-[170px] resize-y overflow-hidden font-serif text-[15px] leading-relaxed" value={value} onChange={(e) => onChange(e.target.value)} />;
 }
 
+/** Case briefs and authorities in one place: one search, one row of filters. */
 export function CaseBriefs() {
+  const { isPro, status: proStatus } = usePro();
   const [briefs, setBriefs, { hydrated }] = useLocalStorage<Brief[]>("briefs", SEED);
+  const [cites, setCites] = useLocalStorage<Citation[]>("citations", CITATION_SEED);
   const [open, setOpen] = useState<string | null>(null);
   const [query, setQuery] = useState("");
-  const [filter, setFilter] = useState<Status | "all">("all");
+  const [filter, setFilter] = useState<Filter>("all");
   const [firacFor, setFiracFor] = useState<string | null>(null);
+
+  // Old links and bookmarks to the separate Authorities section open its filter
+  useEffect(() => {
+    const read = () => {
+      if (window.location.hash === "#studies-citations") setFilter("authorities");
+    };
+    read();
+    window.addEventListener("hashchange", read);
+    return () => window.removeEventListener("hashchange", read);
+  }, []);
 
   // Earlier versions had a separate FIRAC box. Fold its text into the four blocks, then drop it.
   useEffect(() => {
@@ -110,6 +136,8 @@ export function CaseBriefs() {
   const add = () => {
     const b: Brief = { id: uid(), name: "Untitled case", citation: "", course: "", facts: "", issue: "", holding: "", reasoning: "", status: "to-brief" };
     setBriefs((all) => [b, ...all]);
+    setQuery("");
+    setFilter("all");
     setOpen(b.id);
   };
 
@@ -132,39 +160,51 @@ export function CaseBriefs() {
       (filter === "all" || b.status === filter) &&
       `${b.name} ${b.citation} ${b.course}`.toLowerCase().includes(query.toLowerCase()),
   );
+  const showBriefs = filter !== "authorities";
+  const showAuthorities = isPro && (filter === "all" || filter === "authorities");
+  const total = briefs.length + (isPro ? cites.length : 0);
   const counts = (s: Status) => briefs.filter((b) => b.status === s).length;
 
   return (
     <Panel
-      title="Case Briefs"
-      eyebrow="Facts · Issue · Holding · Reasoning"
+      title="The Casebook"
+      eyebrow="Briefs · Authorities"
       icon={Gavel}
       action={
-        <button className="btn-gold" onClick={add}>
-          <Plus size={15} /> Case
-        </button>
+        <div className="flex flex-wrap justify-end gap-2">
+          {isPro && (
+            <button className="btn-ghost" onClick={() => setFilter("authorities")}>
+              <Plus size={15} /> Authority
+            </button>
+          )}
+          <button className="btn-gold" onClick={add}>
+            <Plus size={15} /> Case
+          </button>
+        </div>
       }
     >
       <div className="mb-4 flex flex-wrap items-center gap-2">
-        <div className="relative min-w-[180px] flex-1">
+        <div className="relative min-w-[180px] flex-1 basis-full sm:basis-0">
           <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-parchment-muted" />
-          <input className="input pl-8" placeholder="Search cases, citations, courses" value={query} onChange={(e) => setQuery(e.target.value)} />
+          <input className="input pl-8" aria-label="Search cases and authorities" placeholder="Search cases, citations, courses, notes" value={query} onChange={(e) => setQuery(e.target.value)} />
         </div>
-        {(["all", "to-brief", "briefed", "reviewed"] as const).map((s) => (
+        {(["all", "to-brief", "briefed", "reviewed", "authorities"] as const).map((s) => (
           <button
             key={s}
             onClick={() => setFilter(s)}
+            aria-pressed={filter === s}
             className={cn(
               "chip transition",
               filter === s ? "border-gold bg-gold/15 text-gold-light" : "border-parchment/10 text-parchment-muted hover:text-parchment",
             )}
           >
-            {s === "all" ? `All ${briefs.length}` : `${STATUS[s].label} ${counts(s)}`}
+            {s === "all" ? `All ${total}` : s === "authorities" ? `Authorities${isPro ? ` ${cites.length}` : ""}` : `${STATUS[s].label} ${counts(s)}`}
+            {s === "authorities" && !isPro && proStatus !== "checking" && <Lock size={10} aria-label="Pro" />}
           </button>
         ))}
       </div>
 
-      {visible.length === 0 ? (
+      {!showBriefs ? null : visible.length === 0 ? (
         <Empty>No cases match.</Empty>
       ) : (
         <ul className="space-y-2">
@@ -239,6 +279,10 @@ export function CaseBriefs() {
           })}
         </ul>
       )}
+      {showAuthorities && (
+        <Citations items={cites} setItems={setCites} query={query} adding={filter === "authorities"} heading={filter === "all"} />
+      )}
+      {filter === "authorities" && !isPro && proStatus !== "checking" && <div className="pt-4"><LockedModule mod={AUTHORITIES} /></div>}
       {firacFor && <FiracDialog mode="brief" onResult={applyFirac} onClose={() => setFiracFor(null)} />}
     </Panel>
   );

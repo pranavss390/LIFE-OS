@@ -16,7 +16,7 @@ One page with two rows of tabs: the four chapters in the sticky top bar, and eac
 | Chapter | Sections |
 |---|---|
 | **I · Command** `#command` | Overview (today across all chapters) · Schedule + balance · Priorities · College Mail (Gmail summaries + schedule suggestions) · Commonplace notes · Reminders (push + webhook) |
-| **II · Studies** `#studies` | Case Briefs · Reading List · Flashcards (Leitner boxes, flip cards) · Authorities · Pomodoro + 14-day ledger |
+| **II · Studies** `#studies` | Cases & Authorities · Reading List · Flashcards (Leitner boxes, flip cards) · Pomodoro + 14-day ledger |
 | **III · Health** `#health` | Training split + honours board (PRs, est. 1RM, volume) · Disciplines · Hydration · Metrics |
 | **IV · Mind** `#mind` | Meditate (breathing orb, painted ambience cards) + practice history · Stoic Journal · Check-in · Memento Mori (life in weeks) |
 
@@ -67,7 +67,7 @@ Sepra OS is set like a private morning newspaper: a blackletter nameplate, ruled
 ## Pro passes (redeem codes)
 
 Free: Overview, Schedule, Priorities, Notes, Case Briefs, Reading List, Training, Hydration, Meditate, Journal, the Newsprint edition, backups.
-Pro: Reminders, Flashcards, Authorities, Pomodoro, Disciplines, Metrics, Check-in, Memento Mori, and the other four themes.
+Pro: Reminders, Flashcards, Authorities (inside Cases & Authorities), Pomodoro, Disciplines, Metrics, Check-in, Memento Mori, and the other four themes.
 
 - **Mint a code:** open `yourdomain.com/#mint` on your own device, paste your mint key (`secrets/mint-key.txt`), enter a name and length, press *Strike code*, then copy the ready-made message and send it.
 - **Redeem:** the friend opens the link, or taps *Unlock Pro* and pastes the code. The site must be on https.
