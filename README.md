@@ -163,6 +163,8 @@ Setup, once:
 
 **Command → College Mail** connects a college Google account, reads the last few days of mail (read-only), summarises it with your own AI key (Gemini, or the assistant's key) and lists the schedule changes the mail asks for: a class cancelled, moved or added, or an exam, deadline or break. Nothing changes until you press **Apply** on a suggestion. Cancelling a weekly class skips it on that one date; moving it skips the usual slot and adds a one-off block on the new day.
 
+In **Command › Settings → College mail**, set your **section** (and optionally year, batch or electives). Mail meant for other sections is hidden (a "Show N for others" link brings it back) and never touches your schedule. With **auto-add** on (the default), extra, moved and cancelled classes from your own mail go straight into the schedule on each check, each with **Undo**; exams and deadlines still wait for Apply. An undone change isn't re-added on the next check.
+
 Privacy: it all runs in the browser. Google's sign-in gives the page a one-hour, read-only token that is kept in memory only; mail goes from Gmail to the page and then to your AI provider, never to Sepra's servers. Summaries are saved under `lifeos-gmail:*`, which isn't synced or included in backups. The disconnect button revokes the token and clears them.
 
 Setup, once (Google Cloud, free):
