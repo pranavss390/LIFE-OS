@@ -35,7 +35,7 @@ import { useLocalStorage } from "@/hooks/useLocalStorage";
 import { cn } from "@/lib/utils";
 import { NoteEditor } from "./NoteEditor";
 import { Inbox } from "./Inbox";
-import { INBOX, useInbox } from "./inbox";
+import { INBOX, useInbox } from "./jottings";
 import { FiracDialog, type FiracResult } from "@/components/ai/FiracDialog";
 import { firacToDoc, notesToDoc } from "@/lib/firac";
 import { SYNC_APPLIED } from "@/lib/sync";

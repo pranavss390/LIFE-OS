@@ -4,7 +4,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { Check, Plus, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { useInbox } from "./inbox";
+import { useInbox } from "./jottings";
 
 /** Write a thought down from any page. It waits in the Notes inbox. */
 export function JotButton() {

@@ -4,7 +4,7 @@ import { Pin, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { Empty } from "@/components/ui/Empty";
 import { cn } from "@/lib/utils";
-import { useInbox } from "./inbox";
+import { useInbox } from "./jottings";
 import type { Course } from "./store";
 
 /** Jotted thoughts, waiting to be filed to a course as pages. */
