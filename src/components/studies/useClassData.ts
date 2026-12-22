@@ -3,7 +3,7 @@
 import { useMemo } from "react";
 import { useLocalStorage } from "@/hooks/useLocalStorage";
 import { useNow } from "@/hooks/useNow";
-import { addDays, SCHEDULE_SEED, type Block } from "@/lib/plan";
+import { addDays, type Block } from "@/lib/plan";
 import { ATTENDANCE_DEFAULT, classesOf, courseStats, sittingKey, type AttendanceCfg, type Sitting, type SittingLog } from "@/lib/classes";
 import { dcBaselines, dcMarks, dcRegister, type DcData } from "@/lib/digicampus";
 import { dayKey } from "@/lib/utils";
@@ -14,7 +14,7 @@ import type { Term } from "@/components/command/TermPlanner";
  * Attendance numbers come only from the DigiCampus sync; Sepra keeps class notes.
  */
 export function useClassData() {
-  const [blocks, setBlocks, { hydrated }] = useLocalStorage<Block[]>("schedule", SCHEDULE_SEED);
+  const [blocks, setBlocks, { hydrated }] = useLocalStorage<Block[]>("schedule", []);
   const [log, setLog] = useLocalStorage<SittingLog>("class-sessions", {});
   const [cfg, setCfg] = useLocalStorage<AttendanceCfg>("attendance", ATTENDANCE_DEFAULT);
   const [dc, setDc] = useLocalStorage<DcData | null>("digicampus", null);

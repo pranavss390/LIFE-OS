@@ -9,7 +9,7 @@ import { useLocalStorage } from "@/hooks/useLocalStorage";
 import { cn, uid } from "@/lib/utils";
 import { FiracDialog, type FiracResult } from "@/components/ai/FiracDialog";
 import { LockedModule, usePro } from "@/components/pro/Pro";
-import { CITATION_SEED, Citations, type Citation } from "./Citations";
+import { Citations, type Citation } from "./Citations";
 import { firacToBlocks, oldFiracToBlocks, type BriefFirac } from "@/lib/firac";
 
 type Status = "to-brief" | "briefed" | "reviewed";
@@ -35,31 +35,6 @@ const STATUS: Record<Status, { label: string; cls: string }> = {
 };
 const NEXT: Record<Status, Status> = { "to-brief": "briefed", briefed: "reviewed", reviewed: "to-brief" };
 
-const SEED: Brief[] = [
-  {
-    id: "c1",
-    name: "Hadley v Baxendale",
-    citation: "(1854) 9 Exch 341",
-    course: "Contracts",
-    facts: "Mill's crankshaft broke; carrier delayed delivery of the shaft to the engineers, and the mill stood idle.",
-    issue: "Are lost profits recoverable where the carrier was not told the mill would be idle?",
-    holding: "No. Damages limited to those arising naturally, or in the reasonable contemplation of both parties at contracting.",
-    reasoning: "Foreseeability as the limit on contractual damages; special circumstances must be communicated.",
-    status: "briefed",
-  },
-  {
-    id: "c2",
-    name: "Donoghue v Stevenson",
-    citation: "[1932] AC 562",
-    course: "Torts",
-    facts: "Snail allegedly found in an opaque bottle of ginger beer; consumer fell ill.",
-    issue: "Does a manufacturer owe a duty of care to the ultimate consumer absent contract?",
-    holding: "Yes — the neighbour principle.",
-    reasoning: "One must take reasonable care to avoid acts or omissions that can reasonably be foreseen to injure one's neighbour.",
-    status: "reviewed",
-  },
-  { id: "c3", name: "Palsgraf v Long Island R.R.", citation: "248 N.Y. 339 (1928)", course: "Torts", facts: "", issue: "", holding: "", reasoning: "", status: "to-brief" },
-];
 
 type Filter = Status | "all" | "authorities";
 
@@ -99,8 +74,8 @@ function GrowArea({ label, value, onChange }: { label: string; value: string; on
 /** Case briefs and authorities in one place: one search, one row of filters. */
 export function CaseBriefs() {
   const { isPro, status: proStatus } = usePro();
-  const [briefs, setBriefs, { hydrated }] = useLocalStorage<Brief[]>("briefs", SEED);
-  const [cites, setCites] = useLocalStorage<Citation[]>("citations", CITATION_SEED);
+  const [briefs, setBriefs, { hydrated }] = useLocalStorage<Brief[]>("briefs", []);
+  const [cites, setCites] = useLocalStorage<Citation[]>("citations", []);
   const [open, setOpen] = useState<string | null>(null);
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<Filter>("all");
@@ -204,7 +179,7 @@ export function CaseBriefs() {
       </div>
 
       {!showBriefs ? null : visible.length === 0 ? (
-        <Empty>No cases match.</Empty>
+        <Empty>{briefs.length ? "No cases match." : "No cases yet. Add one and brief it as you read."}</Empty>
       ) : (
         <ul className="border-t border-parchment/25">
           {visible.map((b) => {

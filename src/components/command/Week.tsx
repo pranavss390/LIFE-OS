@@ -5,7 +5,7 @@ import { useState } from "react";
 import { Panel } from "@/components/ui/Panel";
 import { useLocalStorage } from "@/hooks/useLocalStorage";
 import { TimetableDialog } from "@/components/ai/TimetableDialog";
-import { addDays, blockMins, blocksOn, CATEGORY, DAY_SHORT, prettyDate, repeatLabel, SCHEDULE_SEED, weekKeys, weekStart, type Block } from "@/lib/plan";
+import { addDays, blockMins, blocksOn, CATEGORY, DAY_SHORT, prettyDate, repeatLabel, weekKeys, weekStart, type Block } from "@/lib/plan";
 import { cn, dayKey, formatTime12 } from "@/lib/utils";
 import { BlockComposer } from "./BlockComposer";
 import { fmtMins, useRecord } from "@/lib/record";
@@ -15,7 +15,7 @@ import { useNow } from "@/hooks/useNow";
 
 /** The week at a glance: seven dated columns. Classes repeat weekly; one-off blocks sit on their date. */
 export function Week({ onOpenDay }: { onOpenDay: (key: string) => void }) {
-  const [blocks, setBlocks] = useLocalStorage<Block[]>("schedule", SCHEDULE_SEED);
+  const [blocks, setBlocks] = useLocalStorage<Block[]>("schedule", []);
   const { doneIds } = useRecord();
   const now = useNow(60_000);
   const today = now ? dayKey(now) : "";

@@ -19,7 +19,7 @@ import {
   Trash2,
   X,
 } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Panel } from "@/components/ui/Panel";
 import { ProgressBar } from "@/components/ui/ProgressBar";
 import { useLocalStorage } from "@/hooks/useLocalStorage";
@@ -142,18 +142,6 @@ export function reminderFor(e: TermEvent): Reminder | null {
   };
 }
 
-function seedTerm(): { term: Term; events: TermEvent[] } {
-  const t = dayKey();
-  return {
-    term: { name: "This trimester", start: addDays(t, -21), end: addDays(t, 77) },
-    events: [
-      { id: uid(), kind: "oncall", title: "On call (example)", start: addDays(t, 4), time: "08:00" },
-      { id: uid(), kind: "test", title: "Class test (example)", start: addDays(t, 9), time: "10:00" },
-      { id: uid(), kind: "submission", title: "Research paper (example)", start: addDays(t, 18), end: addDays(t, 25), time: "23:59" },
-      { id: uid(), kind: "exam", title: "End-term exam (example)", start: addDays(t, 68), time: "09:30" },
-    ],
-  };
-}
 
 const EMPTY_DRAFT = { id: "", kind: "exam" as TermKind, title: "", start: "", end: "", time: "", note: "", days: -1, alert: true, email: false };
 
@@ -161,7 +149,7 @@ const EMPTY_DRAFT = { id: "", kind: "exam" as TermKind, title: "", start: "", en
 export function TermPlanner() {
   const now = useNow(60_000);
   const today = now ? dayKey(now) : "";
-  const [term, setTerm, { hydrated }] = useLocalStorage<Term | null>("term", null);
+  const [term] = useLocalStorage<Term | null>("term", null);
   const [events, setEvents] = useLocalStorage<TermEvent[]>("term-events", []);
   const [reminders, setReminders] = useLocalStorage<Reminder[]>("reminders", []);
   const { session } = useAuth();
@@ -173,19 +161,6 @@ export function TermPlanner() {
   const [showPast, setShowPast] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
 
-  // First visit: an example term so the panel shows what it is for.
-  useEffect(() => {
-    if (!hydrated || term) return;
-    try {
-      if (localStorage.getItem("lifeos:term-seeded")) return;
-      localStorage.setItem("lifeos:term-seeded", "1");
-    } catch {
-      return;
-    }
-    const s = seedTerm();
-    setTerm(s.term);
-    setEvents(s.events);
-  }, [hydrated, term, setTerm, setEvents]);
 
   const flash = (msg: string) => {
     setNotice(msg);

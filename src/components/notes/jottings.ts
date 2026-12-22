@@ -9,15 +9,12 @@ export interface Jotting {
   pinned: boolean;
 }
 
-const SEED: Jotting[] = [
-  { id: "n1", text: "Ask Prof. about the mailbox rule's application to email acceptance.", createdAt: new Date().toISOString(), pinned: true },
-];
 
 /** Stands in for a page id when the notebook shows the inbox */
 export const INBOX = "inbox";
 
 export function useInbox() {
-  const [items, setItems] = useLocalStorage<Jotting[]>("notes", SEED);
+  const [items, setItems] = useLocalStorage<Jotting[]>("notes", []);
   const add = (text: string) => setItems((all) => [{ id: uid(), text: text.trim(), createdAt: new Date().toISOString(), pinned: false }, ...all]);
   return { items, setItems, add };
 }

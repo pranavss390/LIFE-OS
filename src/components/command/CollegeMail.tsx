@@ -28,7 +28,7 @@ import {
   type GmailSettings,
   type Suggestion,
 } from "@/lib/gmail";
-import { prettyDate, SCHEDULE_SEED, type Block } from "@/lib/plan";
+import { prettyDate, type Block } from "@/lib/plan";
 import type { TermEvent } from "@/components/command/TermPlanner";
 import { cn, formatTime12 } from "@/lib/utils";
 
@@ -71,7 +71,7 @@ export function CollegeMail() {
   const { gemini, chat, ready } = useAiConfig();
   const [settings, setSettings] = useLocal<GmailSettings>(GMAIL_SETTINGS, DEFAULT_SETTINGS);
   const [digest, setDigest] = useLocal<Digest | null>(GMAIL_STATE, null);
-  const [blocks, setBlocks] = useLocalStorage<Block[]>("schedule", SCHEDULE_SEED);
+  const [blocks, setBlocks] = useLocalStorage<Block[]>("schedule", []);
   const [events, setEvents] = useLocalStorage<TermEvent[]>("term-events", []);
   const [busy, setBusy] = useState("");
   const [error, setError] = useState("");

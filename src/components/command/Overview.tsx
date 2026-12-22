@@ -6,10 +6,10 @@ import { Panel } from "@/components/ui/Panel";
 import { ProgressBar } from "@/components/ui/ProgressBar";
 import { useLocalStorage } from "@/hooks/useLocalStorage";
 import { useNow } from "@/hooks/useNow";
-import { blocksOn, CATEGORY, SCHEDULE_SEED, type Block, type Category } from "@/lib/plan";
-import { TASK_SEED, type Task } from "./PriorityTasks";
-import { HABIT_SEED, type Habit } from "@/components/health/Habits";
-import { READING_SEED, type Reading } from "@/components/studies/ReadingList";
+import { blocksOn, CATEGORY, type Block, type Category } from "@/lib/plan";
+import { type Task } from "./PriorityTasks";
+import { type Habit } from "@/components/health/Habits";
+import { type Reading } from "@/components/studies/ReadingList";
 import { QUOTES } from "@/lib/quotes";
 import { cn, dayKey, formatTime12, toMinutes } from "@/lib/utils";
 
@@ -59,16 +59,16 @@ function Stat({
 export function Overview() {
   const now = useNow(30_000);
   const today = now ? dayKey(now) : "";
-  const [tasks] = useLocalStorage<Task[]>("tasks", TASK_SEED);
-  const [blocks] = useLocalStorage<Block[]>("schedule", SCHEDULE_SEED);
+  const [tasks] = useLocalStorage<Task[]>("tasks", []);
+  const [blocks] = useLocalStorage<Block[]>("schedule", []);
   const [water] = useLocalStorage<Record<string, number>>("hydration", {});
   const [waterTarget] = useLocalStorage<number>("hydration-target", 8);
   const [med] = useLocalStorage<Record<string, number>>("meditation-log", {});
   const [pomo] = useLocalStorage<Record<string, number>>("pomodoro-log", {});
   const [pomoDur] = useLocalStorage<Record<string, number>>("pomodoro-durations", { focus: 25, short: 5, long: 15 });
-  const [habits] = useLocalStorage<Habit[]>("habits", HABIT_SEED);
+  const [habits] = useLocalStorage<Habit[]>("habits", []);
   const [checks] = useLocalStorage<Record<string, string[]>>("habit-checks", {});
-  const [reading] = useLocalStorage<Reading[]>("reading", READING_SEED);
+  const [reading] = useLocalStorage<Reading[]>("reading", []);
 
   const nowMin = now ? now.getHours() * 60 + now.getMinutes() : 0;
   const todays = blocksOn(blocks, today);
@@ -138,7 +138,7 @@ export function Overview() {
           <div className="gold-rule my-5" />
           <p className="eyebrow mb-2">Three things that matter today</p>
           <ol className="space-y-2">
-            {topOpen.length === 0 && <li className="font-serif italic text-parchment-muted">All priorities met. Well done.</li>}
+            {topOpen.length === 0 && <li className="font-serif italic text-parchment-muted">{tasks.length ? "All priorities met. Well done." : "Nothing on the list yet."}</li>}
             {topOpen.map((t, i) => (
               <li key={t.id} className="flex gap-3 text-sm">
                 <span className="font-display text-gold">{["I", "II", "III"][i]}.</span>

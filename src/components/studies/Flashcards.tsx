@@ -17,19 +17,11 @@ interface Card {
   box: number; // Leitner box 1 (new / shaky) … 5 (mastered)
 }
 
-const SEED: Card[] = [
-  { id: "f1", deck: "Contracts", front: "What are the elements of a valid contract?", back: "Offer, acceptance, consideration, intention to create legal relations, and capacity (plus certainty of terms).", box: 2 },
-  { id: "f2", deck: "Contracts", front: "The postal (mailbox) rule", back: "Acceptance by post is effective when posted, not when received — Adams v Lindsell (1818).", box: 1 },
-  { id: "f3", deck: "Contracts", front: "Hadley v Baxendale — two limbs of remoteness", back: "Losses arising naturally from the breach, and losses within the reasonable contemplation of both parties at contracting.", box: 3 },
-  { id: "f4", deck: "Torts", front: "Elements of negligence", back: "Duty of care, breach of that duty, causation (factual and legal), and damage that is not too remote.", box: 2 },
-  { id: "f5", deck: "Torts", front: "Palsgraf v Long Island R.R. — holding", back: "Duty is owed only to foreseeable plaintiffs within the zone of danger (Cardozo, C.J.).", box: 1 },
-  { id: "f6", deck: "Evidence", front: "Define hearsay", back: "An out-of-court statement offered to prove the truth of the matter asserted.", box: 1 },
-];
 
 const BOX_LABEL = ["", "New", "Learning", "Familiar", "Strong", "Mastered"];
 
 export function Flashcards() {
-  const [cards, setCards] = useLocalStorage<Card[]>("flashcards", SEED);
+  const [cards, setCards] = useLocalStorage<Card[]>("flashcards", []);
   const [deck, setDeck] = useState<string>("All");
   const [order, setOrder] = useState<string[] | null>(null);
   const [pos, setPos] = useState(0);
@@ -90,7 +82,7 @@ export function Flashcards() {
         <ProgressBar value={mastery} tone="green" className="mb-5" />
 
         {!card ? (
-          <Empty>No cards in this deck yet. Write one on the right.</Empty>
+          <Empty>No cards yet. Write your first question and answer to begin.</Empty>
         ) : (
           <>
             <div className="[perspective:1400px]">
