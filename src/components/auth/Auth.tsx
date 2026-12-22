@@ -5,6 +5,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { ArrowLeft, Eye, EyeOff, KeyRound, Loader2, LogOut, Mail, ShieldCheck, X } from "lucide-react";
 import { createContext, useCallback, useContext, useEffect, useState } from "react";
 import { createPortal } from "react-dom";
+import { MenuRow } from "@/components/ui/MenuRow";
 import { CLOUD, sb } from "@/lib/supabase";
 import { cn } from "@/lib/utils";
 
@@ -186,7 +187,7 @@ function SignIn() {
     if (!error) return;
     if (error.status === 429) return setError("Too many tries just now. Wait a minute and try again.");
     if (/not confirmed/i.test(error.message)) return setError("This email isn't confirmed yet. Use “Email me a code instead” to sign in.");
-    setError("Wrong email or password. If you've never set a password, sign in with an email code, then set one from the key icon at the top.");
+    setError("Wrong email or password. If you've never set a password, sign in with an email code, then set one from the account menu at the top.");
   };
 
   const signUp = async () => {
@@ -303,7 +304,7 @@ function SignIn() {
                 )}
                 {mode === "password" && (
                   <>
-                    <button type="button" className={link} onClick={() => switchMode("code", "Forgot your password? Sign in with an email code, then choose a new password from the key icon at the top.")}>
+                    <button type="button" className={link} onClick={() => switchMode("code", "Forgot your password? Sign in with an email code, then choose a new password from the account menu at the top.")}>
                       Forgot password?
                     </button>
                     <button type="button" className={cn("flex items-center gap-1.5", link)} onClick={() => switchMode("code")}>
@@ -490,19 +491,14 @@ export function AccountButton() {
   if (!cloud || !session) return null;
   return (
     <>
-      <button className="icon-btn" title="Set or change your password" aria-label="Password" onClick={() => setPwOpen(true)}>
-        <KeyRound size={16} />
-      </button>
-      <button
-        className="icon-btn"
-        title={`Signed in as ${email}. Sign out`}
-        aria-label="Sign out"
+      <MenuRow icon={KeyRound} label="Set or change password" onClick={() => setPwOpen(true)} />
+      <MenuRow
+        icon={LogOut}
+        label="Sign out"
         onClick={() => {
           if (confirm(`Sign out of ${email}?\n\nYour entries stay on this device, and Pro members get them back when they sign in anywhere.`)) void signOut();
         }}
-      >
-        <LogOut size={16} />
-      </button>
+      />
       {pwOpen && createPortal(<PasswordDialog email={email} onClose={close} />, document.body)}
     </>
   );

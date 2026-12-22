@@ -147,11 +147,11 @@ export function Habits() {
           <tbody>
             {habits.map((h) => (
               <tr key={h.id} className="group">
-                <td className="py-1 pr-3">
+                <td className="py-1 pr-1 sm:pr-3">
                   <div className="flex items-center gap-1">
-                    <span className="truncate">{h.name}</span>
+                    <span className="leading-snug">{h.name}</span>
                     <button
-                      className="icon-btn h-6 w-6 opacity-0 group-hover:opacity-100"
+                      className="icon-btn h-6 w-5 shrink-0 transition sm:w-6 focus-visible:opacity-100 group-hover:opacity-100 [@media(hover:hover)]:opacity-0"
                       aria-label="Delete habit"
                       onClick={() => setHabits((all) => all.filter((x) => x.id !== h.id))}
                     >
@@ -162,13 +162,13 @@ export function Habits() {
                 {days.map((d) => {
                   const on = (checks[d] ?? []).includes(h.id);
                   return (
-                    <td key={d} className="py-1 text-center">
+                    <td key={d} className="px-px py-1 text-center">
                       <motion.button
                         whileTap={{ scale: 0.8 }}
                         onClick={() => toggle(d, h.id)}
                         aria-label={`${h.name} on ${d}`}
                         className={cn(
-                          "inline-flex h-7 w-7 items-center justify-center rounded-md border transition",
+                          "inline-flex h-7 w-6 items-center sm:w-7 justify-center rounded-md border transition",
                           on
                             ? "border-racing-500 bg-racing-700/70 text-gold-light"
                             : d === today

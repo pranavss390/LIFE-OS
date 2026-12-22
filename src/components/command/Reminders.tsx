@@ -2,7 +2,7 @@
 
 import { AnimatePresence, motion } from "framer-motion";
 import { Bell, BellRing, Check, Clock, Link2, Mail, MoonStar, Repeat, Send, Settings2, Trash2, Webhook } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Panel } from "@/components/ui/Panel";
 import { Empty } from "@/components/ui/Empty";
 import { useLocalStorage } from "@/hooks/useLocalStorage";
@@ -17,6 +17,7 @@ import {
 import { cn, uid } from "@/lib/utils";
 import { useAuth } from "@/components/auth/Auth";
 import { CLOUD } from "@/lib/supabase";
+import type { Task } from "./PriorityTasks";
 import { REMINDER_FIRED, alertAt, deleteServerReminder, leadLabel, needsServer, norm, resyncServerReminders, saveServerReminder, serverNote, type Reminder } from "./reminderCore";
 import { PUSH_CONFIGURED, closedPushOn, disableClosedPush, enableClosedPush, pushSupported, sendTestPush } from "@/lib/webpush";
 
@@ -43,7 +44,8 @@ function toLocalInput(iso: string) {
   return new Date(d.getTime() - off).toISOString().slice(0, 16);
 }
 
-export function Reminders() {
+/** `task` is the priority whose bell was pressed: the form fills in its text. */
+export function Reminders({ task = null }: { task?: Task | null }) {
   const [reminders, setReminders, { hydrated }] = useLocalStorage<Reminder[]>("reminders", []);
   const [webhookUrl] = useLocalStorage<string>("webhook-url", "");
   const [toast, setToast] = useState<string | null>(null);
@@ -67,6 +69,16 @@ export function Reminders() {
     setClosedOn(closedPushOn());
     setDraft((d) => ({ ...d, when: toLocalInput(inMinutes(30)) }));
   }, []);
+
+  // Pressing a priority's bell starts its reminder here
+  const titleBox = useRef<HTMLInputElement>(null);
+  const [forTask, setForTask] = useState<Task | null>(null);
+  useEffect(() => {
+    if (!task) return;
+    setForTask(task);
+    setDraft((d) => ({ ...d, title: task.text }));
+    titleBox.current?.focus({ preventScroll: true });
+  }, [task]);
 
   // Seed a demo reminder the very first time
   useEffect(() => {
@@ -125,10 +137,12 @@ export function Reminders() {
       alert: draft.alert,
       hook: draft.hook,
       email: draft.email && canEmail,
+      ...(forTask ? { taskId: forTask.id } : {}),
     };
     if (alertAt(r) <= Date.now() && r.repeat === "none") return flash("That reminder time has already passed. Pick a later time or a shorter lead.");
     setReminders((all) => [...all, r]);
     setDraft((d) => ({ ...d, title: "", note: "" }));
+    setForTask(null);
     if (canEmail && needsServer(r)) {
       const ok = await saveServerReminder(r);
       setReminders((all) => all.map((x) => (x.id === r.id ? { ...x, lastResult: serverNote(r, ok, myEmail) } : x)));
@@ -157,7 +171,17 @@ export function Reminders() {
     >
 
       <form onSubmit={add} className="mb-4 space-y-2">
-        <input className="input" placeholder="Remind me to…" value={draft.title} onChange={(e) => setDraft({ ...draft, title: e.target.value })} />
+        <input
+          ref={titleBox}
+          className="input"
+          aria-label="Remind me to"
+          placeholder="Remind me to…"
+          value={draft.title}
+          onChange={(e) => {
+            setDraft({ ...draft, title: e.target.value });
+            if (!e.target.value) setForTask(null);
+          }}
+        />
         <div className="grid grid-cols-[1fr_auto] gap-2">
           <input type="datetime-local" className="input" value={draft.when} onChange={(e) => setDraft({ ...draft, when: e.target.value })} />
           <select className="input" value={draft.repeat} onChange={(e) => setDraft({ ...draft, repeat: e.target.value as Reminder["repeat"] })}>
@@ -242,7 +266,7 @@ export function Reminders() {
         )}
       </form>
 
-      <div className="max-h-56 space-y-1.5 overflow-y-auto pr-1">
+      <div className="max-h-96 space-y-1.5 overflow-y-auto pr-1">
         {sorted.length === 0 ? (
           <Empty>No reminders set.</Empty>
         ) : (
@@ -273,7 +297,7 @@ export function Reminders() {
                   </p>
                 </div>
                 <button
-                  className="icon-btn h-6 w-6 opacity-0 group-hover:opacity-100"
+                  className="icon-btn h-6 w-6 transition focus-visible:opacity-100 group-hover:opacity-100 [@media(hover:hover)]:opacity-0"
                   aria-label="Fire now"
                   title="Fire now"
                   onClick={() => deliver(r)}
@@ -281,7 +305,7 @@ export function Reminders() {
                   <Send size={12} />
                 </button>
                 <button
-                  className="icon-btn h-6 w-6 opacity-0 group-hover:opacity-100"
+                  className="icon-btn h-6 w-6 transition focus-visible:opacity-100 group-hover:opacity-100 [@media(hover:hover)]:opacity-0"
                   aria-label="Delete reminder"
                   onClick={() => remove(r)}
                 >

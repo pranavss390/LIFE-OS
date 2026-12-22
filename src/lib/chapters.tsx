@@ -7,9 +7,7 @@ import {
   CalendarCheck,
   CalendarRange,
   ClipboardCheck,
-  Droplets,
   Dumbbell,
-  Feather,
   NotebookPen,
   Gauge,
   Gavel,
@@ -17,7 +15,6 @@ import {
   LayoutDashboard,
   Mail,
   ListChecks,
-  BellRing,
   Scale,
   Settings2,
   Skull,
@@ -28,9 +25,7 @@ import {
 } from "lucide-react";
 import { LibraryScene, PalaestraScene, StillWaterScene, StudyScene } from "@/components/art/Scenes";
 import { Overview } from "@/components/command/Overview";
-import { PriorityTasks } from "@/components/command/PriorityTasks";
-import { QuickCapture } from "@/components/command/QuickCapture";
-import { Reminders } from "@/components/command/Reminders";
+import { PrioritiesPage } from "@/components/command/PrioritiesPage";
 import { Plan } from "@/components/command/Plan";
 import { CollegeMail } from "@/components/command/CollegeMail";
 import { CaseBriefs } from "@/components/studies/CaseBriefs";
@@ -40,7 +35,7 @@ import { ReadingList } from "@/components/studies/ReadingList";
 import { Classes } from "@/components/studies/Classes";
 import { Attendance } from "@/components/studies/Attendance";
 import { TermPlanner } from "@/components/command/TermPlanner";
-import { Habits, Hydration } from "@/components/health/Habits";
+import { Daily } from "@/components/health/Daily";
 import { Metrics } from "@/components/health/Metrics";
 import { TrainingRecords } from "@/components/health/TrainingRecords";
 import { WorkoutLog } from "@/components/health/WorkoutLog";
@@ -113,10 +108,8 @@ export const CHAPTERS: Chapter[] = [
     modules: [
       { id: "overview", label: "Overview", icon: LayoutDashboard, blurb: "Every chapter of today, at a glance.", Component: Overview },
       { id: "schedule", label: "Schedule", icon: CalendarClock, blurb: "Plan the day or the week, tick blocks off, and see where your time went.", Component: Plan },
-      { id: "priorities", label: "Priorities", icon: ListChecks, blurb: "A first, B if time allows, C only when the rest is done.", Component: narrow(PriorityTasks) },
+      { id: "priorities", label: "Priorities", icon: ListChecks, blurb: "A first, B if time allows, C only when the rest is done. Reminders sit alongside.", Component: PrioritiesPage },
       { id: "mail", label: "College Mail", icon: Mail, blurb: "Your college inbox, summarised, with the schedule changes it asks for.", Component: CollegeMail },
-      { id: "notes", label: "Commonplace", icon: Feather, blurb: "Catch the thought before it escapes.", Component: QuickCapture },
-      { id: "reminders", label: "Reminders", icon: BellRing, blurb: "Alerts, emails and webhooks, as early as you like.", Component: narrow(Reminders), pro: true },
       { id: "settings", label: "Settings", icon: Settings2, blurb: "Edition, AI keys, reminders, college mail and your data, for all of Sepra.", Component: CommandSettings, settings: true },
     ],
   },
@@ -166,8 +159,7 @@ export const CHAPTERS: Chapter[] = [
     quotes: QUOTES.health,
     modules: [
       { id: "training", label: "Training", icon: Dumbbell, blurb: "Plan the split, log the lifts, watch the numbers climb.", Component: pair(WorkoutLog, TrainingRecords) },
-      { id: "disciplines", label: "Disciplines", icon: Sprout, blurb: "Small daily rules, kept without negotiation.", Component: narrow(Habits), pro: true },
-      { id: "hydration", label: "Hydration", icon: Droplets, blurb: "Two litres, one glass at a time.", Component: narrow(Hydration) },
+      { id: "daily", label: "Daily", icon: Sprout, blurb: "Your disciplines and your water, ticked off in one place.", Component: Daily },
       { id: "metrics", label: "Metrics", icon: Activity, blurb: "Weight, composition, heart and sleep over time.", Component: narrow(Metrics), pro: true },
       { id: "settings", label: "Settings", icon: Settings2, blurb: "Your hydration goal.", Component: HealthSettings, settings: true },
     ],

@@ -147,7 +147,7 @@ export function DeviceSync() {
   const { isPro, openDialog } = usePro();
   const { cloud, session } = useAuth();
   let text: React.ReactNode;
-  if (!cloud) text = "This copy of Sepra has no accounts, so data stays on this device. Use Data Vault (the drive icon) to move a backup.";
+  if (!cloud) text = "This copy of Sepra has no accounts, so data stays on this device. To move a backup, use Back up or restore in the account menu.";
   else if (!session) text = "Sign in to sync. Sync one device with DigiCampus and every device signed in to the same Pro account shows the same attendance.";
   else if (!isPro)
     text = (

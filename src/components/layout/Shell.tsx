@@ -201,7 +201,7 @@ function ShellInner() {
         </div>
         <div className="mx-auto flex max-w-7xl flex-col items-center gap-1 px-4 py-8 text-center sm:px-6 lg:px-8">
           <p className="font-blackletter text-4xl">The Sepra</p>
-          <p className="font-sans text-[13px] font-semibold text-parchment-dim">Printed on this device only. Back it up from the drive icon at the top.</p>
+          <p className="font-sans text-[13px] font-semibold text-parchment-dim">Printed on this device only. Back it up from the account menu at the top.</p>
           <p className="mt-3 font-sans text-[11px] text-parchment-muted">
             <a href="/about" className="hover:text-parchment">About</a>
             <span aria-hidden> · </span>

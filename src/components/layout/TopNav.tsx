@@ -7,11 +7,9 @@ import { cn, dayKey } from "@/lib/utils";
 import { useLocalStorage } from "@/hooks/useLocalStorage";
 import type { Term } from "@/components/command/TermPlanner";
 import { useNow } from "@/hooks/useNow";
-import { ThemeButton } from "./ThemePicker";
-import { DataVault } from "./DataVault";
-import { SyncButton } from "@/components/sync/Sync";
-import { ProBadge, usePro } from "@/components/pro/Pro";
-import { AccountButton } from "@/components/auth/Auth";
+import { AccountMenu } from "./AccountMenu";
+import { JotButton } from "@/components/notes/Jot";
+import { usePro } from "@/components/pro/Pro";
 import { Lock, Settings2 } from "lucide-react";
 
 function ChapterTabs({ active, id }: { active: Chapter; id: string }) {
@@ -111,13 +109,10 @@ export function TopNav({ active }: { active: Chapter }) {
           <div className="hidden min-w-0 flex-1 md:flex">
             <ChapterTabs active={active} id="wide" />
           </div>
-          <div className="ml-auto flex items-center gap-1 md:ml-0">
+          <div className="ml-auto flex items-center gap-2 md:ml-0">
             <Clock />
-            <ProBadge />
-            <SyncButton />
-            <DataVault />
-            <AccountButton />
-            <ThemeButton />
+            <JotButton />
+            <AccountMenu />
           </div>
         </div>
         <div className="border-t border-parchment/15 px-1 md:hidden">

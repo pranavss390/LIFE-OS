@@ -170,7 +170,7 @@ export const TOOLS: ToolDef[] = [
     },
     ["title", "when"],
   ),
-  fn("add_quick_note", "Save a short note to the Commonplace quick-capture list.", { text: { type: "string" } }, ["text"]),
+  fn("add_quick_note", "Save a short note to the Notes inbox.", { text: { type: "string" } }, ["text"]),
 ];
 
 /* ───────────────────────── running a tool ───────────────────────── */
@@ -331,7 +331,7 @@ export async function runTool(name: string, a: Record<string, unknown>, ctx: Too
         if (!text) return { result: "Error: the note needs text." };
         const notes = get<{ id: string; text: string; createdAt: string; pinned: boolean }[]>("notes", []);
         put("notes", [{ id: uid(), text, createdAt: new Date().toISOString(), pinned: false }, ...notes]);
-        return { result: "Saved to Commonplace.", done: `Note saved: ${text.slice(0, 60)}${text.length > 60 ? "…" : ""}` };
+        return { result: "Saved to the Notes inbox.", done: `Note saved: ${text.slice(0, 60)}${text.length > 60 ? "…" : ""}` };
       }
       default:
         return { result: `Error: unknown tool ${name}.` };

@@ -23,6 +23,8 @@ export interface Reminder {
   email?: boolean;
   /** set when the reminder belongs to a trimester event */
   source?: "term";
+  /** the priority it was set from, which shows it underneath */
+  taskId?: string;
 }
 
 /** Event fired on window when a reminder goes off; detail is the summary line. */

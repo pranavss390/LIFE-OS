@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { Check, ClipboardCopy, Download, HardDrive, ShieldCheck, Trash2, Upload, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { MenuRow } from "@/components/ui/MenuRow";
 import { useSync } from "@/components/sync/Sync";
 import { useAuth } from "@/components/auth/Auth";
 
@@ -137,14 +138,7 @@ export function DataVault({ asText }: { asText?: boolean } = {}) {
           Open Data Vault: back up, restore or erase
         </button>
       ) : (
-      <button
-        onClick={() => setOpen(true)}
-        className="flex h-8 w-8 items-center justify-center rounded-full border border-gold/25 bg-obsidian-950/50 text-gold transition hover:border-gold/60"
-        aria-label="Your data"
-        title="Your data · backup & restore"
-      >
-        <HardDrive size={14} />
-      </button>
+        <MenuRow icon={HardDrive} label="Back up or restore" onClick={() => setOpen(true)} />
       )}
 
       {mounted &&
