@@ -17,25 +17,9 @@ const META: Record<MetricKey, { label: string; short: string; unit: string; icon
   sleep: { label: "Sleep", short: "Sleep", unit: "h", icon: Moon, goodWhenDown: false, step: "0.25" },
 };
 
-function seed(): Entry[] {
-  const out: Entry[] = [];
-  const base = new Date();
-  for (let i = 13; i >= 1; i--) {
-    const d = new Date(base);
-    d.setDate(base.getDate() - i);
-    out.push({
-      date: dayKey(d),
-      weight: +(80.4 - (13 - i) * 0.12 + Math.sin(i) * 0.3).toFixed(1),
-      bodyFat: +(17.2 - (13 - i) * 0.05).toFixed(1),
-      rhr: Math.round(58 - (13 - i) * 0.2 + Math.cos(i) * 2),
-      sleep: +(7 + Math.sin(i * 1.7) * 0.8).toFixed(2),
-    });
-  }
-  return out;
-}
 
 export function Metrics() {
-  const [entries, setEntries] = useLocalStorage<Entry[]>("metrics", seed());
+  const [entries, setEntries] = useLocalStorage<Entry[]>("metrics", []);
   const [draft, setDraft] = useState<Record<MetricKey, string>>({ weight: "", bodyFat: "", rhr: "", sleep: "" });
 
   const sorted = [...entries].sort((a, b) => a.date.localeCompare(b.date));

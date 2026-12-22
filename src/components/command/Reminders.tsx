@@ -80,22 +80,6 @@ export function Reminders({ task = null }: { task?: Task | null }) {
     titleBox.current?.focus({ preventScroll: true });
   }, [task]);
 
-  // Seed a demo reminder the very first time
-  useEffect(() => {
-    if (!hydrated) return;
-    try {
-      if (localStorage.getItem("lifeos:reminders") !== "[]" || localStorage.getItem("lifeos:reminders-seeded")) return;
-      localStorage.setItem("lifeos:reminders-seeded", "1");
-    } catch {
-      return;
-    }
-    {
-      setReminders([
-        { id: uid(), title: "Hydrate & stand", note: "Drink a glass of water, stretch for two minutes.", dueAt: inMinutes(60), channel: "push", repeat: "none", fired: false },
-      ]);
-    }
-  }, [hydrated, setReminders]);
-
   const flash = (msg: string) => {
     setToast(msg);
     setTimeout(() => setToast(null), 3200);

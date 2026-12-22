@@ -8,10 +8,10 @@ import { useLocalStorage } from "@/hooks/useLocalStorage";
 import { useNow } from "@/hooks/useNow";
 import { ART_VARS } from "@/lib/themes";
 import { CHAPTERS, type Chapter } from "@/lib/chapters";
-import { blockMins, blocksOn, CATEGORY, SCHEDULE_SEED, type Block, type Category } from "@/lib/plan";
+import { blockMins, blocksOn, CATEGORY, type Block, type Category } from "@/lib/plan";
 import { cn, dayKey, formatTime12, toMinutes } from "@/lib/utils";
 import { KINDS, type Term, type TermEvent } from "@/components/command/TermPlanner";
-import { TASK_SEED, type Task } from "@/components/command/PriorityTasks";
+import { type Task } from "@/components/command/PriorityTasks";
 import type { Reminder } from "@/components/command/reminderCore";
 import { classesOf, nextSitting, type SittingLog } from "@/lib/classes";
 
@@ -77,7 +77,7 @@ interface Notice {
 function useNotices(today: string, now: Date | null): Notice[] {
   const [events] = useLocalStorage<TermEvent[]>("term-events", []);
   const [reminders] = useLocalStorage<Reminder[]>("reminders", []);
-  const [schedule] = useLocalStorage<Block[]>("schedule", SCHEDULE_SEED);
+  const [schedule] = useLocalStorage<Block[]>("schedule", []);
   const [sittings] = useLocalStorage<SittingLog>("class-sessions", {});
   const next = now ? nextSitting(classesOf(schedule), sittings, now, 7) : null;
   const fromClasses: Notice[] = next
@@ -154,9 +154,9 @@ function TermBar({ term, events, today }: { term: Term; events: TermEvent[]; tod
 function CommandFront({ chapter }: { chapter: Chapter }) {
   const now = useNow(30_000);
   const today = now ? dayKey(now) : "";
-  const [blocks] = useLocalStorage<Block[]>("schedule", SCHEDULE_SEED);
+  const [blocks] = useLocalStorage<Block[]>("schedule", []);
   const [doneMap] = useLocalStorage<Record<string, string[]>>("block-done", {});
-  const [tasks] = useLocalStorage<Task[]>("tasks", TASK_SEED);
+  const [tasks] = useLocalStorage<Task[]>("tasks", []);
   const [term] = useLocalStorage<Term | null>("term", null);
   const [events] = useLocalStorage<TermEvent[]>("term-events", []);
   const [pomoDur] = useLocalStorage<Record<string, number>>("pomodoro-durations", { focus: 25 });

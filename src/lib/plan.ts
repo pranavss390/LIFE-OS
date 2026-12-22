@@ -35,14 +35,6 @@ export const CATEGORY: Record<Category, { label: string; dot: string; bar: strin
   admin: { label: "Admin", dot: "bg-parchment-muted", bar: "border-l-parchment-muted" },
 };
 
-export const SCHEDULE_SEED: Block[] = [
-  { id: "b1", start: "06:30", end: "07:00", title: "Morning meditation & journal", category: "mind" },
-  { id: "b2", start: "07:15", end: "08:30", title: "Push day — chest & shoulders", category: "body" },
-  { id: "b3", start: "09:00", end: "11:30", title: "Contracts reading — offer & acceptance", category: "study" },
-  { id: "b4", start: "13:00", end: "14:00", title: "Brief three torts cases", category: "study" },
-  { id: "b5", start: "17:30", end: "18:00", title: "Correspondence & errands", category: "admin" },
-  { id: "b6", start: "21:30", end: "22:00", title: "Evening review", category: "mind" },
-];
 
 export const DAY_SHORT = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 export const DAY_LONG = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];

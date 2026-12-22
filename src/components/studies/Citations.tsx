@@ -13,11 +13,6 @@ export interface Citation {
   tags: string[];
 }
 
-export const CITATION_SEED: Citation[] = [
-  { id: "q1", cite: "Carlill v Carbolic Smoke Ball Co [1893] 1 QB 256", note: "Unilateral offer to the world; performance as acceptance; no need to notify.", tags: ["contracts", "offer"] },
-  { id: "q2", cite: "U.S. Const. amend. XIV, § 1", note: "Due process & equal protection — incorporation doctrine hinges here.", tags: ["conlaw"] },
-  { id: "q3", cite: "Restatement (Second) of Contracts § 90", note: "Promissory estoppel — reliance as substitute for consideration.", tags: ["contracts", "consideration"] },
-];
 
 /** The authorities half of the casebook. The search box above it is shared with the briefs. */
 export function Citations({
@@ -98,7 +93,7 @@ export function Citations({
 
       <div className="border-t border-parchment/25">
         {visible.length === 0 ? (
-          <Empty>Nothing filed under that.</Empty>
+          <Empty>{items.length ? "Nothing filed under that." : "No authorities yet. Keep a citation here and copy it when you need it."}</Empty>
         ) : (
           <AnimatePresence initial={false}>
             {visible.map((c) => (

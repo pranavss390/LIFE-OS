@@ -7,9 +7,8 @@
 import { useMemo } from "react";
 import { useLocalStorage } from "@/hooks/useLocalStorage";
 import type { Done } from "@/lib/done";
-import { HABIT_SEED } from "@/components/health/Habits";
 import { isClass } from "@/lib/classes";
-import { addDays, blockMins, blocksOn, CATEGORY, DAY_LONG, SCHEDULE_SEED, weekdayOf, type Block, type Category } from "@/lib/plan";
+import { addDays, blockMins, blocksOn, CATEGORY, DAY_LONG, weekdayOf, type Block, type Category } from "@/lib/plan";
 import { clashes, datesFor, freeSpans, toHHMM } from "@/lib/quickBlock";
 import { formatTime12, toMinutes, uid } from "@/lib/utils";
 
@@ -72,7 +71,7 @@ export function useExtras() {
   const [pomo] = useLocalStorage<Record<string, number>>("pomodoro-log", {});
   const [dur] = useLocalStorage<Record<string, number>>("pomodoro-durations", { focus: 25, short: 5, long: 15 });
   const [med] = useLocalStorage<Record<string, number>>("meditation-log", {});
-  const [habits] = useLocalStorage<{ id: string; name: string }[]>("habits", HABIT_SEED);
+  const [habits] = useLocalStorage<{ id: string; name: string }[]>("habits", []);
   const [checks] = useLocalStorage<Record<string, string[]>>("habit-checks", {});
   const [sessions] = useLocalStorage<Record<string, { split: string; exercises: unknown[] }>>("workout-sessions", {});
   const [journal] = useLocalStorage<Record<string, { morning?: string; evening?: string; gratitude?: string }>>("journal", {});
@@ -99,7 +98,7 @@ export function useExtras() {
 }
 
 export function useRecord() {
-  const [blocks, setBlocks] = useLocalStorage<Block[]>("schedule", SCHEDULE_SEED);
+  const [blocks, setBlocks] = useLocalStorage<Block[]>("schedule", []);
   const [done, setDone] = useLocalStorage<ByDay<string>>("block-done", {});
   const [missed, setMissed] = useLocalStorage<ByDay<string>>("block-missed", {});
   const [copies, setCopies] = useLocalStorage<ByDay<Copy>>("block-log", {});

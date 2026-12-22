@@ -5,9 +5,9 @@
  * same storage the pages use, then tells open pages to refresh.
  */
 import { reviseBlock } from "@/lib/record";
-import { addDays, blocksOn, DAY_LONG, repeatLabel, SCHEDULE_SEED, weekKeys, type Block, type Category } from "@/lib/plan";
+import { addDays, blocksOn, DAY_LONG, repeatLabel, weekKeys, type Block, type Category } from "@/lib/plan";
 import { addDone, removeDoneRef } from "@/lib/done";
-import { TASK_SEED, type Priority, type Task } from "@/components/command/PriorityTasks";
+import { type Priority, type Task } from "@/components/command/PriorityTasks";
 import { KINDS, reminderFor, type Term, type TermEvent, type TermKind } from "@/components/command/TermPlanner";
 import { alertAt, deleteServerReminder, needsServer, saveServerReminder, type Reminder } from "@/components/command/reminderCore";
 import type { ToolDef } from "@/lib/ai";
@@ -61,9 +61,9 @@ const dayNums = (x: unknown): number[] => [...new Set((Array.isArray(x) ? x : []
 
 export function buildContext() {
   const now = new Date();
-  const blocks = get<Block[]>("schedule", SCHEDULE_SEED).filter((b) => !b.until || b.until >= dayKey(now)).sort((a, b) => a.start.localeCompare(b.start));
+  const blocks = get<Block[]>("schedule", []).filter((b) => !b.until || b.until >= dayKey(now)).sort((a, b) => a.start.localeCompare(b.start));
   void addDays;
-  const tasks = get<Task[]>("tasks", TASK_SEED);
+  const tasks = get<Task[]>("tasks", []);
   const term = get<Term | null>("term", null);
   const events = [...get<TermEvent[]>("term-events", [])].sort((a, b) => a.start.localeCompare(b.start));
   const rems = get<Reminder[]>("reminders", []).filter((r) => !r.fired && !r.id.startsWith("term-")).slice(0, 10);
@@ -189,7 +189,7 @@ export async function runTool(name: string, a: Record<string, unknown>, ctx: Too
         const days = dayNums(a.days);
         const date = str(a.date);
         if (date && !validDay(date)) return { result: "Error: date must be YYYY-MM-DD." };
-        const blocks = get<Block[]>("schedule", SCHEDULE_SEED);
+        const blocks = get<Block[]>("schedule", []);
         const nb: Block = { id: uid(), start, end, title, category: CATS.includes(category) ? category : "study" };
         if (date) nb.date = date;
         else if (days.length && days.length < 7) nb.days = days;
@@ -204,7 +204,7 @@ export async function runTool(name: string, a: Record<string, unknown>, ctx: Too
         };
       }
       case "update_schedule_block": {
-        const blocks = get<Block[]>("schedule", SCHEDULE_SEED);
+        const blocks = get<Block[]>("schedule", []);
         const b = blocks.find((x) => x.id === str(a.id));
         if (!b) return { result: "Error: no schedule block with that id." };
         const next: Block = { ...b };
@@ -222,7 +222,7 @@ export async function runTool(name: string, a: Record<string, unknown>, ctx: Too
         return { result: `Updated "${next.title}": ${next.start}-${next.end}, ${repeatLabel(next)}.`, done: `Updated: ${next.title} · ${t12(next.start)}–${t12(next.end)} · ${repeatLabel(next)}` };
       }
       case "remove_schedule_block": {
-        const blocks = get<Block[]>("schedule", SCHEDULE_SEED);
+        const blocks = get<Block[]>("schedule", []);
         const b = blocks.find((x) => x.id === str(a.id));
         if (!b) return { result: "Error: no schedule block with that id." };
         if (!(await ctx.confirm(`Remove "${b.title}" (${b.start}–${b.end}, ${repeatLabel(b)}) from your schedule?`))) return DECLINED;
@@ -233,11 +233,11 @@ export async function runTool(name: string, a: Record<string, unknown>, ctx: Too
         const text = str(a.text);
         if (!text) return { result: "Error: the task needs text." };
         const priority = (["A", "B", "C"].includes(str(a.priority)) ? str(a.priority) : "B") as Priority;
-        put("tasks", [...get<Task[]>("tasks", TASK_SEED), { id: uid(), text, priority, done: false }]);
+        put("tasks", [...get<Task[]>("tasks", []), { id: uid(), text, priority, done: false }]);
         return { result: `Added task "${text}" (${priority}).`, done: `Task (${priority}): ${text}` };
       }
       case "set_task_done": {
-        const tasks = get<Task[]>("tasks", TASK_SEED);
+        const tasks = get<Task[]>("tasks", []);
         const t = tasks.find((x) => x.id === str(a.id));
         if (!t) return { result: "Error: no task with that id." };
         const done = a.done !== false;
@@ -247,7 +247,7 @@ export async function runTool(name: string, a: Record<string, unknown>, ctx: Too
         return { result: `Marked "${t.text}" ${done ? "done" : "not done"}.`, done: `${done ? "Done" : "Reopened"}: ${t.text}` };
       }
       case "remove_task": {
-        const tasks = get<Task[]>("tasks", TASK_SEED);
+        const tasks = get<Task[]>("tasks", []);
         const t = tasks.find((x) => x.id === str(a.id));
         if (!t) return { result: "Error: no task with that id." };
         if (!(await ctx.confirm(`Delete the task "${t.text}"?`))) return DECLINED;

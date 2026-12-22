@@ -3,6 +3,7 @@
 import { motion } from "framer-motion";
 import { Check, Droplets, Flame, GlassWater, Minus, Plus, Sprout, Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
+import { Empty } from "@/components/ui/Empty";
 import { Panel } from "@/components/ui/Panel";
 import { useLocalStorage } from "@/hooks/useLocalStorage";
 import { cn, dayKey, lastNDays, uid, weekdayShort } from "@/lib/utils";
@@ -12,13 +13,6 @@ export interface Habit {
   name: string;
 }
 
-export const HABIT_SEED: Habit[] = [
-  { id: "h1", name: "Up before 6:30" },
-  { id: "h2", name: "10k steps" },
-  { id: "h3", name: "No phone first hour" },
-  { id: "h4", name: "Cold shower" },
-  { id: "h5", name: "Read 30 pages" },
-];
 
 export function Hydration() {
   const [log, setLog] = useLocalStorage<Record<string, number>>("hydration", {});
@@ -88,7 +82,7 @@ export function Hydration() {
 }
 
 export function Habits() {
-  const [habits, setHabits] = useLocalStorage<Habit[]>("habits", HABIT_SEED);
+  const [habits, setHabits] = useLocalStorage<Habit[]>("habits", []);
   const [checks, setChecks] = useLocalStorage<Record<string, string[]>>("habit-checks", {});
   const [name, setName] = useState("");
   const [days, setDays] = useState<string[]>([]);
@@ -129,6 +123,9 @@ export function Habits() {
         </span>
       }
     >
+      {habits.length === 0 ? (
+        <Empty>No disciplines yet. Name one small thing to keep every day.</Empty>
+      ) : (
       <div className="overflow-x-auto">
         <table className="w-full text-sm">
           <thead>
@@ -187,6 +184,7 @@ export function Habits() {
           </tbody>
         </table>
       </div>
+      )}
       <form
         className="mt-4 flex gap-2"
         onSubmit={(e) => {

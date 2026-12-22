@@ -25,18 +25,12 @@ const PRIORITY: Record<Priority, string> = {
   C: "border-racing-500/50 bg-racing-700/30 text-parchment-dim",
 };
 
-export const TASK_SEED: Task[] = [
-  { id: "t1", text: "Finish Hadley v Baxendale brief", priority: "A", done: false },
-  { id: "t2", text: "Outline Evidence ch. 4 — hearsay exceptions", priority: "A", done: false },
-  { id: "t3", text: "Reply to moot court coordinator", priority: "B", done: true },
-  { id: "t4", text: "Collect dry cleaning", priority: "C", done: false },
-];
 
 /** `onRemind` adds a bell to each open task; it is left out without Pro. */
 export function PriorityTasks({ onRemind }: { onRemind?: (t: Task) => void }) {
   const [reminders] = useLocalStorage<Reminder[]>("reminders", []);
   const reminderOf = (id: string) => reminders.filter((r) => r.taskId === id && !r.fired).sort((a, b) => alertAt(a) - alertAt(b))[0];
-  const [tasks, setTasks] = useLocalStorage<Task[]>("tasks", TASK_SEED);
+  const [tasks, setTasks] = useLocalStorage<Task[]>("tasks", []);
   const [text, setText] = useState("");
   const [priority, setPriority] = useState<Priority>("A");
 
@@ -83,7 +77,7 @@ export function PriorityTasks({ onRemind }: { onRemind?: (t: Task) => void }) {
       </form>
 
       {sorted.length === 0 ? (
-        <Empty>Nothing pressing. Enjoy the quiet.</Empty>
+        <Empty>Nothing on the list. Add the one thing that matters most today.</Empty>
       ) : (
         <ul className="space-y-1.5">
           <AnimatePresence initial={false}>

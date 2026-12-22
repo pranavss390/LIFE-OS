@@ -19,15 +19,9 @@ export interface Reading {
   total: number;
 }
 
-export const READING_SEED: Reading[] = [
-  { id: "r1", title: "Contracts: Cases & Doctrine", author: "Barnett & Oman", kind: "Casebook", current: 212, total: 1120 },
-  { id: "r2", title: "The Path of the Law", author: "O. W. Holmes Jr.", kind: "Article", current: 18, total: 24 },
-  { id: "r3", title: "Commentaries on the Laws of England, Bk. I", author: "W. Blackstone", kind: "Treatise", current: 40, total: 485 },
-  { id: "r4", title: "Prosser and Keeton on Torts", author: "Keeton et al.", kind: "Textbook", current: 0, total: 1286 },
-];
 
 export function ReadingList() {
-  const [items, setItems] = useLocalStorage<Reading[]>("reading", READING_SEED);
+  const [items, setItems] = useLocalStorage<Reading[]>("reading", []);
   const [draft, setDraft] = useState({ title: "", author: "", kind: "Textbook" as Kind, total: "" });
   const [adding, setAdding] = useState(false);
 
@@ -86,7 +80,7 @@ export function ReadingList() {
       </AnimatePresence>
 
       {items.length === 0 ? (
-        <Empty>The shelf is bare.</Empty>
+        <Empty>Nothing on your shelf yet. Add a book or article and track it page by page.</Empty>
       ) : (
         <ul className="space-y-4">
           {items.map((r) => {

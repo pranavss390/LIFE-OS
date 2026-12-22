@@ -14,7 +14,7 @@ export function Sparkline({
   if (values.length < 2) {
     return (
       <div style={{ width, height }} className="flex items-center text-[13px] text-parchment-muted">
-        more entries needed
+        Log two days to see a line
       </div>
     );
   }
