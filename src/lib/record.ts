@@ -7,6 +7,7 @@
 import { useMemo } from "react";
 import { useLocalStorage } from "@/hooks/useLocalStorage";
 import type { Done } from "@/lib/done";
+import { HABIT_SEED } from "@/components/health/Habits";
 import { isClass } from "@/lib/classes";
 import { addDays, blockMins, blocksOn, CATEGORY, DAY_LONG, SCHEDULE_SEED, weekdayOf, type Block, type Category } from "@/lib/plan";
 import { clashes, datesFor, freeSpans, toHHMM } from "@/lib/quickBlock";
@@ -54,12 +55,54 @@ export function recordOf(day: string, today: string, nowMin: number, blocks: Blo
   return { day, entries, planned: sumMins(entries), done: sumMins(entries.filter(isDone)) };
 }
 
+export type ExtraKind = "task" | "focus" | "habit" | "workout" | "mind" | "journal" | "manual" | "together";
+/** Something done outside the schedule. It's listed, with its own length if known, but doesn't add to the hours. */
+export interface Extra {
+  id: string;
+  kind: ExtraKind;
+  title: string;
+  detail?: string;
+  mins?: number;
+  cat?: Category;
+}
+
+/** What each day holds besides blocks, read from the pages that keep it. */
+export function useExtras() {
+  const [log] = useLocalStorage<Done[]>("done-log", []);
+  const [pomo] = useLocalStorage<Record<string, number>>("pomodoro-log", {});
+  const [dur] = useLocalStorage<Record<string, number>>("pomodoro-durations", { focus: 25, short: 5, long: 15 });
+  const [med] = useLocalStorage<Record<string, number>>("meditation-log", {});
+  const [habits] = useLocalStorage<{ id: string; name: string }[]>("habits", HABIT_SEED);
+  const [checks] = useLocalStorage<Record<string, string[]>>("habit-checks", {});
+  const [sessions] = useLocalStorage<Record<string, { split: string; exercises: unknown[] }>>("workout-sessions", {});
+  const [journal] = useLocalStorage<Record<string, { morning?: string; evening?: string; gratitude?: string }>>("journal", {});
+  const focusLen = dur.focus || 25;
+
+  return (day: string): Extra[] => {
+    const out: Extra[] = log
+      .filter((d) => d.day === day)
+      .sort((a, b) => a.at - b.at)
+      .map((d) => ({ id: d.id, kind: d.kind, title: d.title, mins: d.mins, cat: d.category, detail: [d.kind === "task" ? "Priorities" : d.kind === "together" ? "Studied together" : "", d.mins ? fmtMins(d.mins) : ""].filter(Boolean).join(" · ") || undefined }));
+    const n = pomo[day] ?? 0;
+    if (n > 0) out.push({ id: "focus", kind: "focus", title: `${n} focus ${n === 1 ? "session" : "sessions"}`, detail: fmtMins(n * focusLen), mins: n * focusLen, cat: "study" });
+    if ((med[day] ?? 0) > 0) out.push({ id: "med", kind: "mind", title: "Meditated", detail: fmtMins(med[day]), mins: med[day], cat: "mind" });
+    for (const id of checks[day] ?? []) {
+      const h = habits.find((x) => x.id === id);
+      if (h) out.push({ id: "h" + id, kind: "habit", title: h.name, detail: "Discipline kept" });
+    }
+    const w = sessions[day];
+    if (w && w.split !== "Rest") out.push({ id: "wo", kind: "workout", title: `Training: ${w.split}`, detail: `${w.exercises.length} ${w.exercises.length === 1 ? "exercise" : "exercises"}`, cat: "body" });
+    const j = journal[day];
+    if (j && (j.morning || j.evening || j.gratitude)) out.push({ id: "jr", kind: "journal", title: "Wrote in the journal", cat: "mind" });
+    return out;
+  };
+}
+
 export function useRecord() {
   const [blocks, setBlocks] = useLocalStorage<Block[]>("schedule", SCHEDULE_SEED);
   const [done, setDone] = useLocalStorage<ByDay<string>>("block-done", {});
   const [missed, setMissed] = useLocalStorage<ByDay<string>>("block-missed", {});
   const [copies, setCopies] = useLocalStorage<ByDay<Copy>>("block-log", {});
-  const [log] = useLocalStorage<Done[]>("done-log", []);
 
   const mark = (day: string, b: Copy, state: "done" | "missed" | "open") => {
     const without = <T,>(all: ByDay<T>, keep: (x: T) => boolean, add?: T) => ({ ...all, [day]: [...(all[day] ?? []).filter(keep), ...(add ? [add] : [])] });
@@ -81,11 +124,10 @@ export function useRecord() {
         const kept = (copies[day] ?? []).filter((c) => ids.includes(c.id));
         return [...ids, ...blocksOn(blocks, day).filter((b) => !ids.includes(b.id) && kept.some((c) => sameSlot(b, c))).map((b) => b.id)];
       },
-      ticked: (day: string) => log.filter((d) => d.day === day),
     }),
     // the setters are stable
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [blocks, done, missed, copies, log],
+    [blocks, done, missed, copies],
   );
 }
 

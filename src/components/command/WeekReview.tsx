@@ -5,9 +5,10 @@ import { Award } from "lucide-react";
 import { Panel } from "@/components/ui/Panel";
 import { useNow } from "@/hooks/useNow";
 import { addDays, DAY_LONG, DAY_SHORT, prettyDate, weekdayOf, type Block } from "@/lib/plan";
-import { fmtMins, insights, movedTo, reviseBlock, useRecord } from "@/lib/record";
+import { fmtMins, insights, movedTo, reviseBlock, useExtras, useRecord } from "@/lib/record";
 import { cn, dayKey, formatTime12, toMinutes } from "@/lib/utils";
 import { toHHMM } from "@/lib/quickBlock";
+import { WeekLog } from "./AlsoDone";
 import { BalanceBars } from "./Balance";
 
 /** How the week's time went: ticked blocks against the plan, and what stands out. */
@@ -15,6 +16,7 @@ export function WeekReview({ keys, onOpenDay }: { keys: string[]; onOpenDay: (ke
   const now = useNow(60_000);
   const today = now ? dayKey(now) : "";
   const { blocks, setBlocks, dayRecord, doneIds } = useRecord();
+  const extrasOn = useExtras();
   // the schedule as it was before a suggested move, for Undo
   const [moved, setMoved] = useState<{ before: Block[]; after: Block[]; text: string } | null>(null);
   if (!now || !keys.length || keys[0] > today) return null;
@@ -37,7 +39,8 @@ export function WeekReview({ keys, onOpenDay }: { keys: string[]; onOpenDay: (ke
   if (!done)
     return (
       <Panel title={title} eyebrow={eyebrow} icon={Award}>
-        <p className="text-parchment-dim">{current ? "Nothing ticked yet this week. Tick blocks off as you finish them, and your hours show here." : "Nothing was ticked off this week."}</p>
+        <p className="text-parchment-dim">{current ? "No blocks ticked yet this week. Tick blocks off as you finish them, and your hours show here." : "No blocks were ticked off this week."}</p>
+        <WeekLog days={week} extrasOn={extrasOn} />
       </Panel>
     );
 
@@ -128,6 +131,7 @@ export function WeekReview({ keys, onOpenDay }: { keys: string[]; onOpenDay: (ke
           </ul>
         </section>
       )}
+      <WeekLog days={week} extrasOn={extrasOn} />
     </Panel>
   );
 }

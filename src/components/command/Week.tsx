@@ -5,10 +5,10 @@ import { useState } from "react";
 import { Panel } from "@/components/ui/Panel";
 import { useLocalStorage } from "@/hooks/useLocalStorage";
 import { TimetableDialog } from "@/components/ai/TimetableDialog";
-import { addDays, blocksOn, CATEGORY, DAY_SHORT, prettyDate, repeatLabel, SCHEDULE_SEED, weekKeys, weekStart, type Block } from "@/lib/plan";
+import { addDays, blockMins, blocksOn, CATEGORY, DAY_SHORT, prettyDate, repeatLabel, SCHEDULE_SEED, weekKeys, weekStart, type Block } from "@/lib/plan";
 import { cn, dayKey, formatTime12 } from "@/lib/utils";
 import { BlockComposer } from "./BlockComposer";
-import { useRecord } from "@/lib/record";
+import { fmtMins, useRecord } from "@/lib/record";
 import { WeekReview } from "./WeekReview";
 import { removeBlock } from "./Schedule";
 import { useNow } from "@/hooks/useNow";
@@ -30,6 +30,7 @@ export function Week({ onOpenDay }: { onOpenDay: (key: string) => void }) {
   const routineCount = blocks.filter((b) => !b.date && !b.days?.length && !b.until).length;
   const start = base ? weekStart(base) : "";
 
+  const total = keys.reduce((s, k) => s + blocksOn(shown, k).reduce((a, b) => a + blockMins(b), 0), 0);
   const hasImported = blocks.some((b) => b.src === "timetable");
 
   const applyImport = (list: Block[], replace: boolean) => {
@@ -56,7 +57,7 @@ export function Week({ onOpenDay }: { onOpenDay: (key: string) => void }) {
       <WeekReview key={start} keys={keys} onOpenDay={onOpenDay} />
       <Panel
         title="The Week"
-        eyebrow="Day by day"
+        eyebrow={`${fmtMins(total)} planned${routine || !routineCount ? "" : ", without the daily routine"}`}
         icon={CalendarRange}
         action={
           <div className="flex items-center gap-1.5">

@@ -2,11 +2,11 @@
 
 import { Check, Scale, X } from "lucide-react";
 import { Panel } from "@/components/ui/Panel";
-import { useLocalStorage } from "@/hooks/useLocalStorage";
 import { useNow } from "@/hooks/useNow";
 import { CATEGORY, type Category } from "@/lib/plan";
-import { fmtMins, isDone, sumMins, useRecord, type Entry } from "@/lib/record";
+import { fmtMins, isDone, sumMins, useExtras, useRecord, type Entry } from "@/lib/record";
 import { cn, dayKey, formatTime12 } from "@/lib/utils";
+import { ExtraItems, LogForm } from "./AlsoDone";
 
 /** Done against planned, one bar per kind. Bars share a scale: the outline is the plan, the fill is what got done. */
 export function BalanceBars({ entries }: { entries: Entry[] }) {
@@ -39,17 +39,16 @@ export function BalanceBars({ entries }: { entries: Entry[] }) {
   );
 }
 
-/** Beside the day: what got done of what was planned, blocks still to answer for, and priorities ticked off. */
+/** Beside the day: what got done of what was planned, blocks still to answer for, and everything else done that day. */
 export function Balance({ date }: { date: string }) {
   const now = useNow(30_000);
   const today = now ? dayKey(now) : "";
-  const { dayRecord, mark, ticked } = useRecord();
-  const [pomo] = useLocalStorage<Record<string, number>>("pomodoro-log", {});
+  const { dayRecord, mark } = useRecord();
+  const extrasOn = useExtras();
   if (!now || !date) return <Panel title="Balance" eyebrow=" " icon={Scale} tone="green" delay={0.1}>{null}</Panel>;
   const rec = dayRecord(date, today, now.getHours() * 60 + now.getMinutes());
   const unanswered = rec.entries.filter((e) => e.over && e.state === "open");
-  const also = ticked(date);
-  const focus = pomo[date] ?? 0;
+  const also = extrasOn(date);
   const answer = "flex min-h-[40px] items-center gap-1 px-1.5 font-sans text-[14px] font-semibold transition-colors";
 
   return (
@@ -82,26 +81,17 @@ export function Balance({ date }: { date: string }) {
         </section>
       )}
 
-      {(also.length > 0 || focus > 0) && (
-        <section className="mt-7">
-          <h3 className="mb-1 text-[19px]">Also done</h3>
-          <ul>
-            {also.map((d) => (
-              <li key={d.id} className="flex items-center gap-2 border-b border-parchment/25 py-2">
-                <Check size={14} className="shrink-0 text-racing-500" />
-                <span className="min-w-0 flex-1 truncate">{d.title}</span>
-                {d.kind === "task" && <span className="text-[13px] text-parchment-muted">Priorities</span>}
-              </li>
-            ))}
-            {focus > 0 && (
-              <li className="flex items-center gap-2 border-b border-parchment/25 py-2">
-                <Check size={14} className="shrink-0 text-racing-500" />
-                {focus} focus {focus === 1 ? "session" : "sessions"}
-              </li>
-            )}
-          </ul>
-        </section>
-      )}
+      <section className="mt-7">
+        {also.length > 0 && (
+          <>
+            <h3 className="mb-1 text-[19px]">Also done</h3>
+            <ul>
+              <ExtraItems extras={also} />
+            </ul>
+          </>
+        )}
+        {date <= today && <LogForm key={date} day={date} />}
+      </section>
     </Panel>
   );
 }
