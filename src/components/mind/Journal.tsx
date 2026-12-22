@@ -49,7 +49,7 @@ export function Journal() {
   const words = (entry.morning + " " + entry.evening + " " + entry.gratitude).trim().split(/\s+/).filter(Boolean).length;
 
   return (
-    <Panel title="Stoic Journal" eyebrow="Meditations & reflection" icon={BookMarked} delay={0.05}>
+    <Panel eyebrow="Meditations & reflection" icon={BookMarked} delay={0.05}>
       <figure className="relative mb-5 border-l-2 border-oxblood-500/70 py-1 pl-5">
         
         <blockquote className="font-serif text-xl italic leading-snug text-parchment">{m.text}</blockquote>
@@ -65,7 +65,7 @@ export function Journal() {
             { value: "evening", label: "Evening review" },
           ]}
         />
-        <span className="text-[11px] tabular text-parchment-muted">{words} words</span>
+        <span className="text-[13px] tabular text-parchment-muted">{words} words</span>
       </div>
 
       <AnimatePresence mode="wait">
@@ -105,7 +105,7 @@ export function Journal() {
           <AnimatePresence>
             {viewing && entries[viewing] && (
               <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden">
-                <div className="mt-3 space-y-2 rounded-lg border border-parchment/[0.08] bg-obsidian-950/30 p-3 font-serif text-[15px] text-parchment-dim">
+                <div className="mt-3 space-y-2 border-t border-parchment/40 pt-3 font-serif text-[15px] text-parchment-dim">
                   {entries[viewing].morning && <p><span className="eyebrow mr-2">AM</span>{entries[viewing].morning}</p>}
                   {entries[viewing].evening && <p><span className="eyebrow mr-2">PM</span>{entries[viewing].evening}</p>}
                   {entries[viewing].gratitude && <p><span className="eyebrow mr-2">Gratitude</span>{entries[viewing].gratitude}</p>}

@@ -67,13 +67,13 @@ export function Metrics() {
           const good = delta === 0 ? null : META[k].goodWhenDown ? delta < 0 : delta > 0;
           const Icon = META[k].icon;
           return (
-            <div key={k} className="rounded-xl border border-parchment/[0.08] bg-obsidian-950/30 p-4">
+            <div key={k} className="border-t border-parchment/40 pt-3">
               <div className="flex items-center justify-between">
                 <p className="flex items-center gap-1.5 text-xs text-parchment-muted">
                   <Icon size={13} className="text-gold/70" /> {META[k].label}
                 </p>
                 {delta !== 0 && (
-                  <span className={cn("flex items-center text-[11px] tabular", good ? "text-racing-500" : "text-oxblood-500")}>
+                  <span className={cn("flex items-center text-[13px] tabular", good ? "text-racing-500" : "text-oxblood-500")}>
                     {delta > 0 ? <ArrowUpRight size={12} /> : <ArrowDownRight size={12} />}
                     {Math.abs(delta).toFixed(k === "rhr" ? 0 : 1)}
                   </span>

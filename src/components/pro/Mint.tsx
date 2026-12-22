@@ -184,7 +184,7 @@ export function Mint() {
               {issued && (
                 <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>
                   <Panel title={`For ${issued.n}`} eyebrow={`Valid until ${fmt(issued.e)}`} icon={Check} tone="green">
-                    <p className="break-all rounded-lg border border-parchment/[0.14] bg-obsidian-950/60 p-3 font-mono text-[11px] leading-relaxed text-gold-light">{issued.code}</p>
+                    <p className="break-all rounded-lg border border-parchment/[0.14] bg-obsidian-950/60 p-3 font-mono text-[13px] leading-relaxed text-gold-light">{issued.code}</p>
                     <div className="mt-3 grid gap-2 sm:grid-cols-3">
                       <button className="btn-gold" onClick={() => copy(message(issued), "msg")}>
                         {copied === "msg" ? <Check size={14} /> : <ClipboardCopy size={14} />} Message
@@ -196,7 +196,7 @@ export function Mint() {
                         {copied === "code" ? <Check size={14} /> : <ClipboardCopy size={14} />} Code
                       </button>
                     </div>
-                    <p className="mt-2 text-[11px] text-parchment-muted">“Message” copies a ready-to-send text with the unlock link and the code.</p>
+                    <p className="mt-2 text-[13px] text-parchment-muted">“Message” copies a ready-to-send text with the unlock link and the code.</p>
                   </Panel>
                 </motion.div>
               )}
@@ -211,7 +211,7 @@ export function Mint() {
                 {ledger.map((r) => {
                   const active = r.e >= today;
                   return (
-                    <li key={r.i + r.s} className="group rounded-lg border border-parchment/[0.08] bg-obsidian-950/30 px-3 py-2">
+                    <li key={r.i + r.s} className="group border-b border-parchment/25 py-2.5">
                       <div className="flex items-center justify-between gap-2">
                         <span className="font-display text-lg">{r.n}</span>
                         <span className={cn("chip", active ? "border-racing-500/60 text-racing-500" : "border-oxblood-500/50 text-oxblood-500")}>
@@ -236,7 +236,7 @@ export function Mint() {
                 })}
               </ul>
             )}
-            <p className="mt-4 text-[11px] leading-relaxed text-parchment-muted">
+            <p className="mt-4 text-[13px] leading-relaxed text-parchment-muted">
               The ledger is a private note on this device to track who has paid. Removing an entry doesn&apos;t cancel a code — codes simply stop working
               after their date.
             </p>

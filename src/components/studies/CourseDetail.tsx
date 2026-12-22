@@ -76,7 +76,7 @@ export function CourseDetail({ s, data }: { s: CourseStats; data: Data }) {
           ] as const
         ).map(([k, v]) => (
           <div key={k}>
-            <dt className="font-sans text-[11.5px] font-semibold text-parchment-muted">{k}</dt>
+            <dt className="font-sans text-[13px] font-semibold text-parchment-muted">{k}</dt>
             <dd className="font-display text-[20px] font-extrabold tabular-nums leading-tight">{v}</dd>
           </div>
         ))}
@@ -104,12 +104,12 @@ export function CourseDetail({ s, data }: { s: CourseStats; data: Data }) {
         </p>
       )}
       {s.baseline ? (
-        <p className="text-[12px] text-parchment-muted">
+        <p className="text-[13px] text-parchment-muted">
           Exactly as DigiCampus had it on {prettyDate(s.baseline.asOf, { weekday: "short", day: "numeric", month: "short" })}.
           {s.sinceSync ? ` ${plural(s.sinceSync, "class")} on your timetable since then ${s.sinceSync === 1 ? "isn't" : "aren't"} in these numbers until you sync again.` : ""}
         </p>
       ) : (
-        <p className="text-[12px] text-parchment-muted">DigiCampus hasn&apos;t sent anything for this course yet. Check the name matches DigiCampus, or sync again.</p>
+        <p className="text-[13px] text-parchment-muted">DigiCampus hasn&apos;t sent anything for this course yet. Check the name matches DigiCampus, or sync again.</p>
       )}
 
       {/* what-ifs */}
@@ -159,7 +159,7 @@ export function CourseDetail({ s, data }: { s: CourseStats; data: Data }) {
               ))}
           </p>
           {s.held > 0 && s.pct !== null && s.pct < data.cfg.target && s.needed !== Infinity && R !== null && s.needed > R && (
-            <p className="mt-1 text-[12.5px] text-gold">You need {s.needed} in a row but only {R} remain this term.</p>
+            <p className="mt-1 text-[13px] text-gold">You need {s.needed} in a row but only {R} remain this term.</p>
           )}
         </div>
       )}
@@ -183,7 +183,7 @@ export function CourseDetail({ s, data }: { s: CourseStats; data: Data }) {
             <p className="mb-1.5 font-sans text-[13px] font-bold">By weekday</p>
             <ul className="space-y-1">
               {days.map((x) => (
-                <li key={x.d} className="grid grid-cols-[34px_1fr_auto] items-center gap-2 font-sans text-[12.5px]">
+                <li key={x.d} className="grid grid-cols-[34px_1fr_auto] items-center gap-2 font-sans text-[13px]">
                   <span className="font-semibold">{DAY_SHORT[x.d]}</span>
                   <span className="relative h-2 border border-parchment/60">
                     <span className={cn("absolute inset-y-0 left-0", (x.pct ?? 0) < data.cfg.target ? "bg-gold" : "bg-parchment")} style={{ width: `${x.pct ?? 0}%` }} />
@@ -224,17 +224,17 @@ export function CourseDetail({ s, data }: { s: CourseStats; data: Data }) {
               <span
                 title={`${prettyDate(e.date, { weekday: "short", day: "numeric", month: "short" })}, ${formatTime12(e.start)}: ${e.mark ? LABEL[e.mark] : isUpcoming(e) ? "Scheduled" : "Not marked yet"}`}
                 className={cn(
-                  "flex h-6 w-6 items-center justify-center border font-sans text-[10.5px] font-bold",
+                  "flex h-6 w-6 items-center justify-center border font-sans text-[13px] font-bold",
                   e.mark === "absent" ? "border-oxblood-500 bg-oxblood-500 text-obsidian-950" : e.mark === "present" ? "border-parchment bg-parchment text-obsidian" : "border-dashed border-parchment/40 text-parchment-muted",
                 )}
               >
                 {e.mark ? SHORT[e.mark] : isUpcoming(e) ? "·" : "?"}
               </span>
-              <span className="mt-0.5 font-sans text-[9.5px] tabular-nums text-parchment-muted">{Number(e.date.slice(8))}/{Number(e.date.slice(5, 7))}</span>
+              <span className="mt-0.5 font-sans text-[13px] tabular-nums text-parchment-muted">{Number(e.date.slice(8))}/{Number(e.date.slice(5, 7))}</span>
               </li>
             ))}
           </ol>
-          <p className="mt-1 text-[11.5px] text-parchment-muted">From DigiCampus, oldest to newest, with the date under each. P present, A absent, X not counted, ? not marked yet, · scheduled.</p>
+          <p className="mt-1 text-[13px] text-parchment-muted">From DigiCampus, oldest to newest, with the date under each. P present, A absent, X not counted, ? not marked yet, · scheduled.</p>
         </div>
       )}
     </div>

@@ -106,7 +106,7 @@ export function Week({ onOpenDay }: { onOpenDay: (key: string) => void }) {
                     title="Open this day"
                   >
                     <p className={cn("font-display text-lg leading-none", isToday && "text-gold-light")}>{DAY_SHORT[wd]}</p>
-                    <p className="text-[11px] text-parchment-muted group-hover:text-gold">{prettyDate(k)}</p>
+                    <p className="text-[13px] text-parchment-muted group-hover:text-gold">{prettyDate(k)}</p>
                   </button>
                   <button className="icon-btn h-7 w-7" aria-label={`Add a block on ${DAY_SHORT[wd]} ${prettyDate(k)}`} onClick={() => setAdding(k)}>
                     <Plus size={13} />
@@ -120,15 +120,15 @@ export function Week({ onOpenDay }: { onOpenDay: (key: string) => void }) {
                       <li key={b.id} className={cn("group rounded-lg border border-l-2 border-parchment/[0.08] bg-parchment/[0.05] px-2 py-1.5", CATEGORY[b.category].bar, dn.includes(b.id) && "opacity-50")}>
                         <div className="flex items-start justify-between gap-1">
                           <p className={cn("text-[13px] leading-snug", dn.includes(b.id) && "line-through decoration-gold/30")}>{b.title}</p>
-                          <button className="icon-btn -mr-1 -mt-0.5 h-6 w-6 shrink-0 opacity-0 group-hover:opacity-100 focus:opacity-100" aria-label={`Delete ${b.title}`} onClick={() => removeBlock(setBlocks, b, k)}>
+                          <button className="icon-btn -mr-1 -mt-0.5 h-6 w-6 shrink-0 transition focus-visible:opacity-100 group-hover:opacity-100 [@media(hover:hover)]:opacity-0 focus:opacity-100" aria-label={`Delete ${b.title}`} onClick={() => removeBlock(setBlocks, b, k)}>
                             <Trash2 size={12} />
                           </button>
                         </div>
-                        <p className="text-[11px] tabular text-parchment-muted">
+                        <p className="text-[13px] tabular text-parchment-muted">
                           {formatTime12(b.start)} – {formatTime12(b.end)}
                           {b.place ? ` · ${b.place}` : ""}
                         </p>
-                        <p className="text-[10px] text-parchment-muted/80">{repeatLabel(b)}</p>
+                        <p className="text-[13px] text-parchment-muted/80">{repeatLabel(b)}</p>
                       </li>
                     ))}
                   </ul>

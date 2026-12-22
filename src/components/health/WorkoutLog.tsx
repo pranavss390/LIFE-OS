@@ -80,9 +80,9 @@ export function WorkoutLog() {
               i === todayIdx ? "border-gold/50 bg-racing-700/40 shadow-glow" : "border-parchment/[0.08] bg-obsidian-950/30",
             )}
           >
-            <p className={cn("font-sans text-[12.5px] font-semibold", i === todayIdx ? "text-gold" : "text-parchment-muted")}>{d}</p>
+            <p className={cn("font-sans text-[13px] font-semibold", i === todayIdx ? "text-gold" : "text-parchment-muted")}>{d}</p>
             <select
-              className="mt-1 w-full cursor-pointer appearance-none bg-transparent text-center text-[11px] text-parchment outline-none"
+              className="mt-1 w-full cursor-pointer appearance-none bg-transparent text-center text-[13px] text-parchment outline-none"
               value={plan[i]}
               onChange={(e) => setPlan((p) => p.map((x, j) => (j === i ? (e.target.value as Split) : x)))}
             >
@@ -142,7 +142,7 @@ export function WorkoutLog() {
           ) : (
             <table className="w-full text-sm">
               <thead>
-                <tr className="font-sans text-[12.5px] font-semibold text-parchment-muted">
+                <tr className="font-sans text-[13px] font-semibold text-parchment-muted">
                   <th className="pb-2 text-left font-medium">Exercise</th>
                   <th className="pb-2 font-medium">Sets × Reps</th>
                   <th className="pb-2 font-medium">Load</th>
@@ -166,7 +166,7 @@ export function WorkoutLog() {
                       <td className="py-2 text-center tabular text-gold-light">{e.weight ? `${e.weight} kg` : "BW"}</td>
                       <td className="w-8 py-2 text-right">
                         <button
-                          className="icon-btn h-6 w-6 opacity-0 group-hover:opacity-100"
+                          className="icon-btn h-6 w-6 transition focus-visible:opacity-100 group-hover:opacity-100 [@media(hover:hover)]:opacity-0"
                           aria-label="Remove"
                           onClick={() => save({ ...session, exercises: session.exercises.filter((x) => x.id !== e.id) })}
                         >

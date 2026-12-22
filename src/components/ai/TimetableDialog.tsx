@@ -89,11 +89,11 @@ export function TimetableDialog({ hasImported, onApply, onClose }: { hasImported
             <ul className="mb-3 max-h-[40vh] space-y-1.5 overflow-y-auto no-scrollbar">
               {found.map((b) => (
                 <li key={b.id}>
-                  <label className="flex cursor-pointer items-start gap-2.5 rounded-lg border border-parchment/[0.08] bg-obsidian-950/30 px-3 py-2">
+                  <label className="flex cursor-pointer items-start gap-2.5 border-b border-parchment/25 py-2.5">
                     <input type="checkbox" className="mt-1" checked={!off.includes(b.id)} onChange={() => setOff((o) => (o.includes(b.id) ? o.filter((x) => x !== b.id) : [...o, b.id]))} />
                     <span className="min-w-0 text-sm">
                       <span className="block truncate">{b.title}</span>
-                      <span className="block text-[11px] text-parchment-muted">
+                      <span className="block text-[13px] text-parchment-muted">
                         {repeatLabel(b)} · {formatTime12(b.start)} – {formatTime12(b.end)} · {CATEGORY[b.category].label}
                         {b.place ? ` · ${b.place}` : ""}
                       </span>

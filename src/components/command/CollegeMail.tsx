@@ -246,7 +246,7 @@ export function CollegeMail() {
                         <div className="flex items-start justify-between gap-3">
                           <div className="min-w-0">
                             <p className="truncate text-sm font-semibold">{m.subject}</p>
-                            <p className="truncate text-[11px] text-parchment-muted">
+                            <p className="truncate text-[13px] text-parchment-muted">
                               {m.forMe === false && <span className="mr-1 font-semibold text-oxblood-500">Not for you{m.audience ? ` (${m.audience})` : ""} ·</span>}
                               {m.forMe !== false && m.audience ? `${m.audience} · ` : ""}
                               {m.from} · {new Date(m.date).toLocaleDateString(undefined, { day: "numeric", month: "short" })}
@@ -293,7 +293,7 @@ export function CollegeMail() {
                     return (
                       <li key={s.id} className="flex items-start justify-between gap-3 border-b border-parchment/10 pb-2.5">
                         <div className="min-w-0">
-                          <p className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-racing-500">
+                          <p className="flex items-center gap-1.5 text-[13px] font-semibold uppercase tracking-wide text-racing-500">
                             <Icon size={12} /> {VERB[s.kind]} · {s.auto ? "added from mail" : "applied"}
                           </p>
                           <p className="mt-0.5 text-sm font-semibold">{describe(s, blocks)}</p>
@@ -317,12 +317,12 @@ export function CollegeMail() {
                     const mail = digest.mails.find((m) => m.id === s.mailId);
                     return (
                       <li key={s.id} className="border-b border-parchment/10 pb-3">
-                        <p className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-gold">
+                        <p className="flex items-center gap-1.5 text-[13px] font-semibold uppercase tracking-wide text-gold">
                           <Icon size={12} /> {VERB[s.kind]}
                         </p>
                         <p className="mt-0.5 text-sm font-semibold">{describe(s, blocks)}</p>
                         <p className="mt-0.5 text-xs text-parchment-dim">{s.reason}</p>
-                        {mail && <p className="mt-0.5 truncate text-[11px] italic text-parchment-muted">“{mail.subject}”</p>}
+                        {mail && <p className="mt-0.5 truncate text-[13px] italic text-parchment-muted">“{mail.subject}”</p>}
                         <div className="mt-2 flex gap-2">
                           <button className="btn-gold min-h-[32px] px-3 py-1 text-xs" onClick={() => apply(s)}>
                             <Check size={13} /> Apply
@@ -341,7 +341,7 @@ export function CollegeMail() {
             )}
           </div>
         )}
-        <p className="mt-4 text-[11px] leading-relaxed text-parchment-muted">
+        <p className="mt-4 text-[13px] leading-relaxed text-parchment-muted">
           {settings.autoAdd
             ? "The AI reads the changes from your mail, so check them against the email. Undo puts the class back as it was. Turn auto-add off in Command › Settings."
             : "Suggestions come from the AI reading your mail. Nothing changes until you press Apply; check the date against the email first."}
@@ -373,13 +373,13 @@ export function MailSettings({ onSaved }: { onSaved?: (s: GmailSettings) => void
         <label className="block">
           <span className="eyebrow">Google OAuth client ID</span>
           <input className="input mt-1 font-mono text-xs" spellCheck={false} autoComplete="off" placeholder="1234…apps.googleusercontent.com" value={draft.clientId} onChange={(e) => setDraft({ ...draft, clientId: e.target.value })} />
-          <span className="mt-1 block text-[11px] text-parchment-muted">From Google Cloud → APIs &amp; Services → Credentials (type: Web application). The site owner can also set it once for everyone.</span>
+          <span className="mt-1 block text-[13px] text-parchment-muted">From Google Cloud → APIs &amp; Services → Credentials (type: Web application). The site owner can also set it once for everyone.</span>
         </label>
       )}
       <label className="block">
         <span className="eyebrow">Your section</span>
         <input className="input mt-1 w-32" placeholder="e.g. B" value={draft.section} onChange={(e) => setDraft({ ...draft, section: e.target.value })} />
-        <span className="mt-1 block text-[11px] text-parchment-muted">Mail for other sections is hidden and never changes your schedule.</span>
+        <span className="mt-1 block text-[13px] text-parchment-muted">Mail for other sections is hidden and never changes your schedule.</span>
       </label>
       <label className="block">
         <span className="eyebrow">Anything else that decides which mail is yours (optional)</span>
@@ -393,13 +393,13 @@ export function MailSettings({ onSaved }: { onSaved?: (s: GmailSettings) => void
         <input type="checkbox" className="mt-1" checked={draft.autoAdd} onChange={(e) => setDraft({ ...draft, autoAdd: e.target.checked })} />
         <span>
           Add extra, moved and cancelled classes to my schedule automatically
-          <span className="block text-[11px] text-parchment-muted">Each one can be undone. Exams and deadlines still ask first.</span>
+          <span className="block text-[13px] text-parchment-muted">Each one can be undone. Exams and deadlines still ask first.</span>
         </span>
       </label>
       <label className="block">
         <span className="eyebrow">College email domain (optional)</span>
         <input className="input mt-1" placeholder="e.g. nls.ac.in" value={draft.domain} onChange={(e) => setDraft({ ...draft, domain: e.target.value.replace(/^@/, "") })} />
-        <span className="mt-1 block text-[11px] text-parchment-muted">Google will only offer accounts on this domain when you connect.</span>
+        <span className="mt-1 block text-[13px] text-parchment-muted">Google will only offer accounts on this domain when you connect.</span>
       </label>
       <label className="block">
         <span className="eyebrow">Only mail matching (optional Gmail search)</span>
@@ -409,7 +409,7 @@ export function MailSettings({ onSaved }: { onSaved?: (s: GmailSettings) => void
         <span className="eyebrow">Look back (days)</span>
         <input className="input mt-1 w-24" type="number" min={1} max={30} value={draft.days} onChange={(e) => setDraft({ ...draft, days: Number(e.target.value) })} />
       </label>
-      <p className="text-[11px] text-parchment-muted">
+      <p className="text-[13px] text-parchment-muted">
         Search used: <code className="font-mono">{searchQuery(draft)}</code>
       </p>
       <div className="flex items-center gap-3">

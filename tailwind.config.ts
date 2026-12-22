@@ -32,6 +32,8 @@ const config: Config = {
         blackletter: ["var(--font-blackletter)", "serif"],
         mono: ["var(--font-mono)", "ui-monospace", "SFMono-Regular", "monospace"],
       },
+      // 13px is the smallest text in the app
+      fontSize: { xs: ["13px", "18px"] },
       // Flat, printed surfaces: tight corners, no soft glows. Overriding the scale
       // here re-cuts every rounded-* in the app without touching the modules.
       borderRadius: {

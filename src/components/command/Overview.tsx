@@ -107,7 +107,7 @@ export function Overview() {
               <p className="mt-1 font-display text-xl">{current ? current.title : "Unscheduled time"}</p>
               <p className="text-xs text-parchment-muted">{current ? `${formatTime12(current.start)} – ${formatTime12(current.end)}` : "Use it deliberately."}</p>
             </div>
-            <div className="rounded-xl border border-parchment/[0.08] bg-obsidian-950/30 p-4">
+            <div className="border-t border-parchment/40 pt-3">
               <p className="eyebrow">Next</p>
               <p className="mt-1 font-display text-xl">{next ? next.title : "Nothing further today"}</p>
               <p className="text-xs text-parchment-muted">{next ? `at ${formatTime12(next.start)} · in ${toMinutes(next.start) - nowMin} min` : "Evening is yours."}</p>

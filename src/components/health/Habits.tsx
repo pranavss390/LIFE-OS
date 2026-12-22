@@ -64,7 +64,7 @@ export function Hydration() {
             <Plus size={15} />
           </button>
         </div>
-        <a href="#health-settings" className="font-sans text-[12.5px] font-semibold text-parchment-muted underline-offset-4 hover:text-parchment hover:underline">
+        <a href="#health-settings" className="font-sans text-[13px] font-semibold text-parchment-muted underline-offset-4 hover:text-parchment hover:underline">
           Change target
         </a>
       </div>
@@ -78,7 +78,7 @@ export function Hydration() {
                 initial={false}
                 animate={{ height: `${Math.min(1, v / target) * 32 + 2}px` }}
               />
-              <span className="text-[9px] text-parchment-muted">{weekdayShort(d)}</span>
+              <span className="text-[13px] text-parchment-muted">{weekdayShort(d)}</span>
             </div>
           );
         })}
@@ -135,7 +135,7 @@ export function Habits() {
             <tr>
               <th />
               {days.map((d) => (
-                <th key={d} className={cn("pb-2 text-center text-[10px] font-medium", d === today ? "text-gold" : "text-parchment-muted")}>
+                <th key={d} className={cn("pb-2 text-center text-[13px] font-medium", d === today ? "text-gold" : "text-parchment-muted")}>
                   {weekdayShort(d)}
                 </th>
               ))}

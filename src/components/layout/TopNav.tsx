@@ -7,6 +7,7 @@ import { cn, dayKey } from "@/lib/utils";
 import { useLocalStorage } from "@/hooks/useLocalStorage";
 import type { Term } from "@/components/command/TermPlanner";
 import { useNow } from "@/hooks/useNow";
+import { BottomBar } from "./BottomBar";
 import { AccountMenu } from "./AccountMenu";
 import { JotButton } from "@/components/notes/Jot";
 import { usePro } from "@/components/pro/Pro";
@@ -115,20 +116,25 @@ export function TopNav({ active }: { active: Chapter }) {
             <AccountMenu />
           </div>
         </div>
-        <div className="border-t border-parchment/15 px-1 md:hidden">
-          <ChapterTabs active={active} id="narrow" />
-        </div>
       </header>
       <Nameplate active={active} onVisible={setPlateVisible} />
+      <BottomBar active={active} />
     </>
   );
 }
 
 export function ModuleTabs({ chapter, activeId }: { chapter: Chapter; activeId: string }) {
   const { isPro, status } = usePro();
+  const row = useRef<HTMLElement>(null);
+  // Where the row is wider than the screen, bring the open section's tab into view
+  useEffect(() => {
+    const el = row.current;
+    const on = el?.querySelector<HTMLElement>("[aria-current]");
+    if (el && on) el.scrollTo({ left: on.offsetLeft - (el.clientWidth - on.offsetWidth) / 2, behavior: "smooth" });
+  }, [activeId]);
   return (
     <div className="sticky top-[var(--nav-h)] z-40 -mx-4 mb-10 border-b border-t border-parchment bg-obsidian px-4 sm:-mx-6 sm:px-6 md:mx-0 md:px-0">
-      <nav className="no-scrollbar fade-x flex gap-1 overflow-x-auto" aria-label={`${chapter.short} sections`}>
+      <nav ref={row} className="no-scrollbar fade-x relative flex gap-1 overflow-x-auto" aria-label={`${chapter.short} sections`}>
         <span className="hidden shrink-0 self-center pr-4 font-sans text-[13px] font-semibold text-parchment-muted md:block">In this section</span>
         {chapter.modules.map((m) => {
           const on = m.id === activeId;

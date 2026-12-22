@@ -68,7 +68,7 @@ export function Citations({
   return (
     <section className={cn(heading && "mt-8 border-t border-parchment/40 pt-4")} aria-label="Authorities">
       {heading && <h3 className="mb-3 font-display text-[22px] font-extrabold leading-none tracking-[-0.02em]">Authorities</h3>}
-      {adding && <form onSubmit={add} className="mb-4 space-y-2 rounded-xl border border-parchment/[0.08] bg-obsidian-950/30 p-3">
+      {adding && <form onSubmit={add} className="mb-5 space-y-2">
         <input className="input font-serif text-[15px] italic" placeholder="Citation — e.g. 347 U.S. 483 (1954)" value={draft.cite} onChange={(e) => setDraft({ ...draft, cite: e.target.value })} />
         <textarea className="input min-h-[56px] resize-none" placeholder="Why it matters…" value={draft.note} onChange={(e) => setDraft({ ...draft, note: e.target.value })} />
         <div className="flex gap-2">
@@ -96,7 +96,7 @@ export function Citations({
         </div>
       )}
 
-      <div className="space-y-2">
+      <div className="border-t border-parchment/25">
         {visible.length === 0 ? (
           <Empty>Nothing filed under that.</Empty>
         ) : (
@@ -108,10 +108,10 @@ export function Citations({
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
-                className="group rounded-lg border-l-2 border-gold/40 bg-parchment/[0.05] px-3 py-2"
+                className="group border-b border-parchment/25 py-3"
               >
                 <div className="flex items-start justify-between gap-2">
-                  <p className="font-serif text-[15px] italic text-gold-light">{c.cite}</p>
+                  <p className="font-serif text-[17px] italic text-parchment">{c.cite}</p>
                   <div className="flex shrink-0 transition focus-within:opacity-100 group-hover:opacity-100 [@media(hover:hover)]:opacity-0">
                     <button className="icon-btn h-6 w-6" aria-label="Copy citation" onClick={() => copy(c)}>
                       <Copy size={12} />
@@ -124,11 +124,11 @@ export function Citations({
                 {c.note && <p className="mt-0.5 text-sm text-parchment-dim">{c.note}</p>}
                 <div className="mt-1 flex flex-wrap gap-1">
                   {c.tags.map((t) => (
-                    <span key={t} className="text-[10px] text-racing-500">
+                    <span key={t} className="text-[13px] text-racing-500">
                       #{t}
                     </span>
                   ))}
-                  {copied === c.id && <span className="text-[10px] text-gold">copied</span>}
+                  {copied === c.id && <span className="text-[13px] text-gold">copied</span>}
                 </div>
               </motion.div>
             ))}

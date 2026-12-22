@@ -53,7 +53,7 @@ export function Field({ label, hint, children, className }: { label: string; hin
     <label className={cn("block", className)}>
       <span className="font-sans text-[13px] font-semibold">{label}</span>
       {children}
-      {hint && <span className="mt-1 block text-[12px] text-parchment-muted">{hint}</span>}
+      {hint && <span className="mt-1 block text-[13px] text-parchment-muted">{hint}</span>}
     </label>
   );
 }
@@ -99,7 +99,7 @@ export function GoTo({ href, children }: { href: string; children: React.ReactNo
 /** "Change this in Settings" line, used where a setting used to sit. */
 export function SettingsLink({ href, children }: { href: string; children: React.ReactNode }) {
   return (
-    <a href={href} className="font-sans text-[12.5px] font-semibold text-parchment-muted underline-offset-4 hover:text-parchment hover:underline">
+    <a href={href} className="font-sans text-[13px] font-semibold text-parchment-muted underline-offset-4 hover:text-parchment hover:underline">
       {children}
     </a>
   );

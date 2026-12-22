@@ -5,7 +5,8 @@
 @layer base {
   :root {
     color-scheme: light;
-    --nav-h: 93px;
+    --nav-h: 53px;
+    --bar-h: 60px;
     --c-obsidian-950: 245 242 235;
     --c-obsidian-900: 236 231 219;
     --c-obsidian-800: 240 236 226;
@@ -21,7 +22,7 @@
     --c-racing-500: 47 106 78;
     --c-parchment: 21 19 17;
     --c-parchment-dim: 73 70 65;
-    --c-parchment-muted: 124 121 114;
+    --c-parchment-muted: 98 95 90;
     --c-gold: 196 49 29;
     --c-gold-light: 164 44 27;
     --c-gold-dark: 135 38 25;
@@ -30,6 +31,7 @@
   @media (min-width: 768px) {
     :root {
       --nav-h: 56px;
+      --bar-h: 0px;
     }
   }
 
@@ -130,8 +132,8 @@
       placeholder:italic placeholder:text-parchment-muted outline-none transition-colors
       hover:border-parchment/70 focus:border-gold focus:shadow-[0_1px_0_0_rgb(var(--c-gold))];
   }
-  textarea.input,
-  select.input {
+  /* :where keeps this as light as .input, so padding utilities still win and icons stay clear of the text */
+  .input:where(textarea, select) {
     @apply border border-parchment/30 bg-obsidian-950/60 px-2.5;
   }
 
@@ -158,7 +160,7 @@
   }
 
   .chip {
-    @apply inline-flex items-center gap-1 rounded-none border px-1.5 py-px font-sans text-[12px] font-semibold;
+    @apply inline-flex items-center gap-1 rounded-none border px-1.5 py-px font-sans text-[13px] font-semibold;
   }
 
   .gold-rule {
@@ -354,3 +356,8 @@ html.theme-transition *::after {
 /* Notes full-screen writing: <main> sits under the sticky masthead (z-10 vs z-50),
    so while a page is open full screen, lift it above everything but dialogs. */
 html[data-notes-focus] main { z-index: 75; }
+
+/* Phones: keep the page's end, the assistant and the room video clear of the bottom bar */
+body { padding-bottom: calc(var(--bar-h) + env(safe-area-inset-bottom)); }
+.above-bar { bottom: calc(1.25rem + var(--bar-h) + env(safe-area-inset-bottom)); }
+.above-assistant { bottom: calc(5rem + var(--bar-h) + env(safe-area-inset-bottom)); }

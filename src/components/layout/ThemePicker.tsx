@@ -35,7 +35,7 @@ export function ThemePreview({ t }: { t: Theme }) {
       <span className="font-blackletter text-[26px] leading-none">Sepra</span>
       <span className="block h-px w-full" style={{ background: c.parchment }} />
       <span className="font-display text-[15px] font-bold leading-tight">Offer meets acceptance</span>
-      <span className="flex items-center justify-between font-sans text-[11px]" style={{ color: c["parchment-muted"] }}>
+      <span className="flex items-center justify-between font-sans text-[13px]" style={{ color: c["parchment-muted"] }}>
         {label}
         <span className="h-2 w-6" style={{ background: c.gold }} />
       </span>
@@ -160,7 +160,7 @@ export function ThemeButton() {
                             <p className="mt-1 text-sm italic text-parchment-dim">{t.motif}</p>
                           </div>
                           {locked(t.id) && (
-                            <span className="absolute right-2.5 top-2.5 flex items-center gap-1 border border-parchment/30 bg-obsidian-950 px-2 py-0.5 font-sans text-[11px] font-semibold text-parchment">
+                            <span className="absolute right-2.5 top-2.5 flex items-center gap-1 border border-parchment/30 bg-obsidian-950 px-2 py-0.5 font-sans text-[13px] font-semibold text-parchment">
                               <Lock size={11} /> Pro
                             </span>
                           )}

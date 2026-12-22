@@ -33,8 +33,8 @@ export function FocusHistory() {
           ["Best day", `${best}`],
           ["Day streak", `${streak}`],
         ].map(([l, v]) => (
-          <div key={l} className="rounded-xl border border-parchment/[0.08] bg-obsidian-950/30 p-3">
-            <p className="text-[11px] text-parchment-muted">{l}</p>
+          <div key={l} className="border-t border-parchment/40 pt-3">
+            <p className="text-[13px] text-parchment-muted">{l}</p>
             <p className="font-display text-2xl tabular text-gold-light">{v}</p>
           </div>
         ))}

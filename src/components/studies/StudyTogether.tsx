@@ -208,13 +208,13 @@ export function StudyRooms() {
         <ul className="mb-4 space-y-1.5" aria-label="People in this room">
           {members.length === 0 && <li className="text-sm text-parchment-muted">Just you for now.</li>}
           {members.map((m, i) => (
-            <li key={i} className="flex items-center justify-between rounded-lg border border-parchment/[0.08] bg-obsidian-950/30 px-3 py-2 text-sm">
+            <li key={i} className="flex items-center justify-between border-b border-parchment/25 py-2.5 text-sm">
               <span className="flex items-center gap-2">
                 <span className={cn("h-2 w-2 rounded-full", m.status === "focus" ? "bg-gold" : m.status === "break" ? "bg-racing-500" : "bg-parchment-muted")} />
                 {m.name}
-                {m.name === name.trim() && <span className="text-[11px] text-parchment-muted">(you)</span>}
+                {m.name === name.trim() && <span className="text-[13px] text-parchment-muted">(you)</span>}
               </span>
-              <span className="text-[11px] text-parchment-muted">
+              <span className="text-[13px] text-parchment-muted">
                 {STATUS_LABEL[m.status]} · {ago(m.since)}
               </span>
             </li>
@@ -244,7 +244,7 @@ export function StudyRooms() {
               <a className="btn-gold inline-flex" href={meet.url} target="_blank" rel="noopener noreferrer">
                 <Video size={15} /> {isPriv ? `Join the call (${host(meet.url)})` : "Join the Meet"} <ExternalLink size={13} />
               </a>
-              <span className="text-[11px] text-parchment-muted">Started by {meet.set_by}</span>
+              <span className="text-[13px] text-parchment-muted">Started by {meet.set_by}</span>
               <button className="btn-ghost text-xs" onClick={() => void clearMeet(room.key)}>
                 Call ended
               </button>
@@ -254,7 +254,7 @@ export function StudyRooms() {
               <a className="btn-gold inline-flex" href="https://meet.new" target="_blank" rel="noopener noreferrer">
                 <Video size={15} /> Start a Google Meet <ExternalLink size={13} />
               </a>
-              <p className="mb-2 mt-3 text-[11px] text-parchment-muted">
+              <p className="mb-2 mt-3 text-[13px] text-parchment-muted">
                 {isPriv ? "Start a call on Google Meet, or any service you like (Zoom, Discord, WhatsApp…), then paste its link here so the others in this room can join." : "Sign in to Google in the new tab, start the meeting, then paste its link here so the others can join."}
               </p>
               <div className="flex gap-2">
@@ -293,7 +293,7 @@ export function StudyRooms() {
             <Video size={15} /> Join on {v.label} <ExternalLink size={13} />
           </a>
         )}
-        <p className="mt-4 text-[11px] leading-relaxed text-parchment-muted">
+        <p className="mt-4 text-[13px] leading-relaxed text-parchment-muted">
           {v?.kind === "jitsi" ? "Your camera and microphone start off. " : v?.kind === "meet" && isPriv ? "The call opens in a new tab on whichever service the link is from. " : v?.kind === "link" || v?.kind === "meet" ? `Video opens on ${v.label} and asks you to sign in there. ` : "Your camera and microphone start off. "}Others in the room see your name and whether you&apos;re focusing — nothing else. Use only a first name.
         </p>
       </Panel>
@@ -313,10 +313,10 @@ export function StudyRooms() {
           const key = "pub:" + r.id;
           const here = counts[key] ?? [];
           return (
-            <li key={r.id} className="flex items-center justify-between gap-3 rounded-xl border border-parchment/[0.08] bg-obsidian-950/30 px-3 py-2.5">
+            <li key={r.id} className="flex items-center justify-between gap-3 border-b border-parchment/25 py-2.5">
               <div className="min-w-0">
                 <p className="text-sm">{r.name}</p>
-                <p className="truncate text-[11px] text-parchment-muted">
+                <p className="truncate text-[13px] text-parchment-muted">
                   {here.length ? `${here.length} studying: ${here.slice(0, 4).map((m) => m.name).join(", ")}${here.length > 4 ? "…" : ""}` : r.blurb}
                 </p>
               </div>
@@ -341,7 +341,7 @@ export function StudyRooms() {
           <Camera size={14} /> Join
         </button>
       </div>
-      <p className="mt-2 text-[11px] text-parchment-muted">Anyone with the same code lands in the same room. It isn&apos;t listed anywhere.</p>
+      <p className="mt-2 text-[13px] text-parchment-muted">Anyone with the same code lands in the same room. It isn&apos;t listed anywhere.</p>
     </Panel>
   );
 }

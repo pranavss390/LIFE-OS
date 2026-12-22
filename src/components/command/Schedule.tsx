@@ -96,12 +96,12 @@ export function Schedule({ date, setDate }: { date: string; setDate: (key: strin
               const past = ticked || (isToday ? nowMin >= e : shown < today);
               const progress = live ? (nowMin - s) / (e - s) : 0;
               return (
-                <motion.li key={b.id} layout initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 10 }} className="group relative grid grid-cols-[60px_1fr] items-stretch gap-4">
-                  <div className="pt-2 text-right text-[11px] tabular text-parchment-muted">{formatTime12(b.start)}</div>
+                <motion.li key={b.id} layout initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 10 }} className="group relative grid grid-cols-[60px_1fr] items-stretch gap-2 sm:gap-4">
+                  <div className="pt-2 text-right text-[13px] tabular text-parchment-muted">{formatTime12(b.start)}</div>
                   <span className={cn("absolute left-[64px] top-3 h-2 w-2 rounded-full ring-4 ring-obsidian", CATEGORY[b.category].dot, live && "animate-pulse")} />
                   <div className={cn("relative ml-3 overflow-hidden rounded-lg border border-l-2 border-parchment/[0.08] px-3 py-2 transition", CATEGORY[b.category].bar, live ? "border-gold/30 bg-racing-700/25 shadow-glow" : "bg-parchment/[0.05]", past && "opacity-60")}>
                     {live && <motion.div className="absolute inset-y-0 left-0 bg-gold/[0.06]" initial={false} animate={{ width: `${progress * 100}%` }} />}
-                    <div className="relative flex items-center gap-2">
+                    <div className="relative flex items-center gap-2 max-sm:-mr-2 max-sm:gap-x-1.5 max-sm:[&>.icon-btn]:w-7">
                       <button
                         onClick={() => mark(shown, b, ticked ? "open" : "done")}
                         aria-label={ticked ? `Mark “${b.title}” not done` : `Mark “${b.title}” done`}
@@ -111,19 +111,19 @@ export function Schedule({ date, setDate }: { date: string; setDate: (key: strin
                         {ticked && <Check size={12} />}
                       </button>
                       <div className="min-w-0 flex-1">
-                        <p className={cn("truncate text-sm", ticked && "line-through decoration-gold/30")}>{b.title}</p>
-                        <p className="text-[11px] tabular text-parchment-muted">
+                        <p className={cn("text-[16px] leading-snug", ticked && "line-through decoration-gold/30")}>{b.title}</p>
+                        <p className="text-[13px] tabular text-parchment-muted">
                           {formatTime12(b.start)} – {formatTime12(b.end)} · {CATEGORY[b.category].label}
                           {b.place ? ` · ${b.place}` : ""} · {repeatLabel(b)}
                           {live && <span className="ml-2 text-gold">● now</span>}
                         </p>
                       </div>
                       {b.src !== "digicampus" && (
-                        <button className="icon-btn opacity-0 group-hover:opacity-100 focus:opacity-100 [@media(hover:none)]:opacity-100" aria-label={`Change “${b.title}”`} onClick={() => setComposing(b)}>
+                        <button className="icon-btn transition focus-visible:opacity-100 group-hover:opacity-100 [@media(hover:hover)]:opacity-0" aria-label={`Change “${b.title}”`} onClick={() => setComposing(b)}>
                           <Pencil size={14} />
                         </button>
                       )}
-                      <button className="icon-btn opacity-0 group-hover:opacity-100 focus:opacity-100 [@media(hover:none)]:opacity-100" aria-label="Delete block" onClick={() => removeBlock(setBlocks, b, shown)}>
+                      <button className="icon-btn transition focus-visible:opacity-100 group-hover:opacity-100 [@media(hover:hover)]:opacity-0" aria-label="Delete block" onClick={() => removeBlock(setBlocks, b, shown)}>
                         <Trash2 size={14} />
                       </button>
                     </div>

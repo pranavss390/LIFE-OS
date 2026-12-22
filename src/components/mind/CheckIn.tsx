@@ -38,7 +38,7 @@ export function CheckIns() {
   };
 
   return (
-    <Panel title="Check-in" eyebrow="Mood · Focus · Energy" icon={Gauge} tone="oxblood" delay={0.1}>
+    <Panel eyebrow="Mood · Focus · Energy" icon={Gauge} tone="oxblood" delay={0.1}>
       <div className="space-y-4">
         {DIMS.map((d) => (
           <div key={d.key}>
@@ -60,7 +60,7 @@ export function CheckIns() {
                     title={d.words[n - 1]}
                     aria-label={`${d.label}: ${d.words[n - 1]}`}
                     className={cn(
-                      "flex flex-col items-center gap-1 rounded-lg border px-1 py-2 text-[10px] transition",
+                      "flex flex-col items-center gap-1 rounded-lg border px-1 py-2 text-[13px] transition",
                       on
                         ? "border-gold bg-gold text-obsidian"
                         : n <= draft[d.key]
@@ -77,7 +77,7 @@ export function CheckIns() {
           </div>
         ))}
         <input className="input" placeholder="One line on why (optional)" value={note} onChange={(e) => setNote(e.target.value)} />
-        <button className="btn-oxblood w-full" onClick={submit}>
+        <button className="btn-gold w-full" onClick={submit}>
           Record check-in
         </button>
       </div>
@@ -86,7 +86,7 @@ export function CheckIns() {
         <div className="mb-3 flex items-center justify-between">
           <p className="eyebrow">Last {recent.length || 0} check-ins</p>
           {recent.length > 0 && (
-            <div className="flex gap-3 text-[11px] tabular text-parchment-muted">
+            <div className="flex gap-3 text-[13px] tabular text-parchment-muted">
               {DIMS.map((d) => (
                 <span key={d.key} className="flex items-center gap-1">
                   <span className={cn("h-1.5 w-1.5 rounded-full", d.color)} />

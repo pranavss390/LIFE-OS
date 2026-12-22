@@ -198,7 +198,7 @@ function Toolbar({ editor }: { editor: Editor }) {
   const c = () => editor.chain().focus();
   const inTable = editor.isActive("table");
   return (
-    <div className="no-scrollbar sticky top-[var(--notes-toolbar-top,103px)] z-20 -mx-2 mb-2 flex items-center gap-0.5 overflow-x-auto rounded border border-parchment/10 bg-obsidian-950 px-1.5 py-1 md:top-[var(--notes-toolbar-top-md,58px)]">
+    <div className="no-scrollbar sticky top-[var(--notes-toolbar-top,63px)] z-20 -mx-2 mb-2 flex items-center gap-0.5 overflow-x-auto rounded border border-parchment/10 bg-obsidian-950 px-1.5 py-1 md:top-[var(--notes-toolbar-top-md,58px)]">
       <Btn label="Heading 1" icon={Heading1} active={editor.isActive("heading", { level: 1 })} on={() => c().toggleHeading({ level: 1 }).run()} />
       <Btn label="Heading 2" icon={Heading2} active={editor.isActive("heading", { level: 2 })} on={() => c().toggleHeading({ level: 2 }).run()} />
       <Btn label="Heading 3" icon={Heading3} active={editor.isActive("heading", { level: 3 })} on={() => c().toggleHeading({ level: 3 }).run()} />
@@ -219,7 +219,7 @@ function Toolbar({ editor }: { editor: Editor }) {
       <Btn label="Divider" icon={Minus} on={() => c().setHorizontalRule().run()} />
       <Btn label="Table" icon={Table2} active={inTable} on={() => c().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run()} disabled={inTable} />
       {inTable && (
-        <span className="flex shrink-0 items-center gap-1 pl-1 text-[11px]">
+        <span className="flex shrink-0 items-center gap-1 pl-1 text-[13px]">
           {(
             [
               ["+ Row", () => c().addRowAfter().run()],

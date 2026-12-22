@@ -93,11 +93,11 @@ export function MementoMori() {
           <div className="mt-5 grid grid-cols-2 gap-3 text-center">
             <div className="rounded-xl border border-parchment/[0.08] p-3">
               <p className="font-display text-2xl tabular text-gold-light">{(total - lived).toLocaleString()}</p>
-              <p className="text-[11px] text-parchment-muted">weeks remain</p>
+              <p className="text-[13px] text-parchment-muted">weeks remain</p>
             </div>
             <div className="rounded-xl border border-parchment/[0.08] p-3">
               <p className="font-display text-2xl tabular text-gold-light">{Math.round((total - lived) / 52)}</p>
-              <p className="text-[11px] text-parchment-muted">summers left</p>
+              <p className="text-[13px] text-parchment-muted">summers left</p>
             </div>
           </div>
         </Panel>

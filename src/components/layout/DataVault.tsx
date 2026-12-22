@@ -199,19 +199,19 @@ export function DataVault({ asText }: { asText?: boolean } = {}) {
 
                   <dl className="mt-4 grid grid-cols-3 gap-2 text-center">
                     <div className="rounded-lg border border-parchment/[0.08] p-2.5">
-                      <dt className="text-[10px] text-parchment-muted">Collections</dt>
+                      <dt className="text-[13px] text-parchment-muted">Collections</dt>
                       <dd className="font-display text-xl tabular">{stats.keys}</dd>
                     </div>
                     <div className="rounded-lg border border-parchment/[0.08] p-2.5">
-                      <dt className="text-[10px] text-parchment-muted">Size</dt>
+                      <dt className="text-[13px] text-parchment-muted">Size</dt>
                       <dd className="font-display text-xl tabular">{(stats.bytes / 1024).toFixed(1)} KB</dd>
                     </div>
                     <div className="rounded-lg border border-parchment/[0.08] p-2.5">
-                      <dt className="text-[10px] text-parchment-muted">Last backup</dt>
+                      <dt className="text-[13px] text-parchment-muted">Last backup</dt>
                       <dd className="font-display text-base tabular">{lastBackup ? new Date(lastBackup).toLocaleDateString() : "Never"}</dd>
                     </div>
                   </dl>
-                  <p className="mt-2 text-[11px] text-parchment-muted">
+                  <p className="mt-2 text-[13px] text-parchment-muted">
                     Protected storage:{" "}
                     {persisted === null ? "not supported by this browser" : persisted ? "on — the browser won't clear it to save space" : "not granted — back up regularly"}
                   </p>
@@ -223,7 +223,7 @@ export function DataVault({ asText }: { asText?: boolean } = {}) {
                     <button className="btn-ghost border-parchment/[0.14]" onClick={copy}>
                       <ClipboardCopy size={15} /> Copy backup
                     </button>
-                    <button className="btn-green sm:col-span-2" onClick={() => fileRef.current?.click()}>
+                    <button className="btn-ghost sm:col-span-2" onClick={() => fileRef.current?.click()}>
                       <Upload size={15} /> Restore from a backup file
                     </button>
                     <input
@@ -238,7 +238,7 @@ export function DataVault({ asText }: { asText?: boolean } = {}) {
                       }}
                     />
                   </div>
-                  <p className="mt-2 text-[11px] text-parchment-muted">Restoring merges the backup into this device, replacing any collection it contains.</p>
+                  <p className="mt-2 text-[13px] text-parchment-muted">Restoring merges the backup into this device, replacing any collection it contains.</p>
 
                   <div className="mt-5 border-t border-parchment/[0.08] pt-4">
                     {confirmErase ? (

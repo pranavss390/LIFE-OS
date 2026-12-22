@@ -18,11 +18,11 @@ import {
 
 export function Kbd({ combo, text }: { combo?: string; text?: string }) {
   const keys = text ? [text] : comboKeys(combo ?? "");
-  if (!keys.length) return <span className="text-[11px] italic text-parchment-muted">not set</span>;
+  if (!keys.length) return <span className="text-[13px] italic text-parchment-muted">not set</span>;
   return (
     <span className="inline-flex shrink-0 items-center gap-0.5">
       {keys.map((k, i) => (
-        <kbd key={i} className="min-w-[1.4rem] rounded-md border border-b-2 border-parchment/15 bg-obsidian-950 px-1.5 py-0.5 text-center font-mono text-[10.5px] leading-none text-parchment-dim">
+        <kbd key={i} className="min-w-[1.4rem] rounded-md border border-b-2 border-parchment/15 bg-obsidian-950 px-1.5 py-0.5 text-center font-mono text-[13px] leading-none text-parchment-dim">
           {k}
         </kbd>
       ))}
@@ -62,10 +62,10 @@ export function ShortcutCard({ bindings, open, setOpen, customise }: { bindings:
                 })}
               </ul>
               <div className="gold-rule my-2" />
-              <p className="eyebrow mb-1 text-[9px]">While typing</p>
+              <p className="eyebrow mb-1 text-[13px]">While typing</p>
               <ul className="grid grid-cols-2 gap-x-2 gap-y-1">
                 {TYPING_SHORTCUTS.slice(0, 8).map(([k, l]) => (
-                  <li key={k} className="flex items-center gap-1.5 text-[11px] text-parchment-muted">
+                  <li key={k} className="flex items-center gap-1.5 text-[13px] text-parchment-muted">
                     <Kbd text={k.trim()} /> <span className="truncate">{l.replace(/ \(.*\)/, "")}</span>
                   </li>
                 ))}
@@ -187,7 +187,7 @@ export function ShortcutsDialog({ open, onClose, custom, setCustom, bindings }: 
                             </span>
                             {rec ? <span className="animate-pulse text-xs text-gold-light">Press keys…</span> : <Kbd combo={bindings[a.id]} />}
                           </button>
-                          {note?.id === a.id && <p className={cn("px-2.5 pt-0.5 text-[11px]", note.bad ? "text-oxblood-500" : "text-racing-500")}>{note.text}</p>}
+                          {note?.id === a.id && <p className={cn("px-2.5 pt-0.5 text-[13px]", note.bad ? "text-oxblood-500" : "text-racing-500")}>{note.text}</p>}
                         </li>
                       );
                     })}
@@ -221,7 +221,7 @@ export function ShortcutsDialog({ open, onClose, custom, setCustom, bindings }: 
             </div>
 
             <div className="mt-5 flex items-center justify-between gap-3">
-              <p className="text-[11px] text-parchment-muted">Saved on this device. Shortcuts work while you&apos;re on the Notes page.</p>
+              <p className="text-[13px] text-parchment-muted">Saved on this device. Shortcuts work while you&apos;re on the Notes page.</p>
               <button
                 className="btn-ghost shrink-0 text-xs"
                 disabled={!changed}

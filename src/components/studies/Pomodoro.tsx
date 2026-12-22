@@ -76,7 +76,7 @@ export function Pomodoro() {
   const progress = 1 - remaining / total;
 
   return (
-    <Panel title="Pomodoro" eyebrow="Study timer" icon={Timer} tone="green" delay={0.05}>
+    <Panel title="Timer" eyebrow="One session at a time" icon={Timer} tone="green" delay={0.05}>
       <div className="flex flex-col items-center">
         <Segmented
           value={mode}
@@ -139,7 +139,7 @@ export function Pomodoro() {
           {completedToday} session{completedToday === 1 ? "" : "s"} · {completedToday * durations.focus} min today
         </p>
 
-        <p className="mt-5 w-full border-t border-parchment/[0.08] pt-3 text-center font-sans text-[12.5px] text-parchment-muted">
+        <p className="mt-5 w-full border-t border-parchment/[0.08] pt-3 text-center font-sans text-[13px] text-parchment-muted">
           {durations.focus} · {durations.short} · {durations.long} min.{" "}
           <a href="#studies-settings" className="font-semibold underline-offset-4 hover:text-parchment hover:underline">
             Change lengths in Settings

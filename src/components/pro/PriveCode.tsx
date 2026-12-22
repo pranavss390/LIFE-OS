@@ -67,15 +67,15 @@ export function PriveCode() {
           </p>
           <ul className="space-y-1.5" aria-label="Privè entries">
             {usage.map((r) => (
-              <li key={r.email} className="flex items-center justify-between rounded-lg border border-parchment/[0.08] bg-obsidian-950/30 px-3 py-2 text-sm">
+              <li key={r.email} className="flex items-center justify-between border-b border-parchment/25 py-2.5 text-sm">
                 <span className="min-w-0 truncate">{r.email || "(no email)"}</span>
-                <span className="shrink-0 pl-3 text-[11px] text-parchment-muted">
+                <span className="shrink-0 pl-3 text-[13px] text-parchment-muted">
                   {r.joins}× · last {new Date(r.last_at).toLocaleString(undefined, { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" })}
                 </span>
               </li>
             ))}
           </ul>
-          <p className="mt-3 text-[11px] leading-relaxed text-parchment-muted">To remove someone: end their Pro below (they lose every room), or change the code above so the old one stops working.</p>
+          <p className="mt-3 text-[13px] leading-relaxed text-parchment-muted">To remove someone: end their Pro below (they lose every room), or change the code above so the old one stops working.</p>
         </>
       )}
     </Panel>

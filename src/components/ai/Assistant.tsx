@@ -117,7 +117,7 @@ export function Assistant() {
       <button
         onClick={() => setOpen((o) => !o)}
         aria-label={open ? "Close assistant" : "Open assistant"}
-        className="fixed bottom-5 right-5 z-[60] flex h-12 w-12 items-center justify-center border-[1.5px] border-parchment bg-parchment text-obsidian shadow-pop transition-colors duration-200 hover:border-gold hover:bg-gold"
+        className="above-bar fixed right-5 z-[60] flex h-12 w-12 items-center justify-center border-[1.5px] border-parchment bg-parchment text-obsidian shadow-pop transition-colors duration-200 hover:border-gold hover:bg-gold"
       >
         {open ? <X size={20} /> : <Sparkles size={20} />}
       </button>
@@ -131,7 +131,7 @@ export function Assistant() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 16, scale: 0.97 }}
             transition={{ duration: 0.2 }}
-            className="glass fixed bottom-20 right-4 z-[60] flex h-[min(620px,calc(100vh-7rem))] w-[min(420px,calc(100vw-2rem))] flex-col overflow-hidden !p-0"
+            className="glass above-assistant fixed right-4 z-[60] flex h-[min(620px,calc(100dvh-7rem-var(--bar-h)))] w-[min(420px,calc(100vw-2rem))] flex-col overflow-hidden !p-0"
           >
             <header className="flex items-center justify-between border-b border-parchment/[0.08] px-4 py-3">
               <div>
@@ -178,7 +178,7 @@ export function Assistant() {
                       aria-pressed={provider === id}
                     >
                       <span className="font-medium">{CHAT_PROVIDERS[id].name}</span>
-                      <span className="block text-[11px] text-parchment-muted">{CHAT_PROVIDERS[id].blurb}</span>
+                      <span className="block text-[13px] text-parchment-muted">{CHAT_PROVIDERS[id].blurb}</span>
                     </button>
                   ))}
                 </div>
@@ -220,7 +220,7 @@ export function Assistant() {
                         {m.text}
                       </div>
                       {m.done?.map((d) => (
-                        <span key={d} className="flex max-w-[88%] items-start gap-1.5 rounded-lg border border-racing-500/40 bg-racing-700/20 px-2.5 py-1 text-[11px] text-parchment-dim">
+                        <span key={d} className="flex max-w-[88%] items-start gap-1.5 rounded-lg border border-racing-500/40 bg-racing-700/20 px-2.5 py-1 text-[13px] text-parchment-dim">
                           <Check size={12} className="mt-0.5 shrink-0 text-racing-500" /> {d}
                         </span>
                       ))}

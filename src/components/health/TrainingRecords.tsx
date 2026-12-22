@@ -40,7 +40,7 @@ export function TrainingRecords() {
       ) : (
         <table className="w-full text-sm">
           <thead>
-            <tr className="font-sans text-[12.5px] font-semibold text-parchment-muted">
+            <tr className="font-sans text-[13px] font-semibold text-parchment-muted">
               <th className="pb-2 text-left font-medium">Lift</th>
               <th className="pb-2 text-right font-medium">Best set</th>
               <th className="pb-2 text-right font-medium">Est. 1RM</th>
