@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { Check, Crown, KeyRound, Lock, Sparkles, X } from "lucide-react";
 import { createContext, useCallback, useContext, useEffect, useState } from "react";
 import { createPortal } from "react-dom";
+import { MenuRow } from "@/components/ui/MenuRow";
 import { useLocalStorage } from "@/hooks/useLocalStorage";
 import { cryptoAvailable, normaliseCode, PRO_CONTACT, PRO_PERKS, verifyCode, type License } from "@/lib/pro";
 import { cn, dayKey } from "@/lib/utils";
@@ -351,39 +352,10 @@ function RedeemDialog({ open, prefill, onClose }: { open: boolean; prefill: stri
 /** Top-bar button: “Unlock Pro”, or a “Pro · name” badge. */
 export function ProBadge() {
   const { status, license, daysLeft, openDialog } = usePro();
-  if (status === "checking") return <span className="h-8 w-8" />;
+  if (status === "checking") return null;
   if (status === "pro" && license)
-    return (
-      <button
-        onClick={() => openDialog()}
-        className="flex items-baseline gap-1.5 border-b-2 border-gold px-1 pb-0.5 text-gold transition-colors duration-200 hover:text-parchment"
-        title={`Pro until ${fmt(license.e)}`}
-      >
-        <Crown size={13} className="self-center" />
-        <span className="font-display text-[17px] font-bold italic leading-none">Pro</span>
-        {daysLeft <= 7 && <span className="font-sans text-[12px] font-semibold">· {daysLeft}d left</span>}
-      </button>
-    );
-  const expired = status === "expired";
-  return (
-    <button
-      onClick={() => openDialog()}
-      className={cn(
-        "group relative mr-2 flex items-center gap-1.5 px-1 py-1 transition-colors duration-200",
-        expired ? "text-oxblood-500" : "text-parchment hover:text-gold",
-      )}
-    >
-      <Crown size={14} className="text-gold" />
-      <span className="flex items-baseline gap-1">
-        <span className="font-sans text-[13.5px] font-semibold leading-none">{expired ? "Renew" : "Unlock"}</span>
-        <span className="font-display text-[17px] font-bold italic leading-none text-gold">Pro</span>
-      </span>
-      <span
-        aria-hidden
-        className="absolute inset-x-1 -bottom-0.5 h-px origin-left scale-x-0 bg-gold transition-transform duration-300 ease-out group-hover:scale-x-100"
-      />
-    </button>
-  );
+    return <MenuRow icon={Crown} label="Pro" value={daysLeft <= 7 ? `${daysLeft} day${daysLeft === 1 ? "" : "s"} left` : `Until ${fmt(license.e)}`} onClick={() => openDialog()} />;
+  return <MenuRow icon={Crown} label={status === "expired" ? "Renew Pro" : "Unlock Pro"} onClick={() => openDialog()} />;
 }
 
 /** Shown in place of a Pro section: a subscribers-only notice set like a page of the paper. */
@@ -409,4 +381,11 @@ export function LockedModule({ mod }: { mod: Module }) {
       <p className="mt-4 font-sans text-[13px] font-semibold text-parchment-muted">{PRO_CONTACT}</p>
     </motion.section>
   );
+}
+
+/** A Pro part of a page that is otherwise open: the lock shows in its place without a pass. */
+export function ProGate({ mod, children }: { mod: Module; children: React.ReactNode }) {
+  const { isPro, status } = usePro();
+  if (isPro) return <>{children}</>;
+  return status === "checking" ? <div className="h-64" /> : <LockedModule mod={mod} />;
 }

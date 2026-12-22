@@ -15,9 +15,9 @@ One page with two rows of tabs: the four chapters in the sticky top bar, and eac
 
 | Chapter | Sections |
 |---|---|
-| **I · Command** `#command` | Overview (today across all chapters) · Schedule + balance · Priorities · College Mail (Gmail summaries + schedule suggestions) · Commonplace notes · Reminders (push + webhook) |
+| **I · Command** `#command` | Overview (today across all chapters) · Schedule + balance · Priorities + reminders (push + webhook) · College Mail (Gmail summaries + schedule suggestions) |
 | **II · Studies** `#studies` | Cases & Authorities · Reading List · Flashcards (Leitner boxes, flip cards) · Pomodoro + 14-day ledger |
-| **III · Health** `#health` | Training split + honours board (PRs, est. 1RM, volume) · Disciplines · Hydration · Metrics |
+| **III · Health** `#health` | Training split + honours board (PRs, est. 1RM, volume) · Daily (disciplines + water) · Metrics |
 | **IV · Mind** `#mind` | Meditate (breathing orb, painted ambience cards) + practice history · Stoic Journal · Check-in · Memento Mori (life in weeks) |
 
 Each chapter has an SVG painting (`src/components/art/Scenes.tsx`) and rotating quotes (`src/lib/quotes.ts`). Sections are wired up in `src/lib/chapters.tsx`.
@@ -41,7 +41,7 @@ scripts/build-artifact.mjs   static single-file build with relative paths (npm r
 
 Sepra OS is set like a private morning newspaper: a blackletter nameplate, ruled columns and a front page for each chapter (`src/components/layout/FrontPage.tsx`).
 
-**Editions.** Five paper-and-ink editions, chosen from the Editions button in the top bar: Newsprint (free), Sepia, Salmon, Blue ink and Mono (Pro). Each has a day (light) and a night (dark) version; Auto follows the device. All colours are CSS variables built in `src/lib/themes.ts`; Tailwind classes such as `bg-gold/20` read them (`obsidian` = paper, `parchment` = ink, `gold` = accent ink).
+**Editions.** Five paper-and-ink editions, chosen from Edition and light in the account menu: Newsprint (free), Sepia, Salmon, Blue ink and Mono (Pro). Each has a day (light) and a night (dark) version; Auto follows the device. All colours are CSS variables built in `src/lib/themes.ts`; Tailwind classes such as `bg-gold/20` read them (`obsidian` = paper, `parchment` = ink, `gold` = accent ink).
 
 | Newsprint | Paper | Ink | Accent |
 |---|---|---|---|
@@ -66,7 +66,7 @@ Sepra OS is set like a private morning newspaper: a blackletter nameplate, ruled
 
 ## Pro passes (redeem codes)
 
-Free: Overview, Schedule, Priorities, Notes, Case Briefs, Reading List, Training, Hydration, Meditate, Journal, the Newsprint edition, backups.
+Free: Overview, Schedule, Priorities, Notes and its inbox (Jot, on every page), Case Briefs, Reading List, Training, Hydration, Meditate, Journal, the Newsprint edition, backups.
 Pro: Reminders, Flashcards, Authorities (inside Cases & Authorities), Pomodoro, Disciplines, Metrics, Check-in, Memento Mori, and the other four themes.
 
 - **Mint a code:** open `yourdomain.com/#mint` on your own device, paste your mint key (`secrets/mint-key.txt`), enter a name and length, press *Strike code*, then copy the ready-made message and send it.
@@ -102,9 +102,9 @@ The sign-in screen offers both ways:
 - **Email code** (default): no password needed.
 - **Use a password instead**: email + password.
   - *New here? Create an account with a password* sends a one-time code to confirm the email address.
-  - *Forgot password?* switches to an email code. Once signed in, the **key icon** in the top bar sets a new password.
+  - *Forgot password?* switches to an email code. Once signed in, **Set or change password** in the account menu sets a new one.
 
-Anyone who signed up with a code can add a password the same way, from the key icon. Passwords must be at least 8 characters, and Supabase emails the user whenever their password changes.
+Anyone who signed up with a code can add a password the same way, from the account menu. Passwords must be at least 8 characters, and Supabase emails the user whenever their password changes.
 
 ## Pro sync (across devices)
 
@@ -114,7 +114,7 @@ Pro members' data is copied to their own account, so it follows them to any phon
 - **How:** every change is saved on the device first, then uploaded a couple of seconds later. Other devices pull changes when opened, on focus and every 30 seconds. If two devices change the same item, the later change wins. A new device takes what is already in the account.
 - **Offline:** changes wait on the device and upload when the connection is back.
 - **Where:** table `public.user_data` (`supabase/sync.sql`). Row-level security lets an account read and write only its own rows, and only while its Pro pass is active. 50 MB per account.
-- **Status:** the cloud icon in the top bar shows the state and has a *Sync now* button. Free accounts see it locked.
+- **Status:** the account menu in the top bar shows the state and has a *Sync now* button. Free accounts see it locked.
 - **Not encrypted:** data is stored in plain form (protected by account access rules), so the project owner can technically read it in the Supabase dashboard.
 
 ## AI assistants (free, bring your own key)
@@ -130,7 +130,7 @@ Two assistants, each on its own service and key so each has its own free daily a
 - **The record** is part of Schedule. Time counts only when a block is ticked. *Day* shows done against planned and asks about blocks that passed unticked; *Week* opens with the hours done, where they went and what stands out (worked out on the device, no AI). Priorities, focus sessions, disciplines, training, meditation, the journal and things logged by hand are listed beside it, but don't add to the hours.
 - **Studies → Pomodoro → Together** (Pro). Study rooms with a live list of who is in each room and video beside the timer: **The Library** is an in-page Jitsi room (8x8 JaaS, no login), **Exam Season** is a shared Google Meet link, **Night Owls** is an in-page Daily room, and **Privè** is an in-page Jitsi room opened with a code the owner sets in the Mint (stored hashed, checked on the server, wrong guesses throttled). Private code rooms share any call link. Run `supabase/study.sql` once for the tables and functions, and deploy `supabase/functions/jaas-token` (secrets: `JAAS_PRIVATE_KEY`, `JAAS_APP_ID`, `JAAS_KID`, `JAAS_ROOM`). Rooms hold only a display name and a focus/break status.
 
-Notes for owners: free-tier limits change often (see each provider's page). On free tiers the provider may use what is sent to improve its products, and the dialogs say so. Reminders created by the assistant need Pro, like the Reminders tab.
+Notes for owners: free-tier limits change often (see each provider's page). On free tiers the provider may use what is sent to improve its products, and the dialogs say so. Reminders created by the assistant need Pro, like the Reminders panel in Priorities.
 
 ## Reminders by email
 
@@ -196,7 +196,7 @@ Below *The Day So Far* sits the long view of the trimester:
 - **Dates to keep.** Exams, submission windows (opens → closes, with a deadline time), on-call days, class tests, breaks and anything else. Each shows a countdown, such as "in 3 days" or "open · closes in 8 days". Past dates fold away.
 - **Reminders (Pro).** At the end of each date's form: on the day, or 1, 2, 3 or 7 days before. Choose a browser **Alert**, an **Email**, or both. Email needs you to be signed in. The reminder goes off at the date's time, or at 9 am if it has none; for a submission window it counts back from the closing day. These reminders also appear in Command → Reminders, and deleting a date removes its reminder.
 
-Browser alerts now go off on any page of the site, not only while the Reminders tab is open. Emails are still sent by the server with every tab closed.
+Browser alerts now go off on any page of the site, not only while the Reminders panel is open. Emails are still sent by the server with every tab closed.
 
 ## Notes
 

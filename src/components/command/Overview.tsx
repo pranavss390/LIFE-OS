@@ -153,8 +153,8 @@ export function Overview() {
         <Stat href="#command-priorities" icon={ListChecks} label="Priorities" value={`${done}/${tasks.length}`} sub="tasks complete" progress={tasks.length ? done / tasks.length : 0} tone="green" />
         <Stat href="#studies-focus" icon={Timer} label="Deep work" value={`${pomo[today] ?? 0}`} sub={`sessions · ${(pomo[today] ?? 0) * (pomoDur.focus ?? 25)} min`} delay={0.05} />
         <Stat href="#studies-reading" icon={BookOpen} label="Reading" value={`${Math.round((pages / totalPages) * 100)}%`} sub={`${pages.toLocaleString()} pages read`} progress={pages / totalPages} delay={0.1} />
-        <Stat href="#health-hydration" icon={Droplets} label="Hydration" value={`${water[today] ?? 0}/${waterTarget}`} sub="glasses" progress={(water[today] ?? 0) / waterTarget} tone="green" delay={0.15} />
-        <Stat href="#health-disciplines" icon={Sprout} label="Disciplines" value={`${habitsDone}/${habits.length}`} sub="kept today" progress={habits.length ? habitsDone / habits.length : 0} delay={0.2} />
+        <Stat href="#health-daily" icon={Droplets} label="Hydration" value={`${water[today] ?? 0}/${waterTarget}`} sub="glasses" progress={(water[today] ?? 0) / waterTarget} tone="green" delay={0.15} />
+        <Stat href="#health-daily" icon={Sprout} label="Disciplines" value={`${habitsDone}/${habits.length}`} sub="kept today" progress={habits.length ? habitsDone / habits.length : 0} delay={0.2} />
         <Stat href="#mind-meditate" icon={Brain} label="Stillness" value={`${med[today] ?? 0}`} sub="minutes sat" tone="oxblood" progress={Math.min(1, (med[today] ?? 0) / 20)} delay={0.25} />
       </div>
     </div>

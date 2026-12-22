@@ -11,6 +11,7 @@ import {
   FilePlus2,
   FileText,
   FolderPlus,
+  Inbox as InboxIcon,
   Link2,
   Maximize2,
   Minimize2,
@@ -33,6 +34,8 @@ import { createPortal } from "react-dom";
 import { useLocalStorage } from "@/hooks/useLocalStorage";
 import { cn } from "@/lib/utils";
 import { NoteEditor } from "./NoteEditor";
+import { Inbox } from "./Inbox";
+import { INBOX, useInbox } from "./jottings";
 import { FiracDialog, type FiracResult } from "@/components/ai/FiracDialog";
 import { firacToDoc, notesToDoc } from "@/lib/firac";
 import { SYNC_APPLIED } from "@/lib/sync";
@@ -71,7 +74,7 @@ function ago(ts: number) {
 export function NotesApp() {
   const [courses, setCourses, { hydrated: h1 }] = useLocalStorage<Course[]>("notes-courses", []);
   const [pages, setPages, { hydrated: h2 }] = useLocalStorage<PageMeta[]>("notes-pages", []);
-  const [currentId, setCurrentId] = useLocalStorage<string>("notes-current", "");
+  const [currentId, setCurrentId, { hydrated: h3 }] = useLocalStorage<string>("notes-current", "");
   const [query, setQuery] = useState("");
   const [drawer, setDrawer] = useState(false);
   const [switcher, setSwitcher] = useState(false);
@@ -91,7 +94,21 @@ export function NotesApp() {
   const bindingsRef = useRef(bindings);
   bindingsRef.current = bindings;
   const getBindings = useCallback(() => bindingsRef.current, []);
-  const ready = h1 && h2;
+  const ready = h1 && h2 && h3;
+  const inInbox = currentId === INBOX;
+
+  /* Jot, and old links to Commonplace, open the inbox */
+  useEffect(() => {
+    if (!ready) return;
+    const read = () => {
+      if (!["#notes-inbox", "#command-notes"].includes(window.location.hash)) return;
+      setCurrentId(INBOX);
+      setDrawer(false);
+    };
+    read();
+    window.addEventListener("hashchange", read);
+    return () => window.removeEventListener("hashchange", read);
+  }, [ready, setCurrentId]);
 
   /* first visit: a welcome course and an example (after a moment, so a signed-in device
      can pull its existing notes first instead of adding sample ones on top) */
@@ -115,15 +132,15 @@ export function NotesApp() {
     Object.entries(s.docs).forEach(([id, d]) => writeDoc(id, d));
     setCourses(s.courses);
     setPages(s.pages);
-    setCurrentId(s.pages[0].id);
+    setCurrentId((id) => (id === INBOX ? id : s.pages[0].id));
   };
 
   const current = pages.find((p) => p.id === currentId) ?? null;
   const courseOf = useCallback((id: string) => courses.find((c) => c.id === id), [courses]);
 
   useEffect(() => {
-    if (ready && !current && pages.length) setCurrentId([...pages].sort((a, b) => b.updatedAt - a.updatedAt)[0].id);
-  }, [ready, current, pages, setCurrentId]);
+    if (ready && !current && !inInbox && pages.length) setCurrentId([...pages].sort((a, b) => b.updatedAt - a.updatedAt)[0].id);
+  }, [ready, current, inInbox, pages, setCurrentId]);
 
   useEffect(() => {
     if (current) setStats({ words: wordCount(readDoc(current.id)) });
@@ -261,6 +278,19 @@ export function NotesApp() {
     writeDoc(page.id, doc);
     patchPage(page.id, { icon: firac ? "⚖️" : "📝" });
     setRev((r) => r + 1);
+  };
+
+  /* inbox: a jotting becomes a page in the course; its first line is the title */
+  const fileJotting = (text: string, courseId: string): string | null => {
+    const [first, ...rest] = text.split("\n");
+    const title = first.length > 80 ? `${first.slice(0, 77).trimEnd()}…` : first;
+    const body = first.length > 80 ? text : rest.join("\n").trim();
+    const page = newPage(courseId, null, title, false);
+    const content = (body ? body.split("\n") : [""]).map((line) => ({ type: "paragraph", ...(line ? { content: [{ type: "text", text: line }] } : {}) }));
+    if (writeDoc(page.id, { type: "doc", content })) return page.id;
+    deleteDoc(page.id);
+    setPages((all) => all.filter((p) => p.id !== page.id));
+    return null;
   };
 
   const descendants = (id: string): string[] => {
@@ -510,7 +540,9 @@ export function NotesApp() {
           )}
         </div>
 
-        {!current ? (
+        {inInbox ? (
+          <Inbox courses={courses} file={fileJotting} open={open} />
+        ) : !current ? (
           <div className="glass flex min-h-[50vh] flex-col items-center justify-center gap-4 p-10 text-center">
             <FileText size={28} className="text-gold/60" />
             <p className="font-serif text-xl italic text-parchment-dim">{courses.length ? "Pick a page, or start a new one." : "Start with a course — one for each subject."}</p>
@@ -647,6 +679,8 @@ function Sidebar(s: SidebarProps) {
         );
       });
 
+  const { items: jottings } = useInbox();
+
   return (
     <div className="space-y-4">
       <div className="relative">
@@ -675,6 +709,14 @@ function Sidebar(s: SidebarProps) {
         </div>
       ) : (
         <>
+          <button
+            onClick={() => s.open(INBOX)}
+            aria-current={s.currentId === INBOX ? "page" : undefined}
+            className={cn("flex w-full items-center gap-2 px-2 py-2 text-left font-sans text-[15px] font-semibold", s.currentId === INBOX ? "bg-gold/15 text-parchment" : "text-parchment-dim hover:bg-parchment/[0.05] hover:text-parchment")}
+          >
+            <InboxIcon size={15} /> <span className="flex-1">Inbox</span>
+            {jottings.length > 0 && <span className="tabular text-gold">{jottings.length}</span>}
+          </button>
           {(
             <div>
               <p className="eyebrow mb-1 px-1">Pinned</p>

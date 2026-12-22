@@ -1,7 +1,7 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
-import { Check, ListChecks, Trash2 } from "lucide-react";
+import { Bell, Check, ListChecks, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { Panel } from "@/components/ui/Panel";
 import { Empty } from "@/components/ui/Empty";
@@ -9,6 +9,7 @@ import { ProgressBar } from "@/components/ui/ProgressBar";
 import { useLocalStorage } from "@/hooks/useLocalStorage";
 import { addDone, removeDoneRef } from "@/lib/done";
 import { cn, uid } from "@/lib/utils";
+import { alertAt, type Reminder } from "./reminderCore";
 
 export type Priority = "A" | "B" | "C";
 export interface Task {
@@ -31,7 +32,10 @@ export const TASK_SEED: Task[] = [
   { id: "t4", text: "Collect dry cleaning", priority: "C", done: false },
 ];
 
-export function PriorityTasks() {
+/** `onRemind` adds a bell to each open task; it is left out without Pro. */
+export function PriorityTasks({ onRemind }: { onRemind?: (t: Task) => void }) {
+  const [reminders] = useLocalStorage<Reminder[]>("reminders", []);
+  const reminderOf = (id: string) => reminders.filter((r) => r.taskId === id && !r.fired).sort((a, b) => alertAt(a) - alertAt(b))[0];
   const [tasks, setTasks] = useLocalStorage<Task[]>("tasks", TASK_SEED);
   const [text, setText] = useState("");
   const [priority, setPriority] = useState<Priority>("A");
@@ -107,11 +111,21 @@ export function PriorityTasks() {
                   {t.done && <Check size={12} strokeWidth={3} />}
                 </button>
                 <span className={cn("chip font-display", PRIORITY[t.priority])}>{t.priority}</span>
-                <span className={cn("flex-1 text-sm", t.done && "text-parchment-muted line-through decoration-gold/30")}>
-                  {t.text}
+                <span className="min-w-0 flex-1">
+                  <span className={cn("block text-[16px] leading-snug", t.done && "text-parchment-muted line-through decoration-gold/30")}>{t.text}</span>
+                  {!t.done && onRemind && reminderOf(t.id) && (
+                    <span className="mt-0.5 block font-sans text-[13px] text-parchment-muted" suppressHydrationWarning>
+                      Reminder {new Date(alertAt(reminderOf(t.id))).toLocaleString(undefined, { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" })}
+                    </span>
+                  )}
                 </span>
+                {!t.done && onRemind && (
+                  <button className="icon-btn transition focus-visible:opacity-100 group-hover:opacity-100 [@media(hover:hover)]:opacity-0" aria-label={`Set a reminder for ${t.text}`} title="Set a reminder" onClick={() => onRemind(t)}>
+                    <Bell size={14} />
+                  </button>
+                )}
                 <button
-                  className="icon-btn opacity-0 group-hover:opacity-100"
+                  className="icon-btn transition focus-visible:opacity-100 group-hover:opacity-100 [@media(hover:hover)]:opacity-0"
                   aria-label="Delete task"
                   onClick={() => setTasks((all) => all.filter((x) => x.id !== t.id))}
                 >

@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { useLocalStorage } from "@/hooks/useLocalStorage";
 import { applyMode, DEFAULT_THEME, THEMES, themeCss, type Mode, type Theme } from "@/lib/themes";
+import { MenuRow } from "@/components/ui/MenuRow";
 import { Segmented } from "@/components/ui/Segmented";
 import { FREE_THEMES } from "@/lib/pro";
 import { usePro } from "@/components/pro/Pro";
@@ -84,14 +85,12 @@ export function ThemeButton() {
 
   return (
     <>
-      <button
+      <MenuRow
+        icon={mode === "dark" ? Moon : mode === "light" ? Sun : Monitor}
+        label="Edition and light"
+        value={`${active.name}, ${mode === "dark" ? "night" : mode === "light" ? "day" : "auto"}`}
         onClick={() => setOpen(true)}
-        className="icon-btn w-auto gap-1.5 px-2 font-sans text-[13px] font-semibold"
-        aria-label="Edition and light or dark mode"
-      >
-        {mode === "dark" ? <Moon size={14} /> : mode === "light" ? <Sun size={14} /> : <Monitor size={14} />}
-        <span className="hidden sm:inline">{active.name}</span>
-      </button>
+      />
 
       {mounted &&
         createPortal(

@@ -20,10 +20,8 @@ const CHAPTERS: { numeral: string; title: string; href: string; sections: [strin
     sections: [
       ["Overview", "today's edition: what is on now, the day's programme, the leading priorities and the notices ahead"],
       ["Schedule", "any day hour by hour, or the whole week with its dates; tick blocks off and see where your time went; upload a class timetable and let the AI fill the week"],
-      ["Priorities", "A first, B if time allows, C only when the rest is done"],
+      ["Priorities", "A first, B if time allows, C only when the rest is done; reminders by alert, email or webhook sit alongside"],
       ["College Mail", "your college inbox summarised, with the schedule changes it asks for"],
-      ["Commonplace", "a quick place to catch a thought"],
-      ["Reminders", "alerts, emails and webhooks, as early as you like"],
     ],
   },
   {
@@ -43,7 +41,10 @@ const CHAPTERS: { numeral: string; title: string; href: string; sections: [strin
     numeral: "III",
     title: "Notes",
     href: "/#notes",
-    sections: [["Notebook", "notes course by course and page by page, with full-screen writing"]],
+    sections: [
+      ["Notebook", "notes course by course and page by page, with full-screen writing"],
+      ["Inbox", "thoughts jotted from any page, waiting to be filed to a course"],
+    ],
   },
   {
     numeral: "IV",
@@ -51,8 +52,7 @@ const CHAPTERS: { numeral: string; title: string; href: string; sections: [strin
     href: "/#health",
     sections: [
       ["Training", "plan the split, log the lifts, watch the numbers climb"],
-      ["Disciplines", "small daily habits, kept without negotiation"],
-      ["Hydration", "two litres, one glass at a time"],
+      ["Daily", "small daily disciplines and your water, ticked off in one place"],
       ["Metrics", "weight, body composition, heart and sleep over time"],
     ],
   },

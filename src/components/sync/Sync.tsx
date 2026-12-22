@@ -1,8 +1,8 @@
 "use client";
 
-import { AnimatePresence, motion } from "framer-motion";
-import { Cloud, CloudOff, Lock, RefreshCw, TriangleAlert } from "lucide-react";
+import { Cloud, CloudOff, RefreshCw, TriangleAlert } from "lucide-react";
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
+import { MenuRow } from "@/components/ui/MenuRow";
 import { useAuth } from "@/components/auth/Auth";
 import { usePro } from "@/components/pro/Pro";
 import { installTracking, SyncEngine, type SyncStatus } from "@/lib/sync";
@@ -58,35 +58,23 @@ function ago(ms: number | null) {
   return new Date(ms).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
 }
 
-/** Top-bar cloud: sync state for Pro, an upgrade hint for everyone else signed in. */
+/** Sync state in the account menu for Pro, an upgrade hint for everyone else signed in. */
 export function SyncButton() {
   const { cloud, session } = useAuth();
   const { openDialog } = usePro();
   const { active, status, syncNow } = useSync();
-  const [open, setOpen] = useState(false);
   const [, tick] = useState(0);
-  const box = useRef<HTMLDivElement>(null);
 
+  // Keep "synced 2 min ago" honest while the menu is open
   useEffect(() => {
-    if (!open) return;
+    if (!active) return;
     const t = setInterval(() => tick((n) => n + 1), 10_000);
-    const close = (e: MouseEvent) => box.current && !box.current.contains(e.target as Node) && setOpen(false);
-    document.addEventListener("mousedown", close);
-    return () => {
-      clearInterval(t);
-      document.removeEventListener("mousedown", close);
-    };
-  }, [open]);
+    return () => clearInterval(t);
+  }, [active]);
 
   if (!cloud || !session) return null;
 
-  if (!active)
-    return (
-      <button className="icon-btn relative" title="Sync across devices comes with Pro" aria-label="Sync (Pro)" onClick={() => openDialog()}>
-        <CloudOff size={16} />
-        <Lock size={9} className="absolute bottom-1 right-1 text-gold" />
-      </button>
-    );
+  if (!active) return <MenuRow icon={CloudOff} label="Sync across devices" value="Pro" onClick={() => openDialog()} />;
 
   const s = status.state;
   const Icon = s === "syncing" ? RefreshCw : s === "offline" ? CloudOff : s === "error" ? TriangleAlert : Cloud;
@@ -94,35 +82,18 @@ export function SyncButton() {
     s === "syncing" ? "Syncing…" : s === "offline" ? "Offline: changes are saved here and sync when you're back" : s === "error" ? "Sync stopped" : `Synced ${ago(status.last)}`;
 
   return (
-    <div className="relative" ref={box}>
-      <button
-        className={cn("icon-btn", s === "error" ? "text-oxblood-500" : s === "offline" ? "text-parchment-muted" : "text-gold")}
-        title={label}
-        aria-label={`Sync: ${label}`}
-        onClick={() => setOpen((o) => !o)}
-      >
-        <Icon size={16} className={cn(s === "syncing" && "animate-spin")} />
-      </button>
-      <AnimatePresence>
-        {open && (
-          <motion.div
-            initial={{ opacity: 0, y: -4 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -4 }}
-            className="glass absolute right-0 top-11 z-[70] w-64 p-4 text-left"
-          >
-            <p className="eyebrow mb-1">Sync · Pro</p>
-            <p className="text-sm">{label}</p>
-            {status.message && <p className="mt-1 text-xs text-oxblood-500">{status.message}</p>}
-            <p className="mt-2 text-[11px] leading-relaxed text-parchment-muted">
-              Everything you write is saved on this device first, then to your account, and appears on any device where you sign in.
-            </p>
-            <button className="btn-ghost mt-3 w-full py-1 text-xs" disabled={s === "syncing"} onClick={syncNow}>
-              <RefreshCw size={12} className={cn(s === "syncing" && "animate-spin")} /> Sync now
-            </button>
-          </motion.div>
-        )}
-      </AnimatePresence>
+    <div className="py-2.5 font-sans">
+      <div className="flex items-center gap-3 text-[15px] font-semibold">
+        <Icon size={16} className={cn("shrink-0", s === "syncing" && "animate-spin", s === "error" && "text-oxblood-500")} />
+        <span className="min-w-0 flex-1" role="status">
+          {label}
+        </span>
+        <button type="button" className="shrink-0 py-1 text-[14px] text-gold underline-offset-4 hover:underline disabled:opacity-50" disabled={s === "syncing"} onClick={syncNow}>
+          Sync now
+        </button>
+      </div>
+      {status.message && <p className="mt-1 text-[13px] text-oxblood-500">{status.message}</p>}
+      <p className="mt-1 text-[13px] leading-snug text-parchment-muted">Saved on this device first, then to your account.</p>
     </div>
   );
 }
