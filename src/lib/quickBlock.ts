@@ -174,10 +174,11 @@ export function parseBlock(text: string, today: string, nowMin: number, viewing:
 }
 
 const WORDS: [Category, RegExp][] = [
+  ["class", /\b(lecture|class|tutorial|seminar)\s*$/i],
   ["body", /\b(gym|run|running|jog|walk|workout|train(?:ing)?|exercise|swim|yoga|football|cricket|basketball|badminton|tennis|sport|cycl\w*|lift|legs?|push day|pull day|cardio|stretch\w*|physio)\b/i],
   ["mind", /\b(meditat\w*|journal\w*|reflect\w*|breath\w*|pray\w*|therapy|counsell?ing|evening review|rest|nap|unwind)\b/i],
   ["admin", /\b(email\w*|errands?|call|meeting|meet|laundry|clean\w*|shop\w*|groceries|bank|bills?|form|forms|appointment|doctor|dentist|lunch|dinner|breakfast|travel|commute|pack\w*|cook\w*|haircut|correspondence)\b/i],
-  ["study", /\b(read\w*|study|studying|revis\w*|brief\w*|essay|assignment|project|lecture|class|tutorial|seminar|moot\w*|exam|test|notes?|research|draft\w*|paper|law|torts?|contracts?|homework|library)\b/i],
+  ["study", /\b(read\w*|study|studying|revis\w*|brief\w*|essay|assignment|project|moot\w*|exam|test|notes?|research|draft\w*|paper|law|torts?|contracts?|homework|library)\b/i],
 ];
 const same = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
 
@@ -233,7 +234,7 @@ export function freeSpans(blocks: Block[], dates: string[], from: number, to: nu
 }
 
 /** When each kind of block usually suits, if the title has no history. */
-const SUITS: Record<Category, number> = { study: 9 * 60, body: 17 * 60, mind: 21 * 60, admin: 17 * 60 };
+const SUITS: Record<Category, number> = { class: 9 * 60, study: 9 * 60, body: 17 * 60, mind: 21 * 60, admin: 17 * 60 };
 const DAWN = 6 * 60;
 const DUSK = 23 * 60;
 
