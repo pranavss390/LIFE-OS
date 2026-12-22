@@ -595,7 +595,7 @@ export function NotesApp() {
                     {backlinks.map((p) => (
                       <button key={p.id} onClick={() => open(p.id)} className="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-sm text-parchment-dim hover:bg-gold/5 hover:text-parchment">
                         <span>{p.icon}</span> <span className="truncate">{p.title || "Untitled"}</span>
-                        <span className="ml-auto text-[11px] text-parchment-muted">{courseOf(p.courseId)?.name}</span>
+                        <span className="ml-auto text-[13px] text-parchment-muted">{courseOf(p.courseId)?.name}</span>
                       </button>
                     ))}
                   </div>
@@ -666,7 +666,7 @@ function Sidebar(s: SidebarProps) {
                 <span className="truncate">{p.title || "Untitled"}</span>
               </button>
               <button
-                className="icon-btn h-6 w-6 shrink-0 opacity-0 group-hover:opacity-100"
+                className="icon-btn h-6 w-6 shrink-0 transition focus-visible:opacity-100 group-hover:opacity-100 [@media(hover:hover)]:opacity-0"
                 title="Add a sub-page"
                 aria-label={`Add sub-page to ${p.title || "Untitled"}`}
                 onClick={() => s.newPage(p.courseId, p.id)}
@@ -703,7 +703,7 @@ function Sidebar(s: SidebarProps) {
               <span className="flex items-center gap-2 text-sm">
                 {p.icon} <span className="truncate">{p.title || "Untitled"}</span>
               </span>
-              {snippet && <span className="mt-0.5 line-clamp-2 block text-[11px] text-parchment-muted">{snippet}</span>}
+              {snippet && <span className="mt-0.5 line-clamp-2 block text-[13px] text-parchment-muted">{snippet}</span>}
             </button>
           ))}
         </div>
@@ -749,7 +749,7 @@ function Sidebar(s: SidebarProps) {
                       {c.collapsed ? <ChevronRight size={13} className="text-parchment-muted" /> : <ChevronDown size={13} className="text-parchment-muted" />}
                       <span className={cn("h-2.5 w-2.5 shrink-0 rounded-full", COURSE_COLOR_CLASS[c.color])} />
                       <span className="truncate font-display text-[15px]">{c.name}</span>
-                      <span className="text-[11px] text-parchment-muted">{count}</span>
+                      <span className="text-[13px] text-parchment-muted">{count}</span>
                     </button>
                     <button className="icon-btn h-6 w-6 opacity-60 group-hover:opacity-100" onClick={() => s.newPage(c.id)} title="New page" aria-label={`New page in ${c.name}`}>
                       <FilePlus2 size={13} />
@@ -914,7 +914,7 @@ function PageHeader({
         className="w-full resize-none overflow-hidden bg-transparent font-display text-4xl leading-tight text-parchment placeholder:text-parchment-muted/50 focus:outline-none md:text-5xl"
         aria-label="Page title"
       />
-      <p className="mt-2 text-[11px] text-parchment-muted">
+      <p className="mt-2 text-[13px] text-parchment-muted">
         Edited {ago(page.updatedAt)} · {words} word{words === 1 ? "" : "s"}
       </p>
       {moving && (
@@ -1031,7 +1031,7 @@ function Switcher({
                 >
                   <span>{p.icon}</span>
                   <span className="truncate">{p.title || "Untitled"}</span>
-                  <span className="ml-auto shrink-0 text-[11px] text-parchment-muted">{courseOf(p.courseId)?.name}</span>
+                  <span className="ml-auto shrink-0 text-[13px] text-parchment-muted">{courseOf(p.courseId)?.name}</span>
                 </button>
               ))}
               {q.trim() && canCreate && (

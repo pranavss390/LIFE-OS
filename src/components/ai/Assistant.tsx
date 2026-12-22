@@ -178,7 +178,7 @@ export function Assistant() {
                       aria-pressed={provider === id}
                     >
                       <span className="font-medium">{CHAT_PROVIDERS[id].name}</span>
-                      <span className="block text-[11px] text-parchment-muted">{CHAT_PROVIDERS[id].blurb}</span>
+                      <span className="block text-[13px] text-parchment-muted">{CHAT_PROVIDERS[id].blurb}</span>
                     </button>
                   ))}
                 </div>
@@ -220,7 +220,7 @@ export function Assistant() {
                         {m.text}
                       </div>
                       {m.done?.map((d) => (
-                        <span key={d} className="flex max-w-[88%] items-start gap-1.5 rounded-lg border border-racing-500/40 bg-racing-700/20 px-2.5 py-1 text-[11px] text-parchment-dim">
+                        <span key={d} className="flex max-w-[88%] items-start gap-1.5 rounded-lg border border-racing-500/40 bg-racing-700/20 px-2.5 py-1 text-[13px] text-parchment-dim">
                           <Check size={12} className="mt-0.5 shrink-0 text-racing-500" /> {d}
                         </span>
                       ))}

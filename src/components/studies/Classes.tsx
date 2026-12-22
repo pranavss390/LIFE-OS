@@ -94,7 +94,7 @@ function NextClass({ data }: { data: Data }) {
         <p className="mb-1 font-sans text-[13px] font-semibold text-parchment-muted">Last time in this class</p>
         {lastS && last ? (
           <>
-            <p className="text-[12px] text-parchment-muted">{withDay(last.date)}</p>
+            <p className="text-[13px] text-parchment-muted">{withDay(last.date)}</p>
             {lastS.topic && <p className="mt-1 font-display text-[19px] font-bold leading-snug">{lastS.topic}</p>}
             {lastS.notes && <p className="mt-1 whitespace-pre-line text-sm text-parchment-dim">{lastS.notes}</p>}
           </>
@@ -172,10 +172,10 @@ function SittingRow({ o, data, started, showDate }: { o: Occurrence; data: Data;
   return (
     <li className="py-1.5">
       <div className="flex items-start gap-3">
-        <span className="w-[74px] shrink-0 pt-0.5 font-sans text-[12.5px] tabular-nums text-parchment-muted">{showDate ? prettyDate(o.date, { day: "numeric", month: "short" }) : formatTime12(o.block.start)}</span>
+        <span className="w-[74px] shrink-0 pt-0.5 font-sans text-[13px] tabular-nums text-parchment-muted">{showDate ? prettyDate(o.date, { day: "numeric", month: "short" }) : formatTime12(o.block.start)}</span>
         <button type="button" className="min-w-0 flex-1 text-left" onClick={() => setOpen((x) => !x)} aria-expanded={open}>
           <span className="block font-display text-[17px] font-bold leading-snug">{showDate ? DAY_SHORT[new Date(o.date + "T12:00").getDay()] + " · " : ""}{o.block.title}</span>
-          <span className="block truncate text-[12.5px] text-parchment-dim">
+          <span className="block truncate text-[13px] text-parchment-dim">
             {s.topic ? s.topic : <span className="italic text-parchment-muted">{started ? "What was covered? Tap to note it" : "Tap to add a note for this class"}</span>}
             {dc?.length ? <span className="ml-2 not-italic text-parchment-muted">· DigiCampus: {dc.map((x) => DC_LABEL[x]).join(", ")}</span> : started ? <span className="ml-2 not-italic text-parchment-muted">· attendance comes from DigiCampus</span> : null}
           </span>
@@ -183,7 +183,7 @@ function SittingRow({ o, data, started, showDate }: { o: Occurrence; data: Data;
         {dc?.length ? (
           <span className="flex shrink-0 gap-1" title="From DigiCampus">
             {dc.map((x, i) => (
-              <span key={i} className={cn("flex h-7 min-w-7 items-center justify-center border px-1.5 font-sans text-[12px] font-bold", x === "A" ? "border-oxblood-500 bg-oxblood-500 text-obsidian-950" : x === "P" ? "border-parchment bg-parchment text-obsidian" : "border-dashed border-parchment/40 text-parchment-muted")}>
+              <span key={i} className={cn("flex h-7 min-w-7 items-center justify-center border px-1.5 font-sans text-[13px] font-bold", x === "A" ? "border-oxblood-500 bg-oxblood-500 text-obsidian-950" : x === "P" ? "border-parchment bg-parchment text-obsidian" : "border-dashed border-parchment/40 text-parchment-muted")}>
                 {x}
               </span>
             ))}
@@ -290,12 +290,12 @@ function Timetable({ data }: { data: Data }) {
                   <li key={b.id} className="group flex items-start justify-between gap-2">
                     <span className="min-w-0">
                       <span className="block truncate font-display text-[16px] font-bold leading-snug">{b.title}</span>
-                      <span className="block text-[12px] tabular-nums text-parchment-muted">
+                      <span className="block text-[13px] tabular-nums text-parchment-muted">
                         {formatTime12(b.start)} – {formatTime12(b.end)}
                         {b.place ? ` · ${b.place}` : ""} · {repeatLabel(b)}
                       </span>
                     </span>
-                    <button className="icon-btn h-7 w-7 shrink-0 opacity-0 group-hover:opacity-100 focus:opacity-100" aria-label={`Remove ${b.title} from every week`} title="Remove from every week" onClick={() => remove(b)}>
+                    <button className="icon-btn h-7 w-7 shrink-0 transition focus-visible:opacity-100 group-hover:opacity-100 [@media(hover:hover)]:opacity-0 focus:opacity-100" aria-label={`Remove ${b.title} from every week`} title="Remove from every week" onClick={() => remove(b)}>
                       <Trash2 size={13} />
                     </button>
                   </li>
@@ -315,7 +315,7 @@ function Timetable({ data }: { data: Data }) {
           </button>
         )}
       </div>
-      <p className="mt-3 text-[12.5px] text-parchment-muted">Classes live in your Schedule too, so they show on the front page, the Week and every device you sync.</p>
+      <p className="mt-3 text-[13px] text-parchment-muted">Classes live in your Schedule too, so they show on the front page, the Week and every device you sync.</p>
       {importing && (
         <TimetableDialog
           hasImported={classes.some((b) => b.src === "timetable")}
@@ -357,7 +357,7 @@ function ClassForm({ onAdd, onClose }: { onAdd: (b: Block) => void; onClose: () 
             type="button"
             aria-pressed={days.includes(n)}
             onClick={() => setDays((ds) => (ds.includes(n) ? ds.filter((x) => x !== n) : [...ds, n]))}
-            className={cn("h-8 min-w-10 border px-2 font-sans text-[12.5px] font-semibold", days.includes(n) ? "border-parchment bg-parchment text-obsidian" : "border-parchment/30 text-parchment-dim hover:border-parchment")}
+            className={cn("h-8 min-w-10 border px-2 font-sans text-[13px] font-semibold", days.includes(n) ? "border-parchment bg-parchment text-obsidian" : "border-parchment/30 text-parchment-dim hover:border-parchment")}
           >
             {DAY_SHORT[n]}
           </button>

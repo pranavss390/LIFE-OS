@@ -318,7 +318,7 @@ function CommandFront({ chapter }: { chapter: Chapter }) {
                     <span className={cn("font-display text-[40px] font-extrabold leading-none tabular", i === 0 && "text-gold")}>{n.days}</span>
                     <span className="min-w-0">
                       <span className="block font-bold leading-snug">{n.title}</span>
-                      <span className="block font-sans text-[12.5px] font-semibold text-parchment-muted">
+                      <span className="block font-sans text-[13px] font-semibold text-parchment-muted">
                         {n.days === 1 ? "Day" : "Days"}
                         {n.verb ? ` till it ${n.verb}` : ""} · {n.when}
                       </span>

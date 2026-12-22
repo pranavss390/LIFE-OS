@@ -372,7 +372,7 @@ export function TermPlanner() {
             <div className="absolute inset-x-0 top-4 h-px bg-gold/20" />
             {months.map((m) => (
               <div key={m.ymd} className="absolute top-2 h-5 border-l border-parchment/10" style={{ left: `${pos(m.ymd)}%` }}>
-                <span className="absolute left-1 top-6 font-sans text-[12.5px] font-semibold text-parchment-dim">{m.label}</span>
+                <span className="absolute left-1 top-6 font-sans text-[13px] font-semibold text-parchment-dim">{m.label}</span>
               </div>
             ))}
             {sorted.map((e) => {
@@ -401,7 +401,7 @@ export function TermPlanner() {
               </div>
             )}
           </div>
-          <div className="mb-4 flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-parchment-muted">
+          <div className="mb-4 flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-parchment-muted">
             {(Object.keys(KINDS) as TermKind[])
               .filter((k) => events.some((e) => e.kind === k))
               .map((k) => (
@@ -416,7 +416,7 @@ export function TermPlanner() {
 
       {/* upcoming */}
       <div className="mb-2 flex items-center justify-between">
-        <p className="font-sans text-[12.5px] font-semibold text-parchment-muted">Dates to keep</p>
+        <p className="font-sans text-[13px] font-semibold text-parchment-muted">Dates to keep</p>
         {!formOpen && (
           <button className="btn-ghost py-1 text-xs" onClick={openNew}>
             <Plus size={13} /> Add date
@@ -459,17 +459,17 @@ export function TermPlanner() {
                 onChange={(e) => setDraft({ ...draft, title: e.target.value })}
               />
               <div className={cn("grid gap-2", ranged ? "grid-cols-2 sm:grid-cols-[1fr_1fr_auto]" : "grid-cols-[1fr_auto]")}>
-                <label className="text-[11px] text-parchment-muted">
+                <label className="text-[13px] text-parchment-muted">
                   {ranged ? (draft.kind === "submission" ? "Opens" : "From") : "Date"}
                   <input type="date" className="input mt-0.5" aria-label={ranged ? "From" : "Date"} value={draft.start} onChange={(e) => setDraft({ ...draft, start: e.target.value })} />
                 </label>
                 {ranged && (
-                  <label className="text-[11px] text-parchment-muted">
+                  <label className="text-[13px] text-parchment-muted">
                     {draft.kind === "submission" ? "Closes" : "To"}
                     <input type="date" className="input mt-0.5" aria-label="To" min={draft.start} value={draft.end} onChange={(e) => setDraft({ ...draft, end: e.target.value })} />
                   </label>
                 )}
-                <label className={cn("text-[11px] text-parchment-muted", ranged && "col-span-2 sm:col-span-1")}>
+                <label className={cn("text-[13px] text-parchment-muted", ranged && "col-span-2 sm:col-span-1")}>
                   {draft.kind === "submission" ? "Deadline time" : "Time (optional)"}
                   <input type="time" className="input mt-0.5" aria-label="Time" value={draft.time} onChange={(e) => setDraft({ ...draft, time: e.target.value })} />
                 </label>
@@ -514,7 +514,7 @@ export function TermPlanner() {
                         >
                           <Mail size={11} /> Email
                         </button>
-                        <span className="text-[11px] text-parchment-dim">{draft.time ? `at ${formatTime12(draft.time)}` : "at 9 am"}</span>
+                        <span className="text-[13px] text-parchment-dim">{draft.time ? `at ${formatTime12(draft.time)}` : "at 9 am"}</span>
                       </>
                     )}
                   </>
@@ -524,7 +524,7 @@ export function TermPlanner() {
                   </button>
                 )}
               </div>
-              {noChannel && <p className="text-[11px] text-oxblood-500">Pick Alert or Email for the reminder.</p>}
+              {noChannel && <p className="text-[13px] text-oxblood-500">Pick Alert or Email for the reminder.</p>}
 
               <div className="flex justify-end gap-2">
                 <button type="button" className="btn-ghost py-1 text-xs" onClick={() => setFormOpen(false)}>

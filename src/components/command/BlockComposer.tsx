@@ -107,7 +107,7 @@ function DayStrip({ busy, start, mins, category, nowMin, onChange }: { busy: Blo
           <span
             key={b.id}
             title={`${b.title}, ${formatTime12(b.start)} – ${formatTime12(b.end)}`}
-            className="pointer-events-none absolute inset-y-1.5 overflow-hidden border-l-2 border-parchment-muted bg-parchment/[0.12] px-1 pt-0.5 font-sans text-[11px] leading-tight text-parchment-dim"
+            className="pointer-events-none absolute inset-y-1.5 overflow-hidden border-l-2 border-parchment-muted bg-parchment/[0.12] px-1 pt-0.5 font-sans text-[13px] leading-tight text-parchment-dim"
             style={{ left: pct(toMinutes(b.start)), width: `${(blockMins(b) / span) * 100}%` }}
           >
             <span className="hidden sm:line-clamp-3">{b.title}</span>
@@ -143,7 +143,7 @@ function DayStrip({ busy, start, mins, category, nowMin, onChange }: { busy: Blo
           </span>
         </span>
       </div>
-      <div className="relative h-5 font-sans text-[11px] tabular text-parchment-muted" aria-hidden>
+      <div className="relative h-5 font-sans text-[13px] tabular text-parchment-muted" aria-hidden>
         {ticks.map((t) => (
           <span key={t} className="absolute top-1" style={{ left: pct(t) }}>
             {time(t).replace(":00", "")}

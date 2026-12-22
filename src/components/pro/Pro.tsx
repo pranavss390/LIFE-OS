@@ -312,7 +312,7 @@ function RedeemDialog({ open, prefill, onClose }: { open: boolean; prefill: stri
                 <p className="mt-1 text-sm text-parchment-dim">
                   Valid until <span className="text-gold-light">{fmt(license.e)}</span> · {daysLeft} day{daysLeft === 1 ? "" : "s"} left
                 </p>
-                {license.i !== "granted" && <p className="mt-1 text-[11px] text-parchment-muted">Code {license.i}</p>}
+                {license.i !== "granted" && <p className="mt-1 text-[13px] text-parchment-muted">Code {license.i}</p>}
               </div>
             ) : status === "expired" && license ? (
               <div className="rounded-xl border border-oxblood-500/50 bg-oxblood-deep/40 p-4 text-sm">
@@ -332,7 +332,7 @@ function RedeemDialog({ open, prefill, onClose }: { open: boolean; prefill: stri
             <p className="mt-3 text-xs text-parchment-muted">{PRO_CONTACT}</p>
 
             {cloud && email && (
-              <p className="mt-4 text-[11px] text-parchment-muted">
+              <p className="mt-4 text-[13px] text-parchment-muted">
                 Signed in as <span className="text-parchment-dim">{email}</span>. Pro follows your account to any device.
               </p>
             )}

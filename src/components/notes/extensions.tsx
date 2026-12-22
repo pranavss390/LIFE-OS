@@ -175,7 +175,7 @@ export const CommandList = forwardRef<MenuHandle, MenuProps>(function CommandLis
               </span>
               <span className="min-w-0">
                 <span className="block truncate text-sm">{it.title}</span>
-                {it.hint && <span className="block truncate text-[11px] text-parchment-muted">{it.hint}</span>}
+                {it.hint && <span className="block truncate text-[13px] text-parchment-muted">{it.hint}</span>}
               </span>
             </button>
           </div>

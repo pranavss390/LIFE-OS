@@ -288,7 +288,7 @@ function SignIn() {
                 <>
                   <PasswordInput label="Password" value={password} onChange={setPassword} autoComplete="new-password" />
                   <PasswordInput label="Confirm password" value={confirmPw} onChange={setConfirmPw} autoComplete="new-password" />
-                  <p className="mt-1 text-[11px] text-parchment-muted">At least {MIN_PASSWORD} characters. We&apos;ll email a code once to confirm it&apos;s your address.</p>
+                  <p className="mt-1 text-[13px] text-parchment-muted">At least {MIN_PASSWORD} characters. We&apos;ll email a code once to confirm it&apos;s your address.</p>
                 </>
               )}
               <button type="submit" className="btn-gold mt-4 w-full" disabled={busy || !email.trim() || (mode !== "code" && !password)}>
@@ -378,7 +378,7 @@ function SignIn() {
 
         {error && <p className="mt-4 rounded-lg border border-oxblood-500/50 px-3 py-2 text-sm text-oxblood-500">{error}</p>}
 
-        <p className="mt-6 text-center text-[11px] leading-relaxed text-parchment-muted">
+        <p className="mt-6 text-center text-[13px] leading-relaxed text-parchment-muted">
           Everything you write is saved on your device. With Pro, it also syncs to your account so it follows you to any device.
         </p>
       </motion.div>

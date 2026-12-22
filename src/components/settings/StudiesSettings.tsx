@@ -99,7 +99,7 @@ function DigiCampusRow() {
             >
               Sync to Sepra
             </a>
-            <span className="mt-1 block text-[12.5px] text-parchment-muted">
+            <span className="mt-1 block text-[13px] text-parchment-muted">
               On a phone or if dragging doesn&apos;t work: bookmark any page, then edit the bookmark, name it &ldquo;Sync to Sepra&rdquo; and paste this as its address.{" "}
               <button
                 className="inline-flex items-center gap-1 font-semibold text-parchment underline underline-offset-4"

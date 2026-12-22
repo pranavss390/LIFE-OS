@@ -22,7 +22,7 @@
     --c-racing-500: 47 106 78;
     --c-parchment: 21 19 17;
     --c-parchment-dim: 73 70 65;
-    --c-parchment-muted: 124 121 114;
+    --c-parchment-muted: 98 95 90;
     --c-gold: 196 49 29;
     --c-gold-light: 164 44 27;
     --c-gold-dark: 135 38 25;
@@ -132,8 +132,8 @@
       placeholder:italic placeholder:text-parchment-muted outline-none transition-colors
       hover:border-parchment/70 focus:border-gold focus:shadow-[0_1px_0_0_rgb(var(--c-gold))];
   }
-  textarea.input,
-  select.input {
+  /* :where keeps this as light as .input, so padding utilities still win and icons stay clear of the text */
+  .input:where(textarea, select) {
     @apply border border-parchment/30 bg-obsidian-950/60 px-2.5;
   }
 
@@ -160,7 +160,7 @@
   }
 
   .chip {
-    @apply inline-flex items-center gap-1 rounded-none border px-1.5 py-px font-sans text-[12px] font-semibold;
+    @apply inline-flex items-center gap-1 rounded-none border px-1.5 py-px font-sans text-[13px] font-semibold;
   }
 
   .gold-rule {

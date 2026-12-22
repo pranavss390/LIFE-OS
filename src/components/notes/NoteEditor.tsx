@@ -219,7 +219,7 @@ function Toolbar({ editor }: { editor: Editor }) {
       <Btn label="Divider" icon={Minus} on={() => c().setHorizontalRule().run()} />
       <Btn label="Table" icon={Table2} active={inTable} on={() => c().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run()} disabled={inTable} />
       {inTable && (
-        <span className="flex shrink-0 items-center gap-1 pl-1 text-[11px]">
+        <span className="flex shrink-0 items-center gap-1 pl-1 text-[13px]">
           {(
             [
               ["+ Row", () => c().addRowAfter().run()],

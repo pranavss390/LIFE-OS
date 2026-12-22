@@ -64,7 +64,7 @@ export function WeekReview({ keys, onOpenDay }: { keys: string[]; onOpenDay: (ke
                 className="group flex min-w-0 flex-1 flex-col items-center"
               >
                 <span className="flex h-44 w-full flex-col items-center justify-end">
-                  <span className="mb-1 whitespace-nowrap text-[12px] tabular sm:text-[13px]">{d.done ? fmtMins(d.done) : ""}</span>
+                  <span className="mb-1 whitespace-nowrap text-[13px] tabular sm:text-[13px]">{d.done ? fmtMins(d.done) : ""}</span>
                   {d.planned > 0 && (
                     <span className="flex w-[62%] max-w-[46px] items-end border border-b-0 border-parchment/50 group-hover:border-gold" style={{ height: Math.max(4, (d.planned / max) * 145) }}>
                       <span className="w-full bg-parchment transition-[height] duration-300 ease-out group-hover:bg-gold" style={{ height: `${(d.done / d.planned) * 100}%` }} />
@@ -75,7 +75,7 @@ export function WeekReview({ keys, onOpenDay }: { keys: string[]; onOpenDay: (ke
               </button>
             ))}
           </div>
-          <p className="mt-2 font-sans text-[12.5px] text-parchment-muted">Filled is done, outline is planned.</p>
+          <p className="mt-2 font-sans text-[13px] text-parchment-muted">Filled is done, outline is planned.</p>
         </div>
         <div>
           <h3 className="mb-3 text-[19px]">Where it went</h3>

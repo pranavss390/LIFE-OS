@@ -108,10 +108,10 @@ export function Flashcards() {
                   <div className="absolute inset-0 flex flex-col rounded-2xl border border-parchment/15 bg-obsidian-700 p-6 text-left shadow-pop [backface-visibility:hidden]">
                     <div className="flex justify-between">
                       <span className="eyebrow">{card.deck}</span>
-                      <span className="text-[11px] text-parchment-muted">{BOX_LABEL[card.box]}</span>
+                      <span className="text-[13px] text-parchment-muted">{BOX_LABEL[card.box]}</span>
                     </div>
                     <p className="my-auto font-display text-2xl leading-snug md:text-3xl">{card.front}</p>
-                    <p className="text-center text-[11px] text-parchment-muted">Tap to reveal</p>
+                    <p className="text-center text-[13px] text-parchment-muted">Tap to reveal</p>
                   </div>
                   <div className="absolute inset-0 flex flex-col rounded-2xl border border-racing-500/50 bg-racing-900 p-6 text-left shadow-pop [backface-visibility:hidden] [transform:rotateY(180deg)]">
                     <span className="eyebrow">Answer</span>
@@ -168,7 +168,7 @@ export function Flashcards() {
                     />
                   </div>
                   <p className="mt-1 font-display text-lg tabular">{n}</p>
-                  <p className="text-[10px] text-parchment-muted">{BOX_LABEL[b]}</p>
+                  <p className="text-[13px] text-parchment-muted">{BOX_LABEL[b]}</p>
                 </div>
               );
             })}
@@ -178,7 +178,7 @@ export function Flashcards() {
               <li key={c.id} className="group flex items-center gap-2 rounded px-1 py-1 hover:bg-parchment/[0.05]">
                 <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-gold" style={{ opacity: 0.2 + c.box * 0.16 }} />
                 <span className="flex-1 truncate text-parchment-dim">{c.front}</span>
-                <button className="icon-btn h-6 w-6 opacity-0 group-hover:opacity-100" aria-label="Delete card" onClick={() => setCards((all) => all.filter((x) => x.id !== c.id))}>
+                <button className="icon-btn h-6 w-6 transition focus-visible:opacity-100 group-hover:opacity-100 [@media(hover:hover)]:opacity-0" aria-label="Delete card" onClick={() => setCards((all) => all.filter((x) => x.id !== c.id))}>
                   <Trash2 size={12} />
                 </button>
               </li>

@@ -250,17 +250,17 @@ export function Reminders({ task = null }: { task?: Task | null }) {
               </button>
             ))}
           </div>
-          <button type="submit" className="btn-oxblood" disabled={!draft.title.trim() || noChannel}>
+          <button type="submit" className="btn-gold" disabled={!draft.title.trim() || noChannel}>
             Set
           </button>
         </div>
         {draft.email && canEmail && (
-          <p className="text-[11px] leading-relaxed text-parchment-muted">
+          <p className="text-[13px] leading-relaxed text-parchment-muted">
             Emailed to <span className="text-parchment-dim">{myEmail}</span> {leadLabel(leadMinutes)}. To send it, this reminder&apos;s title and note are stored on the server.
           </p>
         )}
         {draft.alert && closedOn && canEmail && !(draft.email && canEmail) && (
-          <p className="text-[11px] leading-relaxed text-parchment-muted">
+          <p className="text-[13px] leading-relaxed text-parchment-muted">
             The alert arrives even with the site closed. To send it, this reminder&apos;s title and note are stored on the server.
           </p>
         )}
@@ -285,7 +285,7 @@ export function Reminders({ task = null }: { task?: Task | null }) {
                 </span>
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm">{r.title}</p>
-                  <p className="flex items-center gap-1 text-[11px] tabular text-parchment-muted" suppressHydrationWarning>
+                  <p className="flex items-center gap-1 text-[13px] tabular text-parchment-muted" suppressHydrationWarning>
                     {new Date(r.dueAt).toLocaleString(undefined, { weekday: "short", hour: "numeric", minute: "2-digit" })}
                     {!!r.lead && <span className="ml-1">· {leadLabel(r.lead)}</span>}
                     {r.repeat !== "none" && (
@@ -424,7 +424,7 @@ export function ReminderDelivery() {
               </button>
             </div>
           </div>
-          <p className="mt-1 text-[11px] leading-relaxed text-parchment-muted">
+          <p className="mt-1 text-[13px] leading-relaxed text-parchment-muted">
             {!canEmail
               ? "Sign in to get alerts on this device when no Sepra OS tab is open."
               : !canClosed
@@ -454,11 +454,11 @@ export function ReminderDelivery() {
             <Send size={13} /> Test
           </button>
         </div>
-        <p className="mt-1 text-[11px] text-parchment-muted">
+        <p className="mt-1 text-[13px] text-parchment-muted">
           POSTs JSON <code className="text-gold/80">{"{ text, content, reminder }"}</code> — readable by Slack &amp; Discord as-is.
         </p>
       </div>
-      <p className="text-[11px] leading-relaxed text-parchment-muted">
+      <p className="text-[13px] leading-relaxed text-parchment-muted">
         {closedOn ? "Webhooks go off while a Sepra OS tab is open; alerts also arrive with it closed." : "Browser alerts and webhooks go off while a Sepra OS tab is open."}{" "}
         {canEmail ? "Email reminders are sent by the server, so they arrive even with every tab closed." : "Sign in to also get reminders by email when the site is closed."}
       </p>

@@ -48,7 +48,6 @@ export function ReadingList() {
 
   return (
     <Panel
-      title="Reading List"
       eyebrow={`${readPages.toLocaleString()} of ${totalPages.toLocaleString()} pages`}
       icon={BookOpen}
       delay={0.1}
@@ -117,7 +116,7 @@ export function ReadingList() {
                       <Plus size={13} />
                     </button>
                     <button
-                      className="icon-btn h-7 w-7 opacity-0 group-hover:opacity-100"
+                      className="icon-btn h-7 w-7 transition focus-visible:opacity-100 group-hover:opacity-100 [@media(hover:hover)]:opacity-0"
                       aria-label="Remove"
                       onClick={() => setItems((all) => all.filter((x) => x.id !== r.id))}
                     >
@@ -127,7 +126,7 @@ export function ReadingList() {
                 </div>
                 <div className="flex items-center gap-3">
                   <ProgressBar value={pct} tone={done ? "green" : "gold"} />
-                  <span className="w-10 text-right text-[11px] tabular text-parchment-muted">{Math.round(pct * 100)}%</span>
+                  <span className="w-10 text-right text-[13px] tabular text-parchment-muted">{Math.round(pct * 100)}%</span>
                 </div>
               </li>
             );

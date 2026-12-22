@@ -167,7 +167,6 @@ export function CaseBriefs() {
 
   return (
     <Panel
-      title="The Casebook"
       eyebrow="Briefs · Authorities"
       icon={Gavel}
       action={
@@ -207,12 +206,12 @@ export function CaseBriefs() {
       {!showBriefs ? null : visible.length === 0 ? (
         <Empty>No cases match.</Empty>
       ) : (
-        <ul className="space-y-2">
+        <ul className="border-t border-parchment/25">
           {visible.map((b) => {
             const isOpen = open === b.id;
             return (
-              <motion.li layout key={b.id} className="overflow-hidden rounded-xl border border-parchment/[0.08] bg-obsidian-950/30">
-                <div className="flex items-center gap-3 px-4 py-3">
+              <motion.li layout key={b.id} className="overflow-hidden border-b border-parchment/25">
+                <div className="flex items-center gap-3 py-3">
                   <button className="flex min-w-0 flex-1 items-center gap-3 text-left" onClick={() => setOpen(isOpen ? null : b.id)}>
                     <motion.span animate={{ rotate: isOpen ? 0 : -90 }} className="text-gold/60">
                       <ChevronDown size={16} />
@@ -241,7 +240,7 @@ export function CaseBriefs() {
                       exit={{ height: 0, opacity: 0 }}
                       transition={{ duration: 0.3 }}
                     >
-                      <div className="space-y-3 border-t border-parchment/[0.08] px-4 py-4">
+                      <div className="space-y-3 pb-5 pt-1">
                         <div className="grid gap-2 sm:grid-cols-3">
                           <input className="input font-display italic" value={b.name} onChange={(e) => update(b.id, { name: e.target.value })} placeholder="Case name" />
                           <input className="input" value={b.citation} onChange={(e) => update(b.id, { citation: e.target.value })} placeholder="Citation" />

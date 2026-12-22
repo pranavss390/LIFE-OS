@@ -26,7 +26,7 @@ export function MiniBars({
       <div className="relative flex items-end gap-1.5" style={{ height }}>
         {target !== undefined && (
           <div className="absolute inset-x-0 border-t border-dashed border-gold/30" style={{ bottom: (target / max) * height }}>
-            <span className="absolute -top-4 right-0 font-sans text-[11px] font-semibold text-parchment-muted">goal</span>
+            <span className="absolute -top-4 right-0 font-sans text-[13px] font-semibold text-parchment-muted">goal</span>
           </div>
         )}
         {values.map((v, i) => (
@@ -38,7 +38,7 @@ export function MiniBars({
               viewport={{ once: true }}
               transition={{ duration: 0.6, delay: i * 0.03, ease: "easeOut" }}
             />
-            <span className="pointer-events-none absolute -top-5 left-1/2 -translate-x-1/2 max-sm:group-last:left-auto max-sm:group-last:right-0 max-sm:group-last:translate-x-0 whitespace-nowrap rounded bg-obsidian-950 px-1.5 py-0.5 text-[10px] tabular text-parchment opacity-0 transition group-hover:opacity-100">
+            <span className="pointer-events-none absolute -top-5 left-1/2 -translate-x-1/2 max-sm:group-last:left-auto max-sm:group-last:right-0 max-sm:group-last:translate-x-0 whitespace-nowrap rounded bg-obsidian-950 px-1.5 py-0.5 text-[13px] tabular text-parchment opacity-0 transition group-hover:opacity-100">
               {format(v)}
             </span>
           </div>
@@ -47,7 +47,7 @@ export function MiniBars({
       {labels && (
         <div className="mt-1.5 flex gap-1.5">
           {labels.map((l, i) => (
-            <span key={i} className="flex-1 text-center text-[9px] text-parchment-muted">
+            <span key={i} className="flex-1 text-center text-[13px] text-parchment-muted">
               {l}
             </span>
           ))}

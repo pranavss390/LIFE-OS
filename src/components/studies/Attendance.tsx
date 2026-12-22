@@ -59,7 +59,7 @@ function Summary({ data }: { data: Data }) {
   const overall = held ? (attended / held) * 100 : null;
   const below = counted.filter((s) => (s.pct ?? 100) < cfg.target);
   const worst = [...below].sort((a, b) => a.needed - b.needed).reverse()[0];
-  let deck = "Mark each class present or absent, or sync from DigiCampus, and the numbers appear here.";
+  let deck = "Sync from DigiCampus and your numbers appear here.";
   if (overall !== null) {
     deck = below.length
       ? `${below.length} of ${counted.length} course${counted.length === 1 ? " is" : "s are"} below ${cfg.target}%. ${worst ? `${worst.name} needs ${worst.needed === Infinity ? "more classes than remain" : `${worst.needed} class${worst.needed === 1 ? "" : "es"} in a row`}.` : ""}`
@@ -118,7 +118,7 @@ function Courses({ data }: { data: Data }) {
                   <div className={cn("h-full", v.warn ? "bg-gold" : "bg-parchment")} style={{ width: `${Math.min(100, s.pct ?? 0)}%` }} />
                   <span className="absolute -top-1 bottom-[-4px] w-px bg-parchment" style={{ left: `${cfg.target}%` }} />
                 </div>
-                <p className="mt-1.5 flex flex-wrap gap-x-3 text-[12.5px] text-parchment-dim">
+                <p className="mt-1.5 flex flex-wrap gap-x-3 text-[13px] text-parchment-dim">
                   <span className={cn(v.warn && "font-semibold text-parchment")}>{v.text}</span>
                   <span className="tabular-nums text-parchment-muted">
                     {s.attended}/{s.held} attended
@@ -161,7 +161,7 @@ function Today({ data }: { data: Data }) {
               <li key={b.id} className="flex items-center justify-between gap-3">
                 <span className="min-w-0">
                   <span className="block truncate font-display text-[16px] font-bold">{b.title}</span>
-                  <span className="block text-[12px] tabular-nums text-parchment-muted">{formatTime12(b.start)}</span>
+                  <span className="block text-[13px] tabular-nums text-parchment-muted">{formatTime12(b.start)}</span>
                 </span>
                 <span className={cn("shrink-0 font-sans text-[13px] font-semibold", st.includes("A") ? "text-gold" : st.length ? "" : "text-parchment-muted")}>
                   {st.length ? st.map((x) => label[x]).join(", ") : started ? "Not synced yet" : "Later today"}
@@ -171,7 +171,7 @@ function Today({ data }: { data: Data }) {
           })}
         </ul>
       )}
-      <p className="mt-3 text-[12px] text-parchment-muted">Attendance is taken from DigiCampus. Tap &ldquo;Sync to Sepra&rdquo; after class to update it.</p>
+      <p className="mt-3 text-[13px] text-parchment-muted">Attendance is taken from DigiCampus. Tap &ldquo;Sync to Sepra&rdquo; after class to update it.</p>
     </Panel>
   );
 }

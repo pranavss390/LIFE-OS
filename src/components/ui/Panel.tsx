@@ -30,9 +30,9 @@ export function Panel({ title, eyebrow, icon: Icon, action, tone = "default", cl
       transition={{ duration: 0.8, delay: Math.min(delay, 0.3), ease: [0.16, 1, 0.3, 1] }}
       className={cn("relative flex min-w-0 flex-col border-t-2", rule, className)}
     >
-      {(title || action) && (
-        <header className="flex items-start justify-between gap-3 pt-3">
-          <div className="min-w-0">
+      {(title || action || eyebrow) && (
+        <header className="flex flex-wrap items-start justify-between gap-3 pt-3 sm:flex-nowrap">
+          <div className="min-w-0 max-sm:flex-[1_1_9rem]">
             {eyebrow && (
               <p className="eyebrow mb-1 flex items-center gap-1.5">
                 {Icon && <Icon size={13} strokeWidth={2} className="shrink-0" />}

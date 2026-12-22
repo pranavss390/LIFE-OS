@@ -212,7 +212,7 @@ function CallDock({ slot }: { slot: HTMLElement | null }) {
 
   const bar = (
     <div className="flex items-center gap-1 border-b border-parchment/20 bg-obsidian px-2 py-1.5 text-parchment">
-      <span className="mr-auto truncate pl-1 font-sans text-[12px] font-semibold">
+      <span className="mr-auto truncate pl-1 font-sans text-[13px] font-semibold">
         <span className="mr-1.5 inline-block h-1.5 w-1.5 animate-pulse rounded-full bg-oxblood-500 align-middle" />
         {room.label}
       </span>

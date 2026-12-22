@@ -221,7 +221,7 @@ export function FiracDialog({
                       <span className={cn("flex items-center gap-1.5 text-sm", style === id ? "text-gold-light" : "text-parchment-dim")}>
                         <Icon size={13} /> {label}
                       </span>
-                      <span className="mt-0.5 block text-[10px] leading-snug text-parchment-muted">{hint}</span>
+                      <span className="mt-0.5 block text-[13px] leading-snug text-parchment-muted">{hint}</span>
                     </button>
                   ))}
                 </div>
@@ -275,11 +275,11 @@ export function FiracDialog({
               {busy ? <Loader2 size={15} className="animate-spin" /> : <Scale size={15} />} {busy ? `Working… ${secs}s` : mode === "brief" ? "Fill the brief" : mkStyle === "firac" ? "Make FIRAC notes" : mkStyle === "summary" ? "Make summary" : "Make notes"}
             </button>
             {busy && (
-              <p className="mt-2 text-[11px] text-parchment-muted">
+              <p className="mt-2 text-[13px] text-parchment-muted">
                 {secs < 8 ? "Sending the case to Gemini." : secs < 40 ? "Gemini is reading it. Long cases take a while." : "Still reading. A big or scanned PDF can take a minute or two; pasting just the key pages is much faster."}
               </p>
             )}
-            <p className="mt-3 text-[11px] leading-relaxed text-parchment-muted">
+            <p className="mt-3 text-[13px] leading-relaxed text-parchment-muted">
               The case is sent to Google to be read; it isn't stored by Sepra OS. On the free tier Google may use it to improve its products, so avoid confidential files. AI can misread a case: always check the result against the original.
             </p>
           </>

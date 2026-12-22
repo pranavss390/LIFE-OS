@@ -52,7 +52,7 @@ export function PriorityTasks({ onRemind }: { onRemind?: (t: Task) => void }) {
 
   return (
     <Panel
-      title="Priorities"
+      title="To do"
       eyebrow="Most important first"
       icon={ListChecks}
       delay={0.05}

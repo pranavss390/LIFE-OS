@@ -206,7 +206,7 @@ export function Meditation() {
   const todayMin = log[dayKey()] ?? 0;
 
   return (
-    <Panel title="Meditation" eyebrow="Guided & custom sittings" icon={Wind} tone="green">
+    <Panel eyebrow="Guided & custom sittings" icon={Wind} tone="green">
       <div className="grid gap-8 lg:grid-cols-[1fr_260px]">
         <div className="flex flex-col items-center">
           {/* Breathing orb */}
