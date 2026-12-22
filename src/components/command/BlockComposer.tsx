@@ -211,8 +211,14 @@ export function BlockComposer({ blocks, date, edit, onSave, onClose }: { blocks:
     delete b.days;
     delete b.place;
     if (place.trim()) b.place = place.trim();
-    if (!days) b.date = on;
-    else if (days.length && days.length < 7) b.days = [...days].sort();
+    if (!days) {
+      b.date = on;
+      delete b.since;
+    } else {
+      if (days.length && days.length < 7) b.days = [...days].sort();
+      // a new repeat starts now, so it doesn't count as missed on days before it existed
+      if (!edit) b.since = on < today ? on : today;
+    }
     // a repeating block lands on the first day it happens
     onSave(b, days ? (dates[0] ?? on) : on);
     onClose();
@@ -333,7 +339,7 @@ export function BlockComposer({ blocks, date, edit, onSave, onClose }: { blocks:
           {edit ? "Save" : "Add block"}
         </button>
       </div>
-      {edit && !edit.date && <p className="text-[14px] text-parchment-muted">This block repeats. Changes apply to every day it&apos;s on.</p>}
+      {edit && !edit.date && <p className="text-[14px] text-parchment-muted">This block repeats. Changes apply from today on.</p>}
     </form>
   );
 }

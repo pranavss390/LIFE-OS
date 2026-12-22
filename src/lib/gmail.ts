@@ -350,7 +350,7 @@ Rules:
 
 function scheduleContext(blocks: Block[], today: string) {
   const days = Array.from({ length: 21 }, (_, i) => addDays(today, i));
-  const classes = blocks.filter((b) => b.category === "study" || b.src === "timetable");
+  const classes = blocks.filter((b) => (b.category === "study" || b.src === "timetable") && !(b.until && b.until < today));
   return [
     `Now: ${new Date().toLocaleString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit" })} (today ${today}).`,
     `Next three weeks: ${days.map((k) => `${DAY_LONG[weekdayOf(k)].slice(0, 3)} ${k}`).join(", ")}`,

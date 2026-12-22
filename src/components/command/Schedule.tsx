@@ -2,25 +2,14 @@
 
 import { AnimatePresence, motion } from "framer-motion";
 import { CalendarClock, Check, ChevronLeft, ChevronRight, Pencil, Plus, Trash2 } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Panel } from "@/components/ui/Panel";
 import { Empty } from "@/components/ui/Empty";
-import { useLocalStorage } from "@/hooks/useLocalStorage";
 import { useNow } from "@/hooks/useNow";
 import { cn, dayKey, formatTime12, toMinutes } from "@/lib/utils";
-import { addDays, blocksOn, CATEGORY, DAY_LONG, prettyDate, repeatLabel, SCHEDULE_SEED, weekdayOf, type Block, type Category } from "@/lib/plan";
+import { addDays, blocksOn, CATEGORY, DAY_LONG, prettyDate, repeatLabel, weekdayOf, type Block } from "@/lib/plan";
+import { reviseBlock, useRecord } from "@/lib/record";
 import { BlockComposer } from "./BlockComposer";
-
-export { CATEGORY, SCHEDULE_SEED };
-export type { Block, Category };
-
-/** The date the Day view shows. Kept for the tab only, so jumping from the week grid lands on the right day. */
-const PICK = "sepra-plan-date";
-export const pickDate = (key: string) => {
-  try {
-    sessionStorage.setItem(PICK, key);
-  } catch {}
-};
 
 /** Remove one block: for a repeating one, either just this date or every occurrence. */
 export function removeBlock(setBlocks: (f: (b: Block[]) => Block[]) => void, b: Block, date: string) {
@@ -33,34 +22,18 @@ export function removeBlock(setBlocks: (f: (b: Block[]) => Block[]) => void, b: 
 }
 
 /** Order of the Day: any single date, with its day and date shown. */
-export function Schedule() {
-  const [blocks, setBlocks] = useLocalStorage<Block[]>("schedule", SCHEDULE_SEED);
-  const [done, setDone] = useLocalStorage<Record<string, string[]>>("block-done", {});
+export function Schedule({ date, setDate }: { date: string; setDate: (key: string) => void }) {
+  const { blocks, setBlocks, mark, doneIds: doneOn } = useRecord();
   // the composer: open for a new block, or on the block being changed
   const [composing, setComposing] = useState<"new" | Block | null>(null);
   const now = useNow(30_000);
   const today = now ? dayKey(now) : "";
-  const [date, setDate] = useState("");
-  useEffect(() => {
-    let k = "";
-    try {
-      k = sessionStorage.getItem(PICK) || "";
-    } catch {}
-    setDate(k || dayKey());
-  }, []);
   const shown = date || today;
   const isToday = shown === today;
   const nowMin = now ? now.getHours() * 60 + now.getMinutes() : -1;
   const list = shown ? blocksOn(blocks, shown) : [];
-  const doneIds = done[shown] ?? [];
+  const doneIds = doneOn(shown);
   const go = (n: number) => shown && setDate(addDays(shown, n));
-
-  const toggle = (id: string) =>
-    setDone((all) => {
-      const cur = all[shown] ?? [];
-      const next = cur.includes(id) ? cur.filter((x) => x !== id) : [...cur, id];
-      return { ...all, [shown]: next };
-    });
 
   return (
     <Panel
@@ -101,7 +74,7 @@ export function Schedule() {
               date={shown}
               edit={composing === "new" ? undefined : composing}
               onSave={(b, on) => {
-                setBlocks((all) => (all.some((x) => x.id === b.id) ? all.map((x) => (x.id === b.id ? b : x)) : [...all, b]));
+                setBlocks((all) => reviseBlock(all, b, today, doneOn(today).includes(b.id)));
                 setDate(on);
               }}
               onClose={() => setComposing(null)}
@@ -130,7 +103,7 @@ export function Schedule() {
                     {live && <motion.div className="absolute inset-y-0 left-0 bg-gold/[0.06]" initial={false} animate={{ width: `${progress * 100}%` }} />}
                     <div className="relative flex items-center gap-2">
                       <button
-                        onClick={() => toggle(b.id)}
+                        onClick={() => mark(shown, b, ticked ? "open" : "done")}
                         aria-label={ticked ? `Mark “${b.title}” not done` : `Mark “${b.title}” done`}
                         aria-pressed={ticked}
                         className={cn("flex h-5 w-5 shrink-0 items-center justify-center rounded border transition", ticked ? "border-racing-500 bg-racing-700 text-parchment" : "border-gold/30 hover:border-gold")}

@@ -19,8 +19,7 @@ const CHAPTERS: { numeral: string; title: string; href: string; sections: [strin
     href: "/#command",
     sections: [
       ["Overview", "today's edition: what is on now, the day's programme, the leading priorities and the notices ahead"],
-      ["Schedule", "any day hour by hour, or the whole week with its dates; upload a class timetable and let the AI fill the week"],
-      ["Record", "what you actually did, today and across the week"],
+      ["Schedule", "any day hour by hour, or the whole week with its dates; tick blocks off and see where your time went; upload a class timetable and let the AI fill the week"],
       ["Priorities", "A first, B if time allows, C only when the rest is done"],
       ["College Mail", "your college inbox summarised, with the schedule changes it asks for"],
       ["Commonplace", "a quick place to catch a thought"],

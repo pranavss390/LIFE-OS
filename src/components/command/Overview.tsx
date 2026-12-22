@@ -160,36 +160,3 @@ export function Overview() {
     </div>
   );
 }
-
-/** Companion to the schedule: how the day's hours are divided. */
-export function DayBalance() {
-  const [blocks] = useLocalStorage<Block[]>("schedule", SCHEDULE_SEED);
-  const now = useNow(60_000);
-  const todays = now ? blocksOn(blocks, dayKey(now)) : [];
-  const rows = (Object.keys(CATEGORY) as Category[]).map((c) => ({
-    c,
-    mins: todays.filter((b) => b.category === c).reduce((s, b) => s + toMinutes(b.end) - toMinutes(b.start), 0),
-  }));
-  const total = rows.reduce((s, r) => s + r.mins, 0);
-  return (
-    <Panel title="Balance" eyebrow={`${(total / 60).toFixed(1)} hours planned today`} icon={CalendarClock} tone="green" delay={0.1}>
-      <div className="space-y-4">
-        {rows.map(({ c, mins }) => (
-          <div key={c}>
-            <div className="mb-1 flex justify-between text-sm">
-              <span className="flex items-center gap-2">
-                <span className={cn("h-2.5 w-2.5 rounded-full", CATEGORY[c].dot)} />
-                {CATEGORY[c].label}
-              </span>
-              <span className="tabular text-parchment-muted">{(mins / 60).toFixed(1)}h</span>
-            </div>
-            <ProgressBar value={total ? mins / total : 0} tone={c === "body" ? "green" : c === "admin" ? "oxblood" : "gold"} />
-          </div>
-        ))}
-      </div>
-      <p className="mt-6 font-serif text-[15px] italic leading-relaxed text-parchment-dim">
-        “Order your day before it orders you.” Give the best hours to study, guard an hour for the body, and end the day in reflection.
-      </p>
-    </Panel>
-  );
-}
