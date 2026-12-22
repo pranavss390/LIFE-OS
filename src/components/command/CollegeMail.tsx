@@ -1,6 +1,6 @@
 "use client";
 
-import { CalendarPlus, CalendarX, Check, ExternalLink, Loader2, LogOut, Mail, MoveRight, RefreshCw, Settings2, Sparkles, X } from "lucide-react";
+import { CalendarPlus, CalendarX, Check, EyeOff, ExternalLink, Loader2, LogOut, Mail, MoveRight, RefreshCw, Settings2, Sparkles, Undo2, X } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { KeyBox } from "@/components/ai/KeyBox";
 import { Panel } from "@/components/ui/Panel";
@@ -9,6 +9,7 @@ import { useLocalStorage } from "@/hooks/useLocalStorage";
 import { AiError, geminiModels, saveGeminiCfg, useAiConfig } from "@/lib/ai";
 import {
   applySuggestion,
+  AUTO_KINDS,
   builtInClientId,
   DEFAULT_SETTINGS,
   fetchMail,
@@ -20,7 +21,9 @@ import {
   signInGmail,
   signOutGmail,
   stillRelevant,
+  suggestionKey,
   summarise,
+  undoSuggestion,
   type Digest,
   type GmailSettings,
   type Suggestion,
@@ -35,7 +38,7 @@ function useLocal<T>(key: string, initial: T) {
   useEffect(() => {
     try {
       const raw = localStorage.getItem(key);
-      if (raw) setV({ ...initial, ...JSON.parse(raw) } as T);
+      if (raw) setV((initial && typeof initial === "object" ? { ...initial, ...JSON.parse(raw) } : JSON.parse(raw)) as T);
     } catch {}
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key]);
@@ -74,6 +77,7 @@ export function CollegeMail() {
   const [error, setError] = useState("");
   const [note, setNote] = useState("");
   const [showAll, setShowAll] = useState(false);
+  const [showOthers, setShowOthers] = useState(false);
 
   const clientId = builtInClientId() || settings.clientId.trim();
   const hasAi = !!gemini || !!chat;
@@ -93,11 +97,33 @@ export function CollegeMail() {
         return;
       }
       setBusy(`Summarising ${mails.length} emails…`);
-      const d = await summarise(mails, blocks, account);
-      // keep earlier decisions on suggestions that come back again
-      const seen = new Map((digest?.suggestions ?? []).filter((s) => s.status).map((s) => [`${s.kind}|${s.mailId}|${s.date}`, s.status]));
-      d.suggestions = d.suggestions.map((s) => ({ ...s, ...(seen.get(`${s.kind}|${s.mailId}|${s.date}`) ? { status: seen.get(`${s.kind}|${s.mailId}|${s.date}`) } : {}) }));
+      const d = await summarise(mails, blocks, account, settings);
+      // keep earlier decisions (applied, undone, dismissed) on changes that come back again
+      const seen = new Map((digest?.suggestions ?? []).filter((s) => s.status).map((s) => [suggestionKey(s), s]));
+      d.suggestions = d.suggestions.map((s) => {
+        const old = seen.get(suggestionKey(s));
+        return old ? { ...s, status: old.status, auto: old.auto, undo: old.undo } : s;
+      });
+      // auto-add: class changes from mail meant for this student go straight into the schedule
+      let bs = blocks;
+      const added: string[] = [];
+      if (settings.autoAdd) {
+        const forMe = new Set(d.mails.filter((m) => m.forMe !== false).map((m) => m.id));
+        d.suggestions = d.suggestions.map((s) => {
+          if (s.status || !AUTO_KINDS.includes(s.kind) || !forMe.has(s.mailId) || !stillRelevant(s, bs)) return s;
+          try {
+            const r = applySuggestion(s, bs, events);
+            bs = r.blocks;
+            added.push(r.done);
+            return { ...s, status: "applied" as const, auto: true, undo: r.undo };
+          } catch {
+            return s;
+          }
+        });
+        if (bs !== blocks) setBlocks(bs);
+      }
       setDigest(d);
+      if (added.length) setNote(added.length === 1 ? added[0] : `Put ${added.length} class changes in your schedule.`);
     } catch (e) {
       setError(e instanceof AiError || e instanceof Error ? e.message : "That didn't work. Try again.");
     } finally {
@@ -112,11 +138,20 @@ export function CollegeMail() {
       const r = applySuggestion(s, blocks, events);
       if (r.blocks !== blocks) setBlocks(r.blocks);
       if (r.events !== events) setEvents(r.events);
-      mark(s.id, "applied");
+      if (digest) setDigest({ ...digest, suggestions: digest.suggestions.map((x) => (x.id === s.id ? { ...x, status: "applied", undo: r.undo } : x)) });
       setNote(r.done);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Couldn't apply that.");
     }
+  };
+
+  const undo = (s: Suggestion) => {
+    const r = undoSuggestion(s, blocks, events);
+    if (r.blocks !== blocks) setBlocks(r.blocks);
+    if (r.events !== events) setEvents(r.events);
+    // dismissed, so the next check doesn't put it back
+    if (digest) setDigest({ ...digest, suggestions: digest.suggestions.map((x) => (x.id === s.id ? { ...x, status: "dismissed", auto: false, undo: undefined } : x)) });
+    setNote("Undone. Your schedule is back as it was for that class.");
   };
 
   const disconnect = async () => {
@@ -127,8 +162,11 @@ export function CollegeMail() {
 
   if (!ready) return <div />;
 
-  const open = (digest?.suggestions ?? []).filter((s) => !s.status && stillRelevant(s, blocks));
-  const mails = [...(digest?.mails ?? [])].sort((a, b) => Number(b.important) - Number(a.important) || b.date.localeCompare(a.date));
+  const mine = (id: string) => !settings.onlyMine || digest?.mails.find((m) => m.id === id)?.forMe !== false;
+  const open = (digest?.suggestions ?? []).filter((s) => !s.status && mine(s.mailId) && stillRelevant(s, blocks));
+  const applied = (digest?.suggestions ?? []).filter((s) => s.status === "applied" && s.undo && Object.keys(s.undo).length > 0);
+  const others = (digest?.mails ?? []).filter((m) => m.forMe === false);
+  const mails = [...(digest?.mails ?? [])].filter((m) => !settings.onlyMine || showOthers || m.forMe !== false).sort((a, b) => Number(b.important) - Number(a.important) || b.date.localeCompare(a.date));
   const shown = showAll ? mails : mails.filter((m) => m.important).concat(mails.filter((m) => !m.important).slice(0, mails.some((m) => m.important) ? 0 : 6));
   const gmailLink = (threadId: string) => `https://mail.google.com/mail/?authuser=${encodeURIComponent(digest?.account ?? "")}#all/${threadId}`;
 
@@ -168,6 +206,11 @@ export function CollegeMail() {
                 Connect the Google account you use for college. Sepra reads the last {settings.days} days of mail (read-only), summarises it with your AI key and suggests changes to your schedule. Your mail and its summaries stay in this browser; nothing is sent to Sepra&apos;s servers.
               </p>
             )}
+            {!settings.section.trim() && (
+              <p className="text-xs text-gold">
+                Add your section in <a href="#command-settings" className="underline underline-offset-2">Command › Settings</a> so mail for other sections is left out.
+              </p>
+            )}
             {digest?.overview && <p className="font-display text-[17px] leading-relaxed">{digest.overview}</p>}
             {error && <p className="rounded-lg border border-oxblood-500/40 bg-oxblood-700/20 px-3 py-2 text-sm text-parchment">{error}</p>}
             {note && <p className="text-sm text-racing-500">{note}</p>}
@@ -182,7 +225,14 @@ export function CollegeMail() {
             {digest && (
               <div>
                 <div className="mb-2 flex items-baseline justify-between border-b border-parchment/20 pb-1">
-                  <p className="eyebrow">{mails.filter((m) => m.important).length} that matter · {mails.length} read</p>
+                  <p className="eyebrow">
+                    {mails.filter((m) => m.important).length} that matter · {digest.mails.length} read
+                    {settings.onlyMine && others.length > 0 && (
+                      <button className="ml-2 inline-flex items-center gap-1 font-normal text-parchment-muted underline-offset-2 hover:underline" onClick={() => setShowOthers((v) => !v)}>
+                        <EyeOff size={11} /> {showOthers ? "Hide" : "Show"} {others.length} for others
+                      </button>
+                    )}
+                  </p>
                   {mails.length > shown.length || showAll ? (
                     <button className="text-xs text-parchment-dim underline-offset-2 hover:underline" onClick={() => setShowAll((v) => !v)}>
                       {showAll ? "Only what matters" : "Show all"}
@@ -197,6 +247,8 @@ export function CollegeMail() {
                           <div className="min-w-0">
                             <p className="truncate text-sm font-semibold">{m.subject}</p>
                             <p className="truncate text-[11px] text-parchment-muted">
+                              {m.forMe === false && <span className="mr-1 font-semibold text-oxblood-500">Not for you{m.audience ? ` (${m.audience})` : ""} ·</span>}
+                              {m.forMe !== false && m.audience ? `${m.audience} · ` : ""}
                               {m.from} · {new Date(m.date).toLocaleDateString(undefined, { day: "numeric", month: "short" })}
                             </p>
                           </div>
@@ -225,36 +277,75 @@ export function CollegeMail() {
 
       <Panel eyebrow="From your mail" title="Schedule changes" tone="oxblood">
         {!digest ? (
-          <Empty>Once your mail is read, class cancellations, reschedules, extra sessions and deadlines show up here for you to apply.</Empty>
-        ) : !open.length ? (
-          <Empty>No schedule changes in your mail.</Empty>
+          <Empty>
+            {settings.autoAdd
+              ? "Once your mail is read, extra, moved and cancelled classes go straight into your schedule. Exams and deadlines wait here for your OK."
+              : "Once your mail is read, class cancellations, reschedules, extra sessions and deadlines show up here for you to apply."}
+          </Empty>
         ) : (
-          <ul className="space-y-3">
-            {open.map((s) => {
-              const Icon = ICON[s.kind];
-              const mail = digest.mails.find((m) => m.id === s.mailId);
-              return (
-                <li key={s.id} className="border-b border-parchment/10 pb-3">
-                  <p className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-gold">
-                    <Icon size={12} /> {VERB[s.kind]}
-                  </p>
-                  <p className="mt-0.5 text-sm font-semibold">{describe(s, blocks)}</p>
-                  <p className="mt-0.5 text-xs text-parchment-dim">{s.reason}</p>
-                  {mail && <p className="mt-0.5 truncate text-[11px] italic text-parchment-muted">“{mail.subject}”</p>}
-                  <div className="mt-2 flex gap-2">
-                    <button className="btn-gold min-h-[32px] px-3 py-1 text-xs" onClick={() => apply(s)}>
-                      <Check size={13} /> Apply
-                    </button>
-                    <button className="btn-ghost min-h-[32px] px-3 py-1 text-xs" onClick={() => mark(s.id, "dismissed")}>
-                      <X size={13} /> Dismiss
-                    </button>
-                  </div>
-                </li>
-              );
-            })}
-          </ul>
+          <div className="space-y-5">
+            {applied.length > 0 && (
+              <div>
+                <p className="eyebrow mb-2">In your schedule</p>
+                <ul className="space-y-2.5">
+                  {applied.map((s) => {
+                    const Icon = ICON[s.kind];
+                    return (
+                      <li key={s.id} className="flex items-start justify-between gap-3 border-b border-parchment/10 pb-2.5">
+                        <div className="min-w-0">
+                          <p className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-racing-500">
+                            <Icon size={12} /> {VERB[s.kind]} · {s.auto ? "added from mail" : "applied"}
+                          </p>
+                          <p className="mt-0.5 text-sm font-semibold">{describe(s, blocks)}</p>
+                          <p className="mt-0.5 text-xs text-parchment-dim">{s.reason}</p>
+                        </div>
+                        <button className="btn-ghost min-h-[30px] shrink-0 px-2.5 py-1 text-xs" onClick={() => undo(s)}>
+                          <Undo2 size={13} /> Undo
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            )}
+            {open.length > 0 ? (
+              <div>
+                {applied.length > 0 && <p className="eyebrow mb-2">Needs your OK</p>}
+                <ul className="space-y-3">
+                  {open.map((s) => {
+                    const Icon = ICON[s.kind];
+                    const mail = digest.mails.find((m) => m.id === s.mailId);
+                    return (
+                      <li key={s.id} className="border-b border-parchment/10 pb-3">
+                        <p className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-gold">
+                          <Icon size={12} /> {VERB[s.kind]}
+                        </p>
+                        <p className="mt-0.5 text-sm font-semibold">{describe(s, blocks)}</p>
+                        <p className="mt-0.5 text-xs text-parchment-dim">{s.reason}</p>
+                        {mail && <p className="mt-0.5 truncate text-[11px] italic text-parchment-muted">“{mail.subject}”</p>}
+                        <div className="mt-2 flex gap-2">
+                          <button className="btn-gold min-h-[32px] px-3 py-1 text-xs" onClick={() => apply(s)}>
+                            <Check size={13} /> Apply
+                          </button>
+                          <button className="btn-ghost min-h-[32px] px-3 py-1 text-xs" onClick={() => mark(s.id, "dismissed")}>
+                            <X size={13} /> Dismiss
+                          </button>
+                        </div>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            ) : (
+              !applied.length && <Empty>No schedule changes in your mail.</Empty>
+            )}
+          </div>
         )}
-        <p className="mt-4 text-[11px] leading-relaxed text-parchment-muted">Suggestions come from the AI reading your mail. Nothing changes until you press Apply; check the date against the email first.</p>
+        <p className="mt-4 text-[11px] leading-relaxed text-parchment-muted">
+          {settings.autoAdd
+            ? "The AI reads the changes from your mail, so check them against the email. Undo puts the class back as it was. Turn auto-add off in Command › Settings."
+            : "Suggestions come from the AI reading your mail. Nothing changes until you press Apply; check the date against the email first."}
+        </p>
       </Panel>
     </div>
   );
@@ -285,6 +376,26 @@ export function MailSettings({ onSaved }: { onSaved?: (s: GmailSettings) => void
           <span className="mt-1 block text-[11px] text-parchment-muted">From Google Cloud → APIs &amp; Services → Credentials (type: Web application). The site owner can also set it once for everyone.</span>
         </label>
       )}
+      <label className="block">
+        <span className="eyebrow">Your section</span>
+        <input className="input mt-1 w-32" placeholder="e.g. B" value={draft.section} onChange={(e) => setDraft({ ...draft, section: e.target.value })} />
+        <span className="mt-1 block text-[11px] text-parchment-muted">Mail for other sections is hidden and never changes your schedule.</span>
+      </label>
+      <label className="block">
+        <span className="eyebrow">Anything else that decides which mail is yours (optional)</span>
+        <input className="input mt-1" placeholder="e.g. 2nd year BA LLB, electives: Competition Law, Moot society" value={draft.about} onChange={(e) => setDraft({ ...draft, about: e.target.value })} />
+      </label>
+      <label className="flex items-start gap-2 text-sm">
+        <input type="checkbox" className="mt-1" checked={draft.onlyMine} onChange={(e) => setDraft({ ...draft, onlyMine: e.target.checked })} />
+        <span>Only show mail meant for me</span>
+      </label>
+      <label className="flex items-start gap-2 text-sm">
+        <input type="checkbox" className="mt-1" checked={draft.autoAdd} onChange={(e) => setDraft({ ...draft, autoAdd: e.target.checked })} />
+        <span>
+          Add extra, moved and cancelled classes to my schedule automatically
+          <span className="block text-[11px] text-parchment-muted">Each one can be undone. Exams and deadlines still ask first.</span>
+        </span>
+      </label>
       <label className="block">
         <span className="eyebrow">College email domain (optional)</span>
         <input className="input mt-1" placeholder="e.g. nls.ac.in" value={draft.domain} onChange={(e) => setDraft({ ...draft, domain: e.target.value.replace(/^@/, "") })} />
