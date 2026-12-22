@@ -1,36 +1,49 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
-import { Copy, Library, Plus, Search, Trash2 } from "lucide-react";
+import { Copy, Plus, Trash2 } from "lucide-react";
 import { useState } from "react";
-import { Panel } from "@/components/ui/Panel";
 import { Empty } from "@/components/ui/Empty";
-import { useLocalStorage } from "@/hooks/useLocalStorage";
 import { cn, uid } from "@/lib/utils";
 
-interface Citation {
+export interface Citation {
   id: string;
   cite: string;
   note: string;
   tags: string[];
 }
 
-const SEED: Citation[] = [
+export const CITATION_SEED: Citation[] = [
   { id: "q1", cite: "Carlill v Carbolic Smoke Ball Co [1893] 1 QB 256", note: "Unilateral offer to the world; performance as acceptance; no need to notify.", tags: ["contracts", "offer"] },
   { id: "q2", cite: "U.S. Const. amend. XIV, § 1", note: "Due process & equal protection — incorporation doctrine hinges here.", tags: ["conlaw"] },
   { id: "q3", cite: "Restatement (Second) of Contracts § 90", note: "Promissory estoppel — reliance as substitute for consideration.", tags: ["contracts", "consideration"] },
 ];
 
-export function Citations() {
-  const [items, setItems] = useLocalStorage<Citation[]>("citations", SEED);
-  const [query, setQuery] = useState("");
+/** The authorities half of the casebook. The search box above it is shared with the briefs. */
+export function Citations({
+  items,
+  setItems,
+  query,
+  adding,
+  heading,
+}: {
+  items: Citation[];
+  setItems: (fn: (all: Citation[]) => Citation[]) => void;
+  query: string;
+  /** Show the form for filing a new one */
+  adding: boolean;
+  /** Title the group, when briefs are listed above it */
+  heading: boolean;
+}) {
   const [tag, setTag] = useState<string | null>(null);
   const [draft, setDraft] = useState({ cite: "", note: "", tags: "" });
   const [copied, setCopied] = useState<string | null>(null);
 
   const allTags = Array.from(new Set(items.flatMap((c) => c.tags))).sort();
+  // Deleting the last authority with a tag also drops that tag as a filter
+  const activeTag = tag && allTags.includes(tag) ? tag : null;
   const visible = items.filter(
-    (c) => (!tag || c.tags.includes(tag)) && `${c.cite} ${c.note}`.toLowerCase().includes(query.toLowerCase()),
+    (c) => (!activeTag || c.tags.includes(activeTag)) && `${c.cite} ${c.note} ${c.tags.join(" ")}`.toLowerCase().includes(query.toLowerCase()),
   );
 
   const add = (e: React.FormEvent) => {
@@ -53,8 +66,9 @@ export function Citations() {
   };
 
   return (
-    <Panel title="Citations & Notes" eyebrow="Authority repository" icon={Library} delay={0.15}>
-      <form onSubmit={add} className="mb-4 space-y-2 rounded-xl border border-parchment/[0.08] bg-obsidian-950/30 p-3">
+    <section className={cn(heading && "mt-8 border-t border-parchment/40 pt-4")} aria-label="Authorities">
+      {heading && <h3 className="mb-3 font-display text-[22px] font-extrabold leading-none tracking-[-0.02em]">Authorities</h3>}
+      {adding && <form onSubmit={add} className="mb-4 space-y-2 rounded-xl border border-parchment/[0.08] bg-obsidian-950/30 p-3">
         <input className="input font-serif text-[15px] italic" placeholder="Citation — e.g. 347 U.S. 483 (1954)" value={draft.cite} onChange={(e) => setDraft({ ...draft, cite: e.target.value })} />
         <textarea className="input min-h-[56px] resize-none" placeholder="Why it matters…" value={draft.note} onChange={(e) => setDraft({ ...draft, note: e.target.value })} />
         <div className="flex gap-2">
@@ -63,23 +77,17 @@ export function Citations() {
             <Plus size={14} /> File
           </button>
         </div>
-      </form>
+      </form>}
 
-      <div className="mb-3 flex flex-wrap items-center gap-2">
-        <div className="relative flex-1">
-          <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-parchment-muted" />
-          <input className="input pl-8" placeholder="Search authorities" value={query} onChange={(e) => setQuery(e.target.value)} />
-        </div>
-      </div>
       {allTags.length > 0 && (
         <div className="mb-3 flex flex-wrap gap-1.5">
           {allTags.map((t) => (
             <button
               key={t}
-              onClick={() => setTag(tag === t ? null : t)}
+              onClick={() => setTag(activeTag === t ? null : t)}
               className={cn(
                 "chip",
-                tag === t ? "border-racing-500 bg-racing-700/50 text-parchment" : "border-racing-700/60 text-parchment-muted hover:text-parchment",
+                activeTag === t ? "border-racing-500 bg-racing-700/50 text-parchment" : "border-racing-700/60 text-parchment-muted hover:text-parchment",
               )}
             >
               #{t}
@@ -88,7 +96,7 @@ export function Citations() {
         </div>
       )}
 
-      <div className="max-h-[420px] space-y-2 overflow-y-auto pr-1">
+      <div className="space-y-2">
         {visible.length === 0 ? (
           <Empty>Nothing filed under that.</Empty>
         ) : (
@@ -104,7 +112,7 @@ export function Citations() {
               >
                 <div className="flex items-start justify-between gap-2">
                   <p className="font-serif text-[15px] italic text-gold-light">{c.cite}</p>
-                  <div className="flex shrink-0 opacity-0 transition group-hover:opacity-100">
+                  <div className="flex shrink-0 transition focus-within:opacity-100 group-hover:opacity-100 [@media(hover:hover)]:opacity-0">
                     <button className="icon-btn h-6 w-6" aria-label="Copy citation" onClick={() => copy(c)}>
                       <Copy size={12} />
                     </button>
@@ -127,6 +135,6 @@ export function Citations() {
           </AnimatePresence>
         )}
       </div>
-    </Panel>
+    </section>
   );
 }
