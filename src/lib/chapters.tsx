@@ -7,7 +7,6 @@ import {
   CalendarCheck,
   CalendarRange,
   ClipboardCheck,
-  Award,
   Droplets,
   Dumbbell,
   Feather,
@@ -33,7 +32,6 @@ import { PriorityTasks } from "@/components/command/PriorityTasks";
 import { QuickCapture } from "@/components/command/QuickCapture";
 import { Reminders } from "@/components/command/Reminders";
 import { Plan } from "@/components/command/Plan";
-import { Progress } from "@/components/command/Progress";
 import { CollegeMail } from "@/components/command/CollegeMail";
 import { CaseBriefs } from "@/components/studies/CaseBriefs";
 import { Flashcards } from "@/components/studies/Flashcards";
@@ -114,8 +112,7 @@ export const CHAPTERS: Chapter[] = [
     quotes: QUOTES.command,
     modules: [
       { id: "overview", label: "Overview", icon: LayoutDashboard, blurb: "Every chapter of today, at a glance.", Component: Overview },
-      { id: "schedule", label: "Schedule", icon: CalendarClock, blurb: "Any single day hour by hour, or the whole week with its dates. Upload your class timetable and let the AI fill the week.", Component: Plan },
-      { id: "progress", label: "Record", icon: Award, blurb: "What you actually did — today, and across the week.", Component: Progress },
+      { id: "schedule", label: "Schedule", icon: CalendarClock, blurb: "Plan the day or the week, tick blocks off, and see where your time went.", Component: Plan },
       { id: "priorities", label: "Priorities", icon: ListChecks, blurb: "A first, B if time allows, C only when the rest is done.", Component: narrow(PriorityTasks) },
       { id: "mail", label: "College Mail", icon: Mail, blurb: "Your college inbox, summarised, with the schedule changes it asks for.", Component: CollegeMail },
       { id: "notes", label: "Commonplace", icon: Feather, blurb: "Catch the thought before it escapes.", Component: QuickCapture },
