@@ -38,7 +38,7 @@ export function MiniBars({
               viewport={{ once: true }}
               transition={{ duration: 0.6, delay: i * 0.03, ease: "easeOut" }}
             />
-            <span className="pointer-events-none absolute -top-5 left-1/2 -translate-x-1/2 whitespace-nowrap rounded bg-obsidian-950 px-1.5 py-0.5 text-[10px] tabular text-parchment opacity-0 transition group-hover:opacity-100">
+            <span className="pointer-events-none absolute -top-5 left-1/2 -translate-x-1/2 max-sm:group-last:left-auto max-sm:group-last:right-0 max-sm:group-last:translate-x-0 whitespace-nowrap rounded bg-obsidian-950 px-1.5 py-0.5 text-[10px] tabular text-parchment opacity-0 transition group-hover:opacity-100">
               {format(v)}
             </span>
           </div>
