@@ -4,6 +4,7 @@
  * What the general assistant can do on the site. Each tool reads or writes the
  * same storage the pages use, then tells open pages to refresh.
  */
+import { reviseBlock } from "@/lib/record";
 import { addDays, blocksOn, DAY_LONG, repeatLabel, SCHEDULE_SEED, weekKeys, type Block, type Category } from "@/lib/plan";
 import { addDone, removeDoneRef } from "@/lib/done";
 import { TASK_SEED, type Priority, type Task } from "@/components/command/PriorityTasks";
@@ -60,7 +61,7 @@ const dayNums = (x: unknown): number[] => [...new Set((Array.isArray(x) ? x : []
 
 export function buildContext() {
   const now = new Date();
-  const blocks = [...get<Block[]>("schedule", SCHEDULE_SEED)].sort((a, b) => a.start.localeCompare(b.start));
+  const blocks = get<Block[]>("schedule", SCHEDULE_SEED).filter((b) => !b.until || b.until >= dayKey(now)).sort((a, b) => a.start.localeCompare(b.start));
   void addDays;
   const tasks = get<Task[]>("tasks", TASK_SEED);
   const term = get<Term | null>("term", null);
@@ -192,6 +193,7 @@ export async function runTool(name: string, a: Record<string, unknown>, ctx: Too
         const nb: Block = { id: uid(), start, end, title, category: CATS.includes(category) ? category : "study" };
         if (date) nb.date = date;
         else if (days.length && days.length < 7) nb.days = days;
+        if (!date) nb.since = dayKey();
         if (str(a.place)) nb.place = str(a.place);
         const probe = date ? [date] : weekKeys(dayKey()).filter((k) => !nb.days || nb.days.includes(new Date(k + "T12:00:00").getDay()));
         const clash = [...new Set(probe.flatMap((k) => blocksOn(blocks, k).filter((b) => b.start < end && start < b.end).map((b) => `${b.start}-${b.end} ${b.title}`)))];
@@ -216,7 +218,7 @@ export async function runTool(name: string, a: Record<string, unknown>, ctx: Too
           next.days = d.length && d.length < 7 ? d : undefined;
         }
         if (!HHMM.test(next.start) || !HHMM.test(next.end) || next.end <= next.start) return { result: "Error: times must be 24-hour HH:MM with the end after the start." };
-        put("schedule", blocks.map((x) => (x.id === b.id ? next : x)));
+        put("schedule", reviseBlock(blocks, next, dayKey(), !!get<Record<string, string[]>>("block-done", {})[dayKey()]?.includes(b.id)));
         return { result: `Updated "${next.title}": ${next.start}-${next.end}, ${repeatLabel(next)}.`, done: `Updated: ${next.title} · ${t12(next.start)}–${t12(next.end)} · ${repeatLabel(next)}` };
       }
       case "remove_schedule_block": {

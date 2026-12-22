@@ -18,6 +18,9 @@ export interface Block {
   date?: string;
   /** Dates a repeating block is skipped on. */
   skip?: string[];
+  /** A repeating block's first and last date. Left out: no limit. */
+  since?: string;
+  until?: string;
   place?: string;
   /** Made by the timetable import or a DigiCampus sync, so a re-import can replace it. */
   src?: "timetable" | "digicampus";
@@ -71,7 +74,7 @@ export const prettyDate = (key: string, opts: Intl.DateTimeFormatOptions = { day
 /** Does this block happen on this date? */
 export function onDate(b: Block, key: string) {
   if (b.date) return b.date === key;
-  if (b.skip?.includes(key)) return false;
+  if (b.skip?.includes(key) || (b.since && key < b.since) || (b.until && key > b.until)) return false;
   return !b.days?.length || b.days.includes(weekdayOf(key));
 }
 export const blocksOn = (blocks: Block[], key: string) => blocks.filter((b) => onDate(b, key)).sort((a, b) => toMinutes(a.start) - toMinutes(b.start));

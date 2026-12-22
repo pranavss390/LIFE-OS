@@ -1,91 +1,15 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
-import { CalendarClock, Check, ChevronLeft, ChevronRight, Plus, Trash2 } from "lucide-react";
-import { useEffect, useState } from "react";
+import { CalendarClock, Check, ChevronLeft, ChevronRight, Pencil, Plus, Trash2 } from "lucide-react";
+import { useState } from "react";
 import { Panel } from "@/components/ui/Panel";
 import { Empty } from "@/components/ui/Empty";
-import { useLocalStorage } from "@/hooks/useLocalStorage";
 import { useNow } from "@/hooks/useNow";
-import { cn, dayKey, formatTime12, toMinutes, uid } from "@/lib/utils";
-import { addDays, blocksOn, CATEGORY, DAY_LONG, DAY_SHORT, prettyDate, repeatLabel, SCHEDULE_SEED, WEEK_ORDER, weekdayOf, type Block, type Category } from "@/lib/plan";
-
-export { CATEGORY, SCHEDULE_SEED };
-export type { Block, Category };
-
-/** The date the Day view shows. Kept for the tab only, so jumping from the week grid lands on the right day. */
-const PICK = "sepra-plan-date";
-export const pickDate = (key: string) => {
-  try {
-    sessionStorage.setItem(PICK, key);
-  } catch {}
-};
-
-type Repeat = "date" | "daily" | "weekdays" | "pick";
-
-/** The "add a block" form, shared by the Day and Week views. */
-export function BlockForm({ date, onAdd, onClose }: { date: string; onAdd: (b: Block) => void; onClose: () => void }) {
-  const [d, setD] = useState({ start: "09:00", end: "10:00", title: "", category: "study" as Category, place: "" });
-  const [repeat, setRepeat] = useState<Repeat>("date");
-  const [days, setDays] = useState<number[]>([weekdayOf(date)]);
-  const submit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!d.title.trim() || toMinutes(d.end) <= toMinutes(d.start)) return;
-    const b: Block = { id: uid(), start: d.start, end: d.end, title: d.title.trim(), category: d.category };
-    if (d.place.trim()) b.place = d.place.trim();
-    if (repeat === "date") b.date = date;
-    else if (repeat === "weekdays") b.days = [1, 2, 3, 4, 5];
-    else if (repeat === "pick") b.days = days.length ? days : [weekdayOf(date)];
-    onAdd(b);
-    onClose();
-  };
-  return (
-    <form onSubmit={submit} className="mb-4 rounded-xl border border-parchment/10 bg-obsidian-950/40 p-3">
-      <div className="grid grid-cols-2 gap-2 sm:grid-cols-[1fr_auto_auto_auto]">
-        <input autoFocus className="input col-span-2 sm:col-span-1" placeholder="What will you give this hour to?" aria-label="Block title" value={d.title} onChange={(e) => setD({ ...d, title: e.target.value })} />
-        <input type="time" className="input" aria-label="Start" value={d.start} onChange={(e) => setD({ ...d, start: e.target.value })} />
-        <input type="time" className="input" aria-label="End" value={d.end} onChange={(e) => setD({ ...d, end: e.target.value })} />
-        <select className="input" aria-label="Category" value={d.category} onChange={(e) => setD({ ...d, category: e.target.value as Category })}>
-          {Object.entries(CATEGORY).map(([k, v]) => (
-            <option key={k} value={k}>
-              {v.label}
-            </option>
-          ))}
-        </select>
-      </div>
-      <div className="mt-2 flex flex-wrap items-center gap-1.5 text-xs">
-        <span className="text-parchment-muted">Repeats:</span>
-        {(
-          [
-            ["date", `${prettyDate(date)} only`],
-            ["daily", "Every day"],
-            ["weekdays", "Mon–Fri"],
-            ["pick", "Pick days"],
-          ] as [Repeat, string][]
-        ).map(([k, l]) => (
-          <button key={k} type="button" onClick={() => setRepeat(k)} className={cn("rounded-full border px-2.5 py-1 transition", repeat === k ? "border-gold bg-gold/15 text-gold-light" : "border-parchment/10 text-parchment-dim hover:border-gold/40")}>
-            {l}
-          </button>
-        ))}
-      </div>
-      {repeat === "pick" && (
-        <div className="mt-2 flex flex-wrap gap-1.5">
-          {WEEK_ORDER.map((n) => (
-            <button key={n} type="button" aria-pressed={days.includes(n)} onClick={() => setDays((a) => (a.includes(n) ? a.filter((x) => x !== n) : [...a, n]))} className={cn("h-8 w-11 rounded-md border text-xs transition", days.includes(n) ? "border-gold bg-gold/15 text-gold-light" : "border-parchment/10 text-parchment-dim")}>
-              {DAY_SHORT[n]}
-            </button>
-          ))}
-        </div>
-      )}
-      <div className="mt-2 flex gap-2">
-        <input className="input" placeholder="Place or room (optional)" aria-label="Place" value={d.place} onChange={(e) => setD({ ...d, place: e.target.value })} />
-        <button className="btn-gold" type="submit">
-          Add
-        </button>
-      </div>
-    </form>
-  );
-}
+import { cn, dayKey, formatTime12, toMinutes } from "@/lib/utils";
+import { addDays, blocksOn, CATEGORY, DAY_LONG, prettyDate, repeatLabel, weekdayOf, type Block } from "@/lib/plan";
+import { reviseBlock, useRecord } from "@/lib/record";
+import { BlockComposer } from "./BlockComposer";
 
 /** Remove one block: for a repeating one, either just this date or every occurrence. */
 export function removeBlock(setBlocks: (f: (b: Block[]) => Block[]) => void, b: Block, date: string) {
@@ -98,33 +22,18 @@ export function removeBlock(setBlocks: (f: (b: Block[]) => Block[]) => void, b: 
 }
 
 /** Order of the Day: any single date, with its day and date shown. */
-export function Schedule() {
-  const [blocks, setBlocks] = useLocalStorage<Block[]>("schedule", SCHEDULE_SEED);
-  const [done, setDone] = useLocalStorage<Record<string, string[]>>("block-done", {});
-  const [adding, setAdding] = useState(false);
+export function Schedule({ date, setDate }: { date: string; setDate: (key: string) => void }) {
+  const { blocks, setBlocks, mark, doneIds: doneOn } = useRecord();
+  // the composer: open for a new block, or on the block being changed
+  const [composing, setComposing] = useState<"new" | Block | null>(null);
   const now = useNow(30_000);
   const today = now ? dayKey(now) : "";
-  const [date, setDate] = useState("");
-  useEffect(() => {
-    let k = "";
-    try {
-      k = sessionStorage.getItem(PICK) || "";
-    } catch {}
-    setDate(k || dayKey());
-  }, []);
   const shown = date || today;
   const isToday = shown === today;
   const nowMin = now ? now.getHours() * 60 + now.getMinutes() : -1;
   const list = shown ? blocksOn(blocks, shown) : [];
-  const doneIds = done[shown] ?? [];
+  const doneIds = doneOn(shown);
   const go = (n: number) => shown && setDate(addDays(shown, n));
-
-  const toggle = (id: string) =>
-    setDone((all) => {
-      const cur = all[shown] ?? [];
-      const next = cur.includes(id) ? cur.filter((x) => x !== id) : [...cur, id];
-      return { ...all, [shown]: next };
-    });
 
   return (
     <Panel
@@ -133,7 +42,7 @@ export function Schedule() {
       icon={CalendarClock}
       className="h-full"
       action={
-        <button className="btn-ghost" onClick={() => setAdding((a) => !a)}>
+        <button className="btn-ghost" aria-expanded={!!composing} onClick={() => setComposing((c) => (c ? null : "new"))}>
           <Plus size={15} /> Block
         </button>
       }
@@ -157,9 +66,19 @@ export function Schedule() {
       </div>
 
       <AnimatePresence initial={false}>
-        {adding && (
+        {composing && (
           <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden">
-            <BlockForm date={shown} onAdd={(b) => setBlocks((all) => [...all, b])} onClose={() => setAdding(false)} />
+            <BlockComposer
+              key={composing === "new" ? "new" : composing.id}
+              blocks={blocks}
+              date={shown}
+              edit={composing === "new" ? undefined : composing}
+              onSave={(b, on) => {
+                setBlocks((all) => reviseBlock(all, b, today, doneOn(today).includes(b.id)));
+                setDate(on);
+              }}
+              onClose={() => setComposing(null)}
+            />
           </motion.div>
         )}
       </AnimatePresence>
@@ -184,7 +103,7 @@ export function Schedule() {
                     {live && <motion.div className="absolute inset-y-0 left-0 bg-gold/[0.06]" initial={false} animate={{ width: `${progress * 100}%` }} />}
                     <div className="relative flex items-center gap-2">
                       <button
-                        onClick={() => toggle(b.id)}
+                        onClick={() => mark(shown, b, ticked ? "open" : "done")}
                         aria-label={ticked ? `Mark “${b.title}” not done` : `Mark “${b.title}” done`}
                         aria-pressed={ticked}
                         className={cn("flex h-5 w-5 shrink-0 items-center justify-center rounded border transition", ticked ? "border-racing-500 bg-racing-700 text-parchment" : "border-gold/30 hover:border-gold")}
@@ -199,7 +118,12 @@ export function Schedule() {
                           {live && <span className="ml-2 text-gold">● now</span>}
                         </p>
                       </div>
-                      <button className="icon-btn opacity-0 group-hover:opacity-100 focus:opacity-100" aria-label="Delete block" onClick={() => removeBlock(setBlocks, b, shown)}>
+                      {b.src !== "digicampus" && (
+                        <button className="icon-btn opacity-0 group-hover:opacity-100 focus:opacity-100 [@media(hover:none)]:opacity-100" aria-label={`Change “${b.title}”`} onClick={() => setComposing(b)}>
+                          <Pencil size={14} />
+                        </button>
+                      )}
+                      <button className="icon-btn opacity-0 group-hover:opacity-100 focus:opacity-100 [@media(hover:none)]:opacity-100" aria-label="Delete block" onClick={() => removeBlock(setBlocks, b, shown)}>
                         <Trash2 size={14} />
                       </button>
                     </div>
