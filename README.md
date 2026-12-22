@@ -15,7 +15,7 @@ One page with two rows of tabs: the four chapters in the sticky top bar, and eac
 
 | Chapter | Sections |
 |---|---|
-| **I · Command** `#command` | Overview (today across all chapters) · Schedule + balance · Priorities · College Mail (Gmail summaries + schedule suggestions) · Commonplace notes · Reminders (push + webhook) |
+| **I · Command** `#command` | Front page (today across all chapters) · Schedule + balance · Priorities · College Mail (Gmail summaries + schedule suggestions) · Commonplace notes · Reminders (push + webhook) |
 | **II · Studies** `#studies` | Cases & Authorities · Reading List · Flashcards (Leitner boxes, flip cards) · Pomodoro + 14-day ledger |
 | **III · Health** `#health` | Training split + honours board (PRs, est. 1RM, volume) · Disciplines · Hydration · Metrics |
 | **IV · Mind** `#mind` | Meditate (breathing orb, painted ambience cards) + practice history · Stoic Journal · Check-in · Memento Mori (life in weeks) |
@@ -66,7 +66,7 @@ Sepra OS is set like a private morning newspaper: a blackletter nameplate, ruled
 
 ## Pro passes (redeem codes)
 
-Free: Overview, Schedule, Priorities, Notes, Case Briefs, Reading List, Training, Hydration, Meditate, Journal, the Newsprint edition, backups.
+Free: the front page, Schedule, Priorities, Notes, Case Briefs, Reading List, Training, Hydration, Meditate, Journal, the Newsprint edition, backups.
 Pro: Reminders, Flashcards, Authorities (inside Cases & Authorities), Pomodoro, Disciplines, Metrics, Check-in, Memento Mori, and the other four themes.
 
 - **Mint a code:** open `yourdomain.com/#mint` on your own device, paste your mint key (`secrets/mint-key.txt`), enter a name and length, press *Strike code*, then copy the ready-made message and send it.
@@ -187,7 +187,7 @@ Things to know:
 - **Supabase → Authentication**, set once by hand: *Confirm email* on, *Secure email change* on, *Secure password change* on (the password dialog then asks for an emailed code when the sign-in is over a day old), minimum password length 8, email OTP expiry 600 seconds, sensible rate limits, and CAPTCHA on sign-up and sign-in. Admin and Pro checks trust the signed-in email, so *Confirm email* must stay on.
 - **Private rooms:** each account may look up 20 different private rooms per 15 minutes, and new room and Privè codes need 8 characters. Re-run `supabase/study.sql` after updating.
 
-## The Term Ahead (Command → Overview)
+## The Term Ahead (Studies → Term)
 
 Below *The Day So Far* sits the long view of the trimester:
 

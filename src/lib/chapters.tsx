@@ -27,7 +27,6 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { LibraryScene, PalaestraScene, StillWaterScene, StudyScene } from "@/components/art/Scenes";
-import { Overview } from "@/components/command/Overview";
 import { PriorityTasks } from "@/components/command/PriorityTasks";
 import { QuickCapture } from "@/components/command/QuickCapture";
 import { Reminders } from "@/components/command/Reminders";
@@ -111,7 +110,6 @@ export const CHAPTERS: Chapter[] = [
     Art: StudyScene,
     quotes: QUOTES.command,
     modules: [
-      { id: "overview", label: "Overview", icon: LayoutDashboard, blurb: "Every chapter of today, at a glance.", Component: Overview },
       { id: "schedule", label: "Schedule", icon: CalendarClock, blurb: "Plan the day or the week, tick blocks off, and see where your time went.", Component: Plan },
       { id: "priorities", label: "Priorities", icon: ListChecks, blurb: "A first, B if time allows, C only when the rest is done.", Component: narrow(PriorityTasks) },
       { id: "mail", label: "College Mail", icon: Mail, blurb: "Your college inbox, summarised, with the schedule changes it asks for.", Component: CollegeMail },

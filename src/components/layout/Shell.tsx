@@ -220,7 +220,8 @@ function ShellInner() {
  */
 function reveal(hash: string, onLoad: boolean) {
   const { chapter } = parseHash(hash);
-  if (chapter.workspace || !hash.startsWith(`#${chapter.id}-`)) {
+  // Overview is the front page itself now, so its old links go to the top
+  if (chapter.workspace || hash === "#command-overview" || !hash.startsWith(`#${chapter.id}-`)) {
     if (!onLoad) window.scrollTo({ top: 0, behavior: "smooth" });
     return;
   }

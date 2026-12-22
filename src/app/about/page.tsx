@@ -18,7 +18,7 @@ const CHAPTERS: { numeral: string; title: string; href: string; sections: [strin
     title: "Command Center",
     href: "/#command",
     sections: [
-      ["Overview", "today's edition: what is on now, the day's programme, the leading priorities and the notices ahead"],
+      ["Front page", "today's edition: what is on now, the day's programme, the leading priorities and the notices ahead"],
       ["Schedule", "any day hour by hour, or the whole week with its dates; tick blocks off and see where your time went; upload a class timetable and let the AI fill the week"],
       ["Priorities", "A first, B if time allows, C only when the rest is done"],
       ["College Mail", "your college inbox summarised, with the schedule changes it asks for"],
