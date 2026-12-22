@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { AiError, geminiModels, saveGeminiCfg, useAiConfig } from "@/lib/ai";
 import { readTimetable } from "@/lib/timetable";
-import { CATEGORY, repeatLabel, type Block } from "@/lib/plan";
+import { CATEGORY, kindOf, repeatLabel, type Block } from "@/lib/plan";
 import { cn, formatTime12 } from "@/lib/utils";
 import { KeyBox } from "./KeyBox";
 
@@ -94,7 +94,7 @@ export function TimetableDialog({ hasImported, onApply, onClose }: { hasImported
                     <span className="min-w-0 text-sm">
                       <span className="block truncate">{b.title}</span>
                       <span className="block text-[13px] text-parchment-muted">
-                        {repeatLabel(b)} · {formatTime12(b.start)} – {formatTime12(b.end)} · {CATEGORY[b.category].label}
+                        {repeatLabel(b)} · {formatTime12(b.start)} – {formatTime12(b.end)} · {CATEGORY[kindOf(b)].label}
                         {b.place ? ` · ${b.place}` : ""}
                       </span>
                     </span>

@@ -4,13 +4,14 @@
  */
 import { dayKey, toMinutes } from "@/lib/utils";
 
-export type Category = "study" | "body" | "mind" | "admin";
+export type Category = "class" | "study" | "body" | "mind" | "admin";
 
 export interface Block {
   id: string;
   start: string;
   end: string;
   title: string;
+  /** Classes are stored as "study" with `kind: "class"`; read a block's kind of time with `kindOf`. */
   category: Category;
   /** Weekdays it repeats on (0 = Sunday … 6 = Saturday). Left out: every day. */
   days?: number[];
@@ -24,11 +25,12 @@ export interface Block {
   place?: string;
   /** Made by the timetable import or a DigiCampus sync, so a re-import can replace it. */
   src?: "timetable" | "digicampus";
-  /** A weekly class: shows in Classes and Attendance, as well as the schedule. */
+  /** A class. Weekly ones show in Classes and Attendance, as well as the schedule. */
   kind?: "class";
 }
 
 export const CATEGORY: Record<Category, { label: string; dot: string; bar: string }> = {
+  class: { label: "Class", dot: "bg-lecture", bar: "border-l-lecture" },
   study: { label: "Study", dot: "bg-gold", bar: "border-l-gold" },
   body: { label: "Body", dot: "bg-racing-500", bar: "border-l-racing-500" },
   mind: { label: "Mind", dot: "bg-parchment-dim", bar: "border-l-parchment-dim" },
@@ -69,7 +71,16 @@ export function onDate(b: Block, key: string) {
   if (b.skip?.includes(key) || (b.since && key < b.since) || (b.until && key > b.until)) return false;
   return !b.days?.length || b.days.includes(weekdayOf(key));
 }
-export const blocksOn = (blocks: Block[], key: string) => blocks.filter((b) => onDate(b, key)).sort((a, b) => toMinutes(a.start) - toMinutes(b.start));
+/** The kind of time a block is: a college class, or what it was filed under. */
+export const kindOf = (b: Block): Category => (b.category === "study" && (b.kind === "class" || b.src) ? "class" : b.category);
+/** File a block under a kind of time, in the form it's stored in. */
+export function filedAs(b: Block, c: Category): Block {
+  if (c === "class") return { ...b, category: "study", kind: "class" };
+  const { kind: _kind, src: _src, ...rest } = b;
+  return { ...rest, category: c };
+}
+/** A date's blocks in order, with classes under their own category. */
+export const blocksOn = (blocks: Block[], key: string) => blocks.filter((b) => onDate(b, key)).map((b) => ({ ...b, category: kindOf(b) })).sort((a, b) => toMinutes(a.start) - toMinutes(b.start));
 export const blockMins = (b: Block) => Math.max(0, toMinutes(b.end) - toMinutes(b.start));
 
 /** "Mon–Fri", "Every day", "Tue, Thu", "14 Dec only" */

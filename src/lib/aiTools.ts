@@ -5,7 +5,7 @@
  * same storage the pages use, then tells open pages to refresh.
  */
 import { reviseBlock } from "@/lib/record";
-import { addDays, blocksOn, DAY_LONG, repeatLabel, weekKeys, type Block, type Category } from "@/lib/plan";
+import { addDays, blocksOn, DAY_LONG, filedAs, kindOf, repeatLabel, weekKeys, type Block, type Category } from "@/lib/plan";
 import { addDone, removeDoneRef } from "@/lib/done";
 import { type Priority, type Task } from "@/components/command/PriorityTasks";
 import { KINDS, reminderFor, type Term, type TermEvent, type TermKind } from "@/components/command/TermPlanner";
@@ -46,7 +46,7 @@ export interface ToolResult {
   done?: string;
 }
 
-const CATS: Category[] = ["study", "body", "mind", "admin"];
+const CATS: Category[] = ["class", "study", "body", "mind", "admin"];
 const HHMM = /^([01]\d|2[0-3]):[0-5]\d$/;
 const YMD = /^\d{4}-\d{2}-\d{2}$/;
 const validDay = (s: unknown): s is string => typeof s === "string" && YMD.test(s) && !isNaN(Date.parse(s + "T00:00:00"));
@@ -70,7 +70,7 @@ export function buildContext() {
   return [
     `Now: ${now.toLocaleString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit" })} (today is ${dayKey(now)}, timezone ${Intl.DateTimeFormat().resolvedOptions().timeZone}).`,
     `SCHEDULE: blocks that repeat on certain weekdays (a weekly timetable or daily routine) or sit on one date (id | repeats | time | title | category | place):`,
-    blocks.length ? blocks.map((b) => `${b.id} | ${repeatLabel(b)} | ${b.start}-${b.end} | ${b.title} | ${b.category}${b.place ? ` | ${b.place}` : ""}`).join("\n") : "(empty)",
+    blocks.length ? blocks.map((b) => `${b.id} | ${repeatLabel(b)} | ${b.start}-${b.end} | ${b.title} | ${kindOf(b)}${b.place ? ` | ${b.place}` : ""}`).join("\n") : "(empty)",
     `THIS WEEK'S DATES: ${weekKeys(dayKey(now)).map((k) => `${DAY_LONG[new Date(k + "T12:00:00").getDay()].slice(0, 3)} ${k}`).join(", ")}`,
     `PRIORITY TASKS (id | priority | text | done):`,
     tasks.length ? tasks.map((t) => `${t.id} | ${t.priority} | ${t.text} | ${t.done ? "done" : "open"}`).join("\n") : "(none)",
@@ -190,7 +190,7 @@ export async function runTool(name: string, a: Record<string, unknown>, ctx: Too
         const date = str(a.date);
         if (date && !validDay(date)) return { result: "Error: date must be YYYY-MM-DD." };
         const blocks = get<Block[]>("schedule", []);
-        const nb: Block = { id: uid(), start, end, title, category: CATS.includes(category) ? category : "study" };
+        const nb = filedAs({ id: uid(), start, end, title, category: "study" }, CATS.includes(category) ? category : "study");
         if (date) nb.date = date;
         else if (days.length && days.length < 7) nb.days = days;
         if (!date) nb.since = dayKey();
@@ -207,11 +207,11 @@ export async function runTool(name: string, a: Record<string, unknown>, ctx: Too
         const blocks = get<Block[]>("schedule", []);
         const b = blocks.find((x) => x.id === str(a.id));
         if (!b) return { result: "Error: no schedule block with that id." };
-        const next: Block = { ...b };
+        const cat = str(a.category) as Category;
+        const next: Block = CATS.includes(cat) && cat !== kindOf(b) ? filedAs(b, cat) : { ...b };
         if (a.start !== undefined) next.start = str(a.start);
         if (a.end !== undefined) next.end = str(a.end);
         if (a.title !== undefined && str(a.title)) next.title = str(a.title);
-        if (CATS.includes(str(a.category) as Category)) next.category = str(a.category) as Category;
         if (a.place !== undefined) next.place = str(a.place) || undefined;
         if (Array.isArray(a.days)) {
           const d = dayNums(a.days);

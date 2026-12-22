@@ -24,6 +24,8 @@ type Tokens = {
   gold: string;
   "gold-light": string;
   "gold-dark": string;
+  /** College classes, beside the accent used for study. */
+  lecture: string;
 };
 
 export interface Theme {
@@ -46,15 +48,15 @@ interface Edition {
   name: string;
   tagline: string;
   motif: string;
-  day: { paper: string; ink: string; accent: string; red: string; green: string };
-  night: { paper: string; ink: string; accent: string; red: string; green: string };
+  day: { paper: string; ink: string; accent: string; red: string; green: string; lecture: string };
+  night: { paper: string; ink: string; accent: string; red: string; green: string; lecture: string };
 }
 
 const hex = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
 const mix = (a: string, b: string, t: number) =>
   "#" + hex(a).map((v, i) => Math.round(v + (hex(b)[i] - v) * t).toString(16).padStart(2, "0")).join("");
 
-function dayTokens({ paper, ink, accent, red, green }: Edition["day"]): Tokens {
+function dayTokens({ paper, ink, accent, red, green, lecture }: Edition["day"]): Tokens {
   return {
     "obsidian-950": mix(paper, "#ffffff", 0.45),
     "obsidian-900": paper,
@@ -75,10 +77,11 @@ function dayTokens({ paper, ink, accent, red, green }: Edition["day"]): Tokens {
     gold: accent,
     "gold-light": mix(accent, ink, 0.18),
     "gold-dark": mix(accent, ink, 0.35),
+    lecture,
   };
 }
 
-function nightTokens({ paper, ink, accent, red, green }: Edition["night"]): Tokens {
+function nightTokens({ paper, ink, accent, red, green, lecture }: Edition["night"]): Tokens {
   return {
     "obsidian-950": mix(paper, "#000000", 0.35),
     "obsidian-900": paper,
@@ -99,6 +102,7 @@ function nightTokens({ paper, ink, accent, red, green }: Edition["night"]): Toke
     gold: accent,
     "gold-light": mix(accent, "#ffffff", 0.22),
     "gold-dark": mix(accent, paper, 0.3),
+    lecture,
   };
 }
 
@@ -109,40 +113,40 @@ const EDITIONS: Edition[] = [
     name: "Newsprint",
     tagline: "Black ink & a red rubric",
     motif: "The morning paper, folded under an arm.",
-    day: { paper: "#ECE7DB", ink: "#151311", accent: "#C4311D", red: "#B3301F", green: "#2F6A4E" },
-    night: { paper: "#131210", ink: "#ECE5D4", accent: "#EC5A43", red: "#E2604D", green: "#6FB08D" },
+    day: { paper: "#ECE7DB", ink: "#151311", accent: "#C4311D", red: "#B3301F", green: "#2F6A4E", lecture: "#2B5C8A" },
+    night: { paper: "#131210", ink: "#ECE5D4", accent: "#EC5A43", red: "#E2604D", green: "#6FB08D", lecture: "#7FB0DC" },
   },
   {
     id: "bodleian",
     name: "Sepia",
     tagline: "Brown ink on old stock",
     motif: "A reading-room copy, foxed at the edges.",
-    day: { paper: "#E8DCC4", ink: "#2A1C11", accent: "#9E4A1C", red: "#9C3A22", green: "#4E6234" },
-    night: { paper: "#17110B", ink: "#EEDFC2", accent: "#E0A15A", red: "#D9704F", green: "#9DB07A" },
+    day: { paper: "#E8DCC4", ink: "#2A1C11", accent: "#9E4A1C", red: "#9C3A22", green: "#4E6234", lecture: "#3B5F7D" },
+    night: { paper: "#17110B", ink: "#EEDFC2", accent: "#E0A15A", red: "#D9704F", green: "#9DB07A", lecture: "#8FB3CC" },
   },
   {
     id: "racing-green",
     name: "Salmon",
     tagline: "Pink stock, green ink",
     motif: "The markets page, read with coffee.",
-    day: { paper: "#F1DFCF", ink: "#1C1714", accent: "#1F5F47", red: "#A8392C", green: "#1F5F47" },
-    night: { paper: "#15120F", ink: "#F1E1D2", accent: "#E9A58C", red: "#E07360", green: "#7DC0A0" },
+    day: { paper: "#F1DFCF", ink: "#1C1714", accent: "#1F5F47", red: "#A8392C", green: "#1F5F47", lecture: "#2C5585" },
+    night: { paper: "#15120F", ink: "#F1E1D2", accent: "#E9A58C", red: "#E07360", green: "#7DC0A0", lecture: "#8DB4DE" },
   },
   {
     id: "ink-claret",
     name: "Blue ink",
     tagline: "Cool stock, fountain-pen blue",
     motif: "Margin notes in a royal-blue nib.",
-    day: { paper: "#EAEAE5", ink: "#121624", accent: "#2344A8", red: "#A8303F", green: "#2D6A5A" },
-    night: { paper: "#0E1018", ink: "#E3E5EC", accent: "#7F9CFF", red: "#E66A7B", green: "#6CC0A6" },
+    day: { paper: "#EAEAE5", ink: "#121624", accent: "#2344A8", red: "#A8303F", green: "#2D6A5A", lecture: "#96650F" },
+    night: { paper: "#0E1018", ink: "#E3E5EC", accent: "#7F9CFF", red: "#E66A7B", green: "#6CC0A6", lecture: "#E0B25A" },
   },
   {
     id: "marble-hall",
     name: "Mono",
     tagline: "Black, white & nothing else",
     motif: "A gallery catalogue, set in one ink.",
-    day: { paper: "#F3F2EE", ink: "#0E0E0E", accent: "#0E0E0E", red: "#9E2B22", green: "#2E5E4B" },
-    night: { paper: "#0D0D0D", ink: "#F1F0EC", accent: "#F1F0EC", red: "#E2675B", green: "#7FB79C" },
+    day: { paper: "#F3F2EE", ink: "#0E0E0E", accent: "#0E0E0E", red: "#9E2B22", green: "#2E5E4B", lecture: "#4A6A86" },
+    night: { paper: "#0D0D0D", ink: "#F1F0EC", accent: "#F1F0EC", red: "#E2675B", green: "#7FB79C", lecture: "#9DB6C8" },
   },
 ];
 

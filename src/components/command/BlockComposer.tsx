@@ -3,7 +3,7 @@
 import { AlertTriangle } from "lucide-react";
 import { useRef, useState } from "react";
 import { useNow } from "@/hooks/useNow";
-import { blockMins, blocksOn, CATEGORY, DAY_SHORT, prettyDate, WEEK_ORDER, weekdayOf, type Block, type Category } from "@/lib/plan";
+import { blockMins, blocksOn, CATEGORY, DAY_SHORT, filedAs, kindOf, prettyDate, WEEK_ORDER, weekdayOf, type Block, type Category } from "@/lib/plan";
 import { clashes, datesFor, DAY_END, freeSpans, guessCategory, lastLike, parseBlock, recentTitles, suggestStart, toHHMM, type Parsed } from "@/lib/quickBlock";
 import { cn, dayKey, formatTime12, toMinutes, uid } from "@/lib/utils";
 
@@ -166,13 +166,13 @@ export function BlockComposer({ blocks, date, edit, onSave, onClose }: { blocks:
 
   const [text, setText] = useState(edit?.title ?? "");
   const [place, setPlace] = useState(edit?.place ?? "");
-  const [set, setSet] = useState<Chosen>(edit ? { start: toMinutes(edit.start), mins: blockMins(edit), category: edit.category, days: edit.date ? null : (edit.days ?? []) } : {});
+  const [set, setSet] = useState<Chosen>(edit ? { start: toMinutes(edit.start), mins: blockMins(edit), category: kindOf(edit), days: edit.date ? null : (edit.days ?? []) } : {});
   const [picking, setPicking] = useState(false);
   const others = edit ? blocks.filter((b) => b.id !== edit.id) : blocks;
 
   const said = read(text);
   const like = lastLike(others, said.title);
-  const category = set.category ?? like?.category ?? guessCategory(said.title);
+  const category = set.category ?? (like && kindOf(like)) ?? guessCategory(said.title);
   const days = set.days !== undefined ? set.days : (said.days ?? null);
   const on = said.date ?? date;
   const dates = datesFor(on, days ?? undefined);
@@ -206,7 +206,7 @@ export function BlockComposer({ blocks, date, edit, onSave, onClose }: { blocks:
   const save = (e: React.FormEvent) => {
     e.preventDefault();
     if (!said.title) return;
-    const b: Block = { ...edit, id: edit?.id ?? uid(), start: toHHMM(start), end: toHHMM(end), title: said.title, category };
+    const b = filedAs({ ...edit, id: edit?.id ?? uid(), start: toHHMM(start), end: toHHMM(end), title: said.title, category }, category);
     delete b.date;
     delete b.days;
     delete b.place;

@@ -16,7 +16,7 @@ export interface Done {
   kind: "task" | "manual" | "together";
   title: string;
   mins?: number;
-  category?: "study" | "body" | "mind" | "admin";
+  category?: "class" | "study" | "body" | "mind" | "admin";
 }
 
 const KEY = "lifeos:done-log";

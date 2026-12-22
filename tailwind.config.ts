@@ -24,6 +24,7 @@ const config: Config = {
         racing: { DEFAULT: v("racing-900"), deep: v("racing-deep"), 900: v("racing-900"), 700: v("racing-700"), 500: v("racing-500") },
         parchment: { DEFAULT: v("parchment"), dim: v("parchment-dim"), muted: v("parchment-muted") },
         gold: { DEFAULT: v("gold"), light: v("gold-light"), dark: v("gold-dark") },
+        lecture: v("lecture"),
       },
       fontFamily: {
         serif: ["var(--font-display)", "Georgia", "serif"],

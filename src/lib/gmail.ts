@@ -15,7 +15,7 @@
  * when the user presses Apply.
  */
 import { AiError, chatComplete, geminiGenerate, loadChatCfg, loadGeminiCfg } from "@/lib/ai";
-import { addDays, blocksOn, DAY_LONG, repeatLabel, weekdayOf, type Block, type Category } from "@/lib/plan";
+import { addDays, blocksOn, DAY_LONG, kindOf, repeatLabel, weekdayOf, type Block, type Category } from "@/lib/plan";
 import type { TermEvent, TermKind } from "@/components/command/TermPlanner";
 import { dayKey, uid } from "@/lib/utils";
 
@@ -491,7 +491,7 @@ export function applySuggestion(s: Suggestion, blocks: Block[], events: TermEven
   if (s.kind === "add") {
     const dup = blocks.find((x) => x.date === s.date && x.start === s.start && x.title.toLowerCase() === s.title.toLowerCase());
     if (dup) return { blocks, events, done: `${s.title} on ${s.date} is already in your schedule.`, undo: {} };
-    const nb: Block = { id: uid(), start: s.start!, end: s.end!, title: s.title, category: "study" as Category, date: s.date, ...(s.place ? { place: s.place } : {}) };
+    const nb: Block = { id: uid(), start: s.start!, end: s.end!, title: s.title, category: "study" as Category, kind: "class", date: s.date, ...(s.place ? { place: s.place } : {}) };
     return { blocks: [...blocks, nb], events, done: `Added ${s.title} on ${s.date}.`, undo: { addedBlock: nb.id } };
   }
   if (!b) throw new Error("That class isn't in your schedule any more.");
@@ -502,7 +502,7 @@ export function applySuggestion(s: Suggestion, blocks: Block[], events: TermEven
   if (s.kind === "cancel") {
     return { blocks: without, events, done: `${b.title} is off on ${day}.`, undo };
   }
-  const moved: Block = { id: uid(), start: s.start ?? b.start, end: s.end ?? b.end, title: b.title, category: b.category, date: s.date, ...(s.place || b.place ? { place: s.place || b.place } : {}) };
+  const moved: Block = { id: uid(), start: s.start ?? b.start, end: s.end ?? b.end, title: b.title, category: b.category, ...(kindOf(b) === "class" ? { kind: "class" as const } : {}), date: s.date, ...(s.place || b.place ? { place: s.place || b.place } : {}) };
   return { blocks: [...without, moved], events, done: `${b.title} moved to ${s.date}, ${moved.start}.`, undo: { ...undo, addedBlock: moved.id } };
 }
 
