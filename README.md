@@ -113,6 +113,7 @@ Pro members' data is copied to their own account, so it follows them to any phon
 - **What syncs:** everything stored under `lifeos:*` (notes, tasks, term dates, habits, reminders, settings). Device-only items (the Pro licence cache, last-backup time) stay put.
 - **How:** every change is saved on the device first, then uploaded a couple of seconds later. Other devices pull changes when opened, on focus and every 30 seconds. If two devices change the same item, the later change wins. A new device takes what is already in the account.
 - **Offline:** changes wait on the device and upload when the connection is back.
+- **Safety net:** each device keeps a fingerprint of every key as last synced (`lifeos-sync:base`), so a change that was never noted is still found on the next load and uploaded. Untouched pages never save their defaults, so they can't replace real data.
 - **Where:** table `public.user_data` (`supabase/sync.sql`). Row-level security lets an account read and write only its own rows, and only while its Pro pass is active. 50 MB per account.
 - **Status:** the account menu in the top bar shows the state and has a *Sync now* button. Free accounts see it locked.
 - **Not encrypted:** data is stored in plain form (protected by account access rules), so the project owner can technically read it in the Supabase dashboard.
