@@ -12,8 +12,8 @@ import { addDays, blockMins, blocksOn, CATEGORY, DAY_LONG, weekdayOf, type Block
 import { clashes, datesFor, freeSpans, toHHMM } from "@/lib/quickBlock";
 import { formatTime12, toMinutes, uid } from "@/lib/utils";
 
-type ByDay<T> = Record<string, T[]>;
-type Copy = Pick<Block, "id" | "title" | "category" | "start" | "end">;
+export type ByDay<T> = Record<string, T[]>;
+export type Copy = Pick<Block, "id" | "title" | "category" | "start" | "end">;
 
 export interface Entry {
   block: Copy;
@@ -35,7 +35,7 @@ export const sumMins = (entries: Entry[]) => entries.reduce((s, e) => s + e.mins
 export const isDone = (e: Entry) => e.state === "done";
 
 /** A class sync gives the same class a new id, so ticks are matched by title and start too. */
-const sameSlot = (a: Copy, b: Copy) => a.title === b.title && a.start === b.start;
+export const sameSlot = (a: Copy, b: Copy) => a.title === b.title && a.start === b.start;
 
 export function recordOf(day: string, today: string, nowMin: number, blocks: Block[], done: string[], missed: string[], copies: Copy[]): DayRecord {
   const plan: Copy[] = blocksOn(blocks, day);

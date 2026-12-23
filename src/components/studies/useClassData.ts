@@ -3,9 +3,9 @@
 import { useMemo } from "react";
 import { useLocalStorage } from "@/hooks/useLocalStorage";
 import { useNow } from "@/hooks/useNow";
-import { addDays, type Block } from "@/lib/plan";
+import { type Block } from "@/lib/plan";
 import { ATTENDANCE_DEFAULT, classesOf, courseStats, sittingKey, type AttendanceCfg, type Sitting, type SittingLog } from "@/lib/classes";
-import { dcBaselines, dcMarks, dcRegister, type DcData } from "@/lib/digicampus";
+import { attendanceSpan, dcBaselines, dcMarks, dcRegister, type DcData } from "@/lib/digicampus";
 import { dayKey } from "@/lib/utils";
 import type { Term } from "@/components/command/TermPlanner";
 
@@ -26,9 +26,7 @@ export function useClassData() {
   const base = useMemo(() => dcBaselines(dc), [dc]);
   const marks = useMemo(() => dcMarks(dc), [dc]);
   const lessons = useMemo(() => dcRegister(dc), [dc]);
-  const from = term?.start && term.start <= today ? term.start : dc?.term?.starts && dc.term.starts <= today ? dc.term.starts : today ? addDays(today, -56) : "";
-  // Attendance counts classes only: up to the last class, not through the exams after it
-  const termEnd = term?.classesEnd || term?.end || dc?.term?.ends || undefined;
+  const { from, termEnd } = attendanceSpan(term, dc, today);
   const stats = useMemo(
     () => (now ? courseStats({ classes, base, lessons, target: cfg.target, from, now, termEnd }) : []),
     // `now` ticks each minute; that is often enough for "has this class started"

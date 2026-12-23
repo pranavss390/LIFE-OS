@@ -134,6 +134,8 @@ export function useAiConfig() {
 
 export class AiError extends Error {
   kind: "key" | "quota" | "network" | "blocked" | "other";
+  /** seconds until it's worth trying again, when that's soon */
+  wait?: number;
   constructor(kind: AiError["kind"], message: string) {
     super(message);
     this.kind = kind;
@@ -207,14 +209,36 @@ export interface ToolDef {
   function: { name: string; description: string; parameters: Record<string, unknown> };
 }
 
+/** Seconds a "too many requests" answer asks for ("try again in 1m2.5s"), if it says. */
+function waitFor(r: Response, detail: string) {
+  const m = detail.match(/try again in (?:(\d+)h)?(?:(\d+)m(?!s))?(?:([\d.]+)(ms|s))?/i);
+  if (m && (m[1] || m[2] || m[3])) return Number(m[1] ?? 0) * 3600 + Number(m[2] ?? 0) * 60 + (m[4] === "ms" ? Number(m[3]) / 1000 : Number(m[3] ?? 0));
+  return Number(r.headers.get("retry-after")) || null;
+}
+
 /**
- * One model turn. If a model's free allowance is spent (or it misbehaves), the next one is tried.
- * With no tools and `json`, the model is asked for a single JSON object instead.
+ * One model turn. If every model is only busy for a moment (free plans count tokens per minute),
+ * it waits and tries once more.
  */
 export async function chatComplete(cfg: ChatCfg, messages: ChatMsg[], tools: ToolDef[], json = false) {
+  try {
+    return await tryModels(cfg, messages, tools, json);
+  } catch (e) {
+    if (!(e instanceof AiError) || e.wait === undefined) throw e;
+    await new Promise((res) => setTimeout(res, e.wait! * 1000 + 500));
+    return tryModels(cfg, messages, tools, json);
+  }
+}
+
+/**
+ * If a model's free allowance is spent (or it misbehaves), the next one is tried.
+ * With no tools and `json`, the model is asked for a single JSON object instead.
+ */
+async function tryModels(cfg: ChatCfg, messages: ChatMsg[], tools: ToolDef[], json: boolean) {
   const p = CHAT_PROVIDERS[cfg.provider];
   const models = await chatModels(cfg);
   let last: AiError | null = null;
+  let soonest = Infinity;
   for (const model of models) {
     let r: Response;
     try {
@@ -243,7 +267,13 @@ export async function chatComplete(cfg: ChatCfg, messages: ChatMsg[], tools: Too
     const detail = await bodyMessage(r);
     if (r.status === 401 || r.status === 403) throw new AiError("key", `${p.name} didn't accept this key. Open the key settings and paste it again.`);
     if (r.status === 429) {
+      const wait = waitFor(r, detail);
+      if (wait !== null) soonest = Math.min(soonest, wait);
       last = new AiError("quota", QUOTA_MSG);
+      continue;
+    }
+    if (r.status === 413 || /request too large|context.length/i.test(detail)) {
+      last = new AiError("other", "That was too much for this AI to read at once. Ask about one part of it, or clear the chat and try again.");
       continue;
     }
     if (r.status === 404 || r.status >= 500 || /tool_use_failed|failed_generation|decommission|not found|does not exist/i.test(detail)) {
@@ -251,6 +281,10 @@ export async function chatComplete(cfg: ChatCfg, messages: ChatMsg[], tools: Too
       continue;
     }
     throw new AiError("other", `${p.name} said: ${detail || r.status}`);
+  }
+  if (soonest <= 300) {
+    last = new AiError("quota", "The AI's free allowance for this minute is used up. Wait a minute and ask again.");
+    if (soonest <= 45) last.wait = soonest;
   }
   throw last ?? new AiError("other", "No AI model answered.");
 }

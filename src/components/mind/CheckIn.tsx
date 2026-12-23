@@ -9,7 +9,7 @@ import { useLocalStorage } from "@/hooks/useLocalStorage";
 import { cn, uid } from "@/lib/utils";
 
 type Dim = "mood" | "focus" | "energy";
-interface CheckIn {
+export interface CheckIn {
   id: string;
   at: string;
   mood: number;

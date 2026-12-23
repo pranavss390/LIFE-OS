@@ -23,6 +23,7 @@ const SUGGEST = [
   "Add gym 7 to 8am and study 9 to 11:30 to my day",
   "Exam on Contract Law on 20 January, remind me 3 days before",
   "What do I have on this week?",
+  "How many classes can I still miss in each course?",
 ];
 
 function loadHistory(): Shown[] {
@@ -75,7 +76,7 @@ export function Assistant() {
       try {
         const convo: ChatMsg[] = [
           { role: "system", content: `${SYSTEM_PROMPT}\n\n<<<DATA\n${buildContext().replace(/<<<DATA|DATA>>>/g, "")}\nDATA>>>` },
-          ...history.slice(-14).map((m) => ({ role: m.role, content: m.text }) as ChatMsg),
+          ...history.slice(-10).map((m, i, all) => ({ role: m.role, content: i < all.length - 1 && m.text.length > 800 ? `${m.text.slice(0, 800)}…` : m.text }) as ChatMsg),
         ];
         let answer = "";
         for (let step = 0; step < 6; step++) {
@@ -94,7 +95,7 @@ export function Assistant() {
             if (r.done) done.push(r.done);
             convo.push({ role: "tool", tool_call_id: call.id, content: r.result });
           }
-          if (step === 5) answer = "I've made those changes.";
+          if (step === 5) answer = done.length ? "I made the changes below, then ran out of steps. Tell me if something is left." : "That took more steps than I can do at once. Ask me for one part of it.";
         }
         setMsgs((all) => [...all, { role: "assistant", text: answer || (done.length ? "Done." : "I didn't have anything to add."), done }]);
       } catch (e) {
@@ -200,7 +201,7 @@ export function Assistant() {
                   {msgs.length === 0 && (
                     <div className="space-y-2">
                       <p className="text-sm text-parchment-dim">
-                        Tell me what to plan and I'll put it on the site: schedule blocks, tasks, exam dates and reminders. Or just ask a question.
+                        Ask me about anything you've saved here, from attendance and notes to cases and workouts, or tell me what to add or change. What I read to answer you goes to the AI service you linked.
                       </p>
                       {SUGGEST.map((s) => (
                         <button key={s} className="block w-full rounded-lg border border-parchment/10 px-3 py-2 text-left text-xs text-parchment-dim transition hover:border-gold/40 hover:text-parchment" onClick={() => void send(s)}>

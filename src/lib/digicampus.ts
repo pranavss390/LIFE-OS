@@ -206,6 +206,12 @@ export function dcBaselines(dc: DcData | null): Record<string, Baseline> {
   return out;
 }
 
+/** The days attendance is counted over: from the term's start to its last class, not the exams after. */
+export function attendanceSpan(term: Term | null, dc: DcData | null, today: string) {
+  const from = term?.start && term.start <= today ? term.start : dc?.term?.starts && dc.term.starts <= today ? dc.term.starts : today ? addDays(today, -56) : "";
+  return { from, termEnd: term?.classesEnd || term?.end || dc?.term?.ends || undefined };
+}
+
 /** course key → DigiCampus's register for it, oldest first. */
 export function dcRegister(dc: DcData | null) {
   const out = new Map<string, { date: string; start: string; end: string; mark: "present" | "absent" | "cancelled" | null }[]>();

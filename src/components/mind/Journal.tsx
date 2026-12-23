@@ -18,7 +18,7 @@ const MEDITATIONS: { text: string; author: string; prompt: string }[] = [
   { text: "The happiness of your life depends upon the quality of your thoughts.", author: "Marcus Aurelius", prompt: "Which thought returned most often today? Is it worth keeping?" },
 ];
 
-interface Entry {
+export interface Entry {
   morning: string;
   evening: string;
   gratitude: string;
