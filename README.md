@@ -111,8 +111,9 @@ Anyone who signed up with a code can add a password the same way, from the accou
 Pro members' data is copied to their own account, so it follows them to any phone or computer.
 
 - **What syncs:** everything stored under `lifeos:*` (notes, tasks, term dates, habits, reminders, settings). Device-only items (the Pro licence cache, last-backup time) stay put.
-- **How:** every change is saved on the device first, then uploaded a couple of seconds later. Other devices pull changes when opened, on focus and every 30 seconds. If two devices change the same item, the later change wins. A new device takes what is already in the account.
-- **Offline:** changes wait on the device and upload when the connection is back.
+- **How:** every change is saved on the device first, then uploaded a couple of seconds later. Other devices pull changes when opened, on focus and every 30 seconds. Lists and day-by-day entries are merged item by item (`src/lib/merge.ts`), so additions, ticks and deletions from two devices are all kept; if both change the same field of the same item, the later change wins. An upload only replaces the copy it was based on, so near-simultaneous edits merge instead of overwriting. A new device takes what is already in the account.
+- **Offline:** changes wait on the device and upload when the connection is back. After one signed-in visit the site itself also opens offline (`public/sw.js`); a new version always loads first when there is a connection.
+- **Signing out:** once everything is uploaded, sign-out offers to remove the entries from this browser. Entries that stay are set aside for that account (`src/lib/deviceOwner.ts`), so the next person to sign in neither sees nor uploads them.
 - **Safety net:** each device keeps a fingerprint of every key as last synced (`lifeos-sync:base`), so a change that was never noted is still found on the next load and uploaded. Untouched pages never save their defaults, so they can't replace real data.
 - **Where:** table `public.user_data` (`supabase/sync.sql`). Row-level security lets an account read and write only its own rows, and only while its Pro pass is active. 50 MB per account.
 - **Status:** the account menu in the top bar shows the state and has a *Sync now* button. Free accounts see it locked.

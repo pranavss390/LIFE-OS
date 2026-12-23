@@ -37,7 +37,7 @@ import { COURSE_COLORS, deleteDoc, nid, readDoc, toMarkdown, trashIds, writeDoc,
 import type { Brief, Status } from "@/components/studies/CaseBriefs";
 import type { Citation } from "@/components/studies/Citations";
 import type { Card } from "@/components/studies/Flashcards";
-import { POMO_DEFAULTS } from "@/components/studies/Pomodoro";
+import { POMO_DEFAULTS } from "@/components/studies/PomodoroTimer";
 import type { Kind, Reading } from "@/components/studies/ReadingList";
 
 type Fields = Record<string, unknown>;

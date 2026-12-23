@@ -10,6 +10,9 @@ import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 const URL = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 
+/** Where the login library keeps the sign-in on this device. */
+export const AUTH_KEY = "lifeos-auth";
+
 export const CLOUD = Boolean(URL && KEY);
 
 let client: SupabaseClient | null = null;
@@ -24,7 +27,7 @@ export function sb(): SupabaseClient {
         persistSession: true,
         autoRefreshToken: true,
         detectSessionInUrl: true,
-        storageKey: "lifeos-auth",
+        storageKey: AUTH_KEY,
       },
     });
   return client;

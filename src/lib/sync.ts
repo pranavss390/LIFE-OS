@@ -8,15 +8,22 @@
  *   (kept in storage, so nothing is lost on reload or offline).
  * - Dirty keys upload a couple of seconds after the last change.
  * - Changes from other devices are pulled on start, on focus and every 30s.
- *   When both sides changed a key, the later change wins.
+ *   When both sides changed a list or record, the two are combined item by item
+ *   (lib/merge.ts); for anything else the later change wins.
+ * - A combinable key is only written over the exact copy it was combined with. If
+ *   another device got there first, its copy is fetched and combined before retrying.
  * - A fingerprint of each key as last synced is kept too, so a change that was
  *   never noted (saved by an older version, say) is still found and uploaded.
  */
+import { mergeable, mergeSaved } from "@/lib/merge";
 import { sb } from "@/lib/supabase";
 
 const DIRTY = "lifeos-sync:dirty"; // { key: ms of last local change }
 const META = "lifeos-sync:meta"; // { uid, cursor, v, missed }
 const BASE = "lifeos-sync:base"; // { key: fingerprint of the value last synced }
+const VERS = "lifeos-sync:vers"; // { key: updated_at of the account's copy as last seen here }
+/** A combinable key's value as it was before this device's unsent changes. */
+const PRIOR = "lifeos-sync:prior:";
 /** Device-only keys that never sync. */
 const LOCAL_ONLY = new Set(["lifeos:pro-license", "lifeos:pro-seen", "lifeos:last-backup"]);
 export const syncable = (k: string) => k.startsWith("lifeos:") && !LOCAL_ONLY.has(k);
@@ -34,6 +41,9 @@ export const NOTES_TRASH = "lifeos:notes-trash";
 const MERGE_LISTS = new Set(["lifeos:notes-pages", "lifeos:notes-courses"]);
 const stamp = (o: { updatedAt?: number; createdAt?: number }) => o.updatedAt ?? o.createdAt ?? 0;
 
+/** Keys whose two copies can be combined, so one device must never blindly overwrite the other. */
+const combines = (k: string) => MERGE_LISTS.has(k) || k === NOTES_TRASH || mergeable(k);
+
 function parseArr(v: string | null): unknown[] {
   try {
     const a = JSON.parse(v ?? "[]");
@@ -42,9 +52,9 @@ function parseArr(v: string | null): unknown[] {
     return [];
   }
 }
-function mergeValue(key: string, local: string, remote: string, remoteTrash: string[]): string | null {
+function mergeValue(key: string, local: string, remote: string, remoteTrash: string[], localLater: boolean): string | null {
   if (key === NOTES_TRASH) return JSON.stringify([...new Set([...(parseArr(local) as string[]), ...(parseArr(remote) as string[])])].slice(-3000));
-  if (!MERGE_LISTS.has(key)) return null;
+  if (!MERGE_LISTS.has(key)) return mergeSaved(key, rawGet(PRIOR + key), local, remote, localLater);
   const trash = new Set([...(parseArr(rawGet(NOTES_TRASH)) as string[]), ...remoteTrash]);
   type Item = { id: string; updatedAt?: number; createdAt?: number };
   const out = new Map<string, Item>();
@@ -66,6 +76,7 @@ export interface SyncStatus {
 type Dirty = Record<string, number>;
 /** `missed`: keys that didn't fit in this device's storage, fetched again every time. */
 type Meta = { uid: string; cursor: string; v?: 2; missed?: string[] };
+type Upload = { user_id: string; key: string; value: string | null; deleted: boolean };
 type Row = { key: string; value: string | null; deleted: boolean; updated_at: string };
 
 /* ---------- change tracking (installed once, works even when sync is off) ---------- */
@@ -84,6 +95,11 @@ function rawGet(k: string) {
 function rawSet(k: string, v: string) {
   try {
     (nativeSet ?? localStorage.setItem).call(localStorage, k, v);
+  } catch {}
+}
+function rawRemove(k: string) {
+  try {
+    (nativeRemove ?? localStorage.removeItem).call(localStorage, k);
   } catch {}
 }
 /** Always read from storage: other open tabs add to these lists too. */
@@ -135,8 +151,14 @@ function dcTime(v: string | null) {
     return 0;
   }
 }
-function markDirty(k: string) {
-  const d = { ...readDirty(), [k]: Date.now() };
+function markDirty(k: string, before: string | null) {
+  const was = readDirty();
+  // First change since the last sync: keep the copy both sides agree on, to combine against.
+  if (!(k in was) && mergeable(k)) {
+    if (before !== null && readMap<string>(BASE)[k] === print(before)) rawSet(PRIOR + k, before);
+    else rawRemove(PRIOR + k);
+  }
+  const d = { ...was, [k]: Date.now() };
   writeDirty(d);
   dirtyListeners.forEach((f) => f());
 }
@@ -161,13 +183,24 @@ export function installTracking() {
   proto.setItem = function (k: string, v: string) {
     const before = this === window.localStorage && syncable(k) && !applying ? this.getItem(k) : undefined;
     set.call(this, k, v);
-    if (before !== undefined && before !== v) markDirty(k);
+    if (before !== undefined && before !== v) markDirty(k, before);
   };
   proto.removeItem = function (k: string) {
-    const had = this === window.localStorage && syncable(k) && !applying && this.getItem(k) !== null;
+    const before = this === window.localStorage && syncable(k) && !applying ? this.getItem(k) : null;
     remove.call(this, k);
-    if (had) markDirty(k);
+    if (before !== null) markDirty(k, before);
   };
+}
+
+/** Changes made inside `f` are housekeeping, not edits to upload. */
+export function withoutTracking(f: () => void) {
+  const was = applying;
+  applying = true;
+  try {
+    f();
+  } finally {
+    applying = was;
+  }
 }
 
 /**
@@ -273,6 +306,20 @@ export class SyncEngine {
     return this.cycle();
   }
 
+  /** Send everything waiting. True once the account has all of it. */
+  async finish() {
+    for (let i = 0; i < 3; i++) {
+      await this.cycle();
+      if (!Object.keys(readDirty()).length) return !this.missed && this.status.state === "synced";
+    }
+    return false;
+  }
+
+  /** After sign-out or an account switch, a reply still on its way must not be written here. */
+  private check() {
+    if (this.stopped) throw new Error("sync stopped");
+  }
+
   private emit(s: Partial<SyncStatus>) {
     this.status = { ...this.status, message: undefined, ...s };
     if (!this.stopped) this.onStatus(this.status);
@@ -345,6 +392,7 @@ export class SyncEngine {
     const recheck = !fresh && saved.v !== 2;
     const cursor = fresh ? EPOCH : saved.cursor;
     if (foreign) {
+      rawSet(VERS, "{}");
       writeDirty({});
       rawSet(BASE, "{}");
       markSynced(localKeys().map((key) => ({ key, value: rawGet(key) })));
@@ -353,6 +401,7 @@ export class SyncEngine {
     const seen = new Set<string>();
     const missed = new Set(fresh || recheck ? [] : saved.missed);
     const take = (rows: Row[]) => {
+      this.check();
       rows.forEach((r) => seen.add(r.key));
       this.merge(rows, { fresh, foreign, recheck, cursor }, missed);
     };
@@ -386,6 +435,7 @@ export class SyncEngine {
       if (rows.length < PAGE) break;
     }
 
+    this.check();
     if ((fresh && !foreign) || recheck) {
       // Anything saved here that the account doesn't have yet goes up
       // (e.g. notes written before sync was switched on).
@@ -421,11 +471,15 @@ export class SyncEngine {
     const now = Date.now();
     const take: Row[] = [];
     const known: { key: string; value: string | null }[] = [];
+    const priors: [string, string][] = [];
+    const vers = readMap<string>(VERS);
+    const oldVers = { ...vers };
     const remoteTrash = parseArr(rows.find((x) => x.key === NOTES_TRASH)?.value ?? null) as string[];
     for (const r of rows) {
       const theirs = r.deleted ? null : r.value;
       const mine = rawGet(r.key);
       const localAt = dirty[r.key];
+      vers[r.key] = r.updated_at;
       if (mine === theirs) {
         delete dirty[r.key];
         missed.delete(r.key);
@@ -436,13 +490,15 @@ export class SyncEngine {
       // a newer edit here, or a row that didn't fit and is being tried again.
       if (localAt && base[r.key] === print(theirs)) continue;
 
-      if ((MERGE_LISTS.has(r.key) || r.key === NOTES_TRASH) && theirs !== null && mine !== null && !on.foreign && (localAt || on.fresh || on.recheck)) {
-        const merged = mergeValue(r.key, mine, theirs, remoteTrash);
+      if (combines(r.key) && theirs !== null && mine !== null && !on.foreign && (localAt || on.fresh || on.recheck)) {
+        const merged = mergeValue(r.key, mine, theirs, remoteTrash, !!localAt && localAt > Date.parse(r.updated_at));
         if (merged !== null) {
           take.push({ ...r, value: merged });
           known.push({ key: r.key, value: theirs });
-          if (merged !== theirs) dirty[r.key] = now; // the combined list still has to go back up
-          else delete dirty[r.key];
+          if (merged !== theirs) {
+            dirty[r.key] = now; // the combined list still has to go back up
+            priors.push([r.key, theirs]);
+          } else delete dirty[r.key];
           continue;
         }
       }
@@ -469,53 +525,108 @@ export class SyncEngine {
       }
     }
     const full = new Set(applyRemote(take));
-    full.forEach((k) => delete dirty[k]);
+    for (const k of full) {
+      delete dirty[k];
+      // Still holding the old copy, so an edit to it must not pass for an edit to the new one.
+      if (oldVers[k]) vers[k] = oldVers[k];
+      else delete vers[k];
+    }
     writeDirty(dirty);
+    rawSet(VERS, JSON.stringify(vers));
+    for (const [k, v] of priors) if (!full.has(k)) rawSet(PRIOR + k, v);
     take.forEach((r) => (full.has(r.key) ? missed.add(r.key) : missed.delete(r.key)));
     // What didn't fit keeps its old fingerprint, so the old copy here is never uploaded over it.
     markSynced(known.filter((k) => !full.has(k.key)));
   }
 
   private async push() {
+    // Another device can write between our read and our write; combine with its copy and go again.
+    for (let i = 0; i < 5; i++) {
+      const beaten = await this.pushOnce();
+      if (!beaten.length) return;
+      const { data, error } = await sb().from("user_data").select(COLS).in("key", beaten).abortSignal(timeout());
+      if (error) throw new Error(error.message);
+      this.check();
+      this.merge((data ?? []) as Row[], { fresh: false, foreign: false, recheck: false, cursor: EPOCH }, new Set());
+    }
+    this.schedule(2000);
+  }
+
+  /** Writes one combinable key over the copy we last saw. False if the account's copy has moved on since. */
+  private async writeOver(row: Upload) {
+    const seen = readMap<string>(VERS)[row.key];
+    const table = sb().from("user_data");
+    const { data, error } = seen
+      ? await table.update({ value: row.value, deleted: row.deleted }).eq("user_id", row.user_id).eq("key", row.key).eq("updated_at", seen).select("updated_at").abortSignal(timeout())
+      : await table.insert(row).select("updated_at").abortSignal(timeout());
+    if (error?.code === "23505") return false; // already there, and we hadn't seen it
+    if (error) throw new Error(error.message);
+    if (!data?.length) return false;
+    this.check();
+    rawSet(VERS, JSON.stringify({ ...readMap<string>(VERS), [row.key]: data[0].updated_at }));
+    return true;
+  }
+
+  /** One pass over everything waiting. Returns the keys another device wrote first. */
+  private async pushOnce(): Promise<string[]> {
     const snapshot = { ...readDirty() };
     const keys = Object.keys(snapshot);
-    if (!keys.length) return;
-    // group into requests of under ~1 MB
-    const batches: { user_id: string; key: string; value: string | null; deleted: boolean }[][] = [[]];
+    const beaten: string[] = [];
+    if (!keys.length) return beaten;
+    // Combinable keys go one by one, each checked against the account's copy; the rest are
+    // grouped into requests of under ~1 MB.
+    const batches: Upload[][] = [[]];
     let size = 0;
     for (const key of keys) {
       const value = rawGet(key);
+      const row = { user_id: this.uid, key, value, deleted: value === null };
+      if (combines(key)) {
+        batches.unshift([row]);
+        continue;
+      }
       const len = (value?.length ?? 0) + key.length;
       if (size + len > CHUNK_BYTES && batches[batches.length - 1].length) {
         batches.push([]);
         size = 0;
       }
-      batches[batches.length - 1].push({ user_id: this.uid, key, value, deleted: value === null });
+      batches[batches.length - 1].push(row);
       size += len;
     }
     const failed: string[] = [];
-    const send = async (rows: typeof batches[number]) => {
-      const { error } = await sb().from("user_data").upsert(rows, { onConflict: "user_id,key" }).abortSignal(timeout());
-      if (error) throw new Error(error.message);
+    const send = async (rows: Upload[]) => {
+      this.check();
+      if (combines(rows[0].key)) {
+        if (!(await this.writeOver(rows[0]))) return void beaten.push(rows[0].key);
+      } else {
+        const { error } = await sb().from("user_data").upsert(rows, { onConflict: "user_id,key" }).abortSignal(timeout());
+        if (error) throw new Error(error.message);
+      }
+      this.check();
       // forget only what didn't change again while uploading
       const d = { ...readDirty() };
-      for (const r of rows) if (d[r.key] === snapshot[r.key]) delete d[r.key];
+      for (const r of rows) {
+        if (d[r.key] === snapshot[r.key]) {
+          delete d[r.key];
+          rawRemove(PRIOR + r.key);
+        } else if (mergeable(r.key) && r.value !== null) rawSet(PRIOR + r.key, r.value);
+      }
       writeDirty(d);
       markSynced(rows);
     };
+    const stops = /sync_quota|sync stopped|fetch|network|Failed to|abort|timed? ?out/i;
     for (const rows of batches) {
+      if (!rows.length) continue;
       try {
         await send(rows);
       } catch (e) {
-        const msg = e instanceof Error ? e.message : String(e);
-        if (/sync_quota|fetch|network|Failed to|abort|timed? ?out/i.test(msg)) throw e;
+        if (stops.test(e instanceof Error ? e.message : String(e))) throw e;
         // One bad row must not block the rest: send them one by one and report the ones that fail.
         for (const r of rows) {
           try {
+            if (rows.length === 1) throw e;
             await send([r]);
           } catch (e2) {
-            const m2 = e2 instanceof Error ? e2.message : String(e2);
-            if (/sync_quota|fetch|network|Failed to|abort|timed? ?out/i.test(m2)) throw e2;
+            if (stops.test(e2 instanceof Error ? e2.message : String(e2))) throw e2;
             failed.push(r.key);
           }
         }
@@ -525,5 +636,6 @@ export class SyncEngine {
       const names = failed.slice(0, 2).map((k) => k.replace(/^lifeos:/, "")).join(", ");
       throw new Error(`Couldn't sync ${failed.length} item${failed.length > 1 ? "s" : ""} (${names}${failed.length > 2 ? "…" : ""}); everything else is saved.`);
     }
+    return beaten;
   }
 }

@@ -15,15 +15,24 @@ const SAME_TAB = "lifeos-storage";
 
 export function useLocalStorage<T>(key: string, initial: T) {
   const fullKey = PREFIX + key;
-  const [value, setValue] = useState<T>(initial);
+  const [value, setState] = useState<T>(initial);
   const [hydrated, setHydrated] = useState(false);
   const initialRef = useRef(initial);
+  // Whether the value on hand was changed here. Only then is it written: a copy passed on by another
+  // component can already be out of date, and writing it back would undo the newer change.
+  const mine = useRef(false);
+  const self = useRef({});
+
+  const setValue = useCallback<typeof setState>((v) => {
+    mine.current = true;
+    setState(v);
+  }, []);
 
   useEffect(() => {
     try {
       const raw = window.localStorage.getItem(fullKey);
-      if (raw !== null) setValue(JSON.parse(raw) as T);
-      else setValue(initialRef.current);
+      if (raw !== null) setState(JSON.parse(raw) as T);
+      else setState(initialRef.current);
     } catch {
       /* corrupted entry — fall back to initial */
     }
@@ -31,7 +40,7 @@ export function useLocalStorage<T>(key: string, initial: T) {
   }, [fullKey]);
 
   useEffect(() => {
-    if (!hydrated) return;
+    if (!hydrated || !mine.current) return;
     try {
       const saved = window.localStorage.getItem(fullKey);
       // Only looking at a page must not save its empty default: sync would take that for a new
@@ -40,7 +49,7 @@ export function useLocalStorage<T>(key: string, initial: T) {
       const raw = JSON.stringify(value);
       if (saved === raw) return;
       window.localStorage.setItem(fullKey, raw);
-      window.dispatchEvent(new CustomEvent(SAME_TAB, { detail: { key: fullKey, raw } }));
+      window.dispatchEvent(new CustomEvent(SAME_TAB, { detail: { key: fullKey, raw, from: self.current } }));
     } catch {
       /* quota exceeded or private mode */
     }
@@ -50,14 +59,17 @@ export function useLocalStorage<T>(key: string, initial: T) {
     const onStorage = (e: StorageEvent) => {
       if (e.key !== fullKey || e.newValue === null) return;
       try {
-        setValue(JSON.parse(e.newValue) as T);
+        const next = JSON.parse(e.newValue) as T;
+        mine.current = false;
+        setState(next);
       } catch {}
     };
     const onLocal = (e: Event) => {
-      const { key, raw } = (e as CustomEvent<{ key: string; raw: string | null }>).detail;
-      if (key !== fullKey) return;
-      if (raw === null) return setValue(initialRef.current); // removed on another device
-      setValue((cur) => {
+      const { key, raw, from } = (e as CustomEvent<{ key: string; raw: string | null; from?: object }>).detail;
+      if (key !== fullKey || from === self.current) return;
+      mine.current = false;
+      if (raw === null) return setState(initialRef.current); // removed on another device
+      setState((cur) => {
         if (JSON.stringify(cur) === raw) return cur;
         try {
           return JSON.parse(raw) as T;
@@ -74,7 +86,7 @@ export function useLocalStorage<T>(key: string, initial: T) {
     };
   }, [fullKey]);
 
-  const reset = useCallback(() => setValue(initialRef.current), []);
+  const reset = useCallback(() => setValue(initialRef.current), [setValue]);
 
   return [value, setValue, { hydrated, reset }] as const;
 }

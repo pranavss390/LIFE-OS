@@ -10,7 +10,7 @@ import { usePro } from "@/components/pro/Pro";
 import { useAuth } from "@/components/auth/Auth";
 import { ATTENDANCE_DEFAULT, type AttendanceCfg } from "@/lib/classes";
 import { bookmarklet, type DcData } from "@/lib/digicampus";
-import { POMO_DEFAULTS } from "@/components/studies/Pomodoro";
+import { POMO_DEFAULTS } from "@/components/studies/PomodoroTimer";
 import { cn } from "@/lib/utils";
 import { Field, Row, SettingsPage } from "./SettingsKit";
 import { TermSettings } from "./TermSettings";

@@ -6,7 +6,9 @@ import { ArrowLeft, Eye, EyeOff, KeyRound, Loader2, LogOut, Mail, ShieldCheck, X
 import { createContext, useCallback, useContext, useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { MenuRow } from "@/components/ui/MenuRow";
-import { CLOUD, sb } from "@/lib/supabase";
+import { SignOutDialog } from "./SignOutDialog";
+import { claimDevice } from "@/lib/deviceOwner";
+import { AUTH_KEY, CLOUD, sb } from "@/lib/supabase";
 import { cn } from "@/lib/utils";
 
 /** Where an unlock link waits while its owner signs in. */
@@ -18,12 +20,22 @@ interface AuthState {
   session: Session | null;
   email: string;
   isAdmin: boolean;
-  signOut: () => Promise<void>;
+  /** false if the server couldn't be reached, so the account is still signed in */
+  signOut: () => Promise<boolean>;
 }
 
-const Ctx = createContext<AuthState>({ cloud: false, ready: true, session: null, email: "", isAdmin: false, signOut: async () => {} });
+const Ctx = createContext<AuthState>({ cloud: false, ready: true, session: null, email: "", isAdmin: false, signOut: async () => false });
 
 export const useAuth = () => useContext(Ctx);
+
+function savedSession(): Session | null {
+  try {
+    const s = JSON.parse(localStorage.getItem(AUTH_KEY) ?? "null") as Session | null;
+    return s?.user?.id ? s : null;
+  } catch {
+    return null;
+  }
+}
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [ready, setReady] = useState(!CLOUD);
@@ -39,14 +51,22 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       } catch {}
     }
     const client = sb();
-    client.auth.getSession().then(({ data }) => {
-      setSession(data.session);
+    let shown = "";
+    const show = (s: Session | null) => {
+      // With no connection an expired sign-in can't be renewed, which isn't the same as being signed out:
+      // the login library keeps it saved until the server refuses it.
+      const now = s ?? savedSession();
+      const uid = now?.user.id ?? "";
+      if (uid) claimDevice(uid);
+      // Another tab switched accounts: start clean rather than show one person's page to the other.
+      if (shown && uid && uid !== shown) return window.location.reload();
+      shown = uid;
+      setSession(now);
       setReady(true);
-    });
-    const { data } = client.auth.onAuthStateChange((_e, s) => {
-      setSession(s);
-      setReady(true);
-    });
+    };
+    if (!navigator.onLine && savedSession()) show(null);
+    client.auth.getSession().then(({ data }) => show(data.session));
+    const { data } = client.auth.onAuthStateChange((_e, s) => show(s));
     return () => data.subscription.unsubscribe();
   }, []);
 
@@ -64,11 +84,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, [email]);
 
   const signOut = useCallback(async () => {
-    if (!CLOUD) return;
-    await sb().auth.signOut();
+    if (!CLOUD) return false;
+    const { error } = await sb().auth.signOut();
+    if (error && savedSession()) return false;
     try {
       localStorage.removeItem("lifeos-cache:pass");
     } catch {}
+    return true;
   }, []);
 
   return <Ctx.Provider value={{ cloud: CLOUD, ready, session, email, isAdmin, signOut }}>{children}</Ctx.Provider>;
@@ -485,8 +507,10 @@ function PasswordDialog({ email, onClose }: { email: string; onClose: () => void
 
 /** Top-bar password and sign-out buttons, shown only when accounts are on. */
 export function AccountButton() {
-  const { cloud, session, email, signOut } = useAuth();
+  const { cloud, session, email } = useAuth();
   const [pwOpen, setPwOpen] = useState(false);
+  const [outOpen, setOutOpen] = useState(false);
+  const closeOut = useCallback(() => setOutOpen(false), []);
   const close = useCallback(() => setPwOpen(false), []);
   if (!cloud || !session) return null;
   return (
@@ -495,11 +519,10 @@ export function AccountButton() {
       <MenuRow
         icon={LogOut}
         label="Sign out"
-        onClick={() => {
-          if (confirm(`Sign out of ${email}?\n\nYour entries stay on this device, and Pro members get them back when they sign in anywhere.`)) void signOut();
-        }}
+        onClick={() => setOutOpen(true)}
       />
       {pwOpen && createPortal(<PasswordDialog email={email} onClose={close} />, document.body)}
+      {outOpen && createPortal(<SignOutDialog email={email} onClose={closeOut} />, document.body)}
     </>
   );
 }
