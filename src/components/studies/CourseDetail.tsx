@@ -1,8 +1,8 @@
 "use client";
 
 import { DAY_SHORT, prettyDate, WEEK_ORDER } from "@/lib/plan";
-import { courseKey, exact, spare, type CourseStats } from "@/lib/classes";
-import { cn, formatTime12, toMinutes } from "@/lib/utils";
+import { courseKey, exact, mustAttendOf, spare, yetToCome, type CourseStats } from "@/lib/classes";
+import { cn, formatTime12 } from "@/lib/utils";
 import type { useClassData } from "./useClassData";
 
 type Data = ReturnType<typeof useClassData>;
@@ -20,10 +20,7 @@ export function CourseDetail({ s, data }: { s: CourseStats; data: Data }) {
   const absent = s.held - s.attended;
 
   // Classes so far and still to come, from DigiCampus's lesson list (it lists scheduled lessons ahead too)
-  const now = data.now;
-  const nowMin = now ? now.getHours() * 60 + now.getMinutes() : 0;
-  const isUpcoming = (e: Entry) => !e.mark && (e.date > data.today || (e.date === data.today && toMinutes(e.start) > nowMin));
-  const upcoming = reg.filter(isUpcoming);
+  const upcoming = data.now ? yetToCome(reg, data.now) : [];
   const attN = reg.filter((e) => e.mark === "present").length;
   const upN = upcoming.length;
   const absN = reg.filter((e) => e.mark === "absent").length;
@@ -32,7 +29,7 @@ export function CourseDetail({ s, data }: { s: CourseStats; data: Data }) {
   // Prefer DigiCampus's own upcoming lessons; fall back to the timetable until term end
   const left = upcoming.length ? upcoming.length : (s.remaining ?? 0);
   const leftUntil = upcoming.length ? upcoming[upcoming.length - 1].date : data.termEnd;
-  const mustOfLeft = Math.max(0, Math.ceil(t * (s.held + left) - s.attended - 1e-9));
+  const mustOfLeft = mustAttendOf(left, s.held, s.attended, t);
   const after = (attend: number, miss: number) => (s.held + attend + miss ? ((s.attended + attend) / (s.held + attend + miss)) * 100 : null);
 
   // Streaks over the marked register
@@ -222,13 +219,13 @@ export function CourseDetail({ s, data }: { s: CourseStats; data: Data }) {
             {recent.map((e) => (
               <li key={e.date + e.start} className="flex flex-col items-center">
               <span
-                title={`${prettyDate(e.date, { weekday: "short", day: "numeric", month: "short" })}, ${formatTime12(e.start)}: ${e.mark ? LABEL[e.mark] : isUpcoming(e) ? "Scheduled" : "Not marked yet"}`}
+                title={`${prettyDate(e.date, { weekday: "short", day: "numeric", month: "short" })}, ${formatTime12(e.start)}: ${e.mark ? LABEL[e.mark] : upcoming.includes(e) ? "Scheduled" : "Not marked yet"}`}
                 className={cn(
                   "flex h-6 w-6 items-center justify-center border font-sans text-[13px] font-bold",
                   e.mark === "absent" ? "border-oxblood-500 bg-oxblood-500 text-obsidian-950" : e.mark === "present" ? "border-parchment bg-parchment text-obsidian" : "border-dashed border-parchment/40 text-parchment-muted",
                 )}
               >
-                {e.mark ? SHORT[e.mark] : isUpcoming(e) ? "·" : "?"}
+                {e.mark ? SHORT[e.mark] : upcoming.includes(e) ? "·" : "?"}
               </span>
               <span className="mt-0.5 font-sans text-[13px] tabular-nums text-parchment-muted">{Number(e.date.slice(8))}/{Number(e.date.slice(5, 7))}</span>
               </li>

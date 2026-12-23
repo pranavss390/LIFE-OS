@@ -8,6 +8,7 @@ import { usePro } from "@/components/pro/Pro";
 import { CLOUD } from "@/lib/supabase";
 import { AiError, CHAT_PROVIDERS, chatComplete, chatModels, saveChatCfg, useAiConfig, type ChatMsg, type ChatProviderId } from "@/lib/ai";
 import { buildContext, runTool, SYSTEM_PROMPT, TOOLS } from "@/lib/aiTools";
+import { canSee } from "@/lib/aiSite";
 import { cn } from "@/lib/utils";
 import { KeyBox } from "./KeyBox";
 
@@ -16,6 +17,18 @@ interface Shown {
   text: string;
   done?: string[];
   error?: boolean;
+  /** Which assistant wrote it. Replies from before it could read the whole site aren't sent back to the AI. */
+  v?: number;
+}
+const V = 2;
+
+/** The little Markdown models use anyway: bold, and bullets. */
+function Reply({ text }: { text: string }) {
+  return text
+    .replace(/^#{1,4}\s+(.+)$/gm, "**$1**")
+    .replace(/^(\s*)[*-]\s+/gm, "$1• ")
+    .split(/\*\*(.+?)\*\*/g)
+    .map((part, i) => (i % 2 ? <strong key={i}>{part}</strong> : part));
 }
 
 const HISTORY = "lifeos-ai:history";
@@ -69,14 +82,14 @@ export function Assistant() {
       const q = text.trim();
       if (!q || busy || !chat) return;
       setInput("");
-      const history = [...msgs, { role: "user", text: q } as Shown];
+      const history = [...msgs, { role: "user", text: q, v: V } as Shown];
       setMsgs(history);
       setBusy(true);
       const done: string[] = [];
       try {
         const convo: ChatMsg[] = [
           { role: "system", content: `${SYSTEM_PROMPT}\n\n<<<DATA\n${buildContext().replace(/<<<DATA|DATA>>>/g, "")}\nDATA>>>` },
-          ...history.slice(-10).map((m, i, all) => ({ role: m.role, content: i < all.length - 1 && m.text.length > 800 ? `${m.text.slice(0, 800)}…` : m.text }) as ChatMsg),
+          ...history.filter((m) => m.v === V && !m.error).slice(-10).map((m, i, all) => ({ role: m.role, content: i < all.length - 1 && m.text.length > 800 ? `${m.text.slice(0, 800)}…` : m.text }) as ChatMsg),
         ];
         let answer = "";
         for (let step = 0; step < 6; step++) {
@@ -97,7 +110,7 @@ export function Assistant() {
           }
           if (step === 5) answer = done.length ? "I made the changes below, then ran out of steps. Tell me if something is left." : "That took more steps than I can do at once. Ask me for one part of it.";
         }
-        setMsgs((all) => [...all, { role: "assistant", text: answer || (done.length ? "Done." : "I didn't have anything to add."), done }]);
+        setMsgs((all) => [...all, { role: "assistant", v: V, text: answer || (done.length ? "Done." : "I didn't have anything to add."), done }]);
       } catch (e) {
         const msg = e instanceof AiError || e instanceof Error ? e.message : "Something went wrong.";
         setMsgs((all) => [...all, { role: "assistant", text: msg, done, error: true }]);
@@ -203,6 +216,7 @@ export function Assistant() {
                       <p className="text-sm text-parchment-dim">
                         Ask me about anything you've saved here, from attendance and notes to cases and workouts, or tell me what to add or change. What I read to answer you goes to the AI service you linked.
                       </p>
+                      <p className="text-sm font-semibold">{canSee()}</p>
                       {SUGGEST.map((s) => (
                         <button key={s} className="block w-full rounded-lg border border-parchment/10 px-3 py-2 text-left text-xs text-parchment-dim transition hover:border-gold/40 hover:text-parchment" onClick={() => void send(s)}>
                           {s}
@@ -218,7 +232,7 @@ export function Assistant() {
                           m.role === "user" ? "bg-gold/15 text-parchment" : m.error ? "border border-oxblood-500/50 text-oxblood-500" : "bg-obsidian-950/60 text-parchment-dim",
                         )}
                       >
-                        {m.text}
+                        {m.role === "assistant" ? <Reply text={m.text} /> : m.text}
                       </div>
                       {m.done?.map((d) => (
                         <span key={d} className="flex max-w-[88%] items-start gap-1.5 rounded-lg border border-racing-500/40 bg-racing-700/20 px-2.5 py-1 text-[13px] text-parchment-dim">

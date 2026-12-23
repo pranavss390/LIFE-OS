@@ -11,7 +11,7 @@
  */
 import type { ToolDef } from "@/lib/ai";
 import { get, HHMM, put, str, validDay, type ToolCtx, type ToolResult } from "@/lib/aiStore";
-import { ATTENDANCE_DEFAULT, classesOf, courseKey, courseStats, exact, sittingKey, type AttendanceCfg, type SittingLog } from "@/lib/classes";
+import { ATTENDANCE_DEFAULT, classesOf, courseKey, courseStats, exact, mustAttendOf, sittingKey, yetToCome, type AttendanceCfg, type SittingLog } from "@/lib/classes";
 import { attendanceSpan, dcBaselines, dcRegister, type DcData } from "@/lib/digicampus";
 import { addDone, readDone } from "@/lib/done";
 import { GMAIL_STATE, type Digest } from "@/lib/gmail";
@@ -170,9 +170,13 @@ export function attendanceLines(now = new Date()): string[] {
   return [
     `Overall ${exact(held ? (attended / held) * 100 : null)} (${attended} of ${held} classes), required ${target}%, last synced ${new Date(dc.at).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}`,
     ...stats.map((s) => {
-      if (!s.held) return `${s.name}: nothing counted yet`;
-      const room = (s.pct ?? 0) >= target ? `can miss ${s.canMiss}` : s.needed === Infinity ? `can't reach ${target}%` : `must attend next ${s.needed} in a row`;
-      return `${s.name}: ${exact(s.pct)}, ${s.attended}/${s.held} attended, ${room}${s.remaining !== null ? `, ${s.remaining} left this term, best finish ${exact(s.best)}` : ""}${s.sinceSync ? `, ${s.sinceSync} held since the sync` : ""}`;
+      if (!s.held) return `${s.name}: DigiCampus has marked no classes yet`;
+      // as on the Attendance page: the college's own coming lessons, else the timetable to the end of term
+      const left = yetToCome(s.history, now).length || (s.remaining ?? 0);
+      const must = mustAttendOf(left, s.held, s.attended, target / 100);
+      const room = (s.pct ?? 0) >= target ? `can miss the next ${s.canMiss} and stay at ${target}%` : s.needed === Infinity ? `can't reach ${target}%` : `must attend the next ${s.needed} in a row to reach ${target}%`;
+      const rest = !left ? "" : must > left ? `; ${left} left this term, and even all of them won't reach ${target}%` : `; ${left} left this term, attend at least ${must} (miss at most ${left - must}) to finish at ${target}%`;
+      return `${s.name}: ${exact(s.pct)}, held ${s.held}, attended ${s.attended}, absent ${s.held - s.attended}; ${room}${rest}${s.sinceSync ? `; ${s.sinceSync} more held since the sync, not counted` : ""}`;
     }),
   ];
 }
@@ -766,6 +770,15 @@ function mail(): Digest | null {
   } catch {
     return null;
   }
+}
+
+/** What the assistant can see, for the user: shown when a chat is empty. */
+export function canSee() {
+  const { dc, stats } = attendance(new Date());
+  const courses = stats.filter((s) => s.held > 0).length;
+  return dc && courses
+    ? `Attendance for ${courses} course${courses === 1 ? "" : "s"} is ready to ask about, synced ${new Date(dc.at).toLocaleDateString(undefined, { day: "numeric", month: "short" })}.`
+    : "No attendance is synced on this device yet. Set up Sync to Sepra in Studies › Settings.";
 }
 
 /** One line naming what's saved, so the assistant knows what it can look up. */
