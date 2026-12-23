@@ -5,7 +5,7 @@ import { createContext, useCallback, useContext, useEffect, useRef, useState } f
 import { MenuRow } from "@/components/ui/MenuRow";
 import { useAuth } from "@/components/auth/Auth";
 import { usePro } from "@/components/pro/Pro";
-import { installTracking, SyncEngine, type SyncStatus } from "@/lib/sync";
+import { SyncEngine, type SyncStatus } from "@/lib/sync";
 import { cn } from "@/lib/utils";
 
 interface SyncCtx {
@@ -25,11 +25,6 @@ export function SyncProvider({ children }: { children: React.ReactNode }) {
   const active = cloud && !!uid && isPro;
   const [status, setStatus] = useState<SyncStatus>({ state: "off", last: null });
   const engine = useRef<SyncEngine | null>(null);
-
-  // Track changes from the start (signed in), so edits made before Pro syncs later.
-  useEffect(() => {
-    if (cloud && uid) installTracking();
-  }, [cloud, uid]);
 
   useEffect(() => {
     if (!active) {

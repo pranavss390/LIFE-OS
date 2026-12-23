@@ -9,11 +9,14 @@
  * - Dirty keys upload a couple of seconds after the last change.
  * - Changes from other devices are pulled on start, on focus and every 30s.
  *   When both sides changed a key, the later change wins.
+ * - A fingerprint of each key as last synced is kept too, so a change that was
+ *   never noted (saved by an older version, say) is still found and uploaded.
  */
 import { sb } from "@/lib/supabase";
 
 const DIRTY = "lifeos-sync:dirty"; // { key: ms of last local change }
-const META = "lifeos-sync:meta"; // { uid, cursor }
+const META = "lifeos-sync:meta"; // { uid, cursor, v, missed }
+const BASE = "lifeos-sync:base"; // { key: fingerprint of the value last synced }
 /** Device-only keys that never sync. */
 const LOCAL_ONLY = new Set(["lifeos:pro-license", "lifeos:pro-seen", "lifeos:last-backup"]);
 export const syncable = (k: string) => k.startsWith("lifeos:") && !LOCAL_ONLY.has(k);
@@ -26,6 +29,7 @@ export const SYNC_APPLIED = "lifeos-sync-applied";
  * changed a list, keep both sides' items (newest copy of each) instead of letting
  * one device erase the other's new pages. Deleted ids live in a "trash" set so a
  * deletion isn't undone by the merge. */
+const DC_KEY = "lifeos:digicampus";
 export const NOTES_TRASH = "lifeos:notes-trash";
 const MERGE_LISTS = new Set(["lifeos:notes-pages", "lifeos:notes-courses"]);
 const stamp = (o: { updatedAt?: number; createdAt?: number }) => o.updatedAt ?? o.createdAt ?? 0;
@@ -60,12 +64,12 @@ export interface SyncStatus {
 }
 
 type Dirty = Record<string, number>;
-type Meta = { uid: string; cursor: string };
+/** `missed`: keys that didn't fit in this device's storage, fetched again every time. */
+type Meta = { uid: string; cursor: string; v?: 2; missed?: string[] };
 type Row = { key: string; value: string | null; deleted: boolean; updated_at: string };
 
 /* ---------- change tracking (installed once, works even when sync is off) ---------- */
 let applying = false;
-let dirtyCache: Dirty | null = null;
 const dirtyListeners = new Set<() => void>();
 let nativeSet: Storage["setItem"] | null = null;
 let nativeRemove: Storage["removeItem"] | null = null;
@@ -82,18 +86,54 @@ function rawSet(k: string, v: string) {
     (nativeSet ?? localStorage.setItem).call(localStorage, k, v);
   } catch {}
 }
-function readDirty(): Dirty {
-  if (dirtyCache) return dirtyCache;
+/** Always read from storage: other open tabs add to these lists too. */
+function readMap<T>(k: string): Record<string, T> {
   try {
-    dirtyCache = JSON.parse(rawGet(DIRTY) || "{}") as Dirty;
+    return (JSON.parse(rawGet(k) || "{}") ?? {}) as Record<string, T>;
   } catch {
-    dirtyCache = {};
+    return {};
   }
-  return dirtyCache;
 }
-function writeDirty(d: Dirty) {
-  dirtyCache = d;
-  rawSet(DIRTY, JSON.stringify(d));
+const readDirty = () => readMap<number>(DIRTY);
+const writeDirty = (d: Dirty) => rawSet(DIRTY, JSON.stringify(d));
+
+/** Short fingerprint of a stored value; "-" stands for a deleted key. */
+function print(v: string | null) {
+  if (v === null) return "-";
+  let a = 5381;
+  let b = 52711;
+  for (let i = 0; i < v.length; i++) {
+    const c = v.charCodeAt(i);
+    a = (Math.imul(a, 33) ^ c) | 0;
+    b = (Math.imul(b, 31) + c) | 0;
+  }
+  return `${v.length.toString(36)}.${(a >>> 0).toString(36)}.${(b >>> 0).toString(36)}`;
+}
+function markSynced(rows: { key: string; value: string | null }[]) {
+  if (!rows.length) return;
+  const base = readMap<string>(BASE);
+  for (const r of rows) base[r.key] = print(r.value);
+  rawSet(BASE, JSON.stringify(base));
+}
+/** Nothing in it: what a page shows before anything is entered. */
+const isEmpty = (v: string | null) => v === null || /^\s*(null|""|\[\s*\]|\{\s*\})?\s*$/.test(v);
+
+function localKeys() {
+  const out: string[] = [];
+  for (let i = 0; i < localStorage.length; i++) {
+    const k = localStorage.key(i);
+    if (k && syncable(k)) out.push(k);
+  }
+  return out;
+}
+
+/** When a DigiCampus sync was taken; between two of them the newer reading is always right. */
+function dcTime(v: string | null) {
+  try {
+    return Date.parse((JSON.parse(v ?? "null") as { at?: string } | null)?.at ?? "") || 0;
+  } catch {
+    return 0;
+  }
 }
 function markDirty(k: string) {
   const d = { ...readDirty(), [k]: Date.now() };
@@ -130,38 +170,40 @@ export function installTracking() {
   };
 }
 
-/** Write remote values into storage without marking them as local changes, and tell open views. */
-function applyRemote(rows: Row[]) {
+/**
+ * Write remote values into storage without marking them as local changes, and tell open views.
+ * Returns the keys that couldn't be saved because this device's storage is full.
+ */
+function applyRemote(rows: Row[]): string[] {
   const changed: string[] = [];
+  const missed: string[] = [];
   applying = true;
   try {
     for (const r of rows) {
-      const cur = rawGet(r.key);
-      if (r.deleted || r.value === null) {
-        if (cur !== null) {
-          try {
-            localStorage.removeItem(r.key);
-          } catch {}
-          changed.push(r.key);
-        }
-      } else if (cur !== r.value) {
-        try {
-          localStorage.setItem(r.key, r.value);
-        } catch {}
-        changed.push(r.key);
-        // useLocalStorage instances listen for this
-        window.dispatchEvent(new CustomEvent("lifeos-storage", { detail: { key: r.key, raw: r.value } }));
+      const value = r.deleted ? null : r.value;
+      if (rawGet(r.key) === value) continue;
+      try {
+        if (value === null) localStorage.removeItem(r.key);
+        else localStorage.setItem(r.key, value);
+      } catch {
+        missed.push(r.key);
+        continue;
       }
+      changed.push(r.key);
+      // useLocalStorage instances listen for this
+      window.dispatchEvent(new CustomEvent("lifeos-storage", { detail: { key: r.key, raw: value } }));
     }
   } finally {
     applying = false;
   }
   if (changed.length) window.dispatchEvent(new CustomEvent(SYNC_APPLIED, { detail: changed }));
-  return changed.length;
+  return missed;
 }
 
 /* ---------- engine ---------- */
 const PAGE = 500;
+const COLS = "key,value,deleted,updated_at";
+const EPOCH = "1970-01-01T00:00:00Z";
 /** A dropped connection can leave a request hanging forever; give up after 20s and retry. */
 const timeout = () => AbortSignal.timeout(20_000);
 /** The login library can stall before a request is even sent (offline token checks); never wait forever. */
@@ -191,6 +233,8 @@ export class SyncEngine {
   private running: Promise<void> | null = null;
   private again = false;
   private stopped = false;
+  /** Rows that didn't fit in this device's storage. */
+  private missed = 0;
   private cleanups: (() => void)[] = [];
 
   constructor(uid: string, onStatus: (s: SyncStatus) => void) {
@@ -271,7 +315,8 @@ export class SyncEngine {
           })(),
           45_000,
         );
-        this.emit({ state: "synced", last: Date.now() });
+        if (this.missed) this.emit({ state: "error", message: `This device's storage for Sepra is full, so ${this.missed} item${this.missed > 1 ? "s" : ""} couldn't be saved here. Delete some notes to make room.` });
+        else this.emit({ state: "synced", last: Date.now() });
       } catch (e) {
         const msg = e instanceof Error ? e.message : String(e);
         if (/sync_quota/.test(msg)) this.emit({ state: "error", message: "Your synced data is over the 50 MB limit. Delete some notes to keep syncing." });
@@ -292,55 +337,47 @@ export class SyncEngine {
   }
 
   private async pull(first: boolean) {
-    let meta = readMeta();
-    const fresh = !meta || meta.uid !== this.uid;
+    const saved = readMeta();
+    const fresh = !saved || saved.uid !== this.uid;
     // A different account synced on this device last: don't upload its leftovers.
-    const foreign = !!meta && meta.uid !== this.uid;
-    if (foreign) writeDirty({});
-    if (fresh) meta = { uid: this.uid, cursor: "1970-01-01T00:00:00Z" };
-    meta = meta!;
-    // Overlap by 10s so rows committed slightly out of order are never missed.
-    let since = new Date(Date.parse(meta.cursor) - 10_000).toISOString();
-    let newest = meta.cursor;
+    const foreign = !!saved && saved.uid !== this.uid;
+    // Synced before fingerprints existed: compare everything with the account once.
+    const recheck = !fresh && saved.v !== 2;
+    const cursor = fresh ? EPOCH : saved.cursor;
+    if (foreign) {
+      writeDirty({});
+      rawSet(BASE, "{}");
+      markSynced(localKeys().map((key) => ({ key, value: rawGet(key) })));
+    } else if (first && !fresh && !recheck) this.findUnnoted();
+
     const seen = new Set<string>();
+    const missed = new Set(fresh || recheck ? [] : saved.missed);
+    const take = (rows: Row[]) => {
+      rows.forEach((r) => seen.add(r.key));
+      this.merge(rows, { fresh, foreign, recheck, cursor }, missed);
+    };
+
+    // Every time, not only at the start: an old copy here must never be edited and sent back up.
+    if (missed.size) {
+      const { data, error } = await sb().from("user_data").select(COLS).in("key", [...missed].slice(0, 100)).abortSignal(timeout());
+      if (error) throw new Error(error.message);
+      take((data ?? []) as Row[]);
+    }
+
+    // Overlap by 10s so rows committed slightly out of order are never missed.
+    let since = recheck ? EPOCH : new Date(Date.parse(cursor) - 10_000).toISOString();
+    let newest = cursor;
     for (;;) {
       const { data, error } = await sb()
         .from("user_data")
-        .select("key,value,deleted,updated_at")
+        .select(COLS)
         .gt("updated_at", since)
         .order("updated_at", { ascending: true })
         .limit(PAGE)
         .abortSignal(timeout());
       if (error) throw new Error(error.message);
       const rows = (data ?? []) as Row[];
-      const dirty = readDirty();
-      const take: Row[] = [];
-      let cleared = false;
-      const remoteTrash = parseArr(rows.find((x) => x.key === NOTES_TRASH)?.value ?? null) as string[];
-      for (const r of rows) {
-        seen.add(r.key);
-        const localAt = dirty[r.key];
-        const mine = rawGet(r.key);
-        if ((MERGE_LISTS.has(r.key) || r.key === NOTES_TRASH) && !r.deleted && r.value !== null && mine !== null && mine !== r.value && (localAt || fresh)) {
-          const merged = mergeValue(r.key, mine, r.value, remoteTrash);
-          if (merged !== null) {
-            take.push({ ...r, value: merged });
-            if (merged !== r.value) dirty[r.key] = Date.now(); // the combined list still has to go back up
-            else delete dirty[r.key];
-            cleared = true;
-            continue;
-          }
-        }
-        // On a device's first sync the account wins; after that, the later change wins.
-        if (localAt && !fresh && localAt > Date.parse(r.updated_at)) continue; // ours is newer; push will send it
-        if (localAt) {
-          delete dirty[r.key];
-          cleared = true;
-        }
-        take.push(r);
-      }
-      if (cleared) writeDirty({ ...dirty });
-      applyRemote(take);
+      take(rows);
       if (rows.length) {
         const last = rows[rows.length - 1].updated_at;
         if (last > newest) newest = last;
@@ -349,18 +386,94 @@ export class SyncEngine {
       if (rows.length < PAGE) break;
     }
 
-    if (fresh && !foreign) {
-      // First sync on this device: anything saved here that the account doesn't have yet goes up
+    if ((fresh && !foreign) || recheck) {
+      // Anything saved here that the account doesn't have yet goes up
       // (e.g. notes written before sync was switched on).
-      const d = { ...readDirty() };
+      const d = readDirty();
       const now = Date.now();
-      for (let i = 0; i < localStorage.length; i++) {
-        const k = localStorage.key(i);
-        if (k && syncable(k) && !seen.has(k) && !(k in d)) d[k] = now;
-      }
+      for (const k of localKeys()) if (!seen.has(k) && !(k in d) && !isEmpty(rawGet(k))) d[k] = now;
       writeDirty(d);
     }
-    writeMeta({ uid: this.uid, cursor: newest });
+    writeMeta({ uid: this.uid, cursor: newest, v: 2, ...(missed.size ? { missed: [...missed] } : {}) });
+    this.missed = missed.size;
+  }
+
+  /** Changes on this device that were never noted: values that differ from what was last synced. */
+  private findUnnoted() {
+    const base = readMap<string>(BASE);
+    const d = readDirty();
+    const now = Date.now();
+    let found = false;
+    for (const k of localKeys()) {
+      if (k in d) continue;
+      const v = rawGet(k);
+      if (k in base ? base[k] === print(v) : isEmpty(v)) continue;
+      d[k] = now;
+      found = true;
+    }
+    if (found) writeDirty(d);
+  }
+
+  /** Settle a batch of account rows against this device: take each one, or keep ours for upload. */
+  private merge(rows: Row[], on: { fresh: boolean; foreign: boolean; recheck: boolean; cursor: string }, missed: Set<string>) {
+    const dirty = readDirty();
+    const base = readMap<string>(BASE);
+    const now = Date.now();
+    const take: Row[] = [];
+    const known: { key: string; value: string | null }[] = [];
+    const remoteTrash = parseArr(rows.find((x) => x.key === NOTES_TRASH)?.value ?? null) as string[];
+    for (const r of rows) {
+      const theirs = r.deleted ? null : r.value;
+      const mine = rawGet(r.key);
+      const localAt = dirty[r.key];
+      if (mine === theirs) {
+        delete dirty[r.key];
+        missed.delete(r.key);
+        known.push({ key: r.key, value: theirs });
+        continue;
+      }
+      // Unchanged since we last synced it (often our own upload coming back), so any difference is
+      // a newer edit here, or a row that didn't fit and is being tried again.
+      if (localAt && base[r.key] === print(theirs)) continue;
+
+      if ((MERGE_LISTS.has(r.key) || r.key === NOTES_TRASH) && theirs !== null && mine !== null && !on.foreign && (localAt || on.fresh || on.recheck)) {
+        const merged = mergeValue(r.key, mine, theirs, remoteTrash);
+        if (merged !== null) {
+          take.push({ ...r, value: merged });
+          known.push({ key: r.key, value: theirs });
+          if (merged !== theirs) dirty[r.key] = now; // the combined list still has to go back up
+          else delete dirty[r.key];
+          continue;
+        }
+      }
+
+      let keep: boolean;
+      const [mineAt, theirsAt] = r.key === DC_KEY && !on.foreign ? [dcTime(mine), dcTime(theirs)] : [0, 0];
+      if (mineAt && theirsAt) keep = mineAt > theirsAt;
+      else if (on.fresh) keep = !on.foreign && !isEmpty(mine) && isEmpty(theirs) && !r.deleted;
+      else if (localAt && !(on.recheck && isEmpty(mine) && !isEmpty(theirs))) keep = localAt > Date.parse(r.updated_at);
+      else if (on.recheck) {
+        // We had already seen this row, so ours changed later without being noted. An empty value on
+        // either side is most likely an untouched page's default, never a reason to drop real data.
+        const already = Date.parse(r.updated_at) <= Date.parse(on.cursor);
+        keep = !isEmpty(mine) && (already || (isEmpty(theirs) && !r.deleted));
+      } else keep = false;
+
+      if (keep) {
+        dirty[r.key] = localAt ?? now;
+        known.push({ key: r.key, value: theirs });
+      } else {
+        delete dirty[r.key];
+        take.push(r);
+        known.push({ key: r.key, value: theirs });
+      }
+    }
+    const full = new Set(applyRemote(take));
+    full.forEach((k) => delete dirty[k]);
+    writeDirty(dirty);
+    take.forEach((r) => (full.has(r.key) ? missed.add(r.key) : missed.delete(r.key)));
+    // What didn't fit keeps its old fingerprint, so the old copy here is never uploaded over it.
+    markSynced(known.filter((k) => !full.has(k.key)));
   }
 
   private async push() {
@@ -388,6 +501,7 @@ export class SyncEngine {
       const d = { ...readDirty() };
       for (const r of rows) if (d[r.key] === snapshot[r.key]) delete d[r.key];
       writeDirty(d);
+      markSynced(rows);
     };
     for (const rows of batches) {
       try {
