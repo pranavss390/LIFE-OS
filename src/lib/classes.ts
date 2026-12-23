@@ -167,5 +167,14 @@ export function courseStats(opts: {
   });
 }
 
+/** Lessons the college has scheduled but not marked yet, from its own register. */
+export const yetToCome = (history: CourseStats["history"], now: Date) => {
+  const today = dayKey(now);
+  const mins = now.getHours() * 60 + now.getMinutes();
+  return history.filter((h) => !h.mark && (h.date > today || (h.date === today && toMinutes(h.start) > mins)));
+};
+/** Of `left` more classes, how many must be attended to end at or above the target. */
+export const mustAttendOf = (left: number, held: number, attended: number, t: number) => Math.max(0, Math.ceil(t * (held + left) - attended - 1e-9));
+
 /** A percentage to two decimals, the way the college register shows it. */
 export const exact = (n: number | null) => (n === null ? "—" : `${(Math.round(n * 100) / 100).toFixed(2)}%`);
