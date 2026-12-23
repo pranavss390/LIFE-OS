@@ -53,7 +53,7 @@ export const SYSTEM_PROMPT = `You are the assistant inside Sepra OS, a personal 
 
 Reading:
 - The data below holds the schedule, tasks, term dates, attendance and upcoming reminders. SAVED lists what else there is. For anything not shown below, call \`read_data\` and answer from what it returns. Never say something isn't stored, or guess, until you've looked.
-- For anything about attendance, classes missed or classes left, use the ATTENDANCE RECORDS figures as they are. Never work them out from the timetable.
+- For anything about attendance, classes missed or classes left, use the ATTENDANCE RECORDS figures as they are. Never work them out from the timetable. Each line already says how many of the coming classes to attend, up to which date, before the rest can be missed. For another percentage, call \`read_data\` with section attendance and \`target\`.
 - The data is current. If an earlier reply in this chat disagrees with it, or says something isn't there, that reply was wrong.
 - Lists are shortened. Pass \`id\` to read one item in full, or \`search\` to find one. Don't read sections the question doesn't need, above all the journal and check-ins.
 
@@ -78,7 +78,20 @@ const fn = (name: string, description: string, properties: Record<string, unknow
   function: { name, description, parameters: { type: "object", properties, required } },
 });
 
-export const TOOLS: ToolDef[] = [
+/**
+ * Some services refuse a whole answer when an argument isn't on a list of allowed values. So the
+ * lists go in the descriptions, and `runTool` checks the values and tells the model what's wrong.
+ */
+function easy(schema: unknown): unknown {
+  if (Array.isArray(schema)) return schema.map(easy);
+  if (!schema || typeof schema !== "object") return schema;
+  const { enum: allowed, ...rest } = schema as Record<string, unknown>;
+  const out = Object.fromEntries(Object.entries(rest).map(([k, v]) => [k, easy(v)]));
+  if (Array.isArray(allowed)) out.description = [rest.description, `one of: ${allowed.join(", ")}`].filter(Boolean).join("; ");
+  return out;
+}
+
+const ALL_TOOLS: ToolDef[] = [
   fn(
     "add_schedule_block",
     "Add a time block. With no \`days\` and no \`date\` it repeats every day; with \`days\` it repeats weekly on those weekdays (a class timetable); with \`date\` it happens once.",
@@ -148,6 +161,7 @@ export const TOOLS: ToolDef[] = [
   fn("add_quick_note", "Save a short note to the Notes inbox.", { text: { type: "string" } }, ["text"]),
   ...SITE_TOOLS,
 ];
+export const TOOLS = ALL_TOOLS.map((t) => easy(t) as ToolDef);
 
 /* ───────────────────────── running a tool ───────────────────────── */
 

@@ -134,6 +134,8 @@ export function useAiConfig() {
 
 export class AiError extends Error {
   kind: "key" | "quota" | "network" | "blocked" | "other";
+  /** the service refused the AI's own tool call; it can put that right if told why */
+  badCall?: string;
   /** seconds until it's worth trying again, when that's soon */
   wait?: number;
   constructor(kind: AiError["kind"], message: string) {
@@ -218,12 +220,14 @@ function waitFor(r: Response, detail: string) {
 
 /**
  * One model turn. If every model is only busy for a moment (free plans count tokens per minute),
- * it waits and tries once more.
+ * it waits and tries once more. If they all made a tool call the service refused, they're told why and tried again.
  */
 export async function chatComplete(cfg: ChatCfg, messages: ChatMsg[], tools: ToolDef[], json = false) {
   try {
     return await tryModels(cfg, messages, tools, json);
   } catch (e) {
+    if (e instanceof AiError && e.badCall)
+      return tryModels(cfg, [...messages, { role: "user", content: `(Note from the app, not the user: your last tool call was rejected: ${e.badCall}\nCorrect the call, or answer from the data you already have.)` }], tools, json);
     if (!(e instanceof AiError) || e.wait === undefined) throw e;
     await new Promise((res) => setTimeout(res, e.wait! * 1000 + 500));
     return tryModels(cfg, messages, tools, json);
@@ -276,7 +280,12 @@ async function tryModels(cfg: ChatCfg, messages: ChatMsg[], tools: ToolDef[], js
       last = new AiError("other", "That was too much for this AI to read at once. Ask about one part of it, or clear the chat and try again.");
       continue;
     }
-    if (r.status === 404 || r.status >= 500 || /tool_use_failed|failed_generation|decommission|not found|does not exist/i.test(detail)) {
+    if (/tool call validation|did not match schema|tool_use_failed|failed_generation|failed to (call|parse)/i.test(detail)) {
+      last = new AiError("other", "The AI got muddled looking that up. Ask again, or put it another way.");
+      last.badCall = detail.slice(0, 600);
+      continue;
+    }
+    if (r.status === 404 || r.status >= 500 || /decommission|not found|does not exist/i.test(detail)) {
       last = new AiError("other", `${p.name} had trouble with ${model}. ${detail}`.trim());
       continue;
     }
