@@ -7,8 +7,8 @@ import { Sparkline } from "@/components/ui/Sparkline";
 import { useLocalStorage } from "@/hooks/useLocalStorage";
 import { cn, dayKey } from "@/lib/utils";
 
-type MetricKey = "weight" | "bodyFat" | "rhr" | "sleep";
-type Entry = { date: string } & Partial<Record<MetricKey, number>>;
+export type MetricKey = "weight" | "bodyFat" | "rhr" | "sleep";
+export type Entry = { date: string } & Partial<Record<MetricKey, number>>;
 
 const META: Record<MetricKey, { label: string; short: string; unit: string; icon: typeof Scale; goodWhenDown: boolean; step: string }> = {
   weight: { label: "Body Weight", short: "Weight", unit: "kg", icon: Scale, goodWhenDown: true, step: "0.1" },

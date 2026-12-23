@@ -8,18 +8,18 @@ import { Empty } from "@/components/ui/Empty";
 import { useLocalStorage } from "@/hooks/useLocalStorage";
 import { cn, dayKey, uid } from "@/lib/utils";
 
-const SPLITS = ["Push", "Pull", "Legs", "Upper", "Lower", "Conditioning", "Rest"] as const;
-type Split = (typeof SPLITS)[number];
+export const SPLITS = ["Push", "Pull", "Legs", "Upper", "Lower", "Conditioning", "Rest"] as const;
+export type Split = (typeof SPLITS)[number];
 const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
-interface Exercise {
+export interface Exercise {
   id: string;
   name: string;
   sets: number;
   reps: number;
   weight: number;
 }
-interface Session {
+export interface Session {
   date: string;
   split: Split;
   exercises: Exercise[];
@@ -35,7 +35,7 @@ const SUGGESTED: Record<Split, string[]> = {
   Rest: [],
 };
 
-const DEFAULT_PLAN: Split[] = ["Rest", "Push", "Pull", "Legs", "Upper", "Lower", "Conditioning"];
+export const DEFAULT_PLAN: Split[] = ["Rest", "Push", "Pull", "Legs", "Upper", "Lower", "Conditioning"];
 
 export function WorkoutLog() {
   const [plan, setPlan] = useLocalStorage<Split[]>("workout-plan", DEFAULT_PLAN);

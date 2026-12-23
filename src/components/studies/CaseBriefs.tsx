@@ -12,9 +12,9 @@ import { LockedModule, usePro } from "@/components/pro/Pro";
 import { Citations, type Citation } from "./Citations";
 import { firacToBlocks, oldFiracToBlocks, type BriefFirac } from "@/lib/firac";
 
-type Status = "to-brief" | "briefed" | "reviewed";
+export type Status = "to-brief" | "briefed" | "reviewed";
 
-interface Brief {
+export interface Brief {
   id: string;
   name: string;
   citation: string;
