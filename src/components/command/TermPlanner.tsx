@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import {
   Bell,
   BellOff,
+  BellPlus,
   Bookmark,
   CalendarRange,
   ClipboardCheck,
@@ -64,7 +65,7 @@ export const KINDS: Record<TermKind, { label: string; icon: typeof Bell; dot: st
   other: { label: "Other", icon: Bookmark, dot: "bg-gold/50", text: "text-gold/80 border-gold/30", ranged: false },
 };
 
-const REMIND_DAYS = [
+export const REMIND_DAYS = [
   [0, "On the day"],
   [1, "1 day before"],
   [2, "2 days before"],
@@ -115,7 +116,7 @@ function whenText(e: TermEvent) {
   return `${withDay(e.start)}${t}`;
 }
 
-const reminderId = (id: string) => `term-${id}`;
+export const reminderId = (id: string) => `term-${id}`;
 
 /** The Reminders entry for an event, or null. Without a time the alert goes out at 9 am. */
 export function reminderFor(e: TermEvent): Reminder | null {
@@ -145,8 +146,16 @@ export function reminderFor(e: TermEvent): Reminder | null {
 
 const EMPTY_DRAFT = { id: "", kind: "exam" as TermKind, title: "", start: "", end: "", time: "", note: "", days: -1, alert: true, email: false };
 
+/** Dates shown in the compact card before it links to the full list. */
+const COMPACT_ROWS = 4;
+
 /** The long view: the whole trimester, its exams, windows and on-call days, with reminders. */
 export function TermPlanner() {
+  return <TermCard />;
+}
+
+/** `compact` is the Overview card: the timeline and the next few dates. Studies › Term has the rest. */
+export function TermCard({ compact = false }: { compact?: boolean }) {
   const now = useNow(60_000);
   const today = now ? dayKey(now) : "";
   const [term] = useLocalStorage<Term | null>("term", null);
@@ -270,6 +279,37 @@ export function TermPlanner() {
     return out;
   })();
 
+  const compactRow = (e: TermEvent) => {
+    const k = KINDS[e.kind];
+    const c = today ? countdown(e, today) : { text: "", soon: false, live: false };
+    const linked = reminders.find((r) => r.id === reminderId(e.id));
+    const Icon = k.icon;
+    return (
+      <motion.li key={e.id} layout initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="group flex items-start gap-3 border-b border-parchment/15 py-2.5">
+        <Icon size={15} strokeWidth={1.8} className="mt-1 shrink-0 text-gold" aria-hidden />
+        <button type="button" className="min-w-0 flex-1 text-left" onClick={() => openEdit(e)} aria-label={`Edit ${e.title}`}>
+          <span className="flex items-baseline justify-between gap-3">
+            <span className="truncate text-[15px] group-hover:text-gold">{e.title}</span>
+            <span className={cn("shrink-0 text-[13px] tabular", c.soon ? "text-gold" : "text-parchment-muted")}>{c.text}</span>
+          </span>
+          <span className="block truncate text-[13px] text-parchment-muted">
+            {k.label} · {whenText(e)}
+          </span>
+        </button>
+        <button
+          type="button"
+          className={cn("icon-btn h-7 shrink-0 gap-1 px-1.5 text-[13px]", linked ? "w-auto text-gold" : "w-7 text-parchment-dim")}
+          onClick={() => openEdit(e)}
+          aria-label={linked ? `Reminder set for ${e.title}. Change it` : `Add a reminder for ${e.title}`}
+          title={linked ? "Change the reminder" : "Add a reminder"}
+        >
+          {linked ? <Bell size={14} /> : <BellPlus size={14} />}
+          {linked && <span className="tabular max-sm:hidden">{linked.lead ? `${linked.lead / 1440}d before` : "On the day"}</span>}
+        </button>
+      </motion.li>
+    );
+  };
+
   const row = (e: TermEvent, isPast: boolean) => {
     const k = KINDS[e.kind];
     const c = today ? countdown(e, today) : { text: "", soon: false, live: false };
@@ -324,10 +364,13 @@ export function TermPlanner() {
       eyebrow={term ? `${term.name} · ${short(term.start)} – ${short(term.end)}` : "Your trimester at a glance"}
       icon={CalendarRange}
       delay={0.05}
+      tone={compact ? "oxblood" : "default"}
     >
 
       {term && (
         <>
+          {!compact && (
+          <>
           <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-1">
             <p className="font-display text-3xl tabular">
               {today < term.start ? "Not begun" : today > term.end ? "Complete" : `Week ${week}`}
@@ -341,13 +384,15 @@ export function TermPlanner() {
             </p>
           </div>
           <ProgressBar value={progress} className="mt-3" />
+          </>
+          )}
 
           {/* timeline */}
-          <div className="relative mt-5 h-12" aria-hidden>
+          <div className={cn("relative h-12", compact ? "mb-3" : "mt-5")} aria-hidden>
             <div className="absolute inset-x-0 top-4 h-px bg-gold/20" />
             {months.map((m) => (
               <div key={m.ymd} className="absolute top-2 h-5 border-l border-parchment/10" style={{ left: `${pos(m.ymd)}%` }}>
-                <span className="absolute left-1 top-6 font-sans text-[13px] font-semibold text-parchment-dim">{m.label}</span>
+                <span className={cn("absolute top-6 font-sans text-[13px] font-semibold text-parchment-dim", pos(m.ymd) > 92 ? "right-1" : "left-1")}>{m.label}</span>
               </div>
             ))}
             {sorted.map((e) => {
@@ -376,7 +421,7 @@ export function TermPlanner() {
               </div>
             )}
           </div>
-          <div className="mb-4 flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-parchment-muted">
+          <div className={cn("mb-4 flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-parchment-muted", compact && "hidden")}>
             {(Object.keys(KINDS) as TermKind[])
               .filter((k) => events.some((e) => e.kind === k))
               .map((k) => (
@@ -502,6 +547,11 @@ export function TermPlanner() {
               {noChannel && <p className="text-[13px] text-oxblood-500">Pick Alert or Email for the reminder.</p>}
 
               <div className="flex justify-end gap-2">
+                {compact && draft.id && (
+                  <button type="button" className="btn-ghost mr-auto py-1 text-xs" onClick={() => events.filter((x) => x.id === draft.id).forEach(remove)}>
+                    <Trash2 size={13} /> Delete
+                  </button>
+                )}
                 <button type="button" className="btn-ghost py-1 text-xs" onClick={() => setFormOpen(false)}>
                   <X size={13} /> Cancel
                 </button>
@@ -516,7 +566,11 @@ export function TermPlanner() {
 
       {notice && <p className="mb-2 text-xs text-gold">{notice}</p>}
 
-      {upcoming.length === 0 && !formOpen ? (
+      {compact && upcoming.length > 0 ? (
+        <ul className="border-t border-parchment/15">
+          <AnimatePresence initial={false}>{upcoming.slice(0, COMPACT_ROWS).map(compactRow)}</AnimatePresence>
+        </ul>
+      ) : upcoming.length === 0 && !formOpen ? (
         <p className="py-6 text-center text-sm text-parchment-muted">No dates yet. Add your exams, submission windows and on-call days.</p>
       ) : (
         <ul className="space-y-2">
@@ -524,7 +578,7 @@ export function TermPlanner() {
         </ul>
       )}
 
-      {past.length > 0 && (
+      {!compact && past.length > 0 && (
         <div className="mt-3">
           <button className="text-xs text-parchment-muted hover:text-gold" onClick={() => setShowPast((s) => !s)}>
             {showPast ? "Hide" : "Show"} past dates ({past.length})
@@ -533,11 +587,17 @@ export function TermPlanner() {
         </div>
       )}
 
+      {compact ? (
+        <a href="#studies-term" className="mt-3 block w-fit font-sans text-[13px] font-semibold underline-offset-4 hover:underline">
+          {upcoming.length > COMPACT_ROWS ? `All ${upcoming.length} dates in Studies › Term` : "The full term in Studies › Term"}
+        </a>
+      ) : (
       <p className="mt-6 border-t border-parchment/30 pt-3">
         <a href="#studies-settings" className="flex w-fit items-center gap-1.5 font-sans text-[13px] font-semibold underline-offset-4 hover:underline">
           <Settings2 size={13} /> Term dates and how terms work at your college are in Studies › Settings
         </a>
       </p>
+      )}
     </Panel>
   );
 }

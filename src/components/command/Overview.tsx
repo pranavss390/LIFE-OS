@@ -1,16 +1,16 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { ArrowUpRight, BookOpen, Brain, CalendarClock, Droplets, Flame, ListChecks, Sprout, Timer } from "lucide-react";
+import { ArrowUpRight, BookOpen, Brain, CalendarClock, Droplets, ListChecks, Sprout, Timer, type LucideIcon } from "lucide-react";
 import { Panel } from "@/components/ui/Panel";
 import { ProgressBar } from "@/components/ui/ProgressBar";
 import { useLocalStorage } from "@/hooks/useLocalStorage";
 import { useNow } from "@/hooks/useNow";
 import { blocksOn, CATEGORY, type Block, type Category } from "@/lib/plan";
 import { type Task } from "./PriorityTasks";
+import { TermCard } from "./TermPlanner";
 import { type Habit } from "@/components/health/Habits";
 import { type Reading } from "@/components/studies/ReadingList";
-import { QUOTES } from "@/lib/quotes";
 import { cn, dayKey, formatTime12, toMinutes } from "@/lib/utils";
 
 function Stat({
@@ -24,7 +24,7 @@ function Stat({
   delay = 0,
 }: {
   href: string;
-  icon: typeof Flame;
+  icon: LucideIcon;
   label: string;
   value: string;
   sub: string;
@@ -89,11 +89,10 @@ export function Overview() {
     mins: todays.filter((b) => b.category === c).reduce((s, b) => s + toMinutes(b.end) - toMinutes(b.start), 0),
   }));
   const totalMins = balance.reduce((s, b) => s + b.mins, 0) || 1;
-  const q = QUOTES.command[(now?.getDate() ?? 0) % QUOTES.command.length];
 
   return (
     <div className="space-y-6">
-      <div className="grid gap-6 lg:grid-cols-[1.3fr_1fr]">
+      <div className="grid gap-6 lg:grid-cols-[1.2fr_1fr]">
         <Panel title="The Day So Far" eyebrow={now ? now.toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" }) : " "} icon={CalendarClock}>
           <div className="mb-1 flex justify-between text-xs text-parchment-muted">
             <span>6:00am</span>
@@ -127,14 +126,6 @@ export function Overview() {
               </span>
             ))}
           </div>
-        </Panel>
-
-        <Panel title="Maxim of the Day" eyebrow="Before you begin" icon={Flame} tone="oxblood" delay={0.1}>
-          <blockquote className="font-serif text-2xl italic leading-snug text-parchment">“{q.text}”</blockquote>
-          <p className="mt-3 text-xs text-parchment-muted">
-            — {q.author}
-            {q.source && <span className="normal-case tracking-normal text-parchment-muted"> · {q.source}</span>}
-          </p>
           <div className="gold-rule my-5" />
           <p className="eyebrow mb-2">Three things that matter today</p>
           <ol className="space-y-2">
@@ -147,6 +138,8 @@ export function Overview() {
             ))}
           </ol>
         </Panel>
+
+        <TermCard compact />
       </div>
 
       <div className="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-6">

@@ -1,6 +1,6 @@
 "use client";
 
-import { CalendarPlus, CalendarX, Check, EyeOff, ExternalLink, Loader2, LogOut, Mail, MoveRight, RefreshCw, Settings2, Sparkles, Undo2, X } from "lucide-react";
+import { Bell, CalendarPlus, CalendarX, Check, EyeOff, ExternalLink, Loader2, LogOut, Mail, MoveRight, RefreshCw, Settings2, Sparkles, Undo2, X } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { KeyBox } from "@/components/ai/KeyBox";
 import { Panel } from "@/components/ui/Panel";
@@ -29,7 +29,8 @@ import {
   type Suggestion,
 } from "@/lib/gmail";
 import { prettyDate, type Block } from "@/lib/plan";
-import type { TermEvent } from "@/components/command/TermPlanner";
+import { REMIND_DAYS, reminderFor, reminderId, type TermEvent } from "@/components/command/TermPlanner";
+import { MailReminder, useReminderStore } from "./MailReminder";
 import { cn, formatTime12 } from "@/lib/utils";
 
 /** Local-only storage (not synced, not in backups), for mail-derived data. */
@@ -73,6 +74,10 @@ export function CollegeMail() {
   const [digest, setDigest] = useLocal<Digest | null>(GMAIL_STATE, null);
   const [blocks, setBlocks] = useLocalStorage<Block[]>("schedule", []);
   const [events, setEvents] = useLocalStorage<TermEvent[]>("term-events", []);
+  const store = useReminderStore();
+  // days before, per suggested date; missing or -1 = no reminder
+  const [remindDays, setRemindDays] = useState<Record<string, number>>({});
+  const [remindEmail, setRemindEmail] = useState<Record<string, boolean>>({});
   const [busy, setBusy] = useState("");
   const [error, setError] = useState("");
   const [note, setNote] = useState("");
@@ -137,9 +142,14 @@ export function CollegeMail() {
     try {
       const r = applySuggestion(s, blocks, events);
       if (r.blocks !== blocks) setBlocks(r.blocks);
-      if (r.events !== events) setEvents(r.events);
+      const days = remindDays[s.id] ?? -1;
+      const added = r.events.find((e) => e.id === r.undo.addedEvent);
+      const event = added && days >= 0 && store.isPro ? { ...added, remind: { days, alert: true, email: store.canEmail && !!remindEmail[s.id] } } : null;
+      if (r.events !== events) setEvents(event ? r.events.map((e) => (e.id === event.id ? event : e)) : r.events);
+      const reminder = event && reminderFor(event);
+      if (reminder) void store.put(reminder);
       if (digest) setDigest({ ...digest, suggestions: digest.suggestions.map((x) => (x.id === s.id ? { ...x, status: "applied", undo: r.undo } : x)) });
-      setNote(r.done);
+      setNote(reminder ? `${r.done} Reminder set.` : r.done);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Couldn't apply that.");
     }
@@ -147,6 +157,7 @@ export function CollegeMail() {
 
   const undo = (s: Suggestion) => {
     const r = undoSuggestion(s, blocks, events);
+    if (s.undo?.addedEvent) store.remove(reminderId(s.undo.addedEvent));
     if (r.blocks !== blocks) setBlocks(r.blocks);
     if (r.events !== events) setEvents(r.events);
     // dismissed, so the next check doesn't put it back
@@ -263,6 +274,7 @@ export function CollegeMail() {
                             {m.due ? `${m.action ? " · " : ""}by ${prettyDate(m.due, { weekday: "short", day: "numeric", month: "short" })}` : ""}
                           </p>
                         )}
+                        <MailReminder mail={m} store={store} />
                       </li>
                     ))}
                   </ul>
@@ -323,6 +335,29 @@ export function CollegeMail() {
                         <p className="mt-0.5 text-sm font-semibold">{describe(s, blocks)}</p>
                         <p className="mt-0.5 text-xs text-parchment-dim">{s.reason}</p>
                         {mail && <p className="mt-0.5 truncate text-[13px] italic text-parchment-muted">“{mail.subject}”</p>}
+                        {s.kind === "event" && store.isPro && (
+                          <div className="mt-2 flex flex-wrap items-center gap-2 text-[13px] text-parchment-muted">
+                            <Bell size={13} className="text-gold" /> Remind me
+                            <select
+                              className="input w-auto py-1 text-[13px]"
+                              aria-label={`Remind me about ${s.title}`}
+                              value={remindDays[s.id] ?? -1}
+                              onChange={(e) => setRemindDays({ ...remindDays, [s.id]: Number(e.target.value) })}
+                            >
+                              <option value={-1}>No reminder</option>
+                              {REMIND_DAYS.map(([d, l]) => (
+                                <option key={d} value={d}>
+                                  {l}
+                                </option>
+                              ))}
+                            </select>
+                            {(remindDays[s.id] ?? -1) >= 0 && store.canEmail && (
+                              <label className="flex items-center gap-1.5">
+                                <input type="checkbox" checked={!!remindEmail[s.id]} onChange={(e) => setRemindEmail({ ...remindEmail, [s.id]: e.target.checked })} /> Email me too
+                              </label>
+                            )}
+                          </div>
+                        )}
                         <div className="mt-2 flex gap-2">
                           <button className="btn-gold min-h-[32px] px-3 py-1 text-xs" onClick={() => apply(s)}>
                             <Check size={13} /> Apply
