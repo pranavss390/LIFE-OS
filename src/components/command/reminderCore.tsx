@@ -25,6 +25,8 @@ export interface Reminder {
   source?: "term";
   /** the priority it was set from, which shows it underneath */
   taskId?: string;
+  /** the college mail it was set from, which shows it underneath */
+  mailId?: string;
 }
 
 /** Event fired on window when a reminder goes off; detail is the summary line. */
