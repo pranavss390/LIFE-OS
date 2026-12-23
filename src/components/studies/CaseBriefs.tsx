@@ -168,7 +168,7 @@ export function CaseBriefs() {
             onClick={() => setFilter(s)}
             aria-pressed={filter === s}
             className={cn(
-              "chip transition",
+              "chip text-left transition [overflow-wrap:anywhere]",
               filter === s ? "border-gold bg-gold/15 text-gold-light" : "border-parchment/10 text-parchment-muted hover:text-parchment",
             )}
           >
@@ -192,7 +192,7 @@ export function CaseBriefs() {
                       <ChevronDown size={16} />
                     </motion.span>
                     <div className="min-w-0">
-                      <p className="truncate font-display text-lg italic leading-tight">{b.name}</p>
+                      <p className="truncate font-display text-lg italic leading-tight">{b.name.trim() || "Untitled case"}</p>
                       <p className="truncate text-xs text-parchment-muted">
                         {b.citation || "No citation"}
                         {b.course && ` · ${b.course}`}
@@ -217,7 +217,7 @@ export function CaseBriefs() {
                     >
                       <div className="space-y-3 pb-5 pt-1">
                         <div className="grid gap-2 sm:grid-cols-3">
-                          <input className="input font-display italic" value={b.name} onChange={(e) => update(b.id, { name: e.target.value })} placeholder="Case name" />
+                          <input className="input font-display italic" value={b.name} onChange={(e) => update(b.id, { name: e.target.value })} onBlur={() => !b.name.trim() && update(b.id, { name: "Untitled case" })} placeholder="Case name" />
                           <input className="input" value={b.citation} onChange={(e) => update(b.id, { citation: e.target.value })} placeholder="Citation" />
                           <input className="input" value={b.course} onChange={(e) => update(b.id, { course: e.target.value })} placeholder="Course" />
                         </div>

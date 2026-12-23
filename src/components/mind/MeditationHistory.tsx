@@ -1,10 +1,10 @@
 "use client";
 
 import { Award, Hourglass } from "lucide-react";
-import { useEffect, useState } from "react";
 import { Panel } from "@/components/ui/Panel";
 import { MiniBars } from "@/components/ui/MiniBars";
 import { useLocalStorage } from "@/hooks/useLocalStorage";
+import { useToday } from "@/hooks/useToday";
 import { cn, lastNDays, weekdayShort } from "@/lib/utils";
 
 const MILESTONES = [
@@ -16,8 +16,8 @@ const MILESTONES = [
 
 export function MeditationHistory() {
   const [log] = useLocalStorage<Record<string, number>>("meditation-log", {});
-  const [days, setDays] = useState<string[]>([]);
-  useEffect(() => setDays(lastNDays(14)), []);
+  const today = useToday();
+  const days = today ? lastNDays(14) : [];
   const values = days.map((d) => log[d] ?? 0);
   const total = Object.values(log).reduce((s, n) => s + n, 0);
   const sessionsDays = Object.values(log).filter((n) => n > 0).length;
@@ -48,7 +48,7 @@ export function MeditationHistory() {
         {MILESTONES.map((m) => {
           const got = total >= m.mins;
           return (
-            <li key={m.mins} className={cn("flex items-center gap-3 rounded-lg border px-3 py-2 text-sm", got ? "border-gold/40 bg-gold/[0.06]" : "border-parchment/[0.08] opacity-60")}>
+            <li key={m.mins} className={cn("flex items-center gap-3 rounded-lg border px-3 py-2 text-sm", got ? "border-gold/40 bg-gold/[0.06]" : "border-parchment/[0.08] text-parchment-dim")}>
               <Award size={16} className={got ? "text-gold" : "text-parchment-muted"} />
               <span className="flex-1">{m.name}</span>
               <span className="text-xs tabular text-parchment-muted">{m.mins} min</span>

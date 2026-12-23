@@ -263,7 +263,7 @@ function CommandFront({ chapter }: { chapter: Chapter }) {
                       {clock(b.start)}
                     </span>
                     <a href="#command-schedule" className={cn("min-w-0 hover:text-gold", past && "text-parchment-muted line-through")}>
-                      <span className={cn("block text-[16.5px] leading-snug", next && "font-bold")}>{b.title}</span>
+                      <span className={cn("block text-[16.5px] leading-snug [overflow-wrap:anywhere]", next && "font-bold")}>{b.title}</span>
                       <span className="block text-[14px] italic text-parchment-muted">
                         {CATEGORY[b.category].label} · {duration(blockMins(b))}
                       </span>
@@ -298,7 +298,7 @@ function CommandFront({ chapter }: { chapter: Chapter }) {
                 <li key={t.id} className="border-b border-parchment/25 last:border-0">
                   <a href="#command-priorities" className={cn("flex gap-3 py-2.5 hover:text-gold", t.done && "text-parchment-muted line-through")}>
                     <span className={cn("w-5 shrink-0 font-display text-[24px] font-extrabold leading-none", t.done ? "" : "text-gold")}>{i + 1}</span>
-                    <span className="text-[16.5px] leading-snug">{t.text}</span>
+                    <span className="text-[16.5px] leading-snug [overflow-wrap:anywhere]">{t.text}</span>
                   </a>
                 </li>
               ))}
@@ -338,7 +338,7 @@ function CommandFront({ chapter }: { chapter: Chapter }) {
       {notices.length > 0 && (
         <p className="mt-10 flex flex-wrap gap-x-8 gap-y-1 border-b border-parchment pb-3 font-sans text-[13.5px] font-semibold">
           {notices.map((n) => (
-            <span key={n.id}>
+            <span key={n.id} className="[overflow-wrap:anywhere]">
               <span className="text-gold">{n.title}</span> {n.days === 0 ? "today" : n.days === 1 ? "tomorrow" : `in ${n.days} days`}
             </span>
           ))}

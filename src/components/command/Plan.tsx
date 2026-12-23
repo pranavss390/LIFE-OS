@@ -1,9 +1,9 @@
 "use client";
 
 import { CalendarClock, CalendarRange } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Segmented } from "@/components/ui/Segmented";
-import { dayKey } from "@/lib/utils";
+import { useToday } from "@/hooks/useToday";
 import { Balance } from "./Balance";
 import { Schedule } from "./Schedule";
 import { Week } from "./Week";
@@ -12,7 +12,15 @@ import { Week } from "./Week";
 export function Plan() {
   const [view, setView] = useState<"day" | "week">("day");
   const [date, setDate] = useState("");
-  useEffect(() => setDate(dayKey()), []);
+  const today = useToday();
+  const was = useRef("");
+  // At midnight, move on to the new day unless another date is open.
+  useEffect(() => {
+    if (!today) return;
+    const old = was.current;
+    was.current = today;
+    setDate((d) => (d === old ? today : d));
+  }, [today]);
   return (
     <div className="space-y-6">
       <Segmented

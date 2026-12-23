@@ -17,7 +17,9 @@ import { SyncProvider } from "@/components/sync/Sync";
 import { RoomCallProvider } from "@/components/studies/RoomCall";
 import { ReminderDaemon } from "@/components/command/reminderCore";
 import { AuthGate, AuthProvider, PENDING_REDEEM, useAuth } from "@/components/auth/Auth";
+import { PomodoroProvider } from "@/components/studies/PomodoroTimer";
 import { catchSync } from "@/lib/digicampus";
+import { setSectionTitle } from "@/lib/pageTitle";
 import { CLOUD } from "@/lib/supabase";
 import { installTracking } from "@/lib/sync";
 
@@ -39,7 +41,9 @@ export function Shell() {
               <ReminderDaemon />
               <SmoothScroll />
               <MotionConfig reducedMotion="user">
-                <ShellInner />
+                <PomodoroProvider>
+                  <ShellInner />
+                </PomodoroProvider>
               </MotionConfig>
               <Assistant />
             </RoomCallProvider>
@@ -100,7 +104,7 @@ function ShellInner() {
   }, []);
 
   useEffect(() => {
-    document.title = isMint ? "The Mint · Sepra OS" : chapter.workspace ? `${chapter.title} · Sepra OS` : `${mod.label} · ${chapter.short} · Sepra OS`;
+    setSectionTitle(isMint ? "The Mint · Sepra OS" : chapter.workspace ? `${chapter.title} · Sepra OS` : `${mod.label} · ${chapter.short} · Sepra OS`);
   }, [mod, chapter, isMint]);
 
   if (isMint)
@@ -207,9 +211,9 @@ function ShellInner() {
           <p className="font-blackletter text-4xl">The Sepra</p>
           <p className="font-sans text-[13px] font-semibold text-parchment-dim">Printed on this device only. Back it up from the account menu at the top.</p>
           <p className="mt-3 font-sans text-[13px] text-parchment-muted">
-            <a href="/about" className="hover:text-parchment">About</a>
+            <a href="/about" className="-my-2 inline-block px-1 py-2 hover:text-parchment">About</a>
             <span aria-hidden> · </span>
-            <a href="/founder" className="hover:text-parchment">Founder</a>
+            <a href="/founder" className="-my-2 inline-block px-1 py-2 hover:text-parchment">Founder</a>
           </p>
         </div>
       </footer>

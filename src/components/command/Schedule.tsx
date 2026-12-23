@@ -99,23 +99,23 @@ export function Schedule({ date, setDate }: { date: string; setDate: (key: strin
                 <motion.li key={b.id} layout initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 10 }} className="group relative grid grid-cols-[60px_1fr] items-stretch gap-2 sm:gap-4">
                   <div className="pt-2 text-right text-[13px] tabular text-parchment-muted">{formatTime12(b.start)}</div>
                   <span className={cn("absolute left-[64px] top-3 h-2 w-2 rounded-full ring-4 ring-obsidian", CATEGORY[b.category].dot, live && "animate-pulse")} />
-                  <div className={cn("relative ml-3 overflow-hidden rounded-lg border border-l-2 border-parchment/[0.08] px-3 py-2 transition", CATEGORY[b.category].bar, live ? "border-gold/30 bg-racing-700/25 shadow-glow" : "bg-parchment/[0.05]", past && "opacity-60")}>
+                  <div className={cn("relative ml-3 overflow-hidden rounded-lg border border-l-2 border-parchment/[0.08] px-3 py-2 transition", CATEGORY[b.category].bar, live ? "border-gold/30 bg-racing-700/25 shadow-glow" : past ? "bg-transparent" : "bg-parchment/[0.05]")}>
                     {live && <motion.div className="absolute inset-y-0 left-0 bg-gold/[0.06]" initial={false} animate={{ width: `${progress * 100}%` }} />}
                     <div className="relative flex items-center gap-2 max-sm:-mr-2 max-sm:gap-x-1.5 max-sm:[&>.icon-btn]:w-7">
                       <button
                         onClick={() => mark(shown, b, ticked ? "open" : "done")}
                         aria-label={ticked ? `Mark “${b.title}” not done` : `Mark “${b.title}” done`}
                         aria-pressed={ticked}
-                        className={cn("flex h-5 w-5 shrink-0 items-center justify-center rounded border transition", ticked ? "border-racing-500 bg-racing-700 text-parchment" : "border-gold/30 hover:border-gold")}
+                        className={cn("relative flex h-5 w-5 shrink-0 items-center after:absolute after:-inset-2.5 after:content-[''] justify-center rounded border transition", ticked ? "border-racing-500 bg-racing-700 text-parchment" : "border-gold/30 hover:border-gold")}
                       >
                         {ticked && <Check size={12} />}
                       </button>
                       <div className="min-w-0 flex-1">
-                        <p className={cn("text-[16px] leading-snug", ticked && "line-through decoration-gold/30")}>{b.title}</p>
+                        <p className={cn("text-[16px] leading-snug", past && "text-parchment-dim", ticked && "line-through decoration-gold/30")}>{b.title}</p>
                         <p className="text-[13px] tabular text-parchment-muted">
                           {formatTime12(b.start)} – {formatTime12(b.end)} · {CATEGORY[b.category].label}
                           {b.place ? ` · ${b.place}` : ""} · {repeatLabel(b)}
-                          {live && <span className="ml-2 text-gold">● now</span>}
+                          {live && <span className="ml-2 text-gold-light">● now</span>}
                         </p>
                       </div>
                       {b.src !== "digicampus" && (

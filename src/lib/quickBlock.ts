@@ -14,6 +14,8 @@ export interface Parsed {
   date?: string;
   /** Weekdays it repeats on; [] means every day. */
   days?: number[];
+  /** The words ran past midnight, which a block can't, so it stops there. */
+  overnight?: boolean;
 }
 
 /** The last minute a block can end on: blocks don't cross midnight. */
@@ -101,7 +103,12 @@ export function parseBlock(text: string, today: string, nowMin: number, viewing:
       while (end <= start && end + 720 <= 1440) end += 720;
     }
     if (end === 0) end = 1440;
-    if (end <= start) return false;
+    if (end <= start) {
+      // "11pm-7am" runs into the next day
+      end = (b.x ? clock(b.h, b.m, b.x) : b.h * 60 + b.m) + 1440;
+      if (end <= start || end - start > 14 * 60) return false;
+      out.overnight = true;
+    }
     out.start = start;
     out.mins = end - start;
     return true;

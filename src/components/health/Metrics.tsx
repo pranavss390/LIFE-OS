@@ -10,11 +10,11 @@ import { cn, dayKey } from "@/lib/utils";
 export type MetricKey = "weight" | "bodyFat" | "rhr" | "sleep";
 export type Entry = { date: string } & Partial<Record<MetricKey, number>>;
 
-const META: Record<MetricKey, { label: string; short: string; unit: string; icon: typeof Scale; goodWhenDown: boolean; step: string }> = {
-  weight: { label: "Body Weight", short: "Weight", unit: "kg", icon: Scale, goodWhenDown: true, step: "0.1" },
-  bodyFat: { label: "Body Fat", short: "Fat", unit: "%", icon: Percent, goodWhenDown: true, step: "0.1" },
-  rhr: { label: "Resting HR", short: "RHR", unit: "bpm", icon: HeartPulse, goodWhenDown: true, step: "1" },
-  sleep: { label: "Sleep", short: "Sleep", unit: "h", icon: Moon, goodWhenDown: false, step: "0.25" },
+const META: Record<MetricKey, { label: string; short: string; unit: string; icon: typeof Scale; goodWhenDown: boolean; step: string; min: number; max: number }> = {
+  weight: { label: "Body Weight", short: "Weight", unit: "kg", icon: Scale, goodWhenDown: true, step: "any", min: 1, max: 500 },
+  bodyFat: { label: "Body Fat", short: "Fat", unit: "%", icon: Percent, goodWhenDown: true, step: "any", min: 1, max: 100 },
+  rhr: { label: "Resting HR", short: "RHR", unit: "bpm", icon: HeartPulse, goodWhenDown: true, step: "1", min: 20, max: 250 },
+  sleep: { label: "Sleep", short: "Sleep", unit: "h", icon: Moon, goodWhenDown: false, step: "any", min: 0, max: 24 },
 };
 
 
@@ -81,6 +81,9 @@ export function Metrics() {
             key={k}
             type="number"
             step={META[k].step}
+            min={META[k].min}
+            max={META[k].max}
+            aria-label={`${META[k].label} in ${META[k].unit}`}
             className="input tabular"
             placeholder={`${META[k].short} · ${META[k].unit}`}
             title={META[k].label}

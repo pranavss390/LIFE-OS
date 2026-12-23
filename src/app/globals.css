@@ -23,7 +23,7 @@
     --c-parchment: 21 19 17;
     --c-parchment-dim: 73 70 65;
     --c-parchment-muted: 98 95 90;
-    --c-gold: 196 49 29;
+    --c-gold: 194 48 28;
     --c-gold-light: 164 44 27;
     --c-gold-dark: 135 38 25;
     --c-lecture: 43 92 138;
@@ -47,6 +47,11 @@
     min-height: 100vh;
     font-size: 16.5px;
     font-optical-sizing: auto;
+    /* one long word or link wraps instead of widening the page */
+    overflow-wrap: break-word;
+  }
+  .grid > * {
+    min-width: 0;
   }
 
   /* Paper tooth: a faint fibre in the stock, printed under everything */
@@ -170,6 +175,7 @@
 
   /* Masked word for rising headlines */
   .rise-w {
+    max-width: 100%;
     display: inline-block;
     overflow: hidden;
     vertical-align: top;
@@ -177,6 +183,8 @@
     margin-bottom: -0.12em;
   }
   .rise-w > span {
+    max-width: 100%;
+    overflow-wrap: anywhere;
     display: inline-block;
   }
 
@@ -362,3 +370,14 @@ html[data-notes-focus] main { z-index: 75; }
 body { padding-bottom: calc(var(--bar-h) + env(safe-area-inset-bottom)); }
 .above-bar { bottom: calc(1.25rem + var(--bar-h) + env(safe-area-inset-bottom)); }
 .above-assistant { bottom: calc(5rem + var(--bar-h) + env(safe-area-inset-bottom)); }
+
+/* iPhones zoom the page in on any field set smaller than 16px */
+@media (pointer: coarse) {
+  :is(input, select, textarea):is(.text-xs, .text-sm, [class*="text-[13"], [class*="text-[14"], [class*="text-[15"]) {
+    font-size: 16px;
+  }
+  input[type="checkbox"] {
+    width: 20px;
+    height: 20px;
+  }
+}

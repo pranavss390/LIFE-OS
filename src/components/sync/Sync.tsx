@@ -13,9 +13,11 @@ interface SyncCtx {
   active: boolean;
   status: SyncStatus;
   syncNow: () => void;
+  /** send everything waiting; true once the account has it all */
+  finish: () => Promise<boolean>;
 }
 
-const Ctx = createContext<SyncCtx>({ active: false, status: { state: "off", last: null }, syncNow: () => {} });
+const Ctx = createContext<SyncCtx>({ active: false, status: { state: "off", last: null }, syncNow: () => {}, finish: async () => false });
 export const useSync = () => useContext(Ctx);
 
 export function SyncProvider({ children }: { children: React.ReactNode }) {
@@ -41,7 +43,8 @@ export function SyncProvider({ children }: { children: React.ReactNode }) {
   }, [active, uid]);
 
   const syncNow = useCallback(() => void engine.current?.syncNow(), []);
-  return <Ctx.Provider value={{ active, status, syncNow }}>{children}</Ctx.Provider>;
+  const finish = useCallback(async () => (await engine.current?.finish()) ?? false, []);
+  return <Ctx.Provider value={{ active, status, syncNow, finish }}>{children}</Ctx.Provider>;
 }
 
 function ago(ms: number | null) {

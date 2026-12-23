@@ -2,10 +2,11 @@
 
 import { motion } from "framer-motion";
 import { Check, Droplets, Flame, GlassWater, Minus, Plus, Sprout, Trash2 } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Empty } from "@/components/ui/Empty";
 import { Panel } from "@/components/ui/Panel";
 import { useLocalStorage } from "@/hooks/useLocalStorage";
+import { useToday } from "@/hooks/useToday";
 import { cn, dayKey, lastNDays, uid, weekdayShort } from "@/lib/utils";
 
 export interface Habit {
@@ -18,9 +19,8 @@ export function Hydration() {
   const [log, setLog] = useLocalStorage<Record<string, number>>("hydration", {});
   const [target] = useLocalStorage<number>("hydration-target", 8);
   const [glass] = useLocalStorage<number>("hydration-glass", 250);
-  const [week, setWeek] = useState<string[]>([]);
-  useEffect(() => setWeek(lastNDays(7)), []);
-  const today = week[week.length - 1] ?? "";
+  const today = useToday();
+  const week = today ? lastNDays(7) : [];
   const glasses = log[today] ?? 0;
   const set = (n: number) => today && setLog((l) => ({ ...l, [today]: Math.max(0, n) }));
 
@@ -58,7 +58,7 @@ export function Hydration() {
             <Plus size={15} />
           </button>
         </div>
-        <a href="#health-settings" className="font-sans text-[13px] font-semibold text-parchment-muted underline-offset-4 hover:text-parchment hover:underline">
+        <a href="#health-settings" className="-my-2 py-2 font-sans text-[13px] font-semibold text-parchment-muted underline-offset-4 hover:text-parchment hover:underline">
           Change target
         </a>
       </div>
@@ -85,9 +85,8 @@ export function Habits() {
   const [habits, setHabits] = useLocalStorage<Habit[]>("habits", []);
   const [checks, setChecks] = useLocalStorage<Record<string, string[]>>("habit-checks", {});
   const [name, setName] = useState("");
-  const [days, setDays] = useState<string[]>([]);
-  useEffect(() => setDays(lastNDays(7)), []);
-  const today = days[days.length - 1];
+  const today = useToday();
+  const days = today ? lastNDays(7) : [];
 
   const toggle = (day: string, id: string) =>
     setChecks((c) => {
@@ -148,7 +147,7 @@ export function Habits() {
                   <div className="flex items-center gap-1">
                     <span className="leading-snug">{h.name}</span>
                     <button
-                      className="icon-btn h-6 w-5 shrink-0 transition sm:w-6 focus-visible:opacity-100 group-hover:opacity-100 [@media(hover:hover)]:opacity-0"
+                      className="icon-btn h-6 w-6 shrink-0 transition focus-visible:opacity-100 group-hover:opacity-100 [@media(hover:hover)]:opacity-0"
                       aria-label="Delete habit"
                       onClick={() => setHabits((all) => all.filter((x) => x.id !== h.id))}
                     >
@@ -194,7 +193,7 @@ export function Habits() {
           setName("");
         }}
       >
-        <input className="input" placeholder="New discipline" value={name} onChange={(e) => setName(e.target.value)} />
+        <input className="input" placeholder="New discipline" aria-label="New discipline" value={name} onChange={(e) => setName(e.target.value)} />
         <button className="btn-gold shrink-0" type="submit">
           <Plus size={14} /> Add
         </button>

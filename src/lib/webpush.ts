@@ -41,6 +41,14 @@ export function registerServiceWorker() {
   if (typeof window === "undefined" || !("serviceWorker" in navigator)) return;
   // relative, so it also works when the site lives in a sub-folder
   navigator.serviceWorker.register("sw.js").catch(() => {});
+  // Tell it which of the site's files this page used, so the site can open with no connection next time.
+  void navigator.serviceWorker.ready.then((reg) => {
+    const urls = performance
+      .getEntriesByType("resource")
+      .map((r) => r.name)
+      .filter((u) => u.startsWith(window.location.origin));
+    reg.active?.postMessage({ type: "keep", urls });
+  });
 }
 
 function keyBytes(b64u: string) {

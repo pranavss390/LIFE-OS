@@ -3,13 +3,14 @@
 import { Check, ClipboardCopy, ExternalLink, Unplug } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useLocalStorage } from "@/hooks/useLocalStorage";
+import { NumberInput } from "@/components/ui/NumberInput";
 import { useNow } from "@/hooks/useNow";
 import { useSync } from "@/components/sync/Sync";
 import { usePro } from "@/components/pro/Pro";
 import { useAuth } from "@/components/auth/Auth";
 import { ATTENDANCE_DEFAULT, type AttendanceCfg } from "@/lib/classes";
 import { bookmarklet, type DcData } from "@/lib/digicampus";
-import { POMO_DEFAULTS } from "@/components/studies/Pomodoro";
+import { POMO_DEFAULTS } from "@/components/studies/PomodoroTimer";
 import { cn } from "@/lib/utils";
 import { Field, Row, SettingsPage } from "./SettingsKit";
 import { TermSettings } from "./TermSettings";
@@ -34,14 +35,13 @@ function AttendanceRow() {
   return (
     <Row id="attendance-target" title="Required attendance" about="Every course is measured against this: what you can miss, and how many classes in a row bring you back.">
       <label className="flex items-center gap-2 font-sans text-[14px] font-semibold">
-        <input
-          type="number"
+        <NumberInput
           min={0}
           max={100}
           className="input w-20 text-center tabular-nums"
           aria-label="Required attendance percentage"
           value={cfg.target}
-          onChange={(e) => setCfg((c) => ({ ...c, target: Math.min(100, Math.max(0, Number(e.target.value) || 0)) }))}
+          onChange={(n) => setCfg((c) => ({ ...c, target: n }))}
         />
         % of classes held
       </label>
@@ -177,13 +177,12 @@ function PomodoroRow() {
       <div className="grid max-w-md grid-cols-3 gap-3">
         {(Object.keys(POMO_DEFAULTS) as Mode[]).map((m) => (
           <Field key={m} label={LABEL[m]}>
-            <input
-              type="number"
+            <NumberInput
               min={1}
               max={120}
               className="input text-center tabular-nums"
               value={saved[m] || POMO_DEFAULTS[m]}
-              onChange={(e) => setSaved({ ...POMO_DEFAULTS, ...saved, [m]: Math.max(1, Math.min(120, Number(e.target.value) || 1)) })}
+              onChange={(n) => setSaved({ ...POMO_DEFAULTS, ...saved, [m]: n })}
             />
           </Field>
         ))}

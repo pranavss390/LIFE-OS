@@ -74,7 +74,7 @@ function Summary({ data }: { data: Data }) {
       <p className="max-w-xl font-display text-[19px] italic leading-snug text-parchment-dim">{deck}</p>
       <p className="font-sans text-[13px] font-semibold">
         Required {cfg.target}%
-        <a href="#studies-settings" className="ml-2 font-semibold text-parchment-muted underline-offset-4 hover:text-parchment hover:underline">
+        <a href="#studies-settings" className="-my-2 ml-1 inline-block px-1 py-2 font-semibold text-parchment-muted underline-offset-4 hover:text-parchment hover:underline">
           Change
         </a>
       </p>

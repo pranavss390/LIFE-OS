@@ -81,7 +81,7 @@ export function Citations({
               key={t}
               onClick={() => setTag(activeTag === t ? null : t)}
               className={cn(
-                "chip",
+                "chip text-left [overflow-wrap:anywhere]",
                 activeTag === t ? "border-racing-500 bg-racing-700/50 text-parchment" : "border-racing-700/60 text-parchment-muted hover:text-parchment",
               )}
             >
@@ -119,7 +119,7 @@ export function Citations({
                 {c.note && <p className="mt-0.5 text-sm text-parchment-dim">{c.note}</p>}
                 <div className="mt-1 flex flex-wrap gap-1">
                   {c.tags.map((t) => (
-                    <span key={t} className="text-[13px] text-racing-500">
+                    <span key={t} className="text-[13px] text-racing-500 [overflow-wrap:anywhere]">
                       #{t}
                     </span>
                   ))}

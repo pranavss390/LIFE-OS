@@ -1,78 +1,15 @@
 "use client";
 
 import { Pause, Play, RotateCcw, SkipForward, Timer } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
 import { Panel } from "@/components/ui/Panel";
 import { Ring } from "@/components/ui/Ring";
 import { Segmented } from "@/components/ui/Segmented";
-import { useLocalStorage } from "@/hooks/useLocalStorage";
-import { chime } from "@/lib/audio";
-import { setPomoStatus } from "@/lib/pomoState";
-import { cn, dayKey, formatClock } from "@/lib/utils";
-
-type Mode = "focus" | "short" | "long";
-export const POMO_DEFAULTS: Record<Mode, number> = { focus: 25, short: 5, long: 15 };
-const DEFAULTS = POMO_DEFAULTS;
-const LABEL: Record<Mode, string> = { focus: "Deep Work", short: "Short Rest", long: "Long Rest" };
+import { cn, formatClock } from "@/lib/utils";
+import { LABEL, usePomodoro } from "./PomodoroTimer";
 
 export function Pomodoro() {
-  const [saved] = useLocalStorage<Partial<Record<Mode, number>>>("pomodoro-durations", DEFAULTS);
-  // Fill in any length that was never saved, so a break can't come out as NaN.
-  const durations: Record<Mode, number> = {
-    focus: saved.focus || DEFAULTS.focus,
-    short: saved.short || DEFAULTS.short,
-    long: saved.long || DEFAULTS.long,
-  };
-  const [log, setLog] = useLocalStorage<Record<string, number>>("pomodoro-log", {});
-  const [mode, setMode] = useState<Mode>("focus");
-  const [remaining, setRemaining] = useState(durations.focus * 60);
-  const [running, setRunning] = useState(false);
-  const endsAt = useRef<number | null>(null);
-  const today = dayKey();
-  const completedToday = log[today] ?? 0;
-
+  const { mode, remaining, running, durations, completedToday, setMode, toggle, reset } = usePomodoro();
   const total = durations[mode] * 60;
-
-  // Reset when mode or durations change (and not running)
-  useEffect(() => {
-    if (!running) setRemaining(durations[mode] * 60);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [mode, durations.focus, durations.short, durations.long]);
-
-  useEffect(() => {
-    if (!running) return;
-    endsAt.current = Date.now() + remaining * 1000;
-    const id = setInterval(() => {
-      const left = Math.max(0, Math.round((endsAt.current! - Date.now()) / 1000));
-      setRemaining(left);
-      if (left === 0) {
-        clearInterval(id);
-        setRunning(false);
-        try {
-          chime();
-        } catch {}
-        if (mode === "focus") {
-          const n = completedToday + 1;
-          setLog((l) => ({ ...l, [today]: (l[today] ?? 0) + 1 }));
-          setMode(n % 4 === 0 ? "long" : "short");
-        } else {
-          setMode("focus");
-        }
-      }
-    }, 250);
-    return () => clearInterval(id);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [running]);
-
-  useEffect(() => {
-    document.title = running ? `${formatClock(remaining)} · ${LABEL[mode]}` : "Studies · Sepra OS";
-  }, [remaining, running, mode]);
-
-  useEffect(() => {
-    setPomoStatus(!running ? "idle" : mode === "focus" ? "focus" : "break");
-  }, [running, mode]);
-  useEffect(() => () => setPomoStatus("idle"), []);
-
   const progress = 1 - remaining / total;
 
   return (
@@ -80,10 +17,7 @@ export function Pomodoro() {
       <div className="flex flex-col items-center">
         <Segmented
           value={mode}
-          onChange={(m) => {
-            setRunning(false);
-            setMode(m);
-          }}
+          onChange={setMode}
           options={[
             { value: "focus", label: "Focus" },
             { value: "short", label: "Short" },
@@ -100,24 +34,18 @@ export function Pomodoro() {
           <button
             className="icon-btn"
             aria-label="Reset"
-            onClick={() => {
-              setRunning(false);
-              setRemaining(total);
-            }}
+            onClick={reset}
           >
             <RotateCcw size={16} />
           </button>
-          <button className="btn-gold w-28" onClick={() => setRunning((r) => !r)}>
+          <button className="btn-gold w-28" onClick={toggle}>
             {running ? <Pause size={15} /> : <Play size={15} />}
             {running ? "Pause" : "Begin"}
           </button>
           <button
             className="icon-btn"
             aria-label="Skip"
-            onClick={() => {
-              setRunning(false);
-              setMode(mode === "focus" ? "short" : "focus");
-            }}
+            onClick={() => setMode(mode === "focus" ? "short" : "focus")}
           >
             <SkipForward size={16} />
           </button>
@@ -141,7 +69,7 @@ export function Pomodoro() {
 
         <p className="mt-5 w-full border-t border-parchment/[0.08] pt-3 text-center font-sans text-[13px] text-parchment-muted">
           {durations.focus} · {durations.short} · {durations.long} min.{" "}
-          <a href="#studies-settings" className="font-semibold underline-offset-4 hover:text-parchment hover:underline">
+          <a href="#studies-settings" className="-my-2 inline-block py-2 font-semibold underline-offset-4 hover:text-parchment hover:underline">
             Change lengths in Settings
           </a>
         </p>

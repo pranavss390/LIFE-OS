@@ -2,6 +2,7 @@
 
 import { AnimatePresence, motion } from "framer-motion";
 import { Check, ClipboardCopy, Download, HardDrive, ShieldCheck, Trash2, Upload, X } from "lucide-react";
+import { useDialogFocus } from "@/hooks/useDialogFocus";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { MenuRow } from "@/components/ui/MenuRow";
@@ -48,6 +49,7 @@ export function DataVault({ asText }: { asText?: boolean } = {}) {
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [confirmErase, setConfirmErase] = useState(false);
   const [stats, setStats] = useState({ keys: 0, bytes: 0 });
+  const box = useDialogFocus<HTMLDivElement>(open);
   const fileRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => setMounted(true), []);
@@ -153,7 +155,9 @@ export function DataVault({ asText }: { asText?: boolean } = {}) {
                 onClick={() => setOpen(false)}
               >
                 <motion.div
+                  ref={box}
                   role="dialog"
+                  aria-modal="true"
                   aria-label="Your data"
                   onClick={(e) => e.stopPropagation()}
                   initial={{ opacity: 0, y: 30 }}
