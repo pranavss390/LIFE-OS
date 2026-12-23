@@ -128,11 +128,9 @@ export function catchSync() {
       const raw = localStorage.getItem(DC_KEY);
       const dc = raw ? (JSON.parse(raw) as DcData) : null;
       const term = JSON.parse(localStorage.getItem("lifeos:term") ?? "null") as Term | null;
-      // Once per device take the term from DigiCampus; after that only refresh a term it set,
-      // so a term edited by hand in the Term planner stays until the next bookmark sync.
-      const first = !localStorage.getItem("lifeos-dc:term-v1");
-      if (dc && (first || (term?.src === "digicampus" && term.classesEnd !== classesEnd(dc)))) applyTrimester(dc);
-      if (dc) localStorage.setItem("lifeos-dc:term-v1", "1");
+      // Only fill in a missing term or refresh one DigiCampus set, so a term edited by hand in the
+      // Term planner (here or on another device) stays until the next bookmark sync.
+      if (dc && (!term || (term.src === "digicampus" && term.classesEnd !== classesEnd(dc)))) applyTrimester(dc);
     } catch {}
     return;
   }

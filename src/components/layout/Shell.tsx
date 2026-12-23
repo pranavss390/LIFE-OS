@@ -18,10 +18,14 @@ import { RoomCallProvider } from "@/components/studies/RoomCall";
 import { ReminderDaemon } from "@/components/command/reminderCore";
 import { AuthGate, AuthProvider, PENDING_REDEEM, useAuth } from "@/components/auth/Auth";
 import { catchSync } from "@/lib/digicampus";
+import { CLOUD } from "@/lib/supabase";
+import { installTracking } from "@/lib/sync";
 
 export function Shell() {
   // Opened by the DigiCampus bookmarklet: keep the numbers, drop them from the address bar.
   useEffect(() => {
+    // Before anything is saved, or the DigiCampus numbers would never be marked for upload.
+    if (CLOUD) installTracking();
     catchSync();
     window.addEventListener("hashchange", catchSync);
     return () => window.removeEventListener("hashchange", catchSync);

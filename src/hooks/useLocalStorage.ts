@@ -33,8 +33,12 @@ export function useLocalStorage<T>(key: string, initial: T) {
   useEffect(() => {
     if (!hydrated) return;
     try {
+      const saved = window.localStorage.getItem(fullKey);
+      // Only looking at a page must not save its empty default: sync would take that for a new
+      // edit and could replace the real data from another device with it.
+      if (saved === null && value === initialRef.current) return;
       const raw = JSON.stringify(value);
-      if (window.localStorage.getItem(fullKey) === raw) return;
+      if (saved === raw) return;
       window.localStorage.setItem(fullKey, raw);
       window.dispatchEvent(new CustomEvent(SAME_TAB, { detail: { key: fullKey, raw } }));
     } catch {
@@ -50,8 +54,9 @@ export function useLocalStorage<T>(key: string, initial: T) {
       } catch {}
     };
     const onLocal = (e: Event) => {
-      const { key, raw } = (e as CustomEvent<{ key: string; raw: string }>).detail;
+      const { key, raw } = (e as CustomEvent<{ key: string; raw: string | null }>).detail;
       if (key !== fullKey) return;
+      if (raw === null) return setValue(initialRef.current); // removed on another device
       setValue((cur) => {
         if (JSON.stringify(cur) === raw) return cur;
         try {
