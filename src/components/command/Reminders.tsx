@@ -167,8 +167,8 @@ export function Reminders({ task = null }: { task?: Task | null }) {
           }}
         />
         <div className="grid grid-cols-[1fr_auto] gap-2">
-          <input type="datetime-local" className="input" value={draft.when} onChange={(e) => setDraft({ ...draft, when: e.target.value })} />
-          <select className="input" value={draft.repeat} onChange={(e) => setDraft({ ...draft, repeat: e.target.value as Reminder["repeat"] })}>
+          <input type="datetime-local" aria-label="When" className="input" value={draft.when} onChange={(e) => setDraft({ ...draft, when: e.target.value })} />
+          <select className="input" aria-label="Repeat" value={draft.repeat} onChange={(e) => setDraft({ ...draft, repeat: e.target.value as Reminder["repeat"] })}>
             <option value="none">Once</option>
             <option value="daily">Daily</option>
             <option value="weekly">Weekly</option>
@@ -426,6 +426,7 @@ export function ReminderDelivery() {
         <div className="flex gap-2">
           <input
             className="input text-xs"
+            aria-label="Webhook URL"
             placeholder="https://hooks.slack.com/… · ntfy.sh/… · Zapier / n8n"
             value={webhookUrl}
             onChange={(e) => setWebhookUrl(e.target.value)}
@@ -439,7 +440,7 @@ export function ReminderDelivery() {
           </button>
         </div>
         <p className="mt-1 text-[13px] text-parchment-muted">
-          POSTs JSON <code className="text-gold/80">{"{ text, content, reminder }"}</code> — readable by Slack &amp; Discord as-is.
+          POSTs JSON <code className="text-gold">{"{ text, content, reminder }"}</code> — readable by Slack &amp; Discord as-is.
         </p>
       </div>
       <p className="text-[13px] leading-relaxed text-parchment-muted">

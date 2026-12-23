@@ -3,6 +3,7 @@
 import { Check } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useLocalStorage } from "@/hooks/useLocalStorage";
+import { NumberInput } from "@/components/ui/NumberInput";
 import { useNow } from "@/hooks/useNow";
 import { dayKey } from "@/lib/utils";
 import { layOut, TERM_SYSTEM_DEFAULT, TERM_SYSTEMS, withAuto, type TermSystem } from "@/lib/termSystem";
@@ -83,10 +84,10 @@ export function TermSettings() {
               <input className="input" value={sys.unit} onChange={(e) => pickPattern({ ...sys, unit: e.target.value || "Term" })} />
             </Field>
             <Field label="Exam weeks">
-              <input type="number" min={0} max={8} className="input" value={sys.examWeeks} onChange={(e) => pickPattern({ ...sys, examWeeks: Math.max(0, Math.min(8, Number(e.target.value) || 0)) })} />
+              <NumberInput min={0} max={8} className="input" value={sys.examWeeks} onChange={(n) => pickPattern({ ...sys, examWeeks: n })} />
             </Field>
             <Field label="Break weeks">
-              <input type="number" min={0} max={16} className="input" value={sys.breakWeeks} onChange={(e) => pickPattern({ ...sys, breakWeeks: Math.max(0, Math.min(16, Number(e.target.value) || 0)) })} />
+              <NumberInput min={0} max={16} className="input" value={sys.breakWeeks} onChange={(n) => pickPattern({ ...sys, breakWeeks: n })} />
             </Field>
             <label className="flex items-end gap-2 pb-2 font-sans text-[13px]">
               <input type="checkbox" className="accent-gold" checked={sys.repeatExams} onChange={(e) => pickPattern({ ...sys, repeatExams: e.target.checked })} />

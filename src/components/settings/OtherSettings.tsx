@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { useLocalStorage } from "@/hooks/useLocalStorage";
+import { NumberInput } from "@/components/ui/NumberInput";
 import { ShortcutsDialog } from "@/components/notes/ShortcutsUI";
 import { resolveBindings, type Bindings } from "@/components/notes/shortcuts";
 import { MEDITATION_DEFAULTS, type Guide, type MeditationPrefs } from "@/components/mind/Meditation";
@@ -16,10 +17,10 @@ export function HealthSettings() {
       <Row id="hydration" title="Hydration" about={`Your daily goal: ${((target * glass) / 1000).toFixed(2).replace(/\.?0+$/, "")} litres.`}>
         <div className="grid max-w-md grid-cols-2 gap-3">
           <Field label="Glasses a day">
-            <input type="number" min={1} max={20} className="input text-center tabular-nums" value={target} onChange={(e) => setTarget(Math.max(1, Math.min(20, Number(e.target.value) || 1)))} />
+            <NumberInput min={1} max={20} className="input text-center tabular-nums" value={target} onChange={setTarget} />
           </Field>
           <Field label="One glass (ml)">
-            <input type="number" min={50} max={1000} step={50} className="input text-center tabular-nums" value={glass} onChange={(e) => setGlass(Math.max(50, Math.min(1000, Number(e.target.value) || 250)))} />
+            <NumberInput min={50} max={1000} step={50} className="input text-center tabular-nums" value={glass} onChange={setGlass} />
           </Field>
         </div>
       </Row>
@@ -44,14 +45,13 @@ export function MindSettings() {
                 onChange={(m) => setPrefs({ ...prefs, minutes: m })}
                 options={[3, 5, 10, 20, 30].map((m) => ({ value: m, label: `${m} min` }))}
               />
-              <input
-                type="number"
+              <NumberInput
                 min={1}
                 max={180}
                 aria-label="Other length in minutes"
                 className="input w-20 text-center tabular-nums"
                 value={prefs.minutes}
-                onChange={(e) => setPrefs({ ...prefs, minutes: Math.max(1, Math.min(180, Number(e.target.value) || 1)) })}
+                onChange={(n) => setPrefs({ ...prefs, minutes: n })}
               />
             </div>
           </Field>

@@ -96,7 +96,14 @@ function ShellInner() {
   }, []);
 
   useEffect(() => {
-    document.title = isMint ? "The Mint · Sepra OS" : chapter.workspace ? `${chapter.title} · Sepra OS` : `${mod.label} · ${chapter.short} · Sepra OS`;
+    const title = isMint ? "The Mint · Sepra OS" : chapter.workspace ? `${chapter.title} · Sepra OS` : `${mod.label} · ${chapter.short} · Sepra OS`;
+    document.title = title;
+    // On a first load Next writes the page's plain title after this has run, so put the section's back.
+    const watch = new MutationObserver(() => {
+      if (document.title === "Sepra OS") document.title = title;
+    });
+    watch.observe(document.head, { childList: true, subtree: true, characterData: true });
+    return () => watch.disconnect();
   }, [mod, chapter, isMint]);
 
   if (isMint)
@@ -203,9 +210,9 @@ function ShellInner() {
           <p className="font-blackletter text-4xl">The Sepra</p>
           <p className="font-sans text-[13px] font-semibold text-parchment-dim">Printed on this device only. Back it up from the account menu at the top.</p>
           <p className="mt-3 font-sans text-[13px] text-parchment-muted">
-            <a href="/about" className="hover:text-parchment">About</a>
+            <a href="/about" className="-my-2 inline-block px-1 py-2 hover:text-parchment">About</a>
             <span aria-hidden> · </span>
-            <a href="/founder" className="hover:text-parchment">Founder</a>
+            <a href="/founder" className="-my-2 inline-block px-1 py-2 hover:text-parchment">Founder</a>
           </p>
         </div>
       </footer>

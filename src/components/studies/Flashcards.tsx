@@ -73,7 +73,7 @@ export function Flashcards() {
             <button
               key={d}
               onClick={() => { setDeck(d); setPos(0); setOrder(null); setFlipped(false); }}
-              className={cn("chip", d === deck ? "border-gold bg-gold/15 text-gold-light" : "border-parchment/10 text-parchment-muted hover:text-parchment")}
+              className={cn("chip text-left [overflow-wrap:anywhere]", d === deck ? "border-gold bg-gold/15 text-gold-light" : "border-parchment/10 text-parchment-muted hover:text-parchment")}
             >
               {d} {d !== "All" && <span className="opacity-60">{cards.filter((c) => c.deck === d).length}</span>}
             </button>
@@ -98,15 +98,15 @@ export function Flashcards() {
                   aria-label={flipped ? "Show question" : "Reveal answer"}
                 >
                   <div className="absolute inset-0 flex flex-col rounded-2xl border border-parchment/15 bg-obsidian-700 p-6 text-left shadow-pop [backface-visibility:hidden]">
-                    <div className="flex justify-between">
-                      <span className="eyebrow">{card.deck}</span>
+                    <div className="flex justify-between gap-3">
+                      <span className="eyebrow min-w-0 truncate text-gold-light">{card.deck}</span>
                       <span className="text-[13px] text-parchment-muted">{BOX_LABEL[card.box]}</span>
                     </div>
                     <p className="my-auto font-display text-2xl leading-snug md:text-3xl">{card.front}</p>
                     <p className="text-center text-[13px] text-parchment-muted">Tap to reveal</p>
                   </div>
                   <div className="absolute inset-0 flex flex-col rounded-2xl border border-racing-500/50 bg-racing-900 p-6 text-left shadow-pop [backface-visibility:hidden] [transform:rotateY(180deg)]">
-                    <span className="eyebrow">Answer</span>
+                    <span className="eyebrow text-parchment">Answer</span>
                     <p className="my-auto font-serif text-xl leading-relaxed md:text-2xl">{card.back}</p>
                   </div>
                 </motion.button>
@@ -132,14 +132,14 @@ export function Flashcards() {
       <div className="space-y-6">
         <Panel title="Write a Card" eyebrow="Question · answer" icon={Plus} tone="green" delay={0.05}>
           <form onSubmit={add} className="space-y-2">
-            <input className="input" list="decks" placeholder="Deck (e.g. Contracts)" value={draft.deck} onChange={(e) => setDraft({ ...draft, deck: e.target.value })} />
+            <input className="input" list="decks" placeholder="Deck (e.g. Contracts)" aria-label="Deck" value={draft.deck} onChange={(e) => setDraft({ ...draft, deck: e.target.value })} />
             <datalist id="decks">
               {decks.filter((d) => d !== "All").map((d) => (
                 <option key={d} value={d} />
               ))}
             </datalist>
-            <textarea className="input min-h-[64px] resize-none font-display" placeholder="Question or prompt" value={draft.front} onChange={(e) => setDraft({ ...draft, front: e.target.value })} />
-            <textarea className="input min-h-[80px] resize-none font-serif text-[15px]" placeholder="Answer" value={draft.back} onChange={(e) => setDraft({ ...draft, back: e.target.value })} />
+            <textarea className="input min-h-[64px] resize-none font-display" placeholder="Question or prompt" aria-label="Question or prompt" value={draft.front} onChange={(e) => setDraft({ ...draft, front: e.target.value })} />
+            <textarea className="input min-h-[80px] resize-none font-serif text-[15px]" placeholder="Answer" aria-label="Answer" value={draft.back} onChange={(e) => setDraft({ ...draft, back: e.target.value })} />
             <button type="submit" className="btn-gold w-full">
               Add to deck
             </button>

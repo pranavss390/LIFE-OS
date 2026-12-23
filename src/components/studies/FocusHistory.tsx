@@ -4,14 +4,14 @@ import { BarChart3 } from "lucide-react";
 import { Panel } from "@/components/ui/Panel";
 import { MiniBars } from "@/components/ui/MiniBars";
 import { useLocalStorage } from "@/hooks/useLocalStorage";
+import { useToday } from "@/hooks/useToday";
 import { lastNDays, weekdayShort } from "@/lib/utils";
-import { useEffect, useState } from "react";
 
 export function FocusHistory() {
   const [log] = useLocalStorage<Record<string, number>>("pomodoro-log", {});
   const [dur] = useLocalStorage<Record<string, number>>("pomodoro-durations", { focus: 25, short: 5, long: 15 });
-  const [days, setDays] = useState<string[]>([]);
-  useEffect(() => setDays(lastNDays(14)), []);
+  const today = useToday();
+  const days = today ? lastNDays(14) : [];
   const values = days.map((d) => log[d] ?? 0);
   const total = Object.values(log).reduce((s, n) => s + n, 0);
   const week = values.slice(-7).reduce((s, n) => s + n, 0);

@@ -25,7 +25,7 @@ export function SettingsPage({ chapter, children }: { chapter: string; children:
         {others.map((c, i) => (
           <span key={c.id}>
             {i > 0 && <span aria-hidden> · </span>}
-            <a href={`#${c.id}-settings`} className="font-semibold text-parchment underline-offset-4 hover:underline">
+            <a href={`#${c.id}-settings`} className="-my-2 inline-block py-2 font-semibold text-parchment underline-offset-4 hover:underline">
               {c.short}
             </a>
           </span>
@@ -90,7 +90,7 @@ export function Toggle({ on, onChange, label }: { on: boolean; onChange: (v: boo
 /** A link to where a setting is used, for settings that live beside their work. */
 export function GoTo({ href, children }: { href: string; children: React.ReactNode }) {
   return (
-    <a href={href} className="font-sans text-[13px] font-semibold underline underline-offset-4">
+    <a href={href} className="-my-2 inline-block py-2 font-sans text-[13px] font-semibold underline underline-offset-4">
       {children}
     </a>
   );
@@ -99,7 +99,7 @@ export function GoTo({ href, children }: { href: string; children: React.ReactNo
 /** "Change this in Settings" line, used where a setting used to sit. */
 export function SettingsLink({ href, children }: { href: string; children: React.ReactNode }) {
   return (
-    <a href={href} className="font-sans text-[13px] font-semibold text-parchment-muted underline-offset-4 hover:text-parchment hover:underline">
+    <a href={href} className="-my-2 inline-block py-2 font-sans text-[13px] font-semibold text-parchment-muted underline-offset-4 hover:text-parchment hover:underline">
       {children}
     </a>
   );

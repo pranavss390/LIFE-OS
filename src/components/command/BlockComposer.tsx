@@ -182,6 +182,7 @@ export function BlockComposer({ blocks, date, edit, onSave, onClose }: { blocks:
   const start = Math.max(0, Math.min(DAY_END - STEP, set.start ?? said.start ?? idea.start));
   const mins = Math.max(5, Math.min(DAY_END - start, wanted));
   const end = start + mins;
+  const cutShort = !!said.overnight && set.mins === undefined && set.start === undefined;
   const guessed = set.start === undefined && said.start === undefined;
   const hit = clashes(others, dates, start, end);
   const free = freeSpans(others, dates, Math.max(6 * 60, after), DAY_END, Math.min(mins, 60)).slice(0, 5);
@@ -267,6 +268,11 @@ export function BlockComposer({ blocks, date, edit, onSave, onClose }: { blocks:
           {guessed && idea.why && <span className="font-sans text-[13px] text-parchment-muted">Picked for you: {idea.why}</span>}
         </div>
         <DayStrip busy={busy} start={start} mins={mins} category={category} nowMin={!days && on === today ? nowMin : -1} onChange={(s, m) => pick({ start: s, mins: m })} />
+        {cutShort && (
+          <p role="status" className="mt-2 text-[15px] text-gold">
+            Blocks stop at midnight, so this one ends there. Add a second block for the hours after.
+          </p>
+        )}
         {hit.length > 0 && (
           <p role="status" className="mt-2 flex items-start gap-1.5 text-[15px] text-gold">
             <AlertTriangle size={15} className="mt-1 shrink-0" />

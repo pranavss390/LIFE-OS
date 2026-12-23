@@ -1,11 +1,11 @@
 "use client";
 
 import { Trophy } from "lucide-react";
-import { useEffect, useState } from "react";
 import { Panel } from "@/components/ui/Panel";
 import { Empty } from "@/components/ui/Empty";
 import { MiniBars } from "@/components/ui/MiniBars";
 import { useLocalStorage } from "@/hooks/useLocalStorage";
+import { useToday } from "@/hooks/useToday";
 import { lastNDays, weekdayShort } from "@/lib/utils";
 
 interface Exercise { id: string; name: string; sets: number; reps: number; weight: number }
@@ -14,8 +14,8 @@ interface Session { date: string; split: string; exercises: Exercise[] }
 /** Personal records (best load and estimated one-rep max) and recent training volume. */
 export function TrainingRecords() {
   const [sessions] = useLocalStorage<Record<string, Session>>("workout-sessions", {});
-  const [days, setDays] = useState<string[]>([]);
-  useEffect(() => setDays(lastNDays(14)), []);
+  const today = useToday();
+  const days = today ? lastNDays(14) : [];
 
   const prs = new Map<string, { weight: number; reps: number; e1rm: number; date: string }>();
   Object.values(sessions).forEach((s) =>
@@ -49,7 +49,7 @@ export function TrainingRecords() {
           <tbody>
             {board.map(([name, r], i) => (
               <tr key={name} className="border-t border-parchment/[0.05]">
-                <td className="py-2">
+                <td className="py-2 [overflow-wrap:anywhere]">
                   <span className="mr-2 font-display text-gold/70">{i + 1}.</span>
                   {name}
                 </td>

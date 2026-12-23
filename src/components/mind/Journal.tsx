@@ -2,11 +2,11 @@
 
 import { AnimatePresence, motion } from "framer-motion";
 import { BookMarked } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Panel } from "@/components/ui/Panel";
 import { Segmented } from "@/components/ui/Segmented";
 import { useLocalStorage } from "@/hooks/useLocalStorage";
-import { dayKey } from "@/lib/utils";
+import { useToday } from "@/hooks/useToday";
 
 const MEDITATIONS: { text: string; author: string; prompt: string }[] = [
   { text: "You have power over your mind — not outside events. Realize this, and you will find strength.", author: "Marcus Aurelius", prompt: "What lay outside your control today, and how did you meet it?" },
@@ -25,21 +25,36 @@ export interface Entry {
 }
 const EMPTY: Entry = { morning: "", evening: "", gratitude: "" };
 
+/** Writing that runs past midnight stays on the page it began on until this long after the last keystroke. */
+const STILL_WRITING = 10 * 60_000;
+
 export function Journal() {
   const [entries, setEntries] = useLocalStorage<Record<string, Entry>>("journal", {});
+  const now = useToday();
+  const typedAt = useRef(0);
   const [today, setToday] = useState("");
   const [tab, setTab] = useState<"morning" | "evening">("morning");
   const [viewing, setViewing] = useState<string | null>(null);
 
   useEffect(() => {
-    setToday(dayKey());
-    setTab(new Date().getHours() >= 15 ? "evening" : "morning");
-  }, []);
+    if (!now) return;
+    const turn = () => {
+      setToday(now);
+      setTab(new Date().getHours() >= 15 ? "evening" : "morning");
+    };
+    if (Date.now() - typedAt.current >= STILL_WRITING) return turn();
+    const id = setInterval(() => Date.now() - typedAt.current >= STILL_WRITING && turn(), 5_000);
+    return () => clearInterval(id);
+  }, [now]);
 
   const dayOfYear = today ? Math.floor((Date.parse(today) - Date.parse(today.slice(0, 4) + "-01-01")) / 864e5) : 0;
   const m = MEDITATIONS[dayOfYear % MEDITATIONS.length];
   const entry = entries[today] ?? EMPTY;
-  const update = (patch: Partial<Entry>) => setEntries((all) => ({ ...all, [today]: { ...(all[today] ?? EMPTY), ...patch } }));
+  const update = (patch: Partial<Entry>) => {
+    if (!today) return;
+    typedAt.current = Date.now();
+    setEntries((all) => ({ ...all, [today]: { ...(all[today] ?? EMPTY), ...patch } }));
+  };
 
   const past = Object.entries(entries)
     .filter(([d, e]) => d !== today && (e.morning || e.evening || e.gratitude))
@@ -78,6 +93,7 @@ export function Journal() {
             style={{ backgroundImage: "repeating-linear-gradient(transparent, transparent 27px, rgb(var(--c-parchment) / 0.12) 28px)" }}
             value={entry[tab]}
             onChange={(e) => update({ [tab]: e.target.value })}
+            aria-label={tab === "morning" ? "Morning intention" : "Evening review"}
             placeholder="Write freely…"
           />
         </motion.div>

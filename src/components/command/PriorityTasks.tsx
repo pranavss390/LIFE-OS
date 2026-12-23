@@ -63,6 +63,8 @@ export function PriorityTasks({ onRemind }: { onRemind?: (t: Task) => void }) {
             <button
               key={p}
               type="button"
+              aria-label={`Priority ${p}`}
+              aria-pressed={priority === p}
               onClick={() => setPriority(p)}
               className={cn(
                 "h-8 w-7 rounded-md font-display text-sm transition",
@@ -73,7 +75,7 @@ export function PriorityTasks({ onRemind }: { onRemind?: (t: Task) => void }) {
             </button>
           ))}
         </div>
-        <input className="input" placeholder="Add a task and press Enter" value={text} onChange={(e) => setText(e.target.value)} />
+        <input className="input" placeholder="Add a task and press Enter" aria-label="Add a task" value={text} onChange={(e) => setText(e.target.value)} />
       </form>
 
       {sorted.length === 0 ? (
@@ -98,7 +100,7 @@ export function PriorityTasks({ onRemind }: { onRemind?: (t: Task) => void }) {
                   }}
                   aria-label={t.done ? "Mark incomplete" : "Mark complete"}
                   className={cn(
-                    "flex h-5 w-5 shrink-0 items-center justify-center rounded border transition",
+                    "relative flex h-5 w-5 shrink-0 items-center after:absolute after:-inset-2.5 after:content-[''] justify-center rounded border transition",
                     t.done ? "border-racing-500 bg-racing-700 text-parchment" : "border-gold/30 hover:border-gold",
                   )}
                 >

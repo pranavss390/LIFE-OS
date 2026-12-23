@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { Panel } from "@/components/ui/Panel";
 import { Segmented } from "@/components/ui/Segmented";
 import { useLocalStorage } from "@/hooks/useLocalStorage";
+import { NumberInput } from "@/components/ui/NumberInput";
 import { chime, startAmbient, type AmbientKind } from "@/lib/audio";
 import { cn, dayKey, formatClock } from "@/lib/utils";
 
@@ -274,14 +275,14 @@ export function Meditation() {
                   {m}m
                 </button>
               ))}
-              <input
-                type="number"
+              <NumberInput
+                aria-label="Minutes"
                 min={1}
                 max={180}
                 disabled={running}
                 className="input w-16 py-1 text-center text-xs tabular"
                 value={minutes}
-                onChange={(e) => setMinutes(Math.max(1, Math.min(180, Number(e.target.value) || 1)))}
+                onChange={setMinutes}
               />
             </div>
           </div>

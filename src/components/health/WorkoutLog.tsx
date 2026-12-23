@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { Panel } from "@/components/ui/Panel";
 import { Empty } from "@/components/ui/Empty";
 import { useLocalStorage } from "@/hooks/useLocalStorage";
+import { useToday } from "@/hooks/useToday";
 import { cn, dayKey, uid } from "@/lib/utils";
 
 export const SPLITS = ["Push", "Pull", "Legs", "Upper", "Lower", "Conditioning", "Rest"] as const;
@@ -40,11 +41,9 @@ export const DEFAULT_PLAN: Split[] = ["Rest", "Push", "Pull", "Legs", "Upper", "
 export function WorkoutLog() {
   const [plan, setPlan] = useLocalStorage<Split[]>("workout-plan", DEFAULT_PLAN);
   const [sessions, setSessions] = useLocalStorage<Record<string, Session>>("workout-sessions", {});
-  const [todayIdx, setTodayIdx] = useState(1);
   const [draft, setDraft] = useState({ name: "", sets: "3", reps: "8", weight: "" });
-  const today = dayKey();
-
-  useEffect(() => setTodayIdx(new Date().getDay()), []);
+  const today = useToday();
+  const todayIdx = today ? new Date(today + "T12:00").getDay() : 1;
 
   const session: Session = sessions[today] ?? { date: today, split: plan[todayIdx], exercises: [] };
   const save = (s: Session) => setSessions((all) => ({ ...all, [today]: s }));
@@ -80,9 +79,10 @@ export function WorkoutLog() {
               i === todayIdx ? "border-gold/50 bg-racing-700/40 shadow-glow" : "border-parchment/[0.08] bg-obsidian-950/30",
             )}
           >
-            <p className={cn("font-sans text-[13px] font-semibold", i === todayIdx ? "text-gold" : "text-parchment-muted")}>{d}</p>
+            <p className={cn("font-sans text-[13px] font-semibold", i === todayIdx ? "text-parchment" : "text-parchment-muted")}>{d}</p>
             <select
-              className="mt-1 w-full cursor-pointer appearance-none bg-transparent text-center text-[13px] text-parchment outline-none"
+              aria-label={`${d} split`}
+              className="mt-1 w-full max-md:py-1.5 cursor-pointer appearance-none bg-transparent text-center text-[13px] text-parchment outline-none"
               value={plan[i]}
               onChange={(e) => setPlan((p) => p.map((x, j) => (j === i ? (e.target.value as Split) : x)))}
             >
@@ -119,10 +119,10 @@ export function WorkoutLog() {
             }}
             className="mb-2 grid grid-cols-[1fr_56px_56px_72px_auto] gap-1.5"
           >
-            <input className="input" placeholder="Exercise" value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} />
-            <input className="input px-1 text-center tabular" title="Sets" value={draft.sets} onChange={(e) => setDraft({ ...draft, sets: e.target.value })} />
-            <input className="input px-1 text-center tabular" title="Reps" value={draft.reps} onChange={(e) => setDraft({ ...draft, reps: e.target.value })} />
-            <input className="input px-1 text-center tabular" placeholder="kg" title="Weight" value={draft.weight} onChange={(e) => setDraft({ ...draft, weight: e.target.value })} />
+            <input className="input" placeholder="Exercise" aria-label="Exercise" value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} />
+            <input className="input px-1 text-center tabular" type="number" min={1} step={1} title="Sets" aria-label="Sets" value={draft.sets} onChange={(e) => setDraft({ ...draft, sets: e.target.value })} />
+            <input className="input px-1 text-center tabular" type="number" min={1} step={1} title="Reps" aria-label="Reps" value={draft.reps} onChange={(e) => setDraft({ ...draft, reps: e.target.value })} />
+            <input className="input px-1 text-center tabular" placeholder="kg" type="number" min={0} step="any" title="Weight" aria-label="Weight in kg" value={draft.weight} onChange={(e) => setDraft({ ...draft, weight: e.target.value })} />
             <button className="btn-gold px-2.5" type="submit" aria-label="Add exercise">
               <Plus size={15} />
             </button>
@@ -159,7 +159,7 @@ export function WorkoutLog() {
                       exit={{ opacity: 0 }}
                       className="group border-t border-parchment/[0.05]"
                     >
-                      <td className="py-2">{e.name}</td>
+                      <td className="py-2 [overflow-wrap:anywhere]">{e.name}</td>
                       <td className="py-2 text-center tabular text-parchment-dim">
                         {e.sets} × {e.reps}
                       </td>

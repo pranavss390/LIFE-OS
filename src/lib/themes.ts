@@ -73,7 +73,7 @@ function dayTokens({ paper, ink, accent, red, green, lecture }: Edition["day"]):
     "racing-500": green,
     parchment: ink,
     "parchment-dim": mix(ink, paper, 0.24),
-    "parchment-muted": mix(ink, paper, 0.36),
+    "parchment-muted": mix(ink, paper, 0.35),
     gold: accent,
     "gold-light": mix(accent, ink, 0.18),
     "gold-dark": mix(accent, ink, 0.35),
@@ -113,7 +113,7 @@ const EDITIONS: Edition[] = [
     name: "Newsprint",
     tagline: "Black ink & a red rubric",
     motif: "The morning paper, folded under an arm.",
-    day: { paper: "#ECE7DB", ink: "#151311", accent: "#C4311D", red: "#B3301F", green: "#2F6A4E", lecture: "#2B5C8A" },
+    day: { paper: "#ECE7DB", ink: "#151311", accent: "#C2301C", red: "#B3301F", green: "#2F6A4E", lecture: "#2B5C8A" },
     night: { paper: "#131210", ink: "#ECE5D4", accent: "#EC5A43", red: "#E2604D", green: "#6FB08D", lecture: "#7FB0DC" },
   },
   {
@@ -121,7 +121,7 @@ const EDITIONS: Edition[] = [
     name: "Sepia",
     tagline: "Brown ink on old stock",
     motif: "A reading-room copy, foxed at the edges.",
-    day: { paper: "#E8DCC4", ink: "#2A1C11", accent: "#9E4A1C", red: "#9C3A22", green: "#4E6234", lecture: "#3B5F7D" },
+    day: { paper: "#E8DCC4", ink: "#2A1C11", accent: "#9C491B", red: "#9C3A22", green: "#4E6234", lecture: "#3B5F7D" },
     night: { paper: "#17110B", ink: "#EEDFC2", accent: "#E0A15A", red: "#D9704F", green: "#9DB07A", lecture: "#8FB3CC" },
   },
   {

@@ -76,7 +76,7 @@ export function CheckIns() {
             </div>
           </div>
         ))}
-        <input className="input" placeholder="One line on why (optional)" value={note} onChange={(e) => setNote(e.target.value)} />
+        <input className="input" placeholder="One line on why (optional)" aria-label="One line on why (optional)" value={note} onChange={(e) => setNote(e.target.value)} />
         <button className="btn-gold w-full" onClick={submit}>
           Record check-in
         </button>

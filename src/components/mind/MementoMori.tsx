@@ -77,7 +77,7 @@ export function MementoMori() {
         <Panel title="Your Span" eyebrow="Spent so far" icon={Skull} tone="oxblood" delay={0.05}>
           <p className="font-sans text-[13px] text-parchment-muted">
             Born {new Date(birth + "T00:00:00").toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" })} · planning for {years} years.{" "}
-            <a href="#mind-settings" className="font-semibold underline-offset-4 hover:text-parchment hover:underline">
+            <a href="#mind-settings" className="-my-2 inline-block py-2 font-semibold underline-offset-4 hover:text-parchment hover:underline">
               Change
             </a>
           </p>

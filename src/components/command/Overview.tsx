@@ -142,7 +142,7 @@ export function Overview() {
             {topOpen.map((t, i) => (
               <li key={t.id} className="flex gap-3 text-sm">
                 <span className="font-display text-gold">{["I", "II", "III"][i]}.</span>
-                <span>{t.text}</span>
+                <span className="[overflow-wrap:anywhere]">{t.text}</span>
               </li>
             ))}
           </ol>

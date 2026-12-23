@@ -7,6 +7,7 @@ import { Panel } from "@/components/ui/Panel";
 import { Empty } from "@/components/ui/Empty";
 import { ProgressBar } from "@/components/ui/ProgressBar";
 import { useLocalStorage } from "@/hooks/useLocalStorage";
+import { NumberInput } from "@/components/ui/NumberInput";
 import { uid } from "@/lib/utils";
 
 export type Kind = "Textbook" | "Article" | "Treatise" | "Casebook";
@@ -30,8 +31,8 @@ export function ReadingList() {
 
   const add = (e: React.FormEvent) => {
     e.preventDefault();
-    const total = Number(draft.total);
-    if (!draft.title.trim() || !total) return;
+    const total = Math.round(Number(draft.total));
+    if (!draft.title.trim() || !(total > 0)) return;
     setItems((all) => [...all, { id: uid(), title: draft.title.trim(), author: draft.author.trim(), kind: draft.kind, current: 0, total }]);
     setDraft({ title: "", author: "", kind: "Textbook", total: "" });
     setAdding(false);
@@ -61,15 +62,15 @@ export function ReadingList() {
             className="overflow-hidden"
           >
             <div className="mb-4 grid gap-2 rounded-xl border border-parchment/10 bg-obsidian-950/40 p-3 sm:grid-cols-2">
-              <input autoFocus className="input sm:col-span-2" placeholder="Title" value={draft.title} onChange={(e) => setDraft({ ...draft, title: e.target.value })} />
-              <input className="input" placeholder="Author" value={draft.author} onChange={(e) => setDraft({ ...draft, author: e.target.value })} />
+              <input autoFocus className="input sm:col-span-2" placeholder="Title" aria-label="Title" value={draft.title} onChange={(e) => setDraft({ ...draft, title: e.target.value })} />
+              <input className="input" placeholder="Author" aria-label="Author" value={draft.author} onChange={(e) => setDraft({ ...draft, author: e.target.value })} />
               <div className="flex gap-2">
-                <select className="input" value={draft.kind} onChange={(e) => setDraft({ ...draft, kind: e.target.value as Kind })}>
+                <select className="input" aria-label="Kind" value={draft.kind} onChange={(e) => setDraft({ ...draft, kind: e.target.value as Kind })}>
                   {(["Textbook", "Article", "Treatise", "Casebook"] as Kind[]).map((k) => (
                     <option key={k}>{k}</option>
                   ))}
                 </select>
-                <input type="number" className="input w-24" placeholder="Pages" value={draft.total} onChange={(e) => setDraft({ ...draft, total: e.target.value })} />
+                <input type="number" min={1} step={1} className="input w-24" placeholder="Pages" aria-label="Pages" value={draft.total} onChange={(e) => setDraft({ ...draft, total: e.target.value })} />
               </div>
               <button className="btn-gold sm:col-span-2" type="submit">
                 Add to shelf
@@ -92,18 +93,20 @@ export function ReadingList() {
                   <div className="min-w-0">
                     <p className="truncate font-display text-[17px] leading-tight">{r.title}</p>
                     <p className="text-xs text-parchment-muted">
-                      {r.author} · <span className="text-gold/70">{r.kind}</span>
+                      {r.author} · <span className="text-gold">{r.kind}</span>
                     </p>
                   </div>
                   <div className="flex shrink-0 items-center gap-1">
                     <button className="icon-btn h-7 w-7" aria-label="Back 10 pages" onClick={() => setPage(r.id, r.current - 10)}>
                       <Minus size={13} />
                     </button>
-                    <input
-                      type="number"
+                    <NumberInput
+                      min={0}
+                      max={r.total}
+                      aria-label={`Page reached in ${r.title}`}
                       className="input w-16 px-1.5 py-1 text-center text-xs tabular"
                       value={r.current}
-                      onChange={(e) => setPage(r.id, Number(e.target.value) || 0)}
+                      onChange={(n) => setPage(r.id, n)}
                     />
                     <span className="text-xs tabular text-parchment-muted">/ {r.total}</span>
                     <button className="icon-btn h-7 w-7" aria-label="Forward 10 pages" onClick={() => setPage(r.id, r.current + 10)}>

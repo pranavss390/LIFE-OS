@@ -141,7 +141,7 @@ export function Pomodoro() {
 
         <p className="mt-5 w-full border-t border-parchment/[0.08] pt-3 text-center font-sans text-[13px] text-parchment-muted">
           {durations.focus} · {durations.short} · {durations.long} min.{" "}
-          <a href="#studies-settings" className="font-semibold underline-offset-4 hover:text-parchment hover:underline">
+          <a href="#studies-settings" className="-my-2 inline-block py-2 font-semibold underline-offset-4 hover:text-parchment hover:underline">
             Change lengths in Settings
           </a>
         </p>
