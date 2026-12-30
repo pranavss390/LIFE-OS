@@ -69,7 +69,8 @@ test("the AI's answer is checked, and what wasn't said stays empty", () => {
   assert.deepEqual(draft.steps, ["Boil."]);
   assert.deepEqual(photo, { file: 0, second: 12 });
   assert.deepEqual(perServing(draft), { kcal: 200, protein: 12, carbs: 30, fat: 3 });
-  assert.equal(perServing({ ...draft, serves: null }), null);
+  // servings not said: still shown, for the whole dish
+  assert.deepEqual(perServing({ ...draft, serves: null }), { kcal: 800, protein: 48, carbs: 120, fat: 10 });
 });
 
 test("something that isn't a recipe is refused", () => {
