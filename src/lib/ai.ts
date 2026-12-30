@@ -347,10 +347,14 @@ export async function geminiModels(key: string, fresh = false): Promise<string[]
   return models;
 }
 
-export type GemPart = { text: string } | { inline_data: { mime_type: string; data: string } };
+export type GemPart = { text: string } | { inline_data: { mime_type: string; data: string } } | { file_data: { file_uri: string } };
 
-/** Returns the model's text. Moves to the next model when one's free allowance is spent. */
-export async function geminiGenerate(key: string, opts: { system: string; parts: GemPart[]; schema?: Record<string, unknown>; fast?: boolean }) {
+/**
+ * Returns the model's text. Moves to the next model when one's free allowance is spent.
+ * `openLinks`: Google fetches the web addresses in the text; fails unless it really opened one, so
+ * nothing is made up about a page it couldn't see. Can't be combined with `schema`.
+ */
+export async function geminiGenerate(key: string, opts: { system: string; parts: GemPart[]; schema?: Record<string, unknown>; fast?: boolean; openLinks?: boolean }) {
   const all = await geminiModels(key);
   // Fast: the lighter models first (quicker, and a bigger free daily allowance). Careful: the stronger ones first.
   const lite = all.filter((m) => /lite/.test(m));
@@ -368,6 +372,7 @@ export async function geminiGenerate(key: string, opts: { system: string; parts:
         body: JSON.stringify({
           systemInstruction: { parts: [{ text: opts.system }] },
           contents: [{ role: "user", parts: opts.parts }],
+          ...(opts.openLinks ? { tools: [{ url_context: {} }] } : {}),
           generationConfig: {
             temperature: 0.2,
             ...(withThinking && thinking ? { thinkingConfig: thinking } : {}),
@@ -386,6 +391,13 @@ export async function geminiGenerate(key: string, opts: { system: string; parts:
     }
     if (r.ok) {
       const j = await r.json();
+      if (opts.openLinks) {
+        const pages = (j?.candidates?.[0]?.urlContextMetadata?.urlMetadata ?? []) as { urlRetrievalStatus?: string }[];
+        if (!pages.some((p) => p.urlRetrievalStatus === "URL_RETRIEVAL_STATUS_SUCCESS")) {
+          last = new AiError("blocked", "Google couldn't open that page.");
+          continue;
+        }
+      }
       const parts = (j?.candidates?.[0]?.content?.parts ?? []) as { text?: string; thought?: boolean }[];
       const text = parts.filter((p) => p.text && !p.thought).map((p) => p.text).join("");
       if (text.trim()) return text;
