@@ -7,10 +7,10 @@ import { Empty } from "@/components/ui/Empty";
 import { Panel } from "@/components/ui/Panel";
 import { Segmented } from "@/components/ui/Segmented";
 import { useLocalStorage } from "@/hooks/useLocalStorage";
-import { AiError, geminiModels, saveGeminiCfg, useAiConfig } from "@/lib/ai";
+import { AiError, geminiModels, loadGeminiCfg, saveGeminiCfg, useAiConfig } from "@/lib/ai";
 import {
-  closedSite, emptyDraft, formatAmount, isVideo, makePhoto, MAX_FILES, parseAmount, perServing, photoKey, readRecipe, readUrl, siteName, TAGS,
-  type Draft, type Recipe, type Source,
+  closedSite, emptyDraft, estimateNutrition, formatAmount, isVideo, makePhoto, MAX_FILES, parseAmount, perServing, photoKey, readRecipe, readUrl, siteName, TAGS,
+  type Draft, type Nutrition, type Recipe, type Source,
 } from "@/lib/recipes";
 import { cn, uid } from "@/lib/utils";
 
@@ -83,6 +83,7 @@ export function Recipes() {
           key={current.id}
           r={current}
           onBack={() => go({ at: "list" })}
+          onTotal={(total) => setRecipes((all) => all.map((r) => (r.id === current.id ? { ...r, total } : r)))}
           onEdit={() => go({ at: "edit", id: current.id })}
           onDelete={() => {
             go({ at: "list" });
@@ -165,7 +166,7 @@ function RecipeList({ recipes, onAdd, onOpen }: { recipes: Recipe[]; onAdd: () =
             <ul className="mt-5 grid grid-cols-2 gap-x-5 gap-y-8 md:grid-cols-3 lg:grid-cols-4">
               {shown.map((r) => {
                 const per = perServing(r);
-                const facts = [minutes(r) ? `${minutes(r)} min` : "", per?.protein ? `${per.protein} g protein` : ""].filter(Boolean).join(", ");
+                const facts = [minutes(r) ? `${minutes(r)} min` : "", per?.protein && r.serves ? `${per.protein} g protein` : ""].filter(Boolean).join(", ");
                 return (
                   <li key={r.id} className="min-w-0">
                     <button className="group block w-full text-left" onClick={() => onOpen(r.id)}>
@@ -404,7 +405,13 @@ function RecipeForm({ eyebrow, start, photo: firstPhoto, read, cancel, onCancel,
     if (!title.trim()) return setError("Give the recipe a name first.");
     const url = link.trim() ? readUrl(link) : null;
     if (link.trim() && !url) return setError("That link doesn't look right. Paste it again, or clear it.");
-    const { url: _u, img: _i, ...rest } = start;
+    const { url: _u, img: _i, total, ...rest } = start;
+    const newParts = parts
+      .map((p) => ({ name: p.name.trim(), items: p.rows.filter((r) => r.name.trim()).map((r) => ({ ...parseAmount(r.amount), name: r.name.trim() })) }))
+      .filter((p) => p.items.length);
+    // Changed ingredients make the old nutrition wrong. Leaving it out has the recipe page work it out again.
+    const line = (ps: Draft["parts"]) => ps.flatMap((p) => p.items.map((i) => `${formatAmount(i)}|${i.name}`)).join("\n");
+    const keepTotal = total && (line(newParts) === line(start.parts) || !loadGeminiCfg());
     onSave(
       {
         ...rest,
@@ -415,9 +422,8 @@ function RecipeForm({ eyebrow, start, photo: firstPhoto, read, cancel, onCancel,
         tags,
         ...(url ? { url } : {}),
         ...(img ? { img } : {}),
-        parts: parts
-          .map((p) => ({ name: p.name.trim(), items: p.rows.filter((r) => r.name.trim()).map((r) => ({ ...parseAmount(r.amount), name: r.name.trim() })) }))
-          .filter((p) => p.items.length),
+        ...(keepTotal ? { total } : {}),
+        parts: newParts,
         steps: steps.map((s) => s.text.trim()).filter(Boolean),
       },
       photo,
@@ -568,13 +574,67 @@ function RecipeForm({ eyebrow, start, photo: firstPhoto, read, cancel, onCancel,
 
 /* ───────────────────────── one recipe ───────────────────────── */
 
-function RecipePage({ r, onBack, onEdit, onDelete }: { r: Recipe; onBack: () => void; onEdit: () => void; onDelete: () => void }) {
+function NutritionFacts({ r, onTotal }: { r: Recipe; onTotal: (t: Nutrition) => void }) {
+  const { gemini } = useAiConfig();
+  const [error, setError] = useState("");
+  const [tries, setTries] = useState(0);
+  const per = perServing(r);
+  const key = gemini?.key;
+  const needed = !per && r.parts.length > 0;
+  const latest = useRef({ r, onTotal });
+  latest.current = { r, onTotal };
+
+  // Recipes typed in, edited, or saved before nutrition was always given: worked out once, then kept.
+  useEffect(() => {
+    if (!needed || !key) return;
+    let left = false;
+    setError("");
+    estimateNutrition(key, latest.current.r).then(
+      (t) => !left && latest.current.onTotal(t),
+      (e) => !left && setError(e instanceof Error ? e.message : "That didn't work. Try again."),
+    );
+    return () => {
+      left = true;
+    };
+  }, [needed, key, tries]);
+
+  if (!per && !needed) return null;
+  const facts: [string, string][] = [["Calories", `${per?.kcal ?? "–"}`], ["Protein", per ? `${per.protein} g` : "–"], ["Carbs", per ? `${per.carbs} g` : "–"], ["Fat", per ? `${per.fat} g` : "–"]];
+  return (
+    <section aria-label="Nutrition" className="mt-4">
+      <h3 className="font-sans text-[14.5px] font-semibold">
+        Nutrition, {r.serves ? "per serving" : "whole recipe"}
+      </h3>
+      <dl className="mt-1.5 grid grid-cols-4 border-y border-parchment/30 py-2.5">
+        {facts.map(([k, v]) => (
+          <div key={k} className="flex flex-col-reverse">
+            <dt className="font-sans text-[13px] text-parchment-muted">{k}</dt>
+            <dd className="font-display text-[21px] font-bold leading-tight tabular">{v}</dd>
+          </div>
+        ))}
+      </dl>
+      <p role="status" className="mt-1.5 text-[13.5px] italic text-parchment-muted">
+        {per
+          ? `A rough AI estimate from the ingredients.${r.serves ? "" : " Edit the recipe and add how many it serves to see one serving."}`
+          : !key
+            ? "Add your Gemini key under Add, and this is worked out for you."
+            : error || "Working it out from the ingredients…"}
+      </p>
+      {!per && error && (
+        <button className="btn-ghost mt-2" onClick={() => setTries((n) => n + 1)}>
+          Try again
+        </button>
+      )}
+    </section>
+  );
+}
+
+function RecipePage({ r, onBack, onTotal, onEdit, onDelete }: { r: Recipe; onBack: () => void; onTotal: (t: Nutrition) => void; onEdit: () => void; onDelete: () => void }) {
   const base = r.serves ?? 1;
   const [n, setN] = useState(base);
   const [tab, setTab] = useState<"ing" | "how">("ing");
   const [got, setGot] = useState<string[]>([]);
   const [sure, setSure] = useState(false);
-  const per = perServing(r);
   const [saved] = useLocalStorage<string>(photoKey(r.id), "");
   const hasPhoto = !!(saved || r.img);
   const from = r.url ? siteName(r.url) : "";
@@ -676,19 +736,7 @@ function RecipePage({ r, onBack, onEdit, onDelete }: { r: Recipe; onBack: () => 
               r.by && <span>By {r.by}</span>
             )}
           </p>
-          {per && (
-            <>
-              <dl className="mt-4 grid grid-cols-4 border-y border-parchment/30 py-2.5">
-                {[["Calories", per.kcal], ["Protein", `${per.protein} g`], ["Carbs", `${per.carbs} g`], ["Fat", `${per.fat} g`]].map(([k, v]) => (
-                  <div key={k} className="flex flex-col-reverse">
-                    <dt className="font-sans text-[13px] text-parchment-muted">{k}</dt>
-                    <dd className="font-display text-[21px] font-bold leading-tight tabular">{v}</dd>
-                  </div>
-                ))}
-              </dl>
-              <p className="mt-1.5 text-[13.5px] italic text-parchment-muted">Per serving. A rough AI estimate from the original recipe.</p>
-            </>
-          )}
+          <NutritionFacts r={r} onTotal={onTotal} />
         </div>
         {hasPhoto && <Photo r={r} className="order-1 h-52 md:order-2 md:h-80" />}
       </div>
