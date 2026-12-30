@@ -9,8 +9,8 @@ import { Segmented } from "@/components/ui/Segmented";
 import { useLocalStorage } from "@/hooks/useLocalStorage";
 import { AiError, geminiModels, loadGeminiCfg, saveGeminiCfg, useAiConfig } from "@/lib/ai";
 import {
-  closedSite, emptyDraft, estimateNutrition, formatAmount, isVideo, makePhoto, MAX_FILES, parseAmount, perServing, photoKey, readRecipe, readUrl, siteName, TAGS,
-  type Draft, type Nutrition, type Recipe, type Source,
+  closedSite, emptyDraft, estimateNutrition, formatAmount, isVideo, lineOf, makePhoto, MAX_FILES, parseAmount, partKcal, perServing, photoKey, readRecipe, readUrl, siteName, TAGS,
+  type Draft, type Recipe, type Source,
 } from "@/lib/recipes";
 import { cn, uid } from "@/lib/utils";
 
@@ -83,7 +83,7 @@ export function Recipes() {
           key={current.id}
           r={current}
           onBack={() => go({ at: "list" })}
-          onTotal={(total) => setRecipes((all) => all.map((r) => (r.id === current.id ? { ...r, total } : r)))}
+          onCounted={(c) => setRecipes((all) => all.map((r) => (r.id === current.id ? { ...r, ...c } : r)))}
           onEdit={() => go({ at: "edit", id: current.id })}
           onDelete={() => {
             go({ at: "list" });
@@ -406,12 +406,19 @@ function RecipeForm({ eyebrow, start, photo: firstPhoto, read, cancel, onCancel,
     const url = link.trim() ? readUrl(link) : null;
     if (link.trim() && !url) return setError("That link doesn't look right. Paste it again, or clear it.");
     const { url: _u, img: _i, total, ...rest } = start;
+    const counted = new Map(start.parts.flatMap((p) => p.items).filter((i) => i.kcal !== undefined).map((i) => [lineOf(i), { kcal: i.kcal }]));
     const newParts = parts
-      .map((p) => ({ name: p.name.trim(), items: p.rows.filter((r) => r.name.trim()).map((r) => ({ ...parseAmount(r.amount), name: r.name.trim() })) }))
+      .map((p) => ({
+        name: p.name.trim(),
+        items: p.rows.filter((r) => r.name.trim()).map((r) => {
+          const item = { ...parseAmount(r.amount), name: r.name.trim() };
+          return { ...item, ...counted.get(lineOf(item)) };
+        }),
+      }))
       .filter((p) => p.items.length);
     // Changed ingredients make the old nutrition wrong. Leaving it out has the recipe page work it out again.
-    const line = (ps: Draft["parts"]) => ps.flatMap((p) => p.items.map((i) => `${formatAmount(i)}|${i.name}`)).join("\n");
-    const keepTotal = total && (line(newParts) === line(start.parts) || !loadGeminiCfg());
+    const lines = (ps: Draft["parts"]) => ps.flatMap((p) => p.items.map(lineOf)).join("\n");
+    const keepTotal = total && (lines(newParts) === lines(start.parts) || !loadGeminiCfg());
     onSave(
       {
         ...rest,
@@ -574,15 +581,19 @@ function RecipeForm({ eyebrow, start, photo: firstPhoto, read, cancel, onCancel,
 
 /* ───────────────────────── one recipe ───────────────────────── */
 
-function NutritionFacts({ r, onTotal }: { r: Recipe; onTotal: (t: Nutrition) => void }) {
+const Cal = ({ n }: { n: number | null }) => (n === null ? null : <span className="whitespace-nowrap font-sans text-[14px] font-normal text-parchment-muted">({n} cal)</span>);
+
+type Counted = Required<Pick<Recipe, "total" | "parts">>;
+
+function NutritionFacts({ r, onCounted }: { r: Recipe; onCounted: (c: Counted) => void }) {
   const { gemini } = useAiConfig();
   const [error, setError] = useState("");
   const [tries, setTries] = useState(0);
   const per = perServing(r);
   const key = gemini?.key;
-  const needed = !per && r.parts.length > 0;
-  const latest = useRef({ r, onTotal });
-  latest.current = { r, onTotal };
+  const needed = r.parts.length > 0 && (!per || r.parts.some((p) => partKcal(r, p.items) === null));
+  const latest = useRef({ r, onCounted });
+  latest.current = { r, onCounted };
 
   // Recipes typed in, edited, or saved before nutrition was always given: worked out once, then kept.
   useEffect(() => {
@@ -590,7 +601,7 @@ function NutritionFacts({ r, onTotal }: { r: Recipe; onTotal: (t: Nutrition) => 
     let left = false;
     setError("");
     estimateNutrition(key, latest.current.r).then(
-      (t) => !left && latest.current.onTotal(t),
+      (c) => !left && latest.current.onCounted(c),
       (e) => !left && setError(e instanceof Error ? e.message : "That didn't work. Try again."),
     );
     return () => {
@@ -614,13 +625,13 @@ function NutritionFacts({ r, onTotal }: { r: Recipe; onTotal: (t: Nutrition) => 
         ))}
       </dl>
       <p role="status" className="mt-1.5 text-[13.5px] italic text-parchment-muted">
-        {per
-          ? `A rough AI estimate from the ingredients.${r.serves ? "" : " Edit the recipe and add how many it serves to see one serving."}`
+        {!needed
+          ? `A rough AI estimate. Calories in brackets are ${r.serves ? "per serving" : "for the whole recipe. Edit it and add how many it serves to see one serving"}.`
           : !key
             ? "Add your Gemini key under Add, and this is worked out for you."
-            : error || "Working it out from the ingredients…"}
+            : error || (per ? "Working out each ingredient…" : "Working it out from the ingredients…")}
       </p>
-      {!per && error && (
+      {needed && error && (
         <button className="btn-ghost mt-2" onClick={() => setTries((n) => n + 1)}>
           Try again
         </button>
@@ -629,7 +640,7 @@ function NutritionFacts({ r, onTotal }: { r: Recipe; onTotal: (t: Nutrition) => 
   );
 }
 
-function RecipePage({ r, onBack, onTotal, onEdit, onDelete }: { r: Recipe; onBack: () => void; onTotal: (t: Nutrition) => void; onEdit: () => void; onDelete: () => void }) {
+function RecipePage({ r, onBack, onCounted, onEdit, onDelete }: { r: Recipe; onBack: () => void; onCounted: (c: Counted) => void; onEdit: () => void; onDelete: () => void }) {
   const base = r.serves ?? 1;
   const [n, setN] = useState(base);
   const [tab, setTab] = useState<"ing" | "how">("ing");
@@ -658,7 +669,11 @@ function RecipePage({ r, onBack, onTotal, onEdit, onDelete }: { r: Recipe; onBac
       {r.parts.length === 0 && <p className="mt-4 text-[16px] italic text-parchment-muted">No ingredients written down.</p>}
       {r.parts.map((p, pi) => (
         <div key={pi} className="mt-5 first-of-type:mt-3">
-          {p.name && <h3 className="font-display text-[20px] font-bold">{p.name}</h3>}
+          {p.name && (
+            <h3 className="font-display text-[20px] font-bold">
+              {p.name} <Cal n={partKcal(r, p.items)} />
+            </h3>
+          )}
           <ul>
             {p.items.map((i, ii) => {
               const id = `${pi}.${ii}`;
@@ -670,7 +685,7 @@ function RecipePage({ r, onBack, onTotal, onEdit, onDelete }: { r: Recipe; onBac
                     <span className={cn("grid h-5 w-5 shrink-0 place-items-center border-[1.5px]", on ? "border-parchment bg-parchment text-obsidian" : "border-parchment/50")}>{on && <Check size={13} strokeWidth={3} />}</span>
                     <span className={cn("min-w-0 break-words text-[16.5px]", on && "text-parchment-muted line-through")}>
                       {amount && <b>{amount} </b>}
-                      {i.name}
+                      {i.name} <Cal n={partKcal(r, [i])} />
                     </span>
                   </button>
                 </li>
@@ -736,7 +751,7 @@ function RecipePage({ r, onBack, onTotal, onEdit, onDelete }: { r: Recipe; onBac
               r.by && <span>By {r.by}</span>
             )}
           </p>
-          <NutritionFacts r={r} onTotal={onTotal} />
+          <NutritionFacts r={r} onCounted={onCounted} />
         </div>
         {hasPhoto && <Photo r={r} className="order-1 h-52 md:order-2 md:h-80" />}
       </div>

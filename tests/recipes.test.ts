@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { closedSite, formatAmount, formatQty, parseAmount, perServing, readUrl, siteName, toDraft, youtubeId } from "@/lib/recipes";
+import { closedSite, formatAmount, formatQty, parseAmount, partKcal, perServing, readNutrition, readUrl, siteName, toDraft, youtubeId } from "@/lib/recipes";
 
 test("amounts are read from the ways people write them", () => {
   assert.deepEqual(parseAmount("1 1/2 tbsp"), { qty: 1.5, unit: "tbsp" });
@@ -77,4 +77,22 @@ test("something that isn't a recipe is refused", () => {
   assert.throws(() => toDraft(JSON.stringify({ ...answer, isRecipe: false })), /couldn't find a recipe/);
   assert.throws(() => toDraft("not json"), /readable/);
   assert.throws(() => toDraft("null"), /couldn't find a recipe/);
+});
+
+test("each ingredient's calories add up to the headline", () => {
+  const withKcal = { ...answer, ingredientGroups: [{ name: "", ingredients: [{ quantity: 200, unit: "g", name: "toor dal", kcal: 680 }, { quantity: 1, unit: "tbsp", name: "ghee", kcal: 112 }, { quantity: null, unit: "", name: "salt", kcal: 0 }] }] };
+  const { draft } = toDraft(JSON.stringify(withKcal));
+  assert.equal(draft.total!.kcal, 792);
+  assert.deepEqual(draft.parts[0].items.map((i) => partKcal(draft, [i])), [170, 28, 0]);
+  assert.equal(partKcal(draft, draft.parts[0].items), perServing(draft)!.kcal);
+});
+
+test("calories worked out later go to the right ingredient, or not at all", () => {
+  const item = (name: string) => ({ qty: 1, unit: "", name });
+  const parts = [{ name: "A", items: [item("x"), item("y")] }, { name: "B", items: [item("z")] }];
+  const wholeDish = { kcal: 999, proteinG: 1, carbsG: 1, fatG: 1 };
+  const out = readNutrition(JSON.stringify({ ingredients: [{ number: 3, kcal: 30 }, { number: 1, kcal: 10 }, { number: 2, kcal: 20 }], wholeDish }), parts);
+  assert.deepEqual(out.parts.flatMap((p) => p.items.map((i) => i.kcal)), [10, 20, 30]);
+  assert.equal(out.total.kcal, 60);
+  assert.throws(() => readNutrition(JSON.stringify({ ingredients: [{ number: 1, kcal: 10 }], wholeDish }), parts), /worked out/);
 });
