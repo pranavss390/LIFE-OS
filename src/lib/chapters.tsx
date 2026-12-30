@@ -6,6 +6,7 @@ import {
   CalendarClock,
   CalendarCheck,
   CalendarRange,
+  ChefHat,
   ClipboardCheck,
   Dumbbell,
   NotebookPen,
@@ -36,6 +37,7 @@ import { Classes } from "@/components/studies/Classes";
 import { Attendance } from "@/components/studies/Attendance";
 import { TermPlanner } from "@/components/command/TermPlanner";
 import { Daily } from "@/components/health/Daily";
+import { Recipes } from "@/components/health/Recipes";
 import { Metrics } from "@/components/health/Metrics";
 import { TrainingRecords } from "@/components/health/TrainingRecords";
 import { WorkoutLog } from "@/components/health/WorkoutLog";
@@ -160,6 +162,7 @@ export const CHAPTERS: Chapter[] = [
     modules: [
       { id: "training", label: "Training", icon: Dumbbell, blurb: "Plan the split, log the lifts, watch the numbers climb.", Component: pair(WorkoutLog, TrainingRecords) },
       { id: "daily", label: "Daily", icon: Sprout, blurb: "Your disciplines and your water, ticked off in one place.", Component: Daily },
+      { id: "recipes", label: "Recipes", icon: ChefHat, blurb: "Reels and posts you want to cook, turned into recipes you can follow.", Component: Recipes },
       { id: "metrics", label: "Metrics", icon: Activity, blurb: "Weight, composition, heart and sleep over time.", Component: narrow(Metrics), pro: true },
       { id: "settings", label: "Settings", icon: Settings2, blurb: "Your hydration goal.", Component: HealthSettings, settings: true },
     ],
