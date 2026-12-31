@@ -45,12 +45,12 @@ const nextConfig = {
   ...(spa
     ? {
         output: "export",
+        pageExtensions: ["tsx"], // pages only: the api routes (.ts) need a server
         assetPrefix: "/__lifeos_rel__", // rewritten to relative paths by scripts/build-artifact.mjs
         images: { unoptimized: true },
         distDir: ".next-artifact",
       }
     : {
-        pageExtensions: ["server.ts", "tsx", "ts"], // api routes end in .server.ts, so the static build skips them
         async headers() {
           return [{ source: "/:path*", headers: securityHeaders }];
         },
