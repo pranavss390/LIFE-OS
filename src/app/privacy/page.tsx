@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
-import { LegalPage, Mailto, Part } from "@/components/layout/Legal";
-import { fact, legalRobots } from "@/lib/legal";
+import { LegalPage, Reach, Part } from "@/components/layout/Legal";
+import { LEGAL } from "@/lib/legal";
 
 const description = "What Sepra keeps, where it is kept, who else is involved, and how to take it back.";
-export const metadata: Metadata = { title: { absolute: "Privacy · Sepra" }, description, alternates: { canonical: "/privacy" }, robots: legalRobots };
+export const metadata: Metadata = { title: { absolute: "Privacy · Sepra" }, description, alternates: { canonical: "/privacy" } };
 
 export default function PrivacyPage() {
   return (
@@ -18,7 +18,7 @@ export default function PrivacyPage() {
       </Part>
       <Part title="Who is responsible">
         <p>
-          Sepra is run by {fact("name")}, {fact("address")}. Write to <Mailto /> about anything on this page.
+          Sepra is run by {LEGAL.name}. Contact <Reach /> about anything on this page.
         </p>
       </Part>
       <Part title="What is kept, and where">
@@ -68,7 +68,7 @@ export default function PrivacyPage() {
       </Part>
       <Part title="Your choices">
         <p>
-          You can see and correct everything inside Sepra. Under Settings, Your data, you can download a backup, erase this device, or delete your account. You may also ask us what we hold about you, ask us to correct or erase it, withdraw your consent, or name someone to act for you if you die or cannot act yourself. Write to <Mailto />.
+          You can see and correct everything inside Sepra. Under Settings, Your data, you can download a backup, erase this device, or delete your account. You may also ask us what we hold about you, ask us to correct or erase it, withdraw your consent, or name someone to act for you if you die or cannot act yourself. Contact <Reach />.
         </p>
       </Part>
       <Part title="Age">
@@ -76,7 +76,7 @@ export default function PrivacyPage() {
       </Part>
       <Part title="Complaints">
         <p>
-          Our grievance officer is {fact("grievance")}, at <Mailto /> or the address above. If you are not satisfied with the answer, you may complain to the Data Protection Board of India.
+          Our grievance officer is {LEGAL.name}, at <Reach />. If you are not satisfied with the answer, you may complain to the Data Protection Board of India.
         </p>
       </Part>
       <Part title="Changes">

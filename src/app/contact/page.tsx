@@ -1,21 +1,19 @@
 import type { Metadata } from "next";
-import { LegalPage, Mailto, Part } from "@/components/layout/Legal";
-import { fact, legalRobots } from "@/lib/legal";
+import { LegalPage, Reach, Part } from "@/components/layout/Legal";
+import { LEGAL } from "@/lib/legal";
 
 const description = "How to reach the people who make Sepra.";
-export const metadata: Metadata = { title: { absolute: "Contact · Sepra" }, description, alternates: { canonical: "/contact" }, robots: legalRobots };
+export const metadata: Metadata = { title: { absolute: "Contact · Sepra" }, description, alternates: { canonical: "/contact" } };
 
 export default function ContactPage() {
   return (
-    <LegalPage title="Contact" deck="A person reads what you send.">
-      <Part title="Write to us">
+    <LegalPage title="Contact" deck="A person answers.">
+      <Part title="Reach us">
         <p>
-          <Mailto />
+          <Reach />
         </p>
         <p>
-          {fact("name")}
-          <br />
-          {fact("address")}
+          {LEGAL.name}, Sepra
         </p>
       </Part>
       <Part title="Something is broken">
@@ -23,7 +21,7 @@ export default function ContactPage() {
       </Part>
       <Part title="Complaints">
         <p>
-          Our grievance officer is {fact("grievance")}, at the same address.
+          Our grievance officer is {LEGAL.name}, at the same address.
         </p>
       </Part>
     </LegalPage>

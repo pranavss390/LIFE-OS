@@ -1,16 +1,16 @@
 import type { Metadata } from "next";
-import { LegalPage, Mailto, Part } from "@/components/layout/Legal";
-import { fact, legalRobots } from "@/lib/legal";
+import { LegalPage, Reach, Part } from "@/components/layout/Legal";
+import { LEGAL } from "@/lib/legal";
 
 const description = "The agreement between you and Sepra, in plain words.";
-export const metadata: Metadata = { title: { absolute: "Terms · Sepra" }, description, alternates: { canonical: "/terms" }, robots: legalRobots };
+export const metadata: Metadata = { title: { absolute: "Terms · Sepra" }, description, alternates: { canonical: "/terms" } };
 
 export default function TermsPage() {
   return (
     <LegalPage title="Terms" deck="The agreement between you and Sepra, in plain words.">
       <Part title="Who this is between">
         <p>
-          You, and {fact("name")}, {fact("address")}, who runs Sepra. By using Sepra you agree to this page. If you do not agree, please do not use it.
+          You, and {LEGAL.name}, who runs Sepra. By using Sepra you agree to this page. If you do not agree, please do not use it.
         </p>
       </Part>
       <Part title="What you may do">
@@ -45,7 +45,7 @@ export default function TermsPage() {
       </Part>
       <Part title="Law">
         <p>
-          The law of India applies, and the courts of {fact("city")} hear any dispute. Please write to <Mailto /> first. Most things can be put right that way.
+          The law of India applies, and the courts of {LEGAL.city} hear any dispute. Please contact <Reach /> first. Most things can be put right that way.
         </p>
       </Part>
     </LegalPage>
