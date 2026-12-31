@@ -85,7 +85,7 @@ function WideDay({ day, gap, due, now, href = "#command-schedule" }: Props) {
               {!thin(s) && (
                 <span className="block px-2.5 pt-2">
                   <span className={cn("[overflow-wrap:anywhere]", placed(s).height === "100%" ? "line-clamp-2" : "line-clamp-1")}>{s.title}</span>
-                  {placed(s).height === "100%" && <span className="strip-time mt-0.5 block text-[13px] font-normal">{s.now ? `until ${at(s.end)}` : `${at(s.start)} to ${at(s.end)}`}</span>}
+                  {placed(s).height === "100%" && <span className="strip-time mt-0.5 block whitespace-nowrap text-[13px] font-normal">{s.now ? `until ${at(s.end)}` : `${at(s.start)} to ${at(s.end)}`}</span>}
                 </span>
               )}
             </Slot>

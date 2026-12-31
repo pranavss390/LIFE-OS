@@ -1,5 +1,6 @@
 "use client";
 
+import { PAGES } from "@/lib/pages";
 import { AnimatePresence, MotionConfig, motion } from "framer-motion";
 import { Settings2 } from "lucide-react";
 import { useEffect } from "react";
@@ -22,6 +23,7 @@ import { registerServiceWorker } from "@/lib/webpush";
 import { catchSync } from "@/lib/digicampus";
 import { setSectionTitle } from "@/lib/pageTitle";
 import { CLOUD } from "@/lib/supabase";
+import { watchFaults } from "@/lib/fault";
 import { installTracking } from "@/lib/sync";
 
 // Fetched after the page itself, so a front page never waits for them.
@@ -31,6 +33,7 @@ const Assistant = lazySection(() => import("@/components/ai/Assistant"), (m) => 
 
 export function Shell() {
   // Opened by the DigiCampus bookmarklet: keep the numbers, drop them from the address bar.
+  useEffect(watchFaults, []);
   useEffect(() => {
     // Before anything is saved, or the DigiCampus numbers would never be marked for upload.
     if (CLOUD) installTracking();
@@ -219,9 +222,11 @@ function ShellInner() {
           <p className="font-blackletter text-4xl">Sepra</p>
           <p className="font-sans text-[13px] font-semibold text-parchment-dim">Printed on this device only. Back it up from the account menu at the top.</p>
           <p className="mt-3 font-sans text-[13px] text-parchment-muted">
-            <a href="/about" className="-my-2 inline-block px-1 py-2 hover:text-parchment">About</a>
-            <span aria-hidden> · </span>
-            <a href="/founder" className="-my-2 inline-block px-1 py-2 hover:text-parchment">Founder</a>
+            {PAGES.map(([name, href]) => (
+              <a key={href} href={href} className="-my-2 inline-block px-2 py-2 hover:text-parchment">
+                {name}
+              </a>
+            ))}
           </p>
         </div>
       </footer>

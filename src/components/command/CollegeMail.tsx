@@ -200,6 +200,11 @@ export function CollegeMail() {
           </div>
         }
       >
+        {!digest && (
+          <p className="mb-5 max-w-[40em] text-[17px] leading-snug text-parchment-dim">
+            For invited testers only, for now. Google turns away any account that is not on our test list. You also need your own free AI key, and your mail goes from this browser to that AI service to be summarised.
+          </p>
+        )}
         {!clientId ? (
           <MailSettings onSaved={setSettings} />
         ) : !hasAi ? (

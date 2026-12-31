@@ -1,3 +1,4 @@
+import { PAGES } from "@/lib/pages";
 import type { ReactNode } from "react";
 import { Mark } from "@/components/ui/Mark";
 
@@ -20,6 +21,13 @@ export function InfoPage({ eyebrow, title, deck, children }: { eyebrow: string; 
         <a href="/" className="btn-gold">
           Open Sepra
         </a>
+        <nav aria-label="About Sepra" className="mt-8 flex flex-wrap gap-x-6 border-t border-parchment/20 pt-4">
+          {PAGES.map(([name, href]) => (
+            <a key={href} href={href} className="inline-block py-2.5 hover:text-gold">
+              {name}
+            </a>
+          ))}
+        </nav>
       </footer>
     </div>
   );

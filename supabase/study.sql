@@ -1,4 +1,4 @@
--- Sepra OS: "Study together" presence. Who is in which study room right now.
+-- Sepra: "Study together" presence. Who is in which study room right now.
 -- Run after schema.sql and sync.sql (needs has_pro()). Safe to run again.
 --
 -- A row holds only a display name, a room and a status. No email, no notes.

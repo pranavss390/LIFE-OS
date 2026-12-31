@@ -21,7 +21,8 @@ const CHAPTERS: { numeral: string; title: string; href: string; sections: [strin
       ["Overview", "today's edition: what is on now, the day's programme, the leading priorities and the notices ahead"],
       ["Schedule", "any day hour by hour, or the whole week with its dates; tick blocks off and see where your time went; upload a class timetable and let the AI fill the week"],
       ["Priorities", "what comes first, what comes soon, and what can wait; reminders by alert, email or webhook sit alongside"],
-      ["College Mail", "your college inbox summarised, with the schedule changes it asks for"],
+      ["College Mail", "for invited testers: your college inbox summarised, with the schedule changes it asks for"],
+      ["Back Issues", "every day you finished, kept as its own front page, to read again or print"],
     ],
   },
   {
@@ -53,6 +54,7 @@ const CHAPTERS: { numeral: string; title: string; href: string; sections: [strin
     sections: [
       ["Training", "plan the split, log the lifts, watch the numbers climb"],
       ["Daily", "small daily disciplines and your water, ticked off in one place"],
+      ["Recipes", "reels and posts you want to cook, turned into recipes you can follow"],
       ["Metrics", "weight, body composition, heart and sleep over time"],
     ],
   },
@@ -108,7 +110,7 @@ export default function AboutPage() {
         <section>
           <h2 className="mt-10 font-headline text-[38px] font-normal leading-none">Your data</h2>
           <p className="mt-2">
-            You sign in with your email, and what you write is kept on your own device. Sepra Pro adds sync across devices and unlocks the extra
+            You can start without an account, and what you write is kept on your own device. Sepra Pro adds sync across devices and unlocks the extra
             sections, such as Reminders, Flashcards and study rooms. The paper comes in five editions (Newsprint, Sepia, Salmon, Blue ink
             and Mono), each with a day and a night printing that follow your device.
           </p>

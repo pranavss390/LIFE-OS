@@ -50,6 +50,7 @@ const nextConfig = {
         distDir: ".next-artifact",
       }
     : {
+        pageExtensions: ["server.ts", "tsx", "ts"], // api routes end in .server.ts, so the static build skips them
         async headers() {
           return [{ source: "/:path*", headers: securityHeaders }];
         },

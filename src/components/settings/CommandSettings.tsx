@@ -5,6 +5,8 @@ import { useState } from "react";
 import { useLocalStorage } from "@/hooks/useLocalStorage";
 import { DEFAULT_THEME, THEMES, type Mode } from "@/lib/themes";
 import { FREE_THEMES } from "@/lib/pro";
+import { useAuth } from "@/components/auth/Auth";
+import { DeleteAccount } from "@/components/auth/DeleteAccount";
 import { usePro } from "@/components/pro/Pro";
 import { ThemePreview } from "@/components/layout/ThemePicker";
 import { DataVault } from "@/components/layout/DataVault";
@@ -34,6 +36,7 @@ export function PaperSettings() {
 
 /** Where everything is kept, and how to take it with you. */
 export function DataSettings() {
+  const { session } = useAuth();
   return (
     <SettingsPage>
       <Row id="devices" title="Sync across devices" about="Pro keeps every section, its settings and your linked AI keys the same on each device you sign in to.">
@@ -42,6 +45,18 @@ export function DataSettings() {
       <Row id="data" title="Your data" about="Everything is kept on this device. Download a backup, restore one, or erase it all.">
         <DataVault asText />
       </Row>
+      {session && (
+        <Row id="leaving" title="Delete your account" about="Removes your account and everything kept in it: synced entries, reminders and Pro. Entries on your other devices stay there until you erase them.">
+          <DeleteAccount />
+        </Row>
+      )}
+      <p className="text-[17px] text-parchment-dim">
+        Read what Sepra keeps, and where, on the{" "}
+        <a href="/privacy" className="link">
+          privacy page
+        </a>
+        .
+      </p>
     </SettingsPage>
   );
 }

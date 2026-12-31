@@ -1,5 +1,6 @@
 "use client";
 
+import { PAGES } from "@/lib/pages";
 import { useEffect, useRef, useState } from "react";
 import { DayStrip } from "@/components/layout/front/DayStrip";
 import { PressPicture, type SceneName } from "@/components/layout/front/PressPicture";
@@ -127,12 +128,11 @@ export function Door() {
       </main>
       <footer className="mx-auto max-w-7xl px-4 py-8 font-sans text-[15px] sm:px-6 lg:px-8">
         <div className="flex flex-wrap gap-x-7 gap-y-1 border-t border-parchment/20 pt-5">
-          <a href="/about" className="tap py-2 hover:text-gold">
-            About Sepra
-          </a>
-          <a href="/founder" className="tap py-2 hover:text-gold">
-            Founder
-          </a>
+          {PAGES.map(([name, href]) => (
+            <a key={href} href={href} className="tap py-2 hover:text-gold">
+              {name}
+            </a>
+          ))}
         </div>
       </footer>
     </div>

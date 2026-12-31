@@ -209,9 +209,9 @@
   .strip-block {
     container-type: inline-size;
   }
-  @container (max-width: 96px) {
+  @container (max-width: 114px) {
     .strip-time {
-      display: none;
+      display: none !important; /* over the utility that makes it a block */
     }
   }
 

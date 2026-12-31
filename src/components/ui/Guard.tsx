@@ -2,6 +2,7 @@
 
 import { Component, type ReactNode } from "react";
 import { downloadBackup } from "@/lib/backup";
+import { reportFault } from "@/lib/fault";
 
 /** What a reader sees when a part of the site breaks: what happened, that their entries are safe, and what to do. */
 export function Broken({ title = "This section could not open", retry }: { title?: string; retry: () => void }) {
@@ -29,6 +30,9 @@ export class Guard extends Component<{ children: ReactNode; title?: string; fall
   state = { broken: false };
   static getDerivedStateFromError() {
     return { broken: true };
+  }
+  componentDidCatch(error: unknown) {
+    reportFault(error);
   }
   render() {
     if (!this.state.broken) return this.props.children;

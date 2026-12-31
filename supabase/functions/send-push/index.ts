@@ -99,7 +99,7 @@ Deno.serve(async (req) => {
     const email = data.user?.email;
     if (!email) return json(401, { error: "sign in first" });
     if (body.test !== true) return json(400, { error: "only test messages can be sent this way" });
-    return json(200, await deliver(email, { title: "Sepra OS · Test alert", body: "Closed-tab alerts work on this device.", tag: "sepra-test", url: "./#command-reminders" }));
+    return json(200, await deliver(email, { title: "Sepra · Test alert", body: "Closed-tab alerts work on this device.", tag: "sepra-test", url: "./#command-reminders" }));
   } catch (e) {
     console.error(e);
     return json(500, { error: e instanceof Error ? e.message : String(e) });
