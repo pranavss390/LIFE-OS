@@ -308,7 +308,7 @@
 
   /* One of several to pick from: plain words, the chosen one underlined */
   .pick {
-    @apply inline-flex min-h-[32px] items-center gap-1 border-b-2 border-transparent px-0.5 py-1 text-left font-sans text-[14.5px] font-semibold text-parchment-muted transition-colors duration-150
+    @apply inline-flex min-h-[32px] items-center gap-1 border-b-2 border-transparent px-0.5 py-1 text-left font-sans text-[14.5px] font-semibold text-parchment-dim transition-colors duration-150
       [overflow-wrap:anywhere] hover:text-parchment focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold;
   }
   @media (pointer: coarse) {

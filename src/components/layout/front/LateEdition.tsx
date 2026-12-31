@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { Task } from "@/components/command/PriorityTasks";
 import type { TermEvent } from "@/components/command/termCore";
 import type { Entry as JournalEntry } from "@/components/mind/Journal";
@@ -117,6 +117,15 @@ export function LateEdition({ now, day }: { now: Date; day: string }) {
     setLine(page.line ?? "");
   };
 
+  // the button just pressed is gone: keep a keyboard reader's place on the page that replaced it
+  const page = useRef<HTMLElement>(null);
+  const shut = useRef(!!issue);
+  useEffect(() => {
+    if (shut.current === !!issue) return;
+    shut.current = !!issue;
+    if (document.activeElement === document.body) page.current?.focus({ preventScroll: true });
+  }, [issue]);
+
   const lead = issue
     ? {
         headline: issue.headline,
@@ -126,7 +135,7 @@ export function LateEdition({ now, day }: { now: Date; day: string }) {
     : { ...story, actions: [{ label: "Put the day to bed", do: close }, { label: changing ? "Done changing" : "Change something", do: () => setChanging(!changing) }] };
 
   return (
-    <section className="mb-12" suppressHydrationWarning>
+    <section ref={page} tabIndex={-1} aria-label="Late edition" className="mb-12 outline-none" suppressHydrationWarning>
       <Lead scene="court" now={now} today={day} story={lead} />
       <div className="mt-10 grid gap-x-12 gap-y-12 md:grid-cols-2 lg:grid-cols-3">
         <div>

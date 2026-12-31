@@ -72,7 +72,7 @@ function dayTokens({ paper, ink, accent, red, green, lecture }: Edition["day"]):
     "racing-500": green,
     parchment: ink,
     "parchment-dim": mix(ink, paper, 0.24),
-    "parchment-muted": mix(ink, paper, 0.35),
+    "parchment-muted": mix(ink, paper, 0.33),
     gold: accent,
     "gold-light": mix(accent, ink, 0.18),
     "gold-dark": mix(accent, ink, 0.35),
