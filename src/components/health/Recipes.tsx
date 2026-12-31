@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, Check, ChefHat, Clock, ExternalLink, ImagePlus, Link2, Loader2, Minus, Pencil, Plus, Search, Settings2, Sparkles, Trash2, Type, Users, X } from "lucide-react";
+import { ArrowLeft, ChefHat, Clock, ExternalLink, ImagePlus, Link2, Loader2, Minus, Pencil, Plus, Search, Settings2, Sparkles, Trash2, Type, Users, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { KeyBox } from "@/components/ai/KeyBox";
 import { Empty } from "@/components/ui/Empty";
@@ -12,6 +12,9 @@ import {
   closedSite, emptyDraft, estimateNutrition, formatAmount, isVideo, lineOf, makePhoto, MAX_FILES, parseAmount, partKcal, perServing, photoKey, readRecipe, readUrl, siteName, TAGS,
   type Draft, type Recipe, type Source,
 } from "@/lib/recipes";
+import { dropItem } from "@/components/ui/Feedback";
+import { Struck, Tick } from "@/components/ui/Tick";
+import { get, put } from "@/lib/aiStore";
 import { cn, uid } from "@/lib/utils";
 
 type View = { at: "list" } | { at: "add" } | { at: "draft"; draft: Draft; photo: string | null; read: boolean } | { at: "page"; id: string } | { at: "edit"; id: string };
@@ -87,8 +90,9 @@ export function Recipes() {
           onEdit={() => go({ at: "edit", id: current.id })}
           onDelete={() => {
             go({ at: "list" });
+            const photo = get<string | null>(photoKey(current.id), null);
             savePhoto(current.id, null);
-            setRecipes((all) => all.filter((r) => r.id !== current.id));
+            dropItem("recipes", current.id, current.title, { undone: () => photo && put(photoKey(current.id), photo) });
           }}
         />
       );
@@ -645,7 +649,6 @@ function RecipePage({ r, onBack, onCounted, onEdit, onDelete }: { r: Recipe; onB
   const [n, setN] = useState(base);
   const [tab, setTab] = useState<"ing" | "how">("ing");
   const [got, setGot] = useState<string[]>([]);
-  const [sure, setSure] = useState(false);
   const [saved] = useLocalStorage<string>(photoKey(r.id), "");
   const hasPhoto = !!(saved || r.img);
   const from = r.url ? siteName(r.url) : "";
@@ -682,10 +685,12 @@ function RecipePage({ r, onBack, onCounted, onEdit, onDelete }: { r: Recipe; onB
               return (
                 <li key={id}>
                   <button role="checkbox" aria-checked={on} className="flex w-full items-center gap-3 border-b border-parchment/20 py-2.5 text-left" onClick={() => setGot((g) => (on ? g.filter((x) => x !== id) : [...g, id]))}>
-                    <span className={cn("grid h-5 w-5 shrink-0 place-items-center border-[1.5px]", on ? "border-parchment bg-parchment text-obsidian" : "border-parchment/50")}>{on && <Check size={13} strokeWidth={3} />}</span>
-                    <span className={cn("min-w-0 break-words text-[16.5px]", on && "text-parchment-muted line-through")}>
-                      {amount && <b>{amount} </b>}
-                      {i.name} <Cal n={partKcal(r, [i])} />
+                    <Tick on={on} />
+                    <span className={cn("min-w-0 break-words text-[16.5px]", on && "text-parchment-muted")}>
+                      <Struck on={on}>
+                        {amount && <b>{amount} </b>}
+                        {i.name} <Cal n={partKcal(r, [i])} />
+                      </Struck>
                     </span>
                   </button>
                 </li>
@@ -716,21 +721,14 @@ function RecipePage({ r, onBack, onCounted, onEdit, onDelete }: { r: Recipe; onB
         <button className="flex items-center gap-1.5 py-2 font-sans text-[14.5px] font-semibold hover:text-gold" onClick={onBack}>
           <ArrowLeft size={16} /> All recipes
         </button>
-        {sure ? (
-          <span className="flex items-center gap-2">
-            <button className="btn-ghost" onClick={() => setSure(false)}>Keep</button>
-            <button className="btn-oxblood" onClick={onDelete}>Delete</button>
-          </span>
-        ) : (
           <span className="flex items-center">
             <button className="icon-btn" aria-label="Edit recipe" onClick={onEdit}>
               <Pencil size={16} />
             </button>
-            <button className="icon-btn" aria-label="Delete recipe" onClick={() => setSure(true)}>
+            <button className="icon-btn" aria-label="Delete recipe" onClick={onDelete}>
               <Trash2 size={16} />
             </button>
           </span>
-        )}
       </div>
 
       <div className={cn("grid items-end gap-x-10 gap-y-4 border-t-2 border-parchment pt-4", hasPhoto && "md:grid-cols-[1fr_1.1fr]")}>

@@ -8,6 +8,7 @@ import { useLocalStorage } from "@/hooks/useLocalStorage";
 import type { MailNote } from "@/lib/gmail";
 import { addDays } from "@/lib/plan";
 import { CLOUD } from "@/lib/supabase";
+import { dropItem } from "@/components/ui/Feedback";
 import { cn, dayKey, uid } from "@/lib/utils";
 import { alertAt, deleteServerReminder, leadLabel, needsServer, saveServerReminder, serverNote, type Reminder } from "./reminderCore";
 
@@ -33,7 +34,8 @@ export function useReminderStore() {
     setReminders((all) => all.map((x) => (x.id === r.id ? { ...x, lastResult: serverNote(r, ok, email) } : x)));
   };
   const remove = (id: string) => {
-    setReminders((all) => all.filter((x) => x.id !== id));
+    const r = reminders.find((x) => x.id === id);
+    if (r) dropItem("reminders", id, r.title, { undone: () => canEmail && !r.fired && needsServer(r) && void saveServerReminder(r) });
     if (canEmail) void deleteServerReminder(id);
   };
   return { reminders, put, remove, canEmail, isPro, openDialog };

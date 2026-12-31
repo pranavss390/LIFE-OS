@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { Copy, Plus, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { Empty } from "@/components/ui/Empty";
+import { dropItem } from "@/components/ui/Feedback";
 import { cn, uid } from "@/lib/utils";
 
 export interface Citation {
@@ -111,7 +112,7 @@ export function Citations({
                     <button className="icon-btn h-6 w-6" aria-label="Copy citation" onClick={() => copy(c)}>
                       <Copy size={12} />
                     </button>
-                    <button className="icon-btn h-6 w-6" aria-label="Delete" onClick={() => setItems((all) => all.filter((x) => x.id !== c.id))}>
+                    <button className="icon-btn h-6 w-6" aria-label="Delete" onClick={() => dropItem("citations", c.id, c.cite)}>
                       <Trash2 size={12} />
                     </button>
                   </div>

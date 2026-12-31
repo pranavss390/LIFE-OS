@@ -2,10 +2,12 @@
 
 import { AnimatePresence, MotionConfig, motion } from "framer-motion";
 import { Settings2 } from "lucide-react";
-import { useEffect, useRef } from "react";
-import { parseHash, useHashRoute } from "@/hooks/useHashRoute";
+import { useEffect } from "react";
+import { useHashRoute } from "@/hooks/useHashRoute";
+import { reveal, usePlace } from "@/hooks/usePlace";
 import { FrontPage } from "./FrontPage";
 import { SmoothScroll } from "./SmoothScroll";
+import { Feedback } from "@/components/ui/Feedback";
 import { Rise } from "@/components/ui/Rise";
 import { QUOTES } from "@/lib/quotes";
 import { ModuleTabs, TopNav } from "./TopNav";
@@ -39,6 +41,7 @@ export function Shell() {
           <SyncProvider>
             <RoomCallProvider>
               <ReminderDaemon />
+              <Feedback />
               <SmoothScroll />
               <MotionConfig reducedMotion="user">
                 <PomodoroProvider>
@@ -55,7 +58,7 @@ export function Shell() {
 }
 
 function ShellInner() {
-  const { chapter, mod, hash } = useHashRoute();
+  const { chapter, mod, hash, deep } = useHashRoute();
   const { isPro, status, openDialog } = usePro();
   const isMint = hash === "#mint";
   const { cloud } = useAuth();
@@ -84,13 +87,7 @@ function ShellInner() {
   }, [cloud, status, openDialog]);
   const Module = mod.Component;
 
-  // Every route change scrolls; the first one is the page load, already at the top.
-  const loaded = useRef(false);
-  useEffect(() => {
-    if (!hash) return;
-    reveal(hash, !loaded.current);
-    loaded.current = true;
-  }, [hash]);
+  usePlace(hash);
 
   // A link to where the address already points fires no hashchange, so reveal it by hand.
   useEffect(() => {
@@ -121,13 +118,15 @@ function ShellInner() {
     <>
       <TopNav active={chapter} />
       <main className="relative z-10 mx-auto max-w-7xl px-4 pb-24 pt-2 sm:px-6 lg:px-8">
-        <AnimatePresence mode="wait">
+        {/* a saved link starts afresh, so Command isn't played out first */}
+        <AnimatePresence key={deep ? "deep" : "home"} mode="wait">
           <motion.div
             key={chapter.id}
-            initial={{ opacity: 0, y: 12 }}
+            data-page={chapter.id}
+            initial={{ opacity: 0, y: 6 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -8 }}
-            transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+            exit={{ opacity: 0, transition: { duration: 0.09 } }}
+            transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
           >
             {chapter.workspace ? (
               <>
@@ -166,10 +165,11 @@ function ShellInner() {
             <AnimatePresence mode="wait">
               <motion.div
                 key={mod.id}
-                initial={{ opacity: 0, y: 18 }}
+                data-page={`${chapter.id}/${mod.id}`}
+                initial={{ opacity: 0, y: 6 }}
                 animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, transition: { duration: 0.15 } }}
-                transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+                exit={{ opacity: 0, transition: { duration: 0.09 } }}
+                transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
               >
                 <div className="mb-8 max-w-3xl">
                   <h2 className="flex items-center gap-3 font-display text-[40px] font-extrabold leading-none tracking-[-0.025em] md:text-[48px]">
@@ -219,24 +219,4 @@ function ShellInner() {
       </footer>
     </>
   );
-}
-
-/**
- * A section link (#command-schedule) opens below the chapter's front page, so bring its tabs
- * into view; a chapter link (#studies) goes to the top. A new chapter fades in after the old
- * one leaves, so wait for its tabs to mount.
- */
-function reveal(hash: string, onLoad: boolean) {
-  const { chapter } = parseHash(hash);
-  if (chapter.workspace || !hash.startsWith(`#${chapter.id}-`)) {
-    if (!onLoad) window.scrollTo({ top: 0, behavior: "smooth" });
-    return;
-  }
-  const until = performance.now() + 2000;
-  const seek = () => {
-    const tabs = document.querySelector<HTMLElement>(`#module-anchor[data-chapter="${chapter.id}"]`);
-    if (tabs) tabs.scrollIntoView({ behavior: "smooth" });
-    else if (performance.now() < until) requestAnimationFrame(seek);
-  };
-  seek();
 }

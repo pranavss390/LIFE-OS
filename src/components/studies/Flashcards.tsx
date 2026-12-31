@@ -7,6 +7,7 @@ import { Panel } from "@/components/ui/Panel";
 import { Empty } from "@/components/ui/Empty";
 import { ProgressBar } from "@/components/ui/ProgressBar";
 import { useLocalStorage } from "@/hooks/useLocalStorage";
+import { dropItem } from "@/components/ui/Feedback";
 import { cn, uid } from "@/lib/utils";
 
 export interface Card {
@@ -170,7 +171,7 @@ export function Flashcards() {
               <li key={c.id} className="group flex items-center gap-2 rounded px-1 py-1 hover:bg-parchment/[0.05]">
                 <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-gold" style={{ opacity: 0.2 + c.box * 0.16 }} />
                 <span className="flex-1 truncate text-parchment-dim">{c.front}</span>
-                <button className="icon-btn h-6 w-6 transition focus-visible:opacity-100 group-hover:opacity-100 [@media(hover:hover)]:opacity-0" aria-label="Delete card" onClick={() => setCards((all) => all.filter((x) => x.id !== c.id))}>
+                <button className="icon-btn h-6 w-6 transition focus-visible:opacity-100 group-hover:opacity-100 [@media(hover:hover)]:opacity-0" aria-label="Delete card" onClick={() => dropItem("flashcards", c.id, c.front)}>
                   <Trash2 size={12} />
                 </button>
               </li>

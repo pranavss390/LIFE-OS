@@ -3,6 +3,7 @@
 import { motion } from "framer-motion";
 import { Check, Droplets, Flame, GlassWater, Minus, Plus, Sprout, Trash2 } from "lucide-react";
 import { useState } from "react";
+import { dropItem } from "@/components/ui/Feedback";
 import { Empty } from "@/components/ui/Empty";
 import { Panel } from "@/components/ui/Panel";
 import { useLocalStorage } from "@/hooks/useLocalStorage";
@@ -149,7 +150,7 @@ export function Habits() {
                     <button
                       className="icon-btn h-6 w-6 shrink-0 transition focus-visible:opacity-100 group-hover:opacity-100 [@media(hover:hover)]:opacity-0"
                       aria-label="Delete habit"
-                      onClick={() => setHabits((all) => all.filter((x) => x.id !== h.id))}
+                      onClick={() => dropItem("habits", h.id, h.name)}
                     >
                       <Trash2 size={11} />
                     </button>
@@ -165,11 +166,7 @@ export function Habits() {
                         aria-label={`${h.name} on ${d}`}
                         className={cn(
                           "inline-flex h-7 w-6 items-center sm:w-7 justify-center rounded-md border transition",
-                          on
-                            ? "border-racing-500 bg-racing-700/70 text-gold-light"
-                            : d === today
-                              ? "border-gold/40 hover:bg-gold/10"
-                              : "border-parchment/[0.08] hover:border-gold/30",
+                          on ? "border-racing-500 bg-racing-500 text-obsidian-950" : d === today ? "border-parchment/60 hover:border-parchment" : "border-parchment/25 hover:border-parchment/60",
                         )}
                       >
                         {on && <Check size={13} strokeWidth={2.5} />}

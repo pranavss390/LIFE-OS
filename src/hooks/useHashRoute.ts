@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useState } from "react";
 import { CHAPTERS } from "@/lib/chapters";
 
 /** Sections that were merged into another: old links and bookmarks still land in the right place. */
@@ -23,16 +23,22 @@ export function parseHash(hash: string) {
   return { chapter, mod };
 }
 
+/** Layout effects don't run on the server, so use a plain one there. */
+const useBeforePaint = typeof window === "undefined" ? useEffect : useLayoutEffect;
+
 export function useHashRoute() {
-  const [hash, setHash] = useState("");
-  useEffect(() => {
-    const read = () => setHash(window.location.hash);
-    read();
+  // `deep`: the page was opened on something other than the first chapter's first section
+  const [route, setRoute] = useState({ hash: "", deep: false });
+  // Read before the first paint, or a saved link would show Command for a moment.
+  useBeforePaint(() => {
+    const read = () => setRoute((r) => ({ ...r, hash: window.location.hash }));
+    const { chapter, mod } = parseHash(window.location.hash);
+    setRoute({ hash: window.location.hash, deep: chapter !== CHAPTERS[0] || mod !== CHAPTERS[0].modules[0] });
     window.addEventListener("hashchange", read);
     return () => window.removeEventListener("hashchange", read);
   }, []);
   const navigate = useCallback((h: string) => {
     window.location.hash = h;
   }, []);
-  return { ...parseHash(hash), hash, navigate };
+  return { ...parseHash(route.hash), ...route, navigate };
 }

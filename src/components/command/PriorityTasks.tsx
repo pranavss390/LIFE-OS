@@ -1,13 +1,15 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
-import { Bell, Check, ListChecks, Trash2 } from "lucide-react";
-import { useState } from "react";
+import { Bell, ListChecks, Trash2 } from "lucide-react";
+import { useRef, useState } from "react";
 import { Panel } from "@/components/ui/Panel";
 import { Empty } from "@/components/ui/Empty";
 import { ProgressBar } from "@/components/ui/ProgressBar";
 import { useLocalStorage } from "@/hooks/useLocalStorage";
 import { addDone, removeDoneRef } from "@/lib/done";
+import { dropItem } from "@/components/ui/Feedback";
+import { Struck, Tick } from "@/components/ui/Tick";
 import { cn, uid } from "@/lib/utils";
 import { alertAt, type Reminder } from "./reminderCore";
 
@@ -32,6 +34,7 @@ export function PriorityTasks({ onRemind }: { onRemind?: (t: Task) => void }) {
   const reminderOf = (id: string) => reminders.filter((r) => r.taskId === id && !r.fired).sort((a, b) => alertAt(a) - alertAt(b))[0];
   const [tasks, setTasks] = useLocalStorage<Task[]>("tasks", []);
   const [text, setText] = useState("");
+  const tickedAt = useRef(0);
   const [priority, setPriority] = useState<Priority>("A");
 
   const sorted = [...tasks].sort((a, b) => Number(a.done) - Number(b.done) || a.priority.localeCompare(b.priority));
@@ -87,6 +90,8 @@ export function PriorityTasks({ onRemind }: { onRemind?: (t: Task) => void }) {
               <motion.li
                 key={t.id}
                 layout
+                // let the pen stroke finish before the list re-sorts
+                transition={{ duration: 0.25, delay: Date.now() - tickedAt.current < 100 ? 0.3 : 0 }}
                 initial={{ opacity: 0, y: -6 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, height: 0 }}
@@ -94,21 +99,21 @@ export function PriorityTasks({ onRemind }: { onRemind?: (t: Task) => void }) {
               >
                 <button
                   onClick={() => {
+                    tickedAt.current = Date.now();
                     if (t.done) removeDoneRef(t.id);
                     else addDone({ kind: "task", title: t.text, refId: t.id });
                     setTasks((all) => all.map((x) => (x.id === t.id ? { ...x, done: !x.done } : x)));
                   }}
                   aria-label={t.done ? "Mark incomplete" : "Mark complete"}
-                  className={cn(
-                    "relative flex h-5 w-5 shrink-0 items-center after:absolute after:-inset-2.5 after:content-[''] justify-center rounded border transition",
-                    t.done ? "border-racing-500 bg-racing-700 text-parchment" : "border-gold/30 hover:border-gold",
-                  )}
+                  className="relative shrink-0 after:absolute after:-inset-2.5 after:content-['']"
                 >
-                  {t.done && <Check size={12} strokeWidth={3} />}
+                  <Tick on={t.done} />
                 </button>
                 <span className={cn("chip font-display", PRIORITY[t.priority])}>{t.priority}</span>
                 <span className="min-w-0 flex-1">
-                  <span className={cn("block text-[16px] leading-snug", t.done && "text-parchment-muted line-through decoration-gold/30")}>{t.text}</span>
+                  <span className={cn("block text-[16px] leading-snug", t.done && "text-parchment-muted")}>
+                    <Struck on={t.done}>{t.text}</Struck>
+                  </span>
                   {!t.done && onRemind && reminderOf(t.id) && (
                     <span className="mt-0.5 block font-sans text-[13px] text-parchment-muted" suppressHydrationWarning>
                       Reminder {new Date(alertAt(reminderOf(t.id))).toLocaleString(undefined, { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" })}
@@ -123,7 +128,7 @@ export function PriorityTasks({ onRemind }: { onRemind?: (t: Task) => void }) {
                 <button
                   className="icon-btn transition focus-visible:opacity-100 group-hover:opacity-100 [@media(hover:hover)]:opacity-0"
                   aria-label="Delete task"
-                  onClick={() => setTasks((all) => all.filter((x) => x.id !== t.id))}
+                  onClick={() => dropItem("tasks", t.id, t.text)}
                 >
                   <Trash2 size={14} />
                 </button>

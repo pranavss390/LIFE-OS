@@ -9,6 +9,7 @@ import { CLOUD } from "@/lib/supabase";
 import { AiError, CHAT_PROVIDERS, chatComplete, chatModels, saveChatCfg, useAiConfig, type ChatMsg, type ChatProviderId } from "@/lib/ai";
 import { buildContext, runTool, SYSTEM_PROMPT, TOOLS } from "@/lib/aiTools";
 import { canSee } from "@/lib/aiSite";
+import { askAssistant } from "@/components/ui/Feedback";
 import { cn } from "@/lib/utils";
 import { KeyBox } from "./KeyBox";
 
@@ -104,7 +105,7 @@ export function Assistant() {
             try {
               args = JSON.parse(call.function.arguments || "{}");
             } catch {}
-            const r = await runTool(call.function.name, args, { isPro, canEmail, confirm: (q) => window.confirm(q) });
+            const r = await runTool(call.function.name, args, { isPro, canEmail, confirm: askAssistant });
             if (r.done) done.push(r.done);
             convo.push({ role: "tool", tool_call_id: call.id, content: r.result });
           }

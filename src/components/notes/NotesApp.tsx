@@ -32,6 +32,7 @@ import {
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useLocalStorage } from "@/hooks/useLocalStorage";
+import { ask } from "@/components/ui/Feedback";
 import { cn } from "@/lib/utils";
 import { NoteEditor } from "./NoteEditor";
 import { Inbox } from "./Inbox";
@@ -298,9 +299,10 @@ export function NotesApp() {
     return kids.flatMap((k) => [k, ...descendants(k)]);
   };
 
-  const deletePage = (p: PageMeta) => {
+  const deletePage = async (p: PageMeta) => {
     const ids = [p.id, ...descendants(p.id)];
-    if (!confirm(`Delete “${p.title || "Untitled"}”${ids.length > 1 ? ` and its ${ids.length - 1} sub-page(s)` : ""}? This can't be undone.`)) return;
+    const kids = ids.length - 1;
+    if (!(await ask(`Delete “${p.title || "Untitled"}”?`, `${kids ? `${kids === 1 ? "The page" : `The ${kids} pages`} inside it will go too. ` : ""}This can't be undone.`))) return;
     ids.forEach(deleteDoc);
     trashIds(ids);
     setPages((all) => all.filter((x) => !ids.includes(x.id)));
@@ -327,9 +329,9 @@ export function NotesApp() {
     newPage(c.id, null, "");
   };
 
-  const deleteCourse = (c: Course) => {
+  const deleteCourse = async (c: Course) => {
     const ids = pages.filter((p) => p.courseId === c.id).map((p) => p.id);
-    if (!confirm(`Delete the course “${c.name}”${ids.length ? ` and its ${ids.length} page(s)` : ""}? This can't be undone.`)) return;
+    if (!(await ask(`Delete the course “${c.name}”?`, `${ids.length ? `Its ${ids.length === 1 ? "page" : `${ids.length} pages`} will go too. ` : ""}This can't be undone.`))) return;
     ids.forEach(deleteDoc);
     trashIds([...ids, c.id]);
     setPages((all) => all.filter((p) => p.courseId !== c.id));

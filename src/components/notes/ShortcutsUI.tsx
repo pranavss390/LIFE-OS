@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { ChevronDown, ChevronRight, Keyboard, RotateCcw, Settings2, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
+import { ask } from "@/components/ui/Feedback";
 import { cn } from "@/lib/utils";
 import {
   FIXED_SHORTCUTS,
@@ -225,8 +226,8 @@ export function ShortcutsDialog({ open, onClose, custom, setCustom, bindings }: 
               <button
                 className="btn-ghost shrink-0 text-xs"
                 disabled={!changed}
-                onClick={() => {
-                  if (confirm("Put every shortcut back to its default?")) {
+                onClick={async () => {
+                  if (await ask("Put every shortcut back?", "Your own shortcuts will be replaced by the defaults.", "Put them back", "Keep mine")) {
                     setCustom({});
                     setNote(null);
                   }

@@ -24,10 +24,10 @@ export function Panel({ title, eyebrow, icon: Icon, action, tone = "default", cl
   const rule = tone === "green" ? "border-racing-500" : tone === "oxblood" ? "border-gold" : "border-parchment";
   return (
     <motion.section
-      initial={{ opacity: 0, y: 28 }}
+      initial={{ opacity: 0, y: 8 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "0px 0px -60px 0px" }}
-      transition={{ duration: 0.8, delay: Math.min(delay, 0.3), ease: [0.16, 1, 0.3, 1] }}
+      transition={{ duration: 0.3, delay: Math.min(delay, 0.08), ease: [0.16, 1, 0.3, 1] }}
       className={cn("relative flex min-w-0 flex-col border-t-2", rule, className)}
     >
       {(title || action || eyebrow) && (

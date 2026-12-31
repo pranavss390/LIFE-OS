@@ -6,6 +6,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Panel } from "@/components/ui/Panel";
 import { Empty } from "@/components/ui/Empty";
 import { useLocalStorage } from "@/hooks/useLocalStorage";
+import { ask, dropItem } from "@/components/ui/Feedback";
 import { cn, uid } from "@/lib/utils";
 import { FiracDialog, type FiracResult } from "@/components/ai/FiracDialog";
 import { LockedModule, usePro } from "@/components/pro/Pro";
@@ -233,14 +234,14 @@ export function CaseBriefs() {
                           <button
                             className="btn-ghost text-xs"
                             title="Read a case PDF or pasted text and fill Facts, Issue, Holding and Reasoning"
-                            onClick={() => {
-                              if ((b.facts || b.issue || b.holding || b.reasoning).trim() && !confirm("Replace the Facts, Issue, Holding and Reasoning with AI-written text?")) return;
+                            onClick={async () => {
+                              if ((b.facts || b.issue || b.holding || b.reasoning).trim() && !(await ask("Replace what you wrote?", "The Facts, Issue, Holding and Reasoning will be written again by the AI.", "Replace", "Keep mine"))) return;
                               setFiracFor(b.id);
                             }}
                           >
                             <Sparkles size={13} /> Fill from PDF or text
                           </button>
-                          <button className="btn-ghost text-xs" onClick={() => setBriefs((all) => all.filter((x) => x.id !== b.id))}>
+                          <button className="btn-ghost text-xs" onClick={() => dropItem("briefs", b.id, b.name || "Untitled brief")}>
                             <Trash2 size={13} /> Remove brief
                           </button>
                         </div>

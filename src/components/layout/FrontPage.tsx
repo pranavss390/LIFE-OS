@@ -47,7 +47,7 @@ function PressPhoto({ chapter, caption, className }: { chapter: Chapter; caption
       ref={ref}
       initial={{ clipPath: "inset(0 0 100% 0)" }}
       animate={{ clipPath: "inset(0 0 0% 0)" }}
-      transition={{ duration: 1.3, delay: 0.25, ease: [0.76, 0, 0.24, 1] }}
+      transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
       className={cn("m-0", className)}
     >
       <div className="relative aspect-[16/9] overflow-hidden">
@@ -123,11 +123,11 @@ function TermBar({ term, events, today }: { term: Term; events: TermEvent[]; tod
     events.filter((e) => e.kind === "exam").map((e) => Math.floor(diffDays(term.start, e.start) / 7) + 1),
   );
   return (
-    <div className="flex items-center gap-3 border-y border-parchment py-3 font-sans text-[13px] font-semibold">
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-2 border-y border-parchment py-3 font-sans text-[13px] font-semibold">
       <span className="shrink-0">
         {term.name ? `${term.name} · ` : ""}Week {current} of {total}
       </span>
-      <div className="flex min-w-0 flex-1 gap-1" aria-hidden>
+      <div className="order-last flex min-w-0 basis-full gap-1 md:order-none md:flex-1 md:basis-0" aria-hidden>
         {Array.from({ length: total }, (_, i) => {
           const w = i + 1;
           return (
@@ -143,7 +143,7 @@ function TermBar({ term, events, today }: { term: Term; events: TermEvent[]; tod
           );
         })}
       </div>
-      <span className="shrink-0">
+      <span className="ml-auto">
         {term.classesEnd && today <= term.classesEnd ? `Classes end ${withDay(term.classesEnd)}, exams after · ` : term.classesEnd && today > term.classesEnd ? "Exams · " : ""}
         {left} days left
       </span>
@@ -315,12 +315,12 @@ function CommandFront({ chapter }: { chapter: Chapter }) {
               <ul>
                 {notices.slice(0, 4).map((n, i) => (
                   <li key={n.id} className="grid grid-cols-[64px_1fr] items-baseline gap-2 border-b border-parchment/25 py-2.5 last:border-0">
-                    <span className={cn("font-display text-[40px] font-extrabold leading-none tabular", i === 0 && "text-gold")}>{n.days}</span>
+                    <span className={cn("font-display font-extrabold leading-none tabular", n.days ? "text-[40px]" : "text-[23px] tracking-[-0.03em]", i === 0 && "text-gold")}>{n.days || "Today"}</span>
                     <span className="min-w-0">
                       <span className="block font-bold leading-snug">{n.title}</span>
                       <span className="block font-sans text-[13px] font-semibold text-parchment-muted">
-                        {n.days === 1 ? "Day" : "Days"}
-                        {n.verb ? ` till it ${n.verb}` : ""} · {n.when}
+                        {n.days ? `${n.days === 1 ? "Day" : "Days"}${n.verb ? ` till it ${n.verb}` : ""} · ` : n.verb ? `It ${n.verb} today · ` : ""}
+                        {n.when}
                       </span>
                     </span>
                   </li>

@@ -14,6 +14,7 @@ import {
   type ReminderChannel,
   type ReminderPayload,
 } from "@/lib/notifications";
+import { dropItem } from "@/components/ui/Feedback";
 import { cn, uid } from "@/lib/utils";
 import { useAuth } from "@/components/auth/Auth";
 import { CLOUD } from "@/lib/supabase";
@@ -134,7 +135,7 @@ export function Reminders({ task = null }: { task?: Task | null }) {
   };
 
   const remove = (r: Reminder) => {
-    setReminders((all) => all.filter((x) => x.id !== r.id));
+    dropItem("reminders", r.id, r.title, { undone: () => canEmail && !r.fired && needsServer(r) && void saveServerReminder(r) });
     if (canEmail) void deleteServerReminder(r.id);
   };
 

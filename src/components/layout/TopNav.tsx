@@ -1,7 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { CHAPTERS, type Chapter } from "@/lib/chapters";
 import { cn, dayKey } from "@/lib/utils";
 import { useLocalStorage } from "@/hooks/useLocalStorage";
@@ -53,29 +53,21 @@ function Clock() {
 }
 
 /** The nameplate: blackletter title between the ears, then the dateline. */
-function Nameplate({ active, onVisible }: { active: Chapter; onVisible: (v: boolean) => void }) {
-  const ref = useRef<HTMLDivElement>(null);
+function Nameplate({ active, plate }: { active: Chapter; plate: React.RefObject<HTMLDivElement | null> }) {
   const now = useNow(60_000);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const io = new IntersectionObserver(([e]) => onVisible(e.isIntersecting), { rootMargin: "-60px 0px 0px 0px" });
-    io.observe(el);
-    return () => io.disconnect();
-  }, [onVisible]);
   const [term] = useLocalStorage<Term | null>("term", null);
   const today = now ? dayKey(now) : "";
   const inTerm = term && today && today >= term.start && today <= term.end;
   const week = inTerm ? Math.floor((+new Date(today) - +new Date(term.start)) / (7 * 864e5)) + 1 : 0;
   return (
     <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8" suppressHydrationWarning>
-      <div ref={ref} className="flex justify-center pb-3 pt-4 md:pt-5">
+      <div ref={plate} className="flex origin-top justify-center pb-3 pt-4 md:pt-5">
         <motion.a
           href="#command"
           className="mx-auto block text-center font-blackletter text-[56px] leading-[0.9] text-parchment sm:text-[84px] lg:text-[112px]"
           initial={{ opacity: 0, y: 14 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 1.1, ease: [0.16, 1, 0.3, 1] }}
+          transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
         >
           The Sepra
         </motion.a>
@@ -91,19 +83,52 @@ function Nameplate({ active, onVisible }: { active: Chapter; onVisible: (v: bool
   );
 }
 
+/** As the page scrolls, the big title shrinks away under the bar and the small one takes its place there. */
+function useShrinkingPlate(head: React.RefObject<HTMLElement | null>, plate: React.RefObject<HTMLDivElement | null>) {
+  useEffect(() => {
+    const calm = matchMedia("(prefers-reduced-motion: reduce)");
+    let height = 0;
+    let shown = -1;
+    const draw = () => {
+      const h = head.current;
+      const p = plate.current;
+      if (!h || !p) return;
+      const y = Math.max(0, window.scrollY);
+      const t = height ? Math.min(1, y / height) : 0;
+      if (t === shown) return;
+      shown = t;
+      const logo = Math.max(0, (t - 0.6) / 0.4);
+      p.style.transform = calm.matches || !t ? "" : `translateY(${y * 0.35}px) scale(${1 - t * 0.62})`;
+      p.style.opacity = String(1 - logo);
+      h.style.setProperty("--logo", logo.toFixed(3));
+      h.dataset.logo = logo ? "on" : "off";
+    };
+    const size = new ResizeObserver(() => {
+      height = plate.current?.offsetHeight ?? 0;
+      shown = -1;
+      draw();
+    });
+    if (plate.current) size.observe(plate.current);
+    window.addEventListener("scroll", draw, { passive: true });
+    return () => {
+      size.disconnect();
+      window.removeEventListener("scroll", draw);
+    };
+  }, [head, plate]);
+}
+
 export function TopNav({ active }: { active: Chapter }) {
-  const [plateVisible, setPlateVisible] = useState(true);
+  const head = useRef<HTMLElement>(null);
+  const plate = useRef<HTMLDivElement>(null);
+  useShrinkingPlate(head, plate);
   return (
     <>
-      <header className="sticky top-0 z-50 border-b border-parchment/20 bg-obsidian">
-        <div className="mx-auto flex max-w-7xl items-center gap-3 px-4 py-1.5 sm:px-6 md:py-0 lg:px-8">
+      <header ref={head} className="group sticky top-0 z-50 border-b border-parchment/20 bg-obsidian">
+        <div className="mx-auto flex h-[calc(var(--nav-h)-1px)] max-w-7xl items-center gap-3 px-4 sm:px-6 md:gap-0 lg:px-8">
           <a
             href="#command"
             aria-label="Sepra home"
-            className={cn(
-              "shrink-0 font-blackletter text-[26px] leading-none transition-all duration-500",
-              plateVisible ? "md:pointer-events-none md:w-0 md:-translate-y-1 md:overflow-hidden md:opacity-0" : "opacity-100",
-            )}
+            className="shrink-0 whitespace-nowrap font-blackletter text-[26px] leading-none md:w-[calc(var(--logo,0)*84px)] md:overflow-hidden md:opacity-[var(--logo,0)] md:group-data-[logo=off]:invisible"
           >
             Sepra
           </a>
@@ -117,7 +142,7 @@ export function TopNav({ active }: { active: Chapter }) {
           </div>
         </div>
       </header>
-      <Nameplate active={active} onVisible={setPlateVisible} />
+      <Nameplate active={active} plate={plate} />
       <BottomBar active={active} />
     </>
   );

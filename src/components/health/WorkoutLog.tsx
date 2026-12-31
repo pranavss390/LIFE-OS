@@ -7,6 +7,8 @@ import { Panel } from "@/components/ui/Panel";
 import { Empty } from "@/components/ui/Empty";
 import { useLocalStorage } from "@/hooks/useLocalStorage";
 import { useToday } from "@/hooks/useToday";
+import { undoBar } from "@/components/ui/Feedback";
+import { get, put } from "@/lib/aiStore";
 import { cn, dayKey, uid } from "@/lib/utils";
 
 export const SPLITS = ["Push", "Pull", "Legs", "Upper", "Lower", "Conditioning", "Rest"] as const;
@@ -47,6 +49,17 @@ export function WorkoutLog() {
 
   const session: Session = sessions[today] ?? { date: today, split: plan[todayIdx], exercises: [] };
   const save = (s: Session) => setSessions((all) => ({ ...all, [today]: s }));
+
+  const remove = (e: Exercise) => {
+    const at = session.exercises.indexOf(e);
+    save({ ...session, exercises: session.exercises.filter((x) => x.id !== e.id) });
+    undoBar(`Deleted “${e.name}”`, () => {
+      const all = get<Record<string, Session>>("workout-sessions", {});
+      const s = all[session.date];
+      if (!s || s.exercises.some((x) => x.id === e.id)) return;
+      put("workout-sessions", { ...all, [session.date]: { ...s, exercises: [...s.exercises.slice(0, at), e, ...s.exercises.slice(at)] } });
+    });
+  };
 
   const addExercise = (name: string) => {
     if (!name.trim()) return;
@@ -168,7 +181,7 @@ export function WorkoutLog() {
                         <button
                           className="icon-btn h-6 w-6 transition focus-visible:opacity-100 group-hover:opacity-100 [@media(hover:hover)]:opacity-0"
                           aria-label="Remove"
-                          onClick={() => save({ ...session, exercises: session.exercises.filter((x) => x.id !== e.id) })}
+                          onClick={() => remove(e)}
                         >
                           <Trash2 size={12} />
                         </button>

@@ -8,6 +8,7 @@ import { Empty } from "@/components/ui/Empty";
 import { ProgressBar } from "@/components/ui/ProgressBar";
 import { useLocalStorage } from "@/hooks/useLocalStorage";
 import { NumberInput } from "@/components/ui/NumberInput";
+import { dropItem } from "@/components/ui/Feedback";
 import { uid } from "@/lib/utils";
 
 export type Kind = "Textbook" | "Article" | "Treatise" | "Casebook";
@@ -115,7 +116,7 @@ export function ReadingList() {
                     <button
                       className="icon-btn h-7 w-7 transition focus-visible:opacity-100 group-hover:opacity-100 [@media(hover:hover)]:opacity-0"
                       aria-label="Remove"
-                      onClick={() => setItems((all) => all.filter((x) => x.id !== r.id))}
+                      onClick={() => dropItem("reading", r.id, r.title)}
                     >
                       <Trash2 size={13} />
                     </button>

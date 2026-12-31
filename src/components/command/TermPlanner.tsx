@@ -28,6 +28,7 @@ import { useNow } from "@/hooks/useNow";
 import { useAuth } from "@/components/auth/Auth";
 import { usePro } from "@/components/pro/Pro";
 import { CLOUD } from "@/lib/supabase";
+import { dropItem, putBack } from "@/components/ui/Feedback";
 import { cn, dayKey, formatTime12, uid } from "@/lib/utils";
 import { alertAt, deleteServerReminder, needsServer, saveServerReminder, type Reminder } from "./reminderCore";
 
@@ -248,7 +249,14 @@ export function TermCard({ compact = false }: { compact?: boolean }) {
   };
 
   const remove = (e: TermEvent) => {
-    setEvents((all) => all.filter((x) => x.id !== e.id));
+    const r = reminders.find((x) => x.id === reminderId(e.id));
+    dropItem("term-events", e.id, e.title, {
+      undone: () => {
+        if (!r) return;
+        putBack("reminders", r);
+        if (canEmail && !r.fired && needsServer(r)) void saveServerReminder(r);
+      },
+    });
     if (draft.id === e.id) setFormOpen(false);
     void syncReminder(null, e.id);
   };

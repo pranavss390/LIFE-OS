@@ -1,9 +1,12 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
-import { CalendarClock, Check, ChevronLeft, ChevronRight, Pencil, Plus, Trash2 } from "lucide-react";
+import { CalendarClock, ChevronLeft, ChevronRight, Pencil, Plus, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { Panel } from "@/components/ui/Panel";
+import { choose, dropItem, undoBar } from "@/components/ui/Feedback";
+import { get, put } from "@/lib/aiStore";
+import { Struck, Tick } from "@/components/ui/Tick";
 import { Empty } from "@/components/ui/Empty";
 import { useNow } from "@/hooks/useNow";
 import { cn, dayKey, formatTime12, toMinutes } from "@/lib/utils";
@@ -12,13 +15,22 @@ import { reviseBlock, useRecord } from "@/lib/record";
 import { BlockComposer } from "./BlockComposer";
 
 /** Remove one block: for a repeating one, either just this date or every occurrence. */
-export function removeBlock(setBlocks: (f: (b: Block[]) => Block[]) => void, b: Block, date: string) {
-  if (!b.date) {
-    const only = confirm(`“${b.title}” repeats (${repeatLabel(b)}).\n\nOK = skip it on ${prettyDate(date)} only.\nCancel = then choose whether to delete every one.`);
-    if (only) return setBlocks((all) => all.map((x) => (x.id === b.id ? { ...x, skip: [...(x.skip ?? []), date] } : x)));
-    if (!confirm(`Delete “${b.title}” from every day it repeats on?`)) return;
-  }
-  setBlocks((all) => all.filter((x) => x.id !== b.id));
+export async function removeBlock(b: Block, date: string) {
+  if (b.date) return dropItem("schedule", b.id, b.title);
+  const day = prettyDate(date);
+  const what = await choose(
+    `Delete “${b.title}”?`,
+    [
+      { label: `Only on ${day}`, value: "one" },
+      { label: "Every one", value: "all" },
+    ],
+    `It repeats: ${repeatLabel(b)}.`,
+  );
+  if (what === "all") dropItem("schedule", b.id, b.title);
+  if (what !== "one") return;
+  const skip = (f: (days: string[]) => string[]) => put("schedule", get<Block[]>("schedule", []).map((x) => (x.id === b.id ? { ...x, skip: f(x.skip ?? []) } : x)));
+  skip((days) => [...days, date]);
+  undoBar(`Deleted “${b.title}” on ${day}`, () => skip((days) => days.filter((d) => d !== date)));
 }
 
 /** Order of the Day: any single date, with its day and date shown. */
@@ -106,12 +118,14 @@ export function Schedule({ date, setDate }: { date: string; setDate: (key: strin
                         onClick={() => mark(shown, b, ticked ? "open" : "done")}
                         aria-label={ticked ? `Mark “${b.title}” not done` : `Mark “${b.title}” done`}
                         aria-pressed={ticked}
-                        className={cn("relative flex h-5 w-5 shrink-0 items-center after:absolute after:-inset-2.5 after:content-[''] justify-center rounded border transition", ticked ? "border-racing-500 bg-racing-700 text-parchment" : "border-gold/30 hover:border-gold")}
+                        className="relative shrink-0 after:absolute after:-inset-2.5 after:content-['']"
                       >
-                        {ticked && <Check size={12} />}
+                        <Tick on={ticked} />
                       </button>
                       <div className="min-w-0 flex-1">
-                        <p className={cn("text-[16px] leading-snug", past && "text-parchment-dim", ticked && "line-through decoration-gold/30")}>{b.title}</p>
+                        <p className={cn("text-[16px] leading-snug", past && "text-parchment-dim")}>
+                          <Struck on={ticked}>{b.title}</Struck>
+                        </p>
                         <p className="text-[13px] tabular text-parchment-muted">
                           {formatTime12(b.start)} – {formatTime12(b.end)} · {CATEGORY[b.category].label}
                           {b.place ? ` · ${b.place}` : ""} · {repeatLabel(b)}
@@ -123,7 +137,7 @@ export function Schedule({ date, setDate }: { date: string; setDate: (key: strin
                           <Pencil size={14} />
                         </button>
                       )}
-                      <button className="icon-btn transition focus-visible:opacity-100 group-hover:opacity-100 [@media(hover:hover)]:opacity-0" aria-label="Delete block" onClick={() => removeBlock(setBlocks, b, shown)}>
+                      <button className="icon-btn transition focus-visible:opacity-100 group-hover:opacity-100 [@media(hover:hover)]:opacity-0" aria-label="Delete block" onClick={() => void removeBlock(b, shown)}>
                         <Trash2 size={14} />
                       </button>
                     </div>

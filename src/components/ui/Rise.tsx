@@ -15,7 +15,7 @@ export function Rise({ text, className, delay = 0, as = "h1" }: { text: string; 
             <motion.span
               initial={{ y: "110%", rotate: 3 }}
               animate={{ y: "0%", rotate: 0 }}
-              transition={{ duration: 1, delay: delay + i * 0.06, ease: [0.16, 1, 0.3, 1] }}
+              transition={{ duration: 0.4, delay: delay + Math.min(i, 6) * 0.02, ease: [0.16, 1, 0.3, 1] }}
             >
               {w}
             </motion.span>

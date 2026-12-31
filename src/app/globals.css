@@ -128,8 +128,7 @@
   input[type="datetime-local"]::-webkit-calendar-picker-indicator,
   input[type="time"]::-webkit-calendar-picker-indicator,
   input[type="date"]::-webkit-calendar-picker-indicator {
-    filter: invert(0.85) sepia(0.4);
-    opacity: 0.6;
+    opacity: 0.7;
   }
 }
 
@@ -172,7 +171,7 @@
   }
 
   .btn {
-    @apply inline-flex min-h-[40px] items-center justify-center gap-2 rounded-none px-4 py-2 font-sans text-[14.5px] font-semibold transition-colors duration-200
+    @apply inline-flex min-h-[40px] items-center justify-center gap-2 rounded-none px-4 py-2 font-sans text-[14.5px] font-semibold transition duration-150 [&:active:not(:disabled)]:scale-[0.96]
       disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2 focus-visible:ring-offset-obsidian;
   }
   /* Primary: solid ink that turns to the accent ink on hover */
@@ -189,12 +188,31 @@
     @apply btn border-[1.5px] border-parchment/70 text-parchment hover:border-parchment hover:bg-parchment hover:text-obsidian;
   }
   .icon-btn {
-    @apply inline-flex h-9 w-9 items-center justify-center rounded-none text-parchment-dim transition-colors
+    @apply inline-flex h-9 w-9 items-center justify-center rounded-none text-parchment-dim transition duration-150 [&:active:not(:disabled)]:scale-90
       hover:bg-parchment/[0.08] hover:text-parchment focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold;
   }
 
   .chip {
     @apply inline-flex items-center gap-1 rounded-none border px-1.5 py-px font-sans text-[13px] font-semibold;
+  }
+
+  /* Ticking something off: the mark is drawn, then a line runs through the words */
+  .tick-mark {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    visibility: hidden;
+  }
+  .tick-on {
+    stroke-dashoffset: 0;
+    visibility: visible;
+    transition: stroke-dashoffset 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .struck {
+    background: linear-gradient(currentColor, currentColor) 0 55% / 0 1.5px no-repeat;
+  }
+  .struck-on {
+    background-size: 100% 1.5px;
+    transition: background-size 0.3s cubic-bezier(0.16, 1, 0.3, 1);
   }
 
   .gold-rule {
@@ -345,9 +363,9 @@ html.theme-transition *::after {
 .notes-prose ul[data-type="taskList"] li > div { flex: 1; min-width: 0; }
 .notes-prose ul[data-type="taskList"] input[type="checkbox"] {
   appearance: none; width: 1.05em; height: 1.05em; cursor: pointer; display: grid; place-content: center;
-  border: 1.5px solid rgb(var(--c-gold) / 0.6); background: rgb(var(--c-obsidian-950) / 0.6); transition: all 0.15s;
+  border: 1.5px solid rgb(var(--c-parchment) / 0.6); background: none; transition: background-color 0.15s, border-color 0.15s;
 }
-.notes-prose ul[data-type="taskList"] input[type="checkbox"]:checked { background: rgb(var(--c-gold)); border-color: rgb(var(--c-gold)); }
+.notes-prose ul[data-type="taskList"] input[type="checkbox"]:checked { background: rgb(var(--c-racing-500)); border-color: rgb(var(--c-racing-500)); }
 .notes-prose ul[data-type="taskList"] input[type="checkbox"]:checked::after { content: ""; width: 0.32em; height: 0.6em; border: solid rgb(var(--c-obsidian-950)); border-width: 0 2px 2px 0; transform: translateY(-1px) rotate(45deg); }
 .notes-prose ul[data-type="taskList"] li[data-checked="true"] > div { color: rgb(var(--c-parchment-muted)); text-decoration: line-through; text-decoration-color: rgb(var(--c-gold) / 0.5); }
 

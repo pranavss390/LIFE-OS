@@ -9,6 +9,7 @@ import { TimetableDialog } from "@/components/ai/TimetableDialog";
 import { addDays, blocksOn, DAY_LONG, DAY_SHORT, prettyDate, repeatLabel, weekKeys, weekStart, WEEK_ORDER, type Block } from "@/lib/plan";
 import { begun, courseKey, currentSitting, nextSitting, occurrences, sittingKey, type Occurrence, type Sitting } from "@/lib/classes";
 import { dcTimetable, type DcStatus } from "@/lib/digicampus";
+import { dropItem } from "@/components/ui/Feedback";
 import { cn, formatTime12, toMinutes, uid } from "@/lib/utils";
 import { useClassData } from "./useClassData";
 
@@ -261,9 +262,7 @@ function Timetable({ data }: { data: Data }) {
   const fromDc = dc ? dcTimetable(dc) : [];
   const hasDc = classes.some((b) => b.src === "digicampus");
 
-  const remove = (b: Block) => {
-    setBlocks((all) => all.filter((x) => x.id !== b.id));
-  };
+  const remove = (b: Block) => dropItem("schedule", b.id, b.title);
   const useDc = () => setBlocks((all) => [...all.filter((b) => b.src !== "digicampus"), ...fromDc]);
 
   return (

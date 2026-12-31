@@ -3,6 +3,7 @@
 import { Pin, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { Empty } from "@/components/ui/Empty";
+import { dropItem } from "@/components/ui/Feedback";
 import { cn } from "@/lib/utils";
 import { useInbox } from "./jottings";
 import type { Course } from "./store";
@@ -91,7 +92,7 @@ export function Inbox({ courses, file, open }: { courses: Course[]; file: (text:
                   <button className={cn("icon-btn", n.pinned && "text-gold")} aria-pressed={n.pinned} aria-label="Pin note" title={n.pinned ? "Unpin" : "Pin"} onClick={() => setItems((all) => all.map((x) => (x.id === n.id ? { ...x, pinned: !x.pinned } : x)))}>
                     <Pin size={15} />
                   </button>
-                  <button className="icon-btn" aria-label="Delete note" title="Delete" onClick={() => setItems((all) => all.filter((x) => x.id !== n.id))}>
+                  <button className="icon-btn" aria-label="Delete note" title="Delete" onClick={() => dropItem("notes", n.id, n.text)}>
                     <Trash2 size={15} />
                   </button>
                 </div>

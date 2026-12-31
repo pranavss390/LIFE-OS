@@ -8,6 +8,7 @@ import { PriveCode } from "./PriveCode";
 import { Empty } from "@/components/ui/Empty";
 import { useAuth } from "@/components/auth/Auth";
 import { newCode, sb, type CodeRow, type Pass } from "@/lib/supabase";
+import { ask } from "@/components/ui/Feedback";
 import { cn, dayKey } from "@/lib/utils";
 import { fmt } from "./Pro";
 
@@ -124,7 +125,7 @@ export function Members() {
   };
 
   const deleteCode = async (c: CodeRow) => {
-    if (!confirm(`Delete unused code ${c.code} for ${c.name}?`)) return;
+    if (!(await ask("Delete this unused code?", `${c.code}, for ${c.name}.`))) return;
     await sb().from("pro_codes").delete().eq("code", c.code);
     void load();
   };
@@ -273,7 +274,7 @@ export function Members() {
                           ) : (
                             <button
                               className="btn-ghost px-2 py-1 text-xs text-oxblood-500"
-                              onClick={() => confirm(`Cancel Pro for ${p.email} now?`) && update(p, { revoked: true })}
+                              onClick={async () => (await ask("Cancel Pro now?", `${p.email} loses Pro straight away.`, "Cancel Pro", "Keep Pro")) && update(p, { revoked: true })}
                             >
                               <Ban size={12} /> Cancel
                             </button>
