@@ -48,7 +48,7 @@ export function WeekReview({ keys, onOpenDay }: { keys: string[]; onOpenDay: (ke
     <Panel title={title} eyebrow={eyebrow} icon={Award}>
       <div className="grid gap-8 lg:grid-cols-[1.15fr_1fr]">
         <div>
-          <p className="font-display text-[44px] font-extrabold leading-none tracking-[-0.03em] sm:text-[52px]">{fmtMins(done)}</p>
+          <p className="font-headline text-[44px] leading-none sm:text-[52px]">{fmtMins(done)}</p>
           <p className="mt-1 text-[17px] text-parchment-dim">
             done of {fmtMins(planned)} planned
             {before > 0 && (delta ? `, ${fmtMins(Math.abs(delta))} ${delta > 0 ? "more" : "less"} than ${current ? "by this day last week" : "the week before"}` : `, the same as ${current ? "by this day last week" : "the week before"}`)}
@@ -64,7 +64,7 @@ export function WeekReview({ keys, onOpenDay }: { keys: string[]; onOpenDay: (ke
                 className="group flex min-w-0 flex-1 flex-col items-center"
               >
                 <span className="flex h-44 w-full flex-col items-center justify-end">
-                  <span className="mb-1 whitespace-nowrap text-[13px] tabular sm:text-[13px]">{d.done ? fmtMins(d.done) : ""}</span>
+                  <span className="font-sans mb-1 whitespace-nowrap text-[13px] tabular sm:text-[13px]">{d.done ? fmtMins(d.done) : ""}</span>
                   {d.planned > 0 && (
                     <span className="flex w-[62%] max-w-[46px] items-end border border-b-0 border-parchment/50 group-hover:border-gold" style={{ height: Math.max(4, (d.planned / max) * 145) }}>
                       <span className="w-full bg-parchment transition-[height] duration-300 ease-out group-hover:bg-gold" style={{ height: `${(d.done / d.planned) * 100}%` }} />

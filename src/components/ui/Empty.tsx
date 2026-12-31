@@ -58,7 +58,7 @@ interface EmptyProps {
 
 /** Nothing here yet. With `art` it invites the reader to start; without, it is one quiet line. */
 export function Empty({ art, title, action, children }: EmptyProps) {
-  if (!art) return <p className="py-4 text-[16px] italic text-parchment-muted">{children}</p>;
+  if (!art) return <p className="py-3 text-[17px] text-parchment-dim">{children}</p>;
   return (
     <div className="flex flex-wrap items-center gap-x-8 gap-y-4 py-4">
       <svg aria-hidden viewBox="0 0 150 120" className="h-[104px] w-[130px] shrink-0 fill-none stroke-parchment [stroke-linejoin:round] [stroke-width:2]">
@@ -67,8 +67,8 @@ export function Empty({ art, title, action, children }: EmptyProps) {
         <path d={ART[art].ink} className="fill-gold" />
       </svg>
       <div className="min-w-0 flex-1 basis-56">
-        <p className="font-display text-[22px] italic leading-snug">{title}</p>
-        {children && <p className="mt-1 max-w-md text-[16px] leading-snug text-parchment-dim">{children}</p>}
+        <p className="font-headline text-[28px] leading-none">{title}</p>
+        {children && <p className="mt-2 max-w-md text-[17px] leading-snug text-parchment-dim">{children}</p>}
         {action &&
           (action.href ? (
             <a href={action.href} className="btn-gold mt-4">

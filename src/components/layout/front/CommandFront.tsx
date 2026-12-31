@@ -1,8 +1,6 @@
 "use client";
 
 import { useMemo } from "react";
-import { Rise } from "@/components/ui/Rise";
-import { undoBar } from "@/components/ui/Feedback";
 import { Struck, Tick } from "@/components/ui/Tick";
 import type { Task } from "@/components/command/PriorityTasks";
 import type { Reminder } from "@/components/command/reminderCore";
@@ -10,15 +8,14 @@ import { KINDS, type Term, type TermEvent } from "@/components/command/TermPlann
 import { useClassData } from "@/components/studies/useClassData";
 import { useLocalStorage } from "@/hooks/useLocalStorage";
 import { useNow } from "@/hooks/useNow";
-import { get, put } from "@/lib/aiStore";
 import { nextSitting, type CourseStats } from "@/lib/classes";
 import { addDone, removeDoneRef } from "@/lib/done";
-import { at, bestGap, leadStory, length, stretches, type Action, type Hold } from "@/lib/front";
+import { bestGap, leadStory, length, stretches } from "@/lib/front";
 import { addDays, blockMins, blocksOn, CATEGORY, kindOf, prettyDate, type Block, type Category } from "@/lib/plan";
 import { toHHMM } from "@/lib/quickBlock";
-import { cn, dayKey, formatTime12, toMinutes, uid } from "@/lib/utils";
+import { cn, dayKey, formatTime12, toMinutes } from "@/lib/utils";
 import { DayStrip, type Due } from "./DayStrip";
-import { PressPicture } from "./PressPicture";
+import { Lead } from "./Lead";
 
 const diffDays = (a: string, b: string) => {
   const day = (k: string) => Date.UTC(+k.slice(0, 4), +k.slice(5, 7) - 1, +k.slice(8, 10));
@@ -32,33 +29,6 @@ const lastDay = (e: TermEvent) => (e.end && e.end > e.start ? e.end : e.start);
 function Head({ children }: { children: React.ReactNode }) {
   return <h2 className="mb-3 font-headline text-[34px] leading-none tracking-[-0.01em]">{children}</h2>;
 }
-const link = "font-sans text-[15px] font-semibold underline decoration-[1.5px] underline-offset-[5px] hover:text-gold";
-
-/** Put an hour aside: it drops into the day, and can be taken straight back out. */
-function hold(h: Hold, today: string) {
-  const id = uid();
-  put("schedule", [...get<Block[]>("schedule", []), { id, title: h.title, start: toHHMM(h.start), end: toHHMM(h.end), date: today, category: "study" } satisfies Block]);
-  undoBar(`${at(h.start)} to ${at(h.end)} is held for “${h.title}”`, () => put("schedule", get<Block[]>("schedule", []).filter((b) => b.id !== id)));
-}
-
-function Actions({ actions, today }: { actions: Action[]; today: string }) {
-  return (
-    <div className="mt-6 flex flex-col gap-x-6 gap-y-3 sm:flex-row sm:flex-wrap sm:items-center">
-      {actions.slice(0, 2).map((a, i) =>
-        a.hold ? (
-          <button key={a.label} className="btn btn-gold min-h-[50px] px-5 text-[15px]" onClick={() => hold(a.hold!, today)}>
-            {a.label}
-          </button>
-        ) : (
-          <a key={a.label} href={a.href} className={i ? cn(link, "py-2 text-center sm:text-left") : "btn btn-gold min-h-[50px] px-5 text-[15px]"}>
-            {a.label}
-          </a>
-        ),
-      )}
-    </div>
-  );
-}
-
 export function CommandFront() {
   const now = useNow(30_000);
   const today = now ? dayKey(now) : "";
@@ -90,28 +60,9 @@ export function CommandFront() {
   const gap = day.length ? bestGap(day, min, Math.min(23 * 60, ...first)) : null;
   const totals = (Object.keys(CATEGORY) as Category[]).map((c) => [c, planned.filter((b) => b.category === c).reduce((s, b) => s + blockMins(b), 0)] as const).filter(([, m]) => m > 0);
 
-  const headline = story?.headline ?? " ";
-  const size = headline.length <= 44 ? 1 : headline.length <= 70 ? 0.8 : 0.6;
-  const longest = Math.max(8, ...headline.split(/\s+/).map((w) => w.length));
-
   return (
-    <section className="front mb-12" suppressHydrationWarning>
-      {/* The lead: a picture that runs off the page, and the story */}
-      <div className="relative -mx-4 sm:-mx-6 md:mx-0 md:flex md:min-h-[clamp(400px,38vw,548px)] md:items-start md:justify-end">
-        <div className="relative h-[70vw] max-h-[420px] md:absolute md:inset-y-0 md:left-[calc((100%-100vw)/2)] md:h-auto md:max-h-none md:w-[calc((100vw-100%)/2+57%)]">
-          {now && <PressPicture now={now} className="absolute inset-0 h-full w-full" />}
-        </div>
-        <article className="relative px-4 sm:px-6 md:w-[45.5%] md:px-0 md:pb-6 md:pt-7">
-          <Rise
-            key={headline}
-            text={headline}
-            className="lead-type font-headline"
-            style={{ ["--size" as string]: size, ["--longest" as string]: longest }}
-          />
-          <p className="mt-5 min-h-[2.7em] max-w-[30em] text-[19px] leading-[1.38] md:text-[21px]">{story?.standfirst}</p>
-          {story && <Actions actions={story.actions} today={today} />}
-        </article>
-      </div>
+    <section className="mb-12" suppressHydrationWarning>
+      <Lead scene="court" now={now} today={today} story={story} />
 
       {ready && (day.length > 0 || due.length > 0) && (
         <div className="mt-8 md:mt-3">
@@ -170,7 +121,7 @@ function ToDo({ tasks, setTasks }: { tasks: Task[]; setTasks: React.Dispatch<Rea
         </ul>
       )}
       <p className="mt-3">
-        <a href="#command-priorities" className={link}>
+        <a href="#command-priorities" className="link">
           {more > 0 ? `See ${more} more` : tasks.length ? "Edit the list" : "Add your first task"}
         </a>
       </p>
@@ -237,7 +188,7 @@ function Ahead({ term, events, reminders, blocks, today, now, next }: { term: Te
         <p className={cn("text-[17px] text-parchment-dim", inTerm && "mt-4")}>Exams, deadlines and reminders show here as they come near.</p>
       )}
       <p className="mt-3">
-        <a href="#studies-term" className={link}>
+        <a href="#studies-term" className="link">
           {term || events.length ? "Open the term" : "Add your term dates"}
         </a>
       </p>
@@ -331,7 +282,7 @@ function Attended({ stats, target }: { stats: CourseStats[]; target: number }) {
         <p className="text-[17px] leading-snug text-parchment-dim">Bring your numbers in from DigiCampus and each course is measured here against {target}%.</p>
       )}
       <p className="mt-3">
-        <a href="#studies-attendance" className={link}>
+        <a href="#studies-attendance" className="link">
           {known.length ? "See every course" : "Set up attendance"}
         </a>
       </p>

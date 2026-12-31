@@ -4,11 +4,11 @@ import { motion } from "framer-motion";
 import { useEffect, useRef } from "react";
 import { CHAPTERS, type Chapter } from "@/lib/chapters";
 import { cn, dayKey } from "@/lib/utils";
-import { useLocalStorage } from "@/hooks/useLocalStorage";
-import type { Term } from "@/components/command/TermPlanner";
 import { useNow } from "@/hooks/useNow";
 import { BottomBar } from "./BottomBar";
 import { AccountMenu } from "./AccountMenu";
+import { useTermLine } from "./front/desks";
+import { Mark } from "@/components/ui/Mark";
 import { JotButton } from "@/components/notes/Jot";
 import { usePro } from "@/components/pro/Pro";
 import { Lock, Settings2 } from "lucide-react";
@@ -55,20 +55,21 @@ function Clock() {
 /** The nameplate: blackletter title between the ears, then the dateline. */
 function Nameplate({ active, plate }: { active: Chapter; plate: React.RefObject<HTMLDivElement | null> }) {
   const now = useNow(60_000);
-  const [term] = useLocalStorage<Term | null>("term", null);
-  const today = now ? dayKey(now) : "";
-  const inTerm = term && today && today >= term.start && today <= term.end;
-  const week = inTerm ? Math.floor((+new Date(today) - +new Date(term.start)) / (7 * 864e5)) + 1 : 0;
+  const term = useTermLine(now ? dayKey(now) : "");
   return (
-    <div className="front relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8" suppressHydrationWarning>
+    <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8" suppressHydrationWarning>
       <div ref={plate} className="flex origin-top items-center justify-between gap-4 py-2.5 font-sans text-[14px] font-medium md:grid md:grid-cols-[1fr_auto_1fr] md:py-3">
         <span>{now ? now.toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" }) : " "}</span>
         <a href="#command" className="hidden font-blackletter text-[62px] font-normal leading-none text-parchment md:block lg:text-[74px]">
           The Sepra
         </a>
-        <span className="text-right text-parchment-dim">
-          {inTerm ? `Week ${week}` : ""}
-          {inTerm && term.name && <span className="hidden md:inline"> of {term.name}</span>}
+        <span className="text-right">
+          {term && (
+            <>
+              {term.name && <span className="max-w-[24ch] truncate max-md:inline-block max-md:align-bottom">{term.name}</span>}
+              <span className={cn("whitespace-nowrap text-parchment-dim", term.name && "before:content-[',_']")}>{term.name ? "week" : "Week"} {term.week}</span>
+            </>
+          )}
         </span>
       </div>
     </div>
@@ -115,14 +116,13 @@ export function TopNav({ active }: { active: Chapter }) {
   useShrinkingPlate(head, plate);
   return (
     <>
-      <header ref={head} className="front group sticky top-0 z-50 border-b border-parchment/20 bg-obsidian">
+      <header ref={head} className="group sticky top-0 z-50 border-b border-parchment/20 bg-obsidian">
         <div className="mx-auto flex h-[calc(var(--nav-h)-1px)] max-w-7xl items-center gap-3 px-4 sm:px-6 md:gap-0 lg:px-8">
-          <a
-            href="#command"
-            aria-label="Sepra home"
-            className="shrink-0 whitespace-nowrap font-blackletter text-[26px] leading-none md:w-[calc(var(--logo,0)*84px)] md:overflow-hidden md:opacity-[var(--logo,0)] md:group-data-[logo=off]:invisible"
-          >
-            <span className="md:hidden">The </span>Sepra
+          <a href="#command" aria-label="Sepra home" className="group/logo flex shrink-0 items-center md:mr-2">
+            <Mark className="h-[34px] w-[34px] transition-colors duration-150 group-hover/logo:bg-gold" />
+            <span className="ml-2.5 whitespace-nowrap font-blackletter text-[26px] leading-none md:ml-0 md:w-[calc(var(--logo,0)*82px)] md:overflow-hidden md:pl-[calc(var(--logo,0)*10px)] md:opacity-[var(--logo,0)] md:group-data-[logo=off]:invisible">
+              <span className="md:hidden">The </span>Sepra
+            </span>
           </a>
           <div className="hidden min-w-0 flex-1 md:flex">
             <ChapterTabs active={active} id="wide" />
@@ -150,9 +150,8 @@ export function ModuleTabs({ chapter, activeId }: { chapter: Chapter; activeId: 
     if (el && on) el.scrollTo({ left: on.offsetLeft - (el.clientWidth - on.offsetWidth) / 2, behavior: "smooth" });
   }, [activeId]);
   return (
-    <div className="sticky top-[var(--nav-h)] z-40 -mx-4 mb-6 border-b border-t border-parchment bg-obsidian px-4 sm:-mx-6 sm:px-6 md:mx-0 md:px-0">
+    <div className="sticky top-[var(--nav-h)] z-40 -mx-4 mb-9 border-b border-parchment/25 bg-obsidian px-4 sm:-mx-6 sm:px-6 md:mx-0 md:px-0">
       <nav ref={row} className="no-scrollbar fade-x relative flex gap-1 overflow-x-auto" aria-label={`${chapter.short} sections`}>
-        <span className="hidden shrink-0 self-center pr-4 font-sans text-[13px] font-semibold text-parchment-muted md:block">In this section</span>
         {chapter.modules.map((m) => {
           const on = m.id === activeId;
           return (
@@ -161,9 +160,9 @@ export function ModuleTabs({ chapter, activeId }: { chapter: Chapter; activeId: 
               href={`#${chapter.id}-${m.id}`}
               aria-current={on ? "page" : undefined}
               className={cn(
-                "relative flex shrink-0 items-center gap-1.5 px-3 py-2.5 font-sans text-[15px] font-semibold transition-colors duration-200 first:pl-0 md:first:pl-3",
+                "relative flex shrink-0 items-center gap-1.5 px-3 py-3.5 font-sans text-[15px] font-semibold transition-colors duration-200 first:pl-0 first:[&>span:last-child]:left-0",
                 // Settings sits last, set apart at the end of the row
-                m.settings && "ml-auto border-l border-parchment/30 pl-4",
+                m.settings && "ml-auto",
                 on ? "text-gold" : m.settings ? "text-parchment-dim hover:text-gold" : "text-parchment hover:text-gold",
               )}
             >

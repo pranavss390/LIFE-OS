@@ -11,7 +11,7 @@ export function InfoPage({ eyebrow, title, deck, children }: { eyebrow: string; 
       </header>
       <main className="pt-10">
         <p className="eyebrow mb-2">{eyebrow}</p>
-        <h1 className="font-display text-[44px] font-extrabold leading-[0.95] tracking-[-0.03em] sm:text-[58px]">{title}</h1>
+        <h1 className="font-headline text-[44px] leading-[0.95] sm:text-[58px]">{title}</h1>
         <p className="mt-4 font-display text-[21px] italic leading-snug text-parchment-dim">{deck}</p>
         <div className="mt-8 space-y-5 border-t border-parchment pt-6 font-display text-[18px] leading-relaxed">{children}</div>
       </main>

@@ -39,12 +39,9 @@ export function ReadingList() {
     setAdding(false);
   };
 
-  const totalPages = items.reduce((s, r) => s + r.total, 0);
-  const readPages = items.reduce((s, r) => s + r.current, 0);
-
   return (
     <Panel
-      eyebrow={`${readPages.toLocaleString()} of ${totalPages.toLocaleString()} pages`}
+      eyebrow="Ten pages at a time, or type the page you reached"
       icon={BookOpen}
       delay={0.1}
       action={
@@ -62,7 +59,7 @@ export function ReadingList() {
             exit={{ height: 0, opacity: 0 }}
             className="overflow-hidden"
           >
-            <div className="mb-4 grid gap-2 rounded-xl border border-parchment/10 bg-obsidian-950/40 p-3 sm:grid-cols-2">
+            <div className="mb-4 grid gap-2 p-5 sm:grid-cols-2 bg-obsidian-700/70">
               <input autoFocus className="input sm:col-span-2" placeholder="Title" aria-label="Title" value={draft.title} onChange={(e) => setDraft({ ...draft, title: e.target.value })} />
               <input className="input" placeholder="Author" aria-label="Author" value={draft.author} onChange={(e) => setDraft({ ...draft, author: e.target.value })} />
               <div className="flex gap-2">
@@ -88,47 +85,29 @@ export function ReadingList() {
           </Empty>
         )
       ) : (
-        <ul className="space-y-4">
+        <ul className="space-y-8">
           {items.map((r) => {
             const pct = r.total ? r.current / r.total : 0;
-            const done = pct >= 1;
             return (
-              <li key={r.id} className="group">
-                <div className="mb-1.5 flex items-start justify-between gap-3">
-                  <div className="min-w-0">
-                    <p className="truncate font-display text-[17px] leading-tight">{r.title}</p>
-                    <p className="text-xs text-parchment-muted">
-                      {r.author} · {r.kind}
-                    </p>
-                  </div>
-                  <div className="flex shrink-0 items-center gap-1">
-                    <button className="icon-btn h-7 w-7" aria-label="Back 10 pages" onClick={() => setPage(r.id, r.current - 10)}>
-                      <Minus size={13} />
-                    </button>
-                    <NumberInput
-                      min={0}
-                      max={r.total}
-                      aria-label={`Page reached in ${r.title}`}
-                      className="input w-16 px-1.5 py-1 text-center text-xs tabular"
-                      value={r.current}
-                      onChange={(n) => setPage(r.id, n)}
-                    />
-                    <span className="text-xs tabular text-parchment-muted">/ {r.total}</span>
-                    <button className="icon-btn h-7 w-7" aria-label="Forward 10 pages" onClick={() => setPage(r.id, r.current + 10)}>
-                      <Plus size={13} />
-                    </button>
-                    <button
-                      className="icon-btn h-7 w-7 transition focus-visible:opacity-100 group-hover:opacity-100 [@media(hover:hover)]:opacity-0"
-                      aria-label="Remove"
-                      onClick={() => dropItem("reading", r.id, r.title)}
-                    >
-                      <Trash2 size={13} />
-                    </button>
-                  </div>
+              <li key={r.id} className="group grid grid-cols-[1fr_auto] items-end gap-x-6 gap-y-2.5 md:grid-cols-[minmax(0,1.1fr)_minmax(0,1.4fr)_auto_84px] md:items-center">
+                <div className="min-w-0">
+                  <p className="text-[21px] leading-tight md:text-[23px]">{r.title}</p>
+                  <p className="mt-1 font-sans text-[14px] text-parchment-dim">{[r.author, r.kind].filter(Boolean).join(", ")}</p>
                 </div>
-                <div className="flex items-center gap-3">
-                  <ProgressBar value={pct} tone={done ? "green" : "gold"} />
-                  <span className="w-10 text-right text-[13px] tabular text-parchment-muted">{Math.round(pct * 100)}%</span>
+                <span className="text-right font-headline text-[34px] leading-none md:order-4 md:text-[40px]">{Math.round(pct * 100)}%</span>
+                <ProgressBar value={pct} tone={pct >= 1 ? "green" : "gold"} className="col-span-2 h-9 md:order-2 md:col-span-1" />
+                <div className="col-span-2 flex items-center gap-1 md:order-3 md:col-span-1">
+                  <button className="icon-btn" aria-label="Back 10 pages" onClick={() => setPage(r.id, r.current - 10)}>
+                    <Minus size={15} />
+                  </button>
+                  <NumberInput min={0} max={r.total} aria-label={`Page reached in ${r.title}`} className="input w-16 px-1.5 py-1 text-center font-sans text-[15px] tabular" value={r.current} onChange={(n) => setPage(r.id, n)} />
+                  <span className="whitespace-nowrap font-sans text-[14px] tabular text-parchment-dim">of {r.total}</span>
+                  <button className="icon-btn" aria-label="Forward 10 pages" onClick={() => setPage(r.id, r.current + 10)}>
+                    <Plus size={15} />
+                  </button>
+                  <button className="icon-btn transition focus-visible:opacity-100 group-hover:opacity-100 [@media(hover:hover)]:opacity-0" aria-label="Remove" onClick={() => dropItem("reading", r.id, r.title)}>
+                    <Trash2 size={14} />
+                  </button>
                 </div>
               </li>
             );

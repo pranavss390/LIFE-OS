@@ -56,7 +56,7 @@ export function TimetableDialog({ hasImported, onApply, onClose }: { hasImported
         <div className="mb-3 flex items-start justify-between">
           <div>
             <p className="eyebrow mb-0.5">AI · Gemini</p>
-            <h2 className="font-display text-2xl">Import your timetable</h2>
+            <h2 className="font-headline text-2xl">Import your timetable</h2>
           </div>
           <div className="flex items-center gap-1">
             {gemini && (
@@ -93,7 +93,7 @@ export function TimetableDialog({ hasImported, onApply, onClose }: { hasImported
                     <input type="checkbox" className="mt-1" checked={!off.includes(b.id)} onChange={() => setOff((o) => (o.includes(b.id) ? o.filter((x) => x !== b.id) : [...o, b.id]))} />
                     <span className="min-w-0 text-sm">
                       <span className="block truncate">{b.title}</span>
-                      <span className="block text-[13px] text-parchment-muted">
+                      <span className="font-sans block text-[13px] text-parchment-muted">
                         {repeatLabel(b)} · {formatTime12(b.start)} – {formatTime12(b.end)} · {CATEGORY[kindOf(b)].label}
                         {b.place ? ` · ${b.place}` : ""}
                       </span>
@@ -146,7 +146,7 @@ export function TimetableDialog({ hasImported, onApply, onClose }: { hasImported
               <span className="eyebrow">Anything to change? (optional)</span>
               <input className="input mt-1" aria-label="Instruction" placeholder="e.g. skip Friday labs, only this semester's classes" value={extra} onChange={(e) => setExtra(e.target.value)} />
             </label>
-            {error && <p className="mb-3 rounded-lg border border-oxblood-500/40 bg-oxblood-700/20 px-3 py-2 text-sm text-parchment">{error}</p>}
+            {error && <p className="mb-3 px-3 py-2 text-sm text-parchment bg-obsidian-700/70">{error}</p>}
             <button className="btn-gold w-full" disabled={!ok || busy} onClick={run}>
               {busy ? <Loader2 size={15} className="animate-spin" /> : <Sparkles size={15} />}
               {busy ? "Reading your timetable…" : "Read my timetable"}

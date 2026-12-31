@@ -51,7 +51,7 @@ export function Hydration() {
           <button className="icon-btn" aria-label="Remove glass" onClick={() => set(glasses - 1)}>
             <Minus size={15} />
           </button>
-          <span className="font-display text-3xl tabular">
+          <span className="font-headline text-3xl tabular">
             {glasses}
             <span className="text-base text-parchment-muted">/{target}</span>
           </span>
@@ -73,7 +73,7 @@ export function Hydration() {
                 initial={false}
                 animate={{ height: `${Math.min(1, v / target) * 32 + 2}px` }}
               />
-              <span className="text-[13px] text-parchment-muted">{weekdayShort(d)}</span>
+              <span className="font-sans text-[13px] text-parchment-muted">{weekdayShort(d)}</span>
             </div>
           );
         })}
@@ -118,7 +118,7 @@ export function Habits() {
       icon={Sprout}
       delay={0.1}
       action={
-        <span className="text-xs tabular text-parchment-muted">
+        <span className="font-sans text-xs tabular text-parchment-muted">
           {doneToday}/{habits.length} today
         </span>
       }
@@ -134,7 +134,7 @@ export function Habits() {
             <tr>
               <th />
               {days.map((d) => (
-                <th key={d} className={cn("pb-2 text-center text-[13px] font-medium", d === today ? "text-gold" : "text-parchment-muted")}>
+                <th key={d} className={cn("font-sans pb-2 text-center text-[13px] font-medium", d === today ? "text-gold" : "text-parchment-muted")}>
                   {weekdayShort(d)}
                 </th>
               ))}

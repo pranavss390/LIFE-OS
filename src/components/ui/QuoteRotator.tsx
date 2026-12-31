@@ -30,8 +30,8 @@ export function QuoteRotator({ quotes, interval = 9000, className }: { quotes: Q
             exit={{ opacity: 0 }}
             transition={{ duration: 0.2, ease: "easeOut" }}
           >
-            <blockquote className="font-display text-[21px] italic leading-snug text-parchment-dim md:text-[24px]">“{q.text}”</blockquote>
-            <figcaption className="mt-2 font-sans text-[13px] font-semibold text-parchment">
+            <blockquote className="font-display text-[22px] italic leading-[1.28] md:text-[25px]">“{q.text}”</blockquote>
+            <figcaption className="mt-2 font-sans text-[14px] font-semibold text-parchment">
               {q.author}
               {q.source && <span className="font-normal italic text-parchment-muted"> · {q.source}</span>}
             </figcaption>

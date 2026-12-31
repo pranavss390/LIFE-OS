@@ -56,7 +56,7 @@ export function MementoMori() {
   const height = years * (cell + gap) + Math.floor(years / 10) * 6;
 
   return (
-    <div className="grid gap-6 xl:grid-cols-[1fr_340px]">
+    <div className="grid gap-x-16 gap-y-14 xl:grid-cols-[1fr_340px]">
       <Panel title="A Life in Weeks" eyebrow={`${lived.toLocaleString()} of ${total.toLocaleString()} weeks`} icon={Skull}>
         <div className="overflow-x-auto">
           <svg viewBox={`-26 -16 ${width + 30} ${height + 20}`} className="mx-auto block w-full min-w-[520px] max-w-[760px]" aria-label="Weeks of life">
@@ -81,7 +81,7 @@ export function MementoMori() {
             </a>
           </p>
           <div className="mt-5">
-            <div className="mb-1 flex justify-between text-xs text-parchment-muted">
+            <div className="font-sans mb-1 flex justify-between text-xs text-parchment-muted">
               <span>Spent</span>
               <span>{(pct * 100).toFixed(1)}%</span>
             </div>
@@ -90,13 +90,13 @@ export function MementoMori() {
             </div>
           </div>
           <div className="mt-5 grid grid-cols-2 gap-3 text-center">
-            <div className="rounded-xl border border-parchment/[0.08] p-3">
-              <p className="font-display text-2xl tabular">{(total - lived).toLocaleString()}</p>
-              <p className="text-[13px] text-parchment-muted">weeks remain</p>
+            <div className="p-5 bg-obsidian-700/70">
+              <p className="font-headline text-2xl tabular">{(total - lived).toLocaleString()}</p>
+              <p className="font-sans text-[13px] text-parchment-muted">weeks remain</p>
             </div>
-            <div className="rounded-xl border border-parchment/[0.08] p-3">
-              <p className="font-display text-2xl tabular">{Math.round((total - lived) / 52)}</p>
-              <p className="text-[13px] text-parchment-muted">summers left</p>
+            <div className="p-5 bg-obsidian-700/70">
+              <p className="font-headline text-2xl tabular">{Math.round((total - lived) / 52)}</p>
+              <p className="font-sans text-[13px] text-parchment-muted">summers left</p>
             </div>
           </div>
         </Panel>
@@ -104,7 +104,7 @@ export function MementoMori() {
           <blockquote className="font-serif text-xl italic leading-snug">
             “You could leave life right now. Let that determine what you do and say and think.”
           </blockquote>
-          <p className="mt-2 text-xs text-parchment-muted">— Marcus Aurelius · Meditations</p>
+          <p className="font-sans mt-2 text-xs text-parchment-muted">— Marcus Aurelius · Meditations</p>
           <p className="mt-4 text-sm leading-relaxed text-parchment-dim">
             Not a morbid exercise: a clarifying one. Each gold square is a week already given. The pulsing square is this one — spend it on
             what you would defend.

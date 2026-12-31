@@ -118,7 +118,7 @@ function Photo({ r, className }: { r: Pick<Recipe, "id" | "img" | "title">; clas
   if (src) return <img src={src} alt="" loading="lazy" onError={() => setBroken(true)} className={cn("w-full object-cover", className)} />;
   return (
     <div aria-hidden className={cn("flex w-full items-end border border-parchment/25 bg-obsidian-950/50 p-3", className)}>
-      <span className="font-display text-[44px] font-extrabold uppercase leading-none">{[...r.title][0]}</span>
+      <span className="font-headline text-[44px] uppercase leading-none">{[...r.title][0]}</span>
     </div>
   );
 }
@@ -626,11 +626,11 @@ function NutritionFacts({ r, onCounted }: { r: Recipe; onCounted: (c: Counted) =
         {facts.map(([k, v]) => (
           <div key={k} className="flex flex-col-reverse">
             <dt className="font-sans text-[13px] text-parchment-muted">{k}</dt>
-            <dd className="font-display text-[21px] font-bold leading-tight tabular">{v}</dd>
+            <dd className="font-headline text-[21px] leading-tight tabular">{v}</dd>
           </div>
         ))}
       </dl>
-      <p role="status" className="mt-1.5 text-[13.5px] italic text-parchment-muted">
+      <p role="status" className="font-sans mt-1.5 text-[13.5px] italic text-parchment-muted">
         {!needed
           ? `A rough AI estimate. Calories in brackets are ${r.serves ? "per serving" : "for the whole recipe. Edit it and add how many it serves to see one serving"}.`
           : !key
@@ -665,7 +665,7 @@ function RecipePage({ r, onBack, onCounted, onEdit, onDelete }: { r: Recipe; onB
           <button className="icon-btn" aria-label="Fewer" disabled={n <= 1} onClick={() => setN(n - 1)}>
             <Minus size={15} />
           </button>
-          <span aria-live="polite" className="w-8 text-center font-display text-[20px] font-bold tabular">{n}</span>
+          <span aria-live="polite" className="w-8 text-center font-headline text-[20px] tabular">{n}</span>
           <button className="icon-btn" aria-label="More" disabled={n >= 99} onClick={() => setN(n + 1)}>
             <Plus size={15} />
           </button>
@@ -708,7 +708,7 @@ function RecipePage({ r, onBack, onCounted, onEdit, onDelete }: { r: Recipe; onB
     <ol className="space-y-5">
       {r.steps.map((s, i) => (
         <li key={i} className="flex gap-4 border-b border-parchment/20 pb-5">
-          <span className="w-7 shrink-0 font-display text-[28px] font-extrabold leading-none tabular">{i + 1}</span>
+          <span className="w-7 shrink-0 font-headline text-[28px] leading-none tabular">{i + 1}</span>
           <p className="min-w-0 break-words text-[17px] leading-snug">{s}</p>
         </li>
       ))}
@@ -736,7 +736,7 @@ function RecipePage({ r, onBack, onCounted, onEdit, onDelete }: { r: Recipe; onB
       <div className={cn("grid items-end gap-x-10 gap-y-4 border-t-2 border-parchment pt-4", hasPhoto && "md:grid-cols-[1fr_1.1fr]")}>
         <div className="order-2 min-w-0 md:order-1">
           {r.tags.length > 0 && <p className="eyebrow">{r.tags.join(", ")}</p>}
-          <h2 className="mt-1 break-words font-display text-[34px] font-extrabold leading-[1.02] tracking-[-0.025em] md:text-[46px]">{r.title}</h2>
+          <h2 className="mt-1 break-words font-headline text-[34px] leading-[1.02] md:text-[46px]">{r.title}</h2>
           <p className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[15px] text-parchment-dim">
             {minutes(r) > 0 && (
               <span className="flex items-center gap-1.5">
@@ -763,7 +763,7 @@ function RecipePage({ r, onBack, onCounted, onEdit, onDelete }: { r: Recipe; onB
       <div className="mt-8 hidden gap-12 lg:grid lg:grid-cols-[1fr_1.2fr]">
         {ingredients}
         <div>
-          <h3 className="mb-4 border-b border-parchment/30 pb-3 font-display text-[24px] font-extrabold leading-none">Method</h3>
+          <h3 className="mb-4 border-b border-parchment/30 pb-3 font-headline text-[24px] leading-none">Method</h3>
           {method}
         </div>
       </div>

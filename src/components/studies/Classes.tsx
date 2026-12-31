@@ -26,10 +26,10 @@ export function Classes() {
   const data = useClassData();
   const [view, setView] = useState<"week" | "course">("week");
   return (
-    <div className="space-y-10">
+    <div className="space-y-16">
       <NextClass data={data} />
-      <div className="grid items-start gap-10 xl:grid-cols-[1.45fr_1fr]">
-        <div className="space-y-4">
+      <div className="grid items-start gap-x-16 gap-y-14 xl:grid-cols-[1.45fr_1fr]">
+        <div className="space-y-7">
           <Segmented
             value={view}
             onChange={setView}
@@ -58,10 +58,10 @@ function NextClass({ data }: { data: Data }) {
   const lead = cur ?? next;
   if (!lead) {
     return (
-      <section className="border-y border-parchment py-6">
+      <section>
         <p className="eyebrow mb-1">Classes</p>
-        <h2 className="font-display text-[clamp(28px,4vw,44px)] font-extrabold leading-[1.02] tracking-[-0.02em]">No classes on the timetable yet</h2>
-        <p className="mt-2 max-w-xl font-display text-[17px] italic text-parchment-dim">Add your weekly classes to the timetable below, import a photo of it, or sync it from DigiCampus on the Attendance page.</p>
+        <h2 className="font-headline text-[clamp(28px,4vw,44px)] leading-[1.02]">No classes on the timetable yet</h2>
+        <p className="mt-2 max-w-xl font-display text-[17px] text-parchment-dim">Add your weekly classes to the timetable below, import a photo of it, or sync it from DigiCampus on the Attendance page.</p>
       </section>
     );
   }
@@ -81,26 +81,26 @@ function NextClass({ data }: { data: Data }) {
     : `Next class · ${withDay(lead.date)}, ${formatTime12(lead.block.start)} · ${lead.date === today ? `in ${fmtMins(toMinutes(lead.block.start) - (now.getHours() * 60 + now.getMinutes()))}` : when(today, lead.date)}`;
   const after = cur ? next : nextSitting(classes, log, new Date(new Date(lead.date + "T" + lead.block.end).getTime() + 60_000));
   return (
-    <section className="grid gap-6 border-y border-parchment py-6 md:grid-cols-[1.6fr_1fr] md:gap-0" suppressHydrationWarning>
-      <div className="md:border-r md:border-parchment/40 md:pr-8">
+    <section className="grid gap-x-16 gap-y-8 md:grid-cols-[1.45fr_1fr]" suppressHydrationWarning>
+      <div>
         <p className={cn("eyebrow mb-1", cur && "!text-gold")}>{kicker}</p>
-        <h2 className="font-display text-[clamp(30px,4.4vw,52px)] font-extrabold leading-[1.0] tracking-[-0.025em]">{lead.block.title}</h2>
-        <p className="mt-2 font-display text-[17px] italic text-parchment-dim">
+        <h2 className="font-headline text-[clamp(30px,4.4vw,52px)] leading-[1.0]">{lead.block.title}</h2>
+        <p className="mt-2 font-display text-[17px] text-parchment-dim">
           {DAY_LONG[new Date(lead.date + "T12:00").getDay()]}, {formatTime12(lead.block.start)} – {formatTime12(lead.block.end)}
           {lead.block.place ? `, ${lead.block.place}` : ""}.{" "}
           {after && after.key !== lead.key ? `Then ${after.block.title}, ${after.date === lead.date ? formatTime12(after.block.start) : `${withDay(after.date)}`}.` : ""}
         </p>
       </div>
-      <div className="md:pl-8">
-        <p className="mb-1 font-sans text-[13px] font-semibold text-parchment-muted">Last time in this class</p>
+      <div>
+        <p className="mb-2 font-sans text-[14px] font-semibold">Last time in this class</p>
         {lastS && last ? (
           <>
-            <p className="text-[13px] text-parchment-muted">{withDay(last.date)}</p>
+            <p className="font-sans text-[13px] text-parchment-muted">{withDay(last.date)}</p>
             {lastS.topic && <p className="mt-1 font-display text-[19px] font-bold leading-snug">{lastS.topic}</p>}
             {lastS.notes && <p className="mt-1 whitespace-pre-line text-sm text-parchment-dim">{lastS.notes}</p>}
           </>
         ) : (
-          <p className="font-display text-[16px] italic text-parchment-muted">Nothing written down yet. Note what was covered after each class and it will show here before the next one.</p>
+          <p className="font-display text-[16px] text-parchment-muted">Nothing written down yet. Note what was covered after each class and it will show here before the next one.</p>
         )}
       </div>
     </section>
@@ -142,13 +142,13 @@ function Sessions({ data }: { data: Data }) {
       {!classes.length ? (
         <Empty art="day" title="No classes this week.">Add your weekly classes and every sitting appears here, dated, with what DigiCampus recorded and your notes.</Empty>
       ) : (
-        <div className="divide-y divide-parchment/20">
+        <div className="space-y-6">
           {keys.map((k) => {
             const list = blocksOn(classes, k);
             if (!list.length) return null;
             return (
-              <div key={k} className="py-3 first:pt-0">
-                <p className={cn("mb-1.5 font-sans text-[13px] font-bold", k === today ? "text-gold" : "text-parchment-dim")}>
+              <div key={k}>
+                <p className={cn("mb-1.5 font-sans text-[14px] font-semibold", k === today ? "text-gold" : "text-parchment-dim")}>
                   {withDay(k)}
                   {k === today ? " · Today" : ""}
                 </p>
@@ -175,8 +175,8 @@ function SittingRow({ o, data, started, showDate }: { o: Occurrence; data: Data;
       <div className="flex items-start gap-3">
         <span className="w-[74px] shrink-0 pt-0.5 font-sans text-[13px] tabular-nums text-parchment-muted">{showDate ? prettyDate(o.date, { day: "numeric", month: "short" }) : formatTime12(o.block.start)}</span>
         <button type="button" className="min-w-0 flex-1 text-left" onClick={() => setOpen((x) => !x)} aria-expanded={open}>
-          <span className="block font-display text-[17px] font-bold leading-snug">{showDate ? DAY_SHORT[new Date(o.date + "T12:00").getDay()] + " · " : ""}{o.block.title}</span>
-          <span className="line-clamp-2 text-[13px] text-parchment-dim">
+          <span className="block text-[19px] leading-snug">{showDate ? DAY_SHORT[new Date(o.date + "T12:00").getDay()] + " · " : ""}{o.block.title}</span>
+          <span className="font-sans line-clamp-2 text-[13px] text-parchment-dim">
             {s.topic ? s.topic : <span className="italic text-parchment-muted">{started ? "What was covered? Tap to note it" : "Tap to add a note for this class"}</span>}
             {dc?.length ? <span className="ml-2 not-italic text-parchment-muted">· DigiCampus: {dc.map((x) => DC_LABEL[x]).join(", ")}</span> : started ? <span className="ml-2 not-italic text-parchment-muted">· attendance comes from DigiCampus</span> : null}
           </span>
@@ -244,7 +244,7 @@ function CourseLog({ data }: { data: Data }) {
               ))}
             </ul>
           ) : (
-            <p className="font-display italic text-parchment-muted">No sittings yet this term.</p>
+            <p className="font-display text-parchment-muted">No sittings yet this term.</p>
           )}
         </>
       )}
@@ -271,7 +271,7 @@ function Timetable({ data }: { data: Data }) {
       eyebrow="Every week"
       icon={CalendarDays}
       action={
-        <button className="btn-ghost min-h-[34px] px-3 text-[13px]" onClick={() => setAdding((a) => !a)}>
+        <button className="font-sans btn-ghost min-h-[34px] px-3 text-[13px]" onClick={() => setAdding((a) => !a)}>
           {adding ? <X size={14} /> : <Plus size={14} />} Class
         </button>
       }
@@ -286,14 +286,14 @@ function Timetable({ data }: { data: Data }) {
       ) : (
         <div className="space-y-3">
           {byDay.map(([d, list]) => (
-            <div key={d} className="grid grid-cols-[44px_1fr] gap-3 border-t border-parchment/20 pt-2">
+            <div key={d} className="grid grid-cols-[44px_1fr] gap-3 pt-2">
               <p className="font-sans text-[13px] font-bold">{DAY_SHORT[d]}</p>
               <ul className="space-y-1">
                 {list.map((b) => (
                   <li key={b.id} className="group flex items-start justify-between gap-2">
                     <span className="min-w-0">
-                      <span className="block truncate font-display text-[16px] font-bold leading-snug">{b.title}</span>
-                      <span className="block text-[13px] tabular-nums text-parchment-muted">
+                      <span className="block truncate text-[18px] leading-snug">{b.title}</span>
+                      <span className="font-sans block text-[13px] tabular-nums text-parchment-muted">
                         {formatTime12(b.start)} – {formatTime12(b.end)}
                         {b.place ? ` · ${b.place}` : ""} · {repeatLabel(b)}
                       </span>
@@ -308,7 +308,7 @@ function Timetable({ data }: { data: Data }) {
           ))}
         </div>
       )}
-      <div className="mt-5 flex flex-wrap gap-x-5 gap-y-2 border-t border-parchment/20 pt-3 font-sans text-[13px] font-semibold">
+      <div className="mt-5 flex flex-wrap gap-x-5 gap-y-2 pt-1 font-sans text-[14px] font-semibold">
         <button className="flex items-center gap-1.5 underline-offset-4 hover:underline" onClick={() => setImporting(true)}>
           <Sparkles size={13} /> Import a photo of the timetable
         </button>
@@ -318,7 +318,7 @@ function Timetable({ data }: { data: Data }) {
           </button>
         )}
       </div>
-      <p className="mt-3 text-[13px] text-parchment-muted">Classes live in your Schedule too, so they show on the front page, the Week and every device you sync.</p>
+      <p className="font-sans mt-3 text-[13px] text-parchment-muted">Classes live in your Schedule too, so they show on the front page, the Week and every device you sync.</p>
       {importing && (
         <TimetableDialog
           hasImported={classes.some((b) => b.src === "timetable")}
@@ -339,7 +339,7 @@ function ClassForm({ onAdd, onClose }: { onAdd: (b: Block) => void; onClose: () 
   const ok = d.title.trim() && days.length && toMinutes(d.end) > toMinutes(d.start);
   return (
     <form
-      className="mb-5 space-y-3 border border-parchment/30 p-3"
+      className="mb-6 space-y-4 bg-obsidian-700/70 p-5"
       onSubmit={(e) => {
         e.preventDefault();
         if (!ok) return;
@@ -353,14 +353,14 @@ function ClassForm({ onAdd, onClose }: { onAdd: (b: Block) => void; onClose: () 
         <input type="time" className="input" aria-label="Ends" value={d.end} onChange={(e) => setD({ ...d, end: e.target.value })} />
         <input className="input" placeholder="Room" aria-label="Room" value={d.place} onChange={(e) => setD({ ...d, place: e.target.value })} />
       </div>
-      <div className="flex flex-wrap gap-1" role="group" aria-label="Days it meets">
+      <div className="flex flex-wrap gap-x-4 gap-y-1" role="group" aria-label="Days it meets">
         {WEEK_ORDER.map((n) => (
           <button
             key={n}
             type="button"
             aria-pressed={days.includes(n)}
             onClick={() => setDays((ds) => (ds.includes(n) ? ds.filter((x) => x !== n) : [...ds, n]))}
-            className={cn("h-8 min-w-10 border px-2 font-sans text-[13px] font-semibold", days.includes(n) ? "border-parchment bg-parchment text-obsidian" : "border-parchment/30 text-parchment-dim hover:border-parchment")}
+            className="pick px-1.5"
           >
             {DAY_SHORT[n]}
           </button>

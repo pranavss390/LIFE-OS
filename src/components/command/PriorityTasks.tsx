@@ -54,14 +54,14 @@ export function PriorityTasks({ onRemind }: { onRemind?: (t: Task) => void }) {
       icon={ListChecks}
       delay={0.05}
       action={
-        <span className="text-xs tabular text-parchment-muted">
+        <span className="font-sans text-xs tabular text-parchment-muted">
           {done}/{tasks.length}
         </span>
       }
     >
       <ProgressBar value={tasks.length ? done / tasks.length : 0} tone="green" className="mb-4" />
       <form onSubmit={add} className="mb-4 flex gap-2">
-        <div className="flex shrink-0 rounded-lg border border-parchment/10 p-0.5">
+        <div className="flex shrink-0 p-0.5 bg-obsidian-700/70">
           {(["A", "B", "C"] as Priority[]).map((p) => (
             <button
               key={p}

@@ -68,7 +68,7 @@ export function Journal() {
       <figure className="relative mb-5 border-l-2 border-oxblood-500/70 py-1 pl-5">
         
         <blockquote className="font-serif text-xl italic leading-snug text-parchment">{m.text}</blockquote>
-        <figcaption className="mt-2 text-xs text-parchment-muted">— {m.author}</figcaption>
+        <figcaption className="font-sans mt-2 text-xs text-parchment-muted">— {m.author}</figcaption>
       </figure>
 
       <div className="mb-3 flex items-center justify-between">
@@ -80,12 +80,12 @@ export function Journal() {
             { value: "evening", label: "Evening review" },
           ]}
         />
-        <span className="text-[13px] tabular text-parchment-muted">{words} words</span>
+        <span className="font-sans text-[13px] tabular text-parchment-muted">{words} words</span>
       </div>
 
       <AnimatePresence mode="wait">
         <motion.div key={tab} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.2 }}>
-          <p className="mb-2 font-serif text-[15px] italic text-parchment-dim">
+          <p className="mb-2 font-serif text-[15px] text-parchment-dim">
             {tab === "morning" ? "What must be done today, and what kind of person will do it?" : m.prompt}
           </p>
           <textarea
@@ -105,7 +105,7 @@ export function Journal() {
       </label>
 
       {past.length > 0 && (
-        <div className="mt-5 border-t border-parchment/[0.08] pt-4">
+        <div className="mt-5 border-t border-parchment/20 pt-4">
           <p className="eyebrow mb-2">Previous pages</p>
           <div className="flex flex-wrap gap-x-4 gap-y-1">
             {past.map(([d]) => (

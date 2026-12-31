@@ -63,7 +63,7 @@ export function Balance({ date }: { date: string }) {
               <li key={e.block.id} className="flex items-center justify-between gap-3 border-b border-parchment/25 py-2">
                 <div className="min-w-0">
                   <p className="truncate">{e.block.title}</p>
-                  <p className="text-[13px] tabular text-parchment-muted">
+                  <p className="font-sans text-[13px] tabular text-parchment-muted">
                     {formatTime12(e.block.start)} – {formatTime12(e.block.end)}
                   </p>
                 </div>

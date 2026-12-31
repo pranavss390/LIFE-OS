@@ -95,7 +95,7 @@ export function WorkoutLog() {
             <p className={cn("font-sans text-[13px] font-semibold", i === todayIdx ? "text-parchment" : "text-parchment-muted")}>{d}</p>
             <select
               aria-label={`${d} split`}
-              className="mt-1 w-full max-md:py-1.5 cursor-pointer appearance-none bg-transparent text-center text-[13px] text-parchment outline-none"
+              className="font-sans mt-1 w-full max-md:py-1.5 cursor-pointer appearance-none bg-transparent text-center text-[13px] text-parchment outline-none"
               value={plan[i]}
               onChange={(e) => setPlan((p) => p.map((x, j) => (j === i ? (e.target.value as Split) : x)))}
             >
@@ -113,11 +113,11 @@ export function WorkoutLog() {
       <div className="mb-3 flex items-center justify-between">
         <div>
           <p className="eyebrow">Today</p>
-          <p className="font-display text-2xl">{session.split} Day</p>
+          <p className="font-headline text-2xl">{session.split} Day</p>
         </div>
         <div className="text-right">
           <p className="eyebrow">Volume</p>
-          <p className="font-display text-2xl tabular">{volume(session).toLocaleString()}</p>
+          <p className="font-headline text-2xl tabular">{volume(session).toLocaleString()}</p>
         </div>
       </div>
 
@@ -144,7 +144,7 @@ export function WorkoutLog() {
             {SUGGESTED[session.split]
               .filter((n) => !session.exercises.some((e) => e.name === n))
               .map((n) => (
-                <button key={n} className="chip border-parchment/10 text-parchment-muted hover:border-gold/40 hover:text-parchment" onClick={() => setDraft({ ...draft, name: n })}>
+                <button key={n} className="chip border-parchment/20 text-parchment-muted hover:border-gold/40 hover:text-parchment" onClick={() => setDraft({ ...draft, name: n })}>
                   + {n}
                 </button>
               ))}
@@ -172,7 +172,7 @@ export function WorkoutLog() {
                       initial={{ opacity: 0 }}
                       animate={{ opacity: 1 }}
                       exit={{ opacity: 0 }}
-                      className="group border-t border-parchment/[0.05]"
+                      className="group border-t border-parchment/20"
                     >
                       <td className="py-2 [overflow-wrap:anywhere]">{e.name}</td>
                       <td className="py-2 text-center tabular text-parchment-dim">
@@ -198,7 +198,7 @@ export function WorkoutLog() {
       )}
 
       {history.length > 0 && (
-        <div className="mt-5 border-t border-parchment/[0.08] pt-4">
+        <div className="mt-5 border-t border-parchment/20 pt-4">
           <p className="eyebrow mb-2">Recent sessions</p>
           <ul className="space-y-1 text-sm">
             {history.map((s) => (

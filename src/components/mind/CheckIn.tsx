@@ -42,9 +42,9 @@ export function CheckIns() {
       <div className="space-y-4">
         {DIMS.map((d) => (
           <div key={d.key}>
-            <div className="mb-1.5 flex items-center justify-between text-xs">
+            <div className="font-sans mb-1.5 flex items-center justify-between text-xs">
               <span className="font-medium text-parchment">{d.label}</span>
-              <span className="font-serif italic text-parchment-muted">
+              <span className="font-serif text-parchment-muted">
                 {d.low} — {d.high}
               </span>
             </div>
@@ -82,11 +82,11 @@ export function CheckIns() {
         </button>
       </div>
 
-      <div className="mt-6 border-t border-parchment/[0.08] pt-4">
+      <div className="mt-6 border-t border-parchment/20 pt-4">
         <div className="mb-3 flex items-center justify-between">
           <p className="eyebrow">Last {recent.length || 0} check-ins</p>
           {recent.length > 0 && (
-            <div className="flex gap-3 text-[13px] tabular text-parchment-muted">
+            <div className="font-sans flex gap-3 text-[13px] tabular text-parchment-muted">
               {DIMS.map((d) => (
                 <span key={d.key} className="flex items-center gap-1">
                   <span className={cn("h-1.5 w-1.5 rounded-full", d.color)} />
@@ -116,7 +116,7 @@ export function CheckIns() {
                 </div>
               ))}
             </div>
-            <ul className="mt-3 max-h-32 space-y-1 overflow-y-auto text-xs">
+            <ul className="font-sans mt-3 max-h-32 space-y-1 overflow-y-auto text-xs">
               {recent
                 .filter((c) => c.note)
                 .map((c) => (
@@ -124,7 +124,7 @@ export function CheckIns() {
                     <span className="tabular text-parchment-muted" suppressHydrationWarning>
                       {new Date(c.at).toLocaleString(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}
                     </span>{" "}
-                    — <span className="font-serif italic">{c.note}</span>
+                    — <span className="font-serif">{c.note}</span>
                   </li>
                 ))}
             </ul>

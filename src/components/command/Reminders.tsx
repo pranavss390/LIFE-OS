@@ -192,7 +192,7 @@ export function Reminders({ task = null }: { task?: Task | null }) {
             </select>
           </label>
           {draft.lead === "custom" ? (
-            <label className="flex items-center gap-1.5 text-xs text-parchment-muted">
+            <label className="font-sans flex items-center gap-1.5 text-xs text-parchment-muted">
               <input
                 type="number"
                 min={0}
@@ -235,12 +235,12 @@ export function Reminders({ task = null }: { task?: Task | null }) {
           </button>
         </div>
         {draft.email && canEmail && (
-          <p className="text-[13px] leading-relaxed text-parchment-muted">
+          <p className="font-sans text-[13px] leading-relaxed text-parchment-muted">
             Emailed to <span className="text-parchment-dim">{myEmail}</span> {leadLabel(leadMinutes)}. To send it, this reminder&apos;s title and note are stored on the server.
           </p>
         )}
         {draft.alert && closedOn && canEmail && !(draft.email && canEmail) && (
-          <p className="text-[13px] leading-relaxed text-parchment-muted">
+          <p className="font-sans text-[13px] leading-relaxed text-parchment-muted">
             The alert arrives even with the site closed. To send it, this reminder&apos;s title and note are stored on the server.
           </p>
         )}
@@ -267,7 +267,7 @@ export function Reminders({ task = null }: { task?: Task | null }) {
                 </span>
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm">{r.title}</p>
-                  <p className="flex items-center gap-1 text-[13px] tabular text-parchment-muted" suppressHydrationWarning>
+                  <p className="font-sans flex items-center gap-1 text-[13px] tabular text-parchment-muted" suppressHydrationWarning>
                     {new Date(r.dueAt).toLocaleString(undefined, { weekday: "short", hour: "numeric", minute: "2-digit" })}
                     {!!r.lead && <span className="ml-1">· {leadLabel(r.lead)}</span>}
                     {r.repeat !== "none" && (
@@ -305,7 +305,7 @@ export function Reminders({ task = null }: { task?: Task | null }) {
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 8 }}
-            className="mt-3 rounded-lg border border-gold/30 bg-obsidian-950/80 px-3 py-2 text-xs text-parchment"
+            className="font-sans mt-3 px-3 py-2 text-xs text-parchment bg-obsidian-700/70"
           >
             <BellRing size={12} className="mr-1.5 inline" />
             {toast}
@@ -375,7 +375,7 @@ export function ReminderDelivery() {
           </span>
         </div>
         {permission !== "granted" && permission !== "unsupported" && (
-          <button className="btn-gold py-1 text-xs" onClick={async () => setPermission(await requestPushPermission())}>
+          <button className="font-sans btn-gold py-1 text-xs" onClick={async () => setPermission(await requestPushPermission())}>
             Enable
           </button>
         )}
@@ -392,7 +392,7 @@ export function ReminderDelivery() {
             </div>
             <div className="flex shrink-0 gap-1.5">
               {closedOn && (
-                <button className="btn-ghost py-1 text-xs" disabled={closedBusy} onClick={async () => flash(await sendTestPush())}>
+                <button className="font-sans btn-ghost py-1 text-xs" disabled={closedBusy} onClick={async () => flash(await sendTestPush())}>
                   <Send size={12} /> Test
                 </button>
               )}
@@ -406,7 +406,7 @@ export function ReminderDelivery() {
               </button>
             </div>
           </div>
-          <p className="mt-1 text-[13px] leading-relaxed text-parchment-muted">
+          <p className="font-sans mt-1 text-[13px] leading-relaxed text-parchment-muted">
             {!canEmail
               ? "Sign in to get alerts on this device when no Sepra OS tab is open."
               : !canClosed
@@ -423,25 +423,25 @@ export function ReminderDelivery() {
         </label>
         <div className="flex gap-2">
           <input
-            className="input text-xs"
+            className="font-sans input text-xs"
             aria-label="Webhook URL"
             placeholder="https://hooks.slack.com/… · ntfy.sh/… · Zapier / n8n"
             value={webhookUrl}
             onChange={(e) => setWebhookUrl(e.target.value)}
           />
           <button
-            className="btn-ghost shrink-0 text-xs"
+            className="font-sans btn-ghost shrink-0 text-xs"
             disabled={!webhookUrl}
             onClick={async () => flash((await sendWebhook(webhookUrl, { id: "test", title: "Test reminder", note: "Webhook wired correctly.", dueAt: new Date().toISOString() })) ? "Test sent to your webhook." : "The webhook didn't answer. Check the address.")}
           >
             <Send size={13} /> Test
           </button>
         </div>
-        <p className="mt-1 text-[13px] text-parchment-muted">
+        <p className="font-sans mt-1 text-[13px] text-parchment-muted">
           POSTs JSON <code>{"{ text, content, reminder }"}</code> — readable by Slack &amp; Discord as-is.
         </p>
       </div>
-      <p className="text-[13px] leading-relaxed text-parchment-muted">
+      <p className="font-sans text-[13px] leading-relaxed text-parchment-muted">
         {closedOn ? "Webhooks go off while a Sepra OS tab is open; alerts also arrive with it closed." : "Browser alerts and webhooks go off while a Sepra OS tab is open."}{" "}
         {canEmail ? "Email reminders are sent by the server, so they arrive even with every tab closed." : "Sign in to also get reminders by email when the site is closed."}
       </p>

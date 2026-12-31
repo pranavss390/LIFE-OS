@@ -201,7 +201,7 @@ function CallDock({ slot }: { slot: HTMLElement | null }) {
     v.kind === "jitsi" ? (
       <JitsiFrame appId={v.appId} room={v.room} jwt={v.jwt} name={room.me || "Student"} height="100%" onClose={() => setVideo(false)} />
     ) : v.kind === "embed" ? (
-      <iframe title="Study room video" src={v.url} allow="camera; microphone; display-capture; fullscreen; autoplay; picture-in-picture" className="h-full w-full rounded-xl border border-parchment/10 bg-black" />
+      <iframe title="Study room video" src={v.url} allow="camera; microphone; display-capture; fullscreen; autoplay; picture-in-picture" className="h-full w-full rounded-xl border border-parchment/20 bg-black" />
     ) : null;
 
   const back = () => {

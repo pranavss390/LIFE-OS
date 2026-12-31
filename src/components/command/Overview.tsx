@@ -48,7 +48,7 @@ function Stat({
         <ArrowUpRight size={15} className="text-parchment-muted opacity-0 transition group-hover:opacity-100" />
       </div>
       <p className="mt-2 font-sans text-[13px] font-semibold text-parchment-dim group-hover:text-gold">{label}</p>
-      <p className="font-display text-[40px] font-bold leading-none tracking-[-0.02em] tabular">{value}</p>
+      <p className="font-headline text-[40px] leading-none tabular">{value}</p>
       <p className="mt-1 text-[14px] italic text-parchment-muted">{sub}</p>
       {progress !== undefined && <ProgressBar value={progress} tone={tone} className="mt-3" />}
     </motion.a>
@@ -92,9 +92,9 @@ export function Overview() {
 
   return (
     <div className="space-y-6">
-      <div className="grid gap-6 lg:grid-cols-[1.2fr_1fr]">
+      <div className="grid gap-x-16 gap-y-14 lg:grid-cols-[1.2fr_1fr]">
         <Panel title="The Day So Far" eyebrow={now ? now.toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" }) : " "} icon={CalendarClock}>
-          <div className="mb-1 flex justify-between text-xs text-parchment-muted">
+          <div className="font-sans mb-1 flex justify-between text-xs text-parchment-muted">
             <span>6:00am</span>
             <span className="text-gold">{Math.round(dayProgress * 100)}% of the waking day</span>
             <span>11:00pm</span>
@@ -104,12 +104,12 @@ export function Overview() {
             <div className="border-t-2 border-gold pt-3">
               <p className="eyebrow !text-gold">Now</p>
               <p className="mt-1 font-display text-xl">{current ? current.title : "Unscheduled time"}</p>
-              <p className="text-xs text-parchment-muted">{current ? `${formatTime12(current.start)} – ${formatTime12(current.end)}` : "Use it deliberately."}</p>
+              <p className="font-sans text-xs text-parchment-muted">{current ? `${formatTime12(current.start)} – ${formatTime12(current.end)}` : "Use it deliberately."}</p>
             </div>
             <div className="border-t border-parchment/40 pt-3">
               <p className="eyebrow">Next</p>
               <p className="mt-1 font-display text-xl">{next ? next.title : "Nothing further today"}</p>
-              <p className="text-xs text-parchment-muted">{next ? `at ${formatTime12(next.start)} · in ${toMinutes(next.start) - nowMin} min` : "Evening is yours."}</p>
+              <p className="font-sans text-xs text-parchment-muted">{next ? `at ${formatTime12(next.start)} · in ${toMinutes(next.start) - nowMin} min` : "Evening is yours."}</p>
             </div>
           </div>
           <p className="eyebrow mb-2 mt-5">Planned balance</p>
@@ -118,7 +118,7 @@ export function Overview() {
               <motion.div key={c} className={CATEGORY[c].dot} initial={{ width: 0 }} animate={{ width: `${(mins / totalMins) * 100}%` }} transition={{ duration: 0.8 }} />
             ))}
           </div>
-          <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-parchment-dim">
+          <div className="font-sans mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-parchment-dim">
             {balance.map(({ c, mins }) => (
               <span key={c} className="flex items-center gap-1.5">
                 <span className={cn("h-2 w-2 rounded-full", CATEGORY[c].dot)} />
@@ -129,7 +129,7 @@ export function Overview() {
           <div className="gold-rule my-5" />
           <p className="eyebrow mb-2">Three things that matter today</p>
           <ol className="space-y-2">
-            {topOpen.length === 0 && <li className="font-serif italic text-parchment-muted">{tasks.length ? "All priorities met. Well done." : "Nothing on the list yet."}</li>}
+            {topOpen.length === 0 && <li className="font-serif text-parchment-muted">{tasks.length ? "All priorities met. Well done." : "Nothing on the list yet."}</li>}
             {topOpen.map((t, i) => (
               <li key={t.id} className="flex gap-3 text-sm">
                 <span className="font-display">{["I", "II", "III"][i]}.</span>

@@ -24,7 +24,7 @@ import {
   Wind,
   type LucideIcon,
 } from "lucide-react";
-import { LibraryScene, PalaestraScene, StillWaterScene, StudyScene } from "@/components/art/Scenes";
+import type { SceneName } from "@/components/layout/front/PressPicture";
 import { Overview } from "@/components/command/Overview";
 import { PrioritiesPage } from "@/components/command/PrioritiesPage";
 import { Plan } from "@/components/command/Plan";
@@ -69,9 +69,9 @@ export interface Chapter {
   short: string;
   numeral: string;
   title: string;
-  scene: string;
   icon: LucideIcon;
-  Art: () => React.JSX.Element;
+  /** The picture it opens on */
+  scene: SceneName;
   quotes: QuoteT[];
   modules: Module[];
   /** Full-width workspace instead of a hero and section tabs */
@@ -81,7 +81,7 @@ export interface Chapter {
 const narrow = (C: () => React.JSX.Element) =>
   function Narrow() {
     return (
-      <div className="max-w-3xl">
+      <div className="max-w-4xl">
         <C />
       </div>
     );
@@ -90,7 +90,7 @@ const narrow = (C: () => React.JSX.Element) =>
 const pair = (A: () => React.JSX.Element, B: () => React.JSX.Element, cols = "xl:grid-cols-[1.5fr_1fr]") =>
   function Pair() {
     return (
-      <div className={`grid items-start gap-6 ${cols}`}>
+      <div className={`grid items-start gap-x-16 gap-y-14 ${cols}`}>
         <A />
         <B />
       </div>
@@ -103,9 +103,8 @@ export const CHAPTERS: Chapter[] = [
     short: "Command",
     numeral: "I",
     title: "Command Center",
-    scene: "The study at night",
     icon: LayoutDashboard,
-    Art: StudyScene,
+    scene: "court",
     quotes: QUOTES.command,
     modules: [
       { id: "overview", label: "Overview", icon: LayoutDashboard, blurb: "Every chapter of today, at a glance.", Component: Overview },
@@ -120,9 +119,8 @@ export const CHAPTERS: Chapter[] = [
     short: "Studies",
     numeral: "II",
     title: "Studies & Legal Scholarship",
-    scene: "The reading room",
     icon: Scale,
-    Art: LibraryScene,
+    scene: "books",
     quotes: QUOTES.studies,
     modules: [
       { id: "classes", label: "Classes", icon: CalendarCheck, blurb: "Your weekly timetable, the next class, and what happened in every one.", Component: Classes },
@@ -140,9 +138,8 @@ export const CHAPTERS: Chapter[] = [
     short: "Notes",
     numeral: "III",
     title: "Notes",
-    scene: "The commonplace book",
     icon: NotebookPen,
-    Art: LibraryScene,
+    scene: "note",
     quotes: QUOTES.notes,
     workspace: true,
     modules: [
@@ -155,9 +152,8 @@ export const CHAPTERS: Chapter[] = [
     short: "Health",
     numeral: "IV",
     title: "Health & Training",
-    scene: "The palaestra at dawn",
     icon: Dumbbell,
-    Art: PalaestraScene,
+    scene: "bell",
     quotes: QUOTES.health,
     modules: [
       { id: "training", label: "Training", icon: Dumbbell, blurb: "Plan the split, log the lifts, watch the numbers climb.", Component: pair(WorkoutLog, TrainingRecords) },
@@ -172,9 +168,8 @@ export const CHAPTERS: Chapter[] = [
     short: "Mind",
     numeral: "V",
     title: "Mind & Meditation",
-    scene: "Still water",
     icon: Brain,
-    Art: StillWaterScene,
+    scene: "bowl",
     quotes: QUOTES.mind,
     modules: [
       { id: "meditate", label: "Meditate", icon: Wind, blurb: "Breathe with the orb; let the room fall away.", Component: pair(Meditation, MeditationHistory, "2xl:grid-cols-[1.6fr_1fr]") },

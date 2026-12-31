@@ -52,7 +52,7 @@ export function JotButton() {
                 >
                   <div role="dialog" aria-modal="true" aria-labelledby="jot-title" className="w-full max-w-lg border-[1.5px] border-parchment bg-obsidian p-5" onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.key === "Escape" && close()}>
                     <div className="mb-3 flex items-center justify-between">
-                      <h2 id="jot-title" className="font-display text-[24px] font-extrabold leading-none">
+                      <h2 id="jot-title" className="font-headline text-[24px] leading-none">
                         Jot something down
                       </h2>
                       <button type="button" className="icon-btn" aria-label="Close" onClick={close}>

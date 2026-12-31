@@ -116,7 +116,7 @@ export function ThemeButton() {
                   <div className="mb-5 flex items-start justify-between gap-4">
                     <div>
                       <p className="eyebrow mb-1">Editions</p>
-                      <h2 className="font-display text-3xl font-bold">Paper &amp; ink</h2>
+                      <h2 className="font-headline text-3xl">Paper &amp; ink</h2>
                       <p className="mt-1 text-parchment-dim">Each edition has a day and a night printing. Auto follows your device.</p>
                     </div>
                     <button className="icon-btn" onClick={() => setOpen(false)} aria-label="Close">

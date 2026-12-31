@@ -176,7 +176,7 @@ function AskBox({ q, onClose }: { q: Question; onClose: (value: string) => void 
       className="m-auto w-[min(440px,calc(100vw-2rem))] border-[1.5px] border-parchment bg-obsidian p-0 text-parchment backdrop:bg-black/60"
     >
       <div className="p-5">
-        <h2 id="ask-title" className="break-words font-display text-[24px] font-extrabold leading-[1.1]">
+        <h2 id="ask-title" className="break-words font-headline text-[24px] leading-[1.1]">
           {q.title}
         </h2>
         {q.detail && <p className="mt-2 max-h-[40vh] overflow-y-auto whitespace-pre-line break-words text-[16px] text-parchment-dim">{q.detail}</p>}

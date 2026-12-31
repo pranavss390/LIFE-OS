@@ -5,10 +5,9 @@ import { Settings2 } from "lucide-react";
 import { useEffect } from "react";
 import { useHashRoute } from "@/hooks/useHashRoute";
 import { reveal, usePlace } from "@/hooks/usePlace";
-import { FrontPage } from "./FrontPage";
+import { FrontPage, SectionHead, WorkspaceHead } from "./FrontPage";
 import { SmoothScroll } from "./SmoothScroll";
 import { Feedback } from "@/components/ui/Feedback";
-import { Rise } from "@/components/ui/Rise";
 import { QUOTES } from "@/lib/quotes";
 import { ModuleTabs, TopNav } from "./TopNav";
 import { LockedModule, ProProvider, usePro } from "@/components/pro/Pro";
@@ -130,17 +129,7 @@ function ShellInner() {
           >
             {chapter.workspace ? (
               <>
-                <header className="mb-8 mt-6 grid gap-4 md:grid-cols-12 md:items-end">
-                  <div className="md:col-span-8">
-                    <p className="eyebrow mb-2">
-                      Chapter {chapter.numeral} · {chapter.scene}
-                    </p>
-                    <Rise key={chapter.id} text={chapter.title} className="font-display text-[44px] font-extrabold leading-[0.95] tracking-[-0.03em] md:text-[64px]" />
-                  </div>
-                  <p className="font-display text-[18px] italic leading-snug text-parchment-dim md:col-span-4 md:border-l md:border-parchment/30 md:pl-6">
-                    “{chapter.quotes[0].text}” <span className="whitespace-nowrap font-sans text-[13px] font-semibold not-italic text-parchment">{chapter.quotes[0].author}</span>
-                  </p>
-                </header>
+                <WorkspaceHead chapter={chapter} />
                 {/* a workspace has no tab row, so its settings sit behind a link */}
                 <p className="-mt-4 mb-4 flex justify-end">
                   {mod.settings ? (
@@ -171,13 +160,7 @@ function ShellInner() {
                 exit={{ opacity: 0, transition: { duration: 0.09 } }}
                 transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
               >
-                <div className="mb-5 flex flex-wrap items-baseline gap-x-5 gap-y-1">
-                  <h2 className="flex items-center gap-3 font-display text-[34px] font-extrabold leading-none tracking-[-0.025em] md:text-[38px]">
-                    {mod.label}
-                    {mod.pro && <span className="chip border-gold text-gold">Pro</span>}
-                  </h2>
-                  <p className="font-display text-[18px] italic leading-snug text-parchment-dim">{mod.blurb}</p>
-                </div>
+                <SectionHead chapter={chapter} mod={mod} />
                 {mod.pro && status === "checking" ? (
                   <div className="h-[520px]" />
                 ) : mod.pro && !isPro ? (

@@ -53,18 +53,18 @@ export function Metrics() {
           return (
             <div key={k} className="border-t border-parchment/40 pt-3">
               <div className="flex items-center justify-between">
-                <p className="flex items-center gap-1.5 text-xs text-parchment-muted">
+                <p className="font-sans flex items-center gap-1.5 text-xs text-parchment-muted">
                   <Icon size={13} className="text-parchment-dim" /> {META[k].label}
                 </p>
                 {delta !== 0 && (
-                  <span className={cn("flex items-center text-[13px] tabular", good ? "text-racing-500" : "text-oxblood-500")}>
+                  <span className={cn("font-sans flex items-center text-[13px] tabular", good ? "text-racing-500" : "text-oxblood-500")}>
                     {delta > 0 ? <ArrowUpRight size={12} /> : <ArrowDownRight size={12} />}
                     {Math.abs(delta).toFixed(k === "rhr" ? 0 : 1)}
                   </span>
                 )}
               </div>
               <div className="mt-2 flex items-end justify-between gap-2">
-                <p className="font-display text-3xl tabular">
+                <p className="font-headline text-3xl tabular">
                   {latest !== undefined ? latest : "—"}
                   <span className="ml-1 text-sm text-parchment-muted">{META[k].unit}</span>
                 </p>

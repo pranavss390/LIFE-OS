@@ -48,7 +48,7 @@ export function TrainingRecords() {
           </thead>
           <tbody>
             {board.map(([name, r], i) => (
-              <tr key={name} className="border-t border-parchment/[0.05]">
+              <tr key={name} className="border-t border-parchment/20">
                 <td className="py-2 [overflow-wrap:anywhere]">
                   <span className="mr-2 font-display text-parchment-muted">{i + 1}.</span>
                   {name}

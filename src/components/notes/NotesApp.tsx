@@ -523,7 +523,7 @@ export function NotesApp() {
               ))}
             </nav>
           )}
-          <button className="ml-auto flex items-center gap-1.5 border border-parchment/10 px-2.5 py-1 hover:text-parchment" onClick={() => setSwitcher(true)}>
+          <button className="ml-auto flex items-center gap-1.5 border border-parchment/20 px-2.5 py-1 hover:text-parchment" onClick={() => setSwitcher(true)}>
             <Search size={12} /> Jump to page{" "}
             <span className="hidden sm:inline">
               <Kbd combo={bindings.jump} />
@@ -531,7 +531,7 @@ export function NotesApp() {
           </button>
           {current && (
             <button
-              className="flex items-center gap-1.5 border border-parchment/10 px-2.5 py-1 hover:text-parchment"
+              className="flex items-center gap-1.5 border border-parchment/20 px-2.5 py-1 hover:text-parchment"
               onClick={() => setFocus((f) => !f)}
               aria-pressed={focus}
               title={`${focus ? "Leave full screen (Esc)" : "Full-screen writing"} · ${comboKeys(bindings.focus).join(" ")}`}
@@ -571,14 +571,14 @@ export function NotesApp() {
               courses={courses}
             />
             {storageFull && (
-              <p className="mb-3 rounded-lg border border-oxblood-500/50 px-3 py-2 text-sm text-oxblood-500">
+              <p className="mb-3 px-3 py-2 text-sm text-oxblood-500 bg-obsidian-700/70">
                 This device&apos;s storage is full, so the latest changes weren&apos;t saved. Export or delete some pages, then keep typing.
               </p>
             )}
             <NoteEditor key={current.id} pageId={current.id} pages={pageRefs} createPage={createFromLink} openPage={open} onSaved={onSaved} bindings={getBindings} />
 
             {(subPages.length > 0 || backlinks.length > 0) && (
-              <footer className="mt-4 grid gap-4 border-t border-parchment/[0.08] pt-5 sm:grid-cols-2">
+              <footer className="mt-4 grid gap-4 border-t border-parchment/20 pt-5 sm:grid-cols-2">
                 {subPages.length > 0 && (
                   <div>
                     <p className="eyebrow mb-2">Sub-pages</p>
@@ -597,7 +597,7 @@ export function NotesApp() {
                     {backlinks.map((p) => (
                       <button key={p.id} onClick={() => open(p.id)} className="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-sm text-parchment-dim hover:bg-gold/5 hover:text-parchment">
                         <span>{p.icon}</span> <span className="truncate">{p.title || "Untitled"}</span>
-                        <span className="ml-auto text-[13px] text-parchment-muted">{courseOf(p.courseId)?.name}</span>
+                        <span className="font-sans ml-auto text-[13px] text-parchment-muted">{courseOf(p.courseId)?.name}</span>
                       </button>
                     ))}
                   </div>
@@ -705,7 +705,7 @@ function Sidebar(s: SidebarProps) {
               <span className="flex items-center gap-2 text-sm">
                 {p.icon} <span className="truncate">{p.title || "Untitled"}</span>
               </span>
-              {snippet && <span className="mt-0.5 line-clamp-2 block text-[13px] text-parchment-muted">{snippet}</span>}
+              {snippet && <span className="font-sans mt-0.5 line-clamp-2 block text-[13px] text-parchment-muted">{snippet}</span>}
             </button>
           ))}
         </div>
@@ -751,7 +751,7 @@ function Sidebar(s: SidebarProps) {
                       {c.collapsed ? <ChevronRight size={13} className="text-parchment-muted" /> : <ChevronDown size={13} className="text-parchment-muted" />}
                       <span className={cn("h-2.5 w-2.5 shrink-0 rounded-full", COURSE_COLOR_CLASS[c.color])} />
                       <span className="truncate font-display text-[15px]">{c.name}</span>
-                      <span className="text-[13px] text-parchment-muted">{count}</span>
+                      <span className="font-sans text-[13px] text-parchment-muted">{count}</span>
                     </button>
                     <button className="icon-btn h-6 w-6 opacity-60 group-hover:opacity-100" onClick={() => s.newPage(c.id)} title="New page" aria-label={`New page in ${c.name}`}>
                       <FilePlus2 size={13} />
@@ -767,11 +767,11 @@ function Sidebar(s: SidebarProps) {
                     />
                   </div>
                   {!c.collapsed && (
-                    <div className="ml-2 border-l border-parchment/[0.08] pl-1">
+                    <div className="ml-2 border-l border-parchment/20 pl-1">
                       {count ? (
                         tree(c.id, null, 0)
                       ) : (
-                        <button className="px-3 py-1.5 text-xs text-parchment-muted hover:text-gold-light" onClick={() => s.newPage(c.id)}>
+                        <button className="font-sans px-3 py-1.5 text-xs text-parchment-muted hover:text-gold-light" onClick={() => s.newPage(c.id)}>
                           + Add a page
                         </button>
                       )}
@@ -882,7 +882,7 @@ function PageHeader({
           )}
         </div>
         <div className="flex items-center gap-1">
-          <button className="btn-ghost py-1 text-xs" onClick={actions.firac} title="Make notes from a PDF or text: FIRAC, summary or your own prompt">
+          <button className="font-sans btn-ghost py-1 text-xs" onClick={actions.firac} title="Make notes from a PDF or text: FIRAC, summary or your own prompt">
             <Sparkles size={13} /> Make notes
           </button>
           <button className={cn("icon-btn", page.pinned && "text-gold")} onClick={actions.pin} title={page.pinned ? "Unpin" : "Pin to top"} aria-label={page.pinned ? "Unpin page" : "Pin page"}>
@@ -913,14 +913,14 @@ function PageHeader({
             (document.querySelector(".notes-prose") as HTMLElement | null)?.focus();
           }
         }}
-        className="w-full resize-none overflow-hidden bg-transparent font-display text-4xl leading-tight text-parchment placeholder:text-parchment-muted/50 focus:outline-none md:text-5xl"
+        className="w-full resize-none overflow-hidden bg-transparent font-headline text-4xl leading-tight text-parchment placeholder:text-parchment-muted/50 focus:outline-none md:text-5xl"
         aria-label="Page title"
       />
-      <p className="mt-2 text-[13px] text-parchment-muted">
+      <p className="font-sans mt-2 text-[13px] text-parchment-muted">
         Edited {ago(page.updatedAt)} · {words} word{words === 1 ? "" : "s"}
       </p>
       {moving && (
-        <div className="mt-3 flex flex-wrap items-center gap-2 rounded-lg border border-parchment/10 p-2 text-sm">
+        <div className="mt-3 flex flex-wrap items-center gap-2 p-2 text-sm bg-obsidian-700/70">
           <span className="text-parchment-muted">Move to</span>
           {courses
             .filter((c) => c.id !== page.courseId)
@@ -937,7 +937,7 @@ function PageHeader({
                 {c.name}
               </button>
             ))}
-          <button className="ml-auto text-xs text-parchment-muted hover:text-parchment" onClick={() => setMoving(false)}>
+          <button className="font-sans ml-auto text-xs text-parchment-muted hover:text-parchment" onClick={() => setMoving(false)}>
             Cancel
           </button>
         </div>
@@ -1033,7 +1033,7 @@ function Switcher({
                 >
                   <span>{p.icon}</span>
                   <span className="truncate">{p.title || "Untitled"}</span>
-                  <span className="ml-auto shrink-0 text-[13px] text-parchment-muted">{courseOf(p.courseId)?.name}</span>
+                  <span className="font-sans ml-auto shrink-0 text-[13px] text-parchment-muted">{courseOf(p.courseId)?.name}</span>
                 </button>
               ))}
               {q.trim() && canCreate && (

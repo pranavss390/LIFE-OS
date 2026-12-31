@@ -226,12 +226,12 @@ export function Meditation() {
                   initial={{ opacity: 0, y: 4 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -4 }}
-                  className="font-serif text-lg italic text-parchment"
+                  className="font-serif text-lg text-parchment"
                 >
                   {running ? label : "Be still."}
                 </motion.p>
               </AnimatePresence>
-              <p className="mt-1 font-display text-5xl tabular">{formatClock(remaining)}</p>
+              <p className="mt-1 font-headline text-5xl tabular">{formatClock(remaining)}</p>
             </div>
           </div>
 
@@ -255,7 +255,7 @@ export function Meditation() {
               {running ? "Pause" : remaining < total ? "Resume" : "Begin"}
             </button>
           </div>
-          <p className="mt-3 text-xs text-parchment-muted">{todayMin} min sat today</p>
+          <p className="font-sans mt-3 text-xs text-parchment-muted">{todayMin} min sat today</p>
         </div>
 
         <div className="space-y-5">
@@ -278,7 +278,7 @@ export function Meditation() {
                 min={1}
                 max={180}
                 disabled={running}
-                className="input w-16 py-1 text-center text-xs tabular"
+                className="font-sans input w-16 py-1 text-center text-xs tabular"
                 value={minutes}
                 onChange={setMinutes}
               />

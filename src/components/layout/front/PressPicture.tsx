@@ -5,17 +5,27 @@ import { useEffect, useRef } from "react";
 import { cn, dayKey } from "@/lib/utils";
 
 /**
- * The front page's photograph: a courthouse, lit for the hour it is, printed as halftone dots
+ * The photographs: each chapter's object, lit for the hour it is, printed as halftone dots
  * in the inks of the current edition. The frames are plain grey renders in public/press.
  */
-const HOURS = [6.3, 8, 10, 12, 14, 16, 17.7, 20];
-/** Where the building ends in the frame, as a share of its width. */
-const EDGE = 0.69;
+const HOURS = [8, 12, 16.5, 20];
+/** `edge`: where the subject ends in the frame, as a share of its width. `rest`: which part is kept when cropped, 0 top to 1 bottom. */
+const SCENES = {
+  court: { hours: [6.3, 8, 10, 12, 14, 16, 17.7, 20], edge: 0.69, rest: 0.75, alt: "The steps of a courthouse" },
+  books: { hours: HOURS, edge: 1, rest: 0.45, alt: "A stack of old law reports" },
+  note: { hours: HOURS, edge: 1, rest: 0.5, alt: "An open notebook, a pen and a bottle of ink" },
+  bell: { hours: HOURS, edge: 1, rest: 0.45, alt: "Three kettlebells" },
+  bowl: { hours: HOURS, edge: 1, rest: 0.5, alt: "A singing bowl and two smooth stones" },
+  clock: { hours: HOURS, edge: 1, rest: 0.4, alt: "An alarm clock" },
+};
+export type SceneName = keyof typeof SCENES;
+type Scene = (typeof SCENES)[SceneName];
+
 const PRINTED = "sepra-printed";
 
 const frames = new Map<string, Promise<HTMLImageElement>>();
-const frame = (hour: number, night: boolean) => {
-  const src = `press/court-${String(hour).replace(".", "_")}-${night ? "night" : "day"}.webp`;
+const frame = (scene: SceneName, hour: number, night: boolean) => {
+  const src = `press/${scene}-${String(hour).replace(".", "_")}-${night ? "night" : "day"}.webp`;
   let got = frames.get(src);
   if (!got) {
     got = new Promise((resolve, reject) => {
@@ -42,18 +52,18 @@ interface Print {
   phone: boolean;
 }
 
-function print(cv: HTMLCanvasElement, a: HTMLImageElement, b: HTMLImageElement, mix: number, night: boolean, { k, grown, phone }: Print) {
+function print(cv: HTMLCanvasElement, a: HTMLImageElement, b: HTMLImageElement, mix: number, night: boolean, { edge, rest }: Scene, { k, grown, phone }: Print) {
   const W = Math.round(cv.clientWidth * k);
   const H = Math.round(cv.clientHeight * k);
   const x = cv.getContext("2d", { willReadFrequently: true });
   if (!W || !H || !x) return;
   cv.width = W;
   cv.height = H;
-  const s = Math.max(H / a.height, (W * 0.9) / (EDGE * a.width));
+  const s = Math.max(H / a.height, (W * 0.9) / (edge * a.width));
   const dw = a.width * s;
   const dh = a.height * s;
-  const ox = Math.min(0, W * 0.9 - dw * EDGE);
-  const oy = (H - dh) * 0.75;
+  const ox = Math.min(0, W * 0.9 - dw * edge);
+  const oy = (H - dh) * rest;
   x.fillStyle = night ? "#000" : "#fff";
   x.fillRect(0, 0, W, H);
   x.drawImage(a, ox, oy, dw, dh);
@@ -102,7 +112,8 @@ function print(cv: HTMLCanvasElement, a: HTMLImageElement, b: HTMLImageElement, 
   x.putImageData(d, 0, 0);
 }
 
-export function PressPicture({ now, className }: { now: Date; className?: string }) {
+export function PressPicture({ scene, now, className }: { scene: SceneName; now: Date; className?: string }) {
+  const { hours, alt } = SCENES[scene];
   const ref = useRef<HTMLCanvasElement>(null);
   const calm = useReducedMotion();
   // the light moves slowly: a new print every ten minutes is plenty
@@ -119,20 +130,20 @@ export function PressPicture({ now, className }: { now: Date; className?: string
     const draw = async (firstOfDay = false) => {
       const [r, g, b] = ink("obsidian-900");
       const night = (r * 0.3 + g * 0.59 + b * 0.11) / 255 < 0.4;
-      const h = hour < 5.5 || hour > 20 ? 20 : Math.max(HOURS[0], hour);
+      const h = hour < 5.5 || hour > 20 ? 20 : Math.max(hours[0], hour);
       let i = 0;
-      while (i < HOURS.length - 2 && HOURS[i + 1] <= h) i++;
-      const mix = Math.min(1, (h - HOURS[i]) / (HOURS[i + 1] - HOURS[i]));
+      while (i < hours.length - 2 && hours[i + 1] <= h) i++;
+      const mix = Math.min(1, (h - hours[i]) / (hours[i + 1] - hours[i]));
       let pair: HTMLImageElement[];
       try {
-        pair = await Promise.all([frame(HOURS[i], night), frame(HOURS[i + 1], night)]);
+        pair = await Promise.all([frame(scene, hours[i], night), frame(scene, hours[i + 1], night)]);
       } catch {
         return; // offline before the first visit: the page reads well without it
       }
       if (!live) return;
       const phone = window.innerWidth < 768;
       const full = Math.min(window.devicePixelRatio || 1, 2);
-      const go = (grown: number, k: number) => print(cv, pair[0], pair[1], mix, night, { k, grown, phone });
+      const go = (grown: number, k: number) => print(cv, pair[0], pair[1], mix, night, SCENES[scene], { k, grown, phone });
       cancelAnimationFrame(raf);
       if (!firstOfDay) return go(1, full);
       // The day's first look: the dots grow into the picture, once
@@ -145,10 +156,11 @@ export function PressPicture({ now, className }: { now: Date; className?: string
       raf = requestAnimationFrame(step);
     };
 
+    const seen = scene === "court" ? PRINTED : `${PRINTED}-${scene}`;
     let fresh = false;
     try {
-      fresh = !calm && localStorage.getItem(PRINTED) !== today;
-      localStorage.setItem(PRINTED, today);
+      fresh = !calm && localStorage.getItem(seen) !== today;
+      localStorage.setItem(seen, today);
     } catch {}
     let size = `${cv.clientWidth}x${cv.clientHeight}`;
     void draw(fresh);
@@ -176,7 +188,7 @@ export function PressPicture({ now, className }: { now: Date; className?: string
       look.disconnect();
       dark.removeEventListener("change", again);
     };
-  }, [hour, today, calm]);
+  }, [scene, hours, hour, today, calm]);
 
-  return <canvas ref={ref} role="img" aria-label="The steps of a courthouse, in the light of this hour" className={cn("block", className)} />;
+  return <canvas ref={ref} role="img" aria-label={`${alt}, in the light of this hour`} className={cn("block", className)} />;
 }

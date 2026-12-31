@@ -82,7 +82,7 @@ export function MailReminder({ mail, store }: { mail: MailNote; store: ReturnTyp
   return (
     <div className="mt-1.5">
       {set.map((r) => (
-        <p key={r.id} className="flex items-center gap-1.5 text-[13px] text-parchment-dim">
+        <p key={r.id} className="font-sans flex items-center gap-1.5 text-[13px] text-parchment-dim">
           <Bell size={13} className="shrink-0" />
           <span className="min-w-0 truncate">
             Reminder {new Date(r.dueAt).toLocaleString(undefined, { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" })}
@@ -95,7 +95,7 @@ export function MailReminder({ mail, store }: { mail: MailNote; store: ReturnTyp
         </p>
       ))}
       {!open && !set.length && (
-        <button type="button" className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-parchment-dim underline-offset-4 hover:text-gold hover:underline" onClick={start}>
+        <button type="button" className="font-sans inline-flex items-center gap-1.5 text-[13px] font-semibold text-parchment-dim underline-offset-4 hover:text-gold hover:underline" onClick={start}>
           {isPro ? <BellPlus size={13} /> : <Lock size={12} />} Remind me
         </button>
       )}
@@ -133,16 +133,16 @@ export function MailReminder({ mail, store }: { mail: MailNote; store: ReturnTyp
               </button>
             ))}
             <span className="ml-auto flex gap-2">
-              <button type="button" className="btn-ghost min-h-[32px] px-3 py-1 text-xs" onClick={() => setOpen(false)}>
+              <button type="button" className="font-sans btn-ghost min-h-[32px] px-3 py-1 text-xs" onClick={() => setOpen(false)}>
                 Cancel
               </button>
-              <button className="btn-gold min-h-[32px] px-3 py-1 text-xs" disabled={!draft.title.trim() || !(draft.alert || (draft.email && canEmail))}>
+              <button className="font-sans btn-gold min-h-[32px] px-3 py-1 text-xs" disabled={!draft.title.trim() || !(draft.alert || (draft.email && canEmail))}>
                 Set
               </button>
             </span>
           </div>
-          {draft.email && canEmail && <p className="text-[13px] text-parchment-muted">To email it, this reminder&apos;s title and the mail&apos;s subject are stored on Sepra&apos;s server.</p>}
-          {error && <p className="text-[13px] text-oxblood-500">{error}</p>}
+          {draft.email && canEmail && <p className="font-sans text-[13px] text-parchment-muted">To email it, this reminder&apos;s title and the mail&apos;s subject are stored on Sepra&apos;s server.</p>}
+          {error && <p className="font-sans text-[13px] text-oxblood-500">{error}</p>}
         </form>
       )}
     </div>

@@ -77,7 +77,7 @@ export function TermSettings() {
           }}
           options={Object.values(TERM_SYSTEMS).map((p) => ({ value: p.id, label: p.label }))}
         />
-        <p className="mt-2 text-[13px] text-parchment-muted">{TERM_SYSTEMS[sys.id].about}</p>
+        <p className="font-sans mt-2 text-[13px] text-parchment-muted">{TERM_SYSTEMS[sys.id].about}</p>
         {sys.id === "custom" && (
           <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
             <Field label="Called">

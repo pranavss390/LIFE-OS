@@ -14,7 +14,7 @@ function Item({ icon: Icon, title, detail, cat }: { icon: LucideIcon; title: str
     <li className="flex items-center gap-2 border-b border-parchment/25 py-2">
       <Icon size={14} className="shrink-0 text-racing-500" />
       <span className="min-w-0 flex-1 truncate">{title}</span>
-      {detail && <span className="shrink-0 text-[13px] tabular text-parchment-muted">{detail}</span>}
+      {detail && <span className="font-sans shrink-0 text-[13px] tabular text-parchment-muted">{detail}</span>}
       {cat && <span className={cn("h-2 w-2 shrink-0 rounded-full", CATEGORY[cat].dot)} title={CATEGORY[cat].label} />}
     </li>
   );

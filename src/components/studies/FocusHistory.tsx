@@ -25,25 +25,21 @@ export function FocusHistory() {
   const focus = dur.focus ?? 25;
 
   return (
-    <Panel title="The Ledger of Hours" eyebrow="Last fourteen days" icon={BarChart3} delay={0.1}>
-      <div className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
+    <Panel title="The last fourteen days" icon={BarChart3} delay={0.1}>
+      <div className="mb-9 flex flex-wrap gap-x-12 gap-y-6">
         {[
-          ["This week", `${((week * focus) / 60).toFixed(1)}h`],
-          ["All time", `${((total * focus) / 60).toFixed(1)}h`],
+          ["This week", `${((week * focus) / 60).toFixed(1)} h`],
+          ["All time", `${((total * focus) / 60).toFixed(1)} h`],
           ["Best day", `${best}`],
           ["Day streak", `${streak}`],
         ].map(([l, v]) => (
-          <div key={l} className="border-t border-parchment/40 pt-3">
-            <p className="text-[13px] text-parchment-muted">{l}</p>
-            <p className="font-display text-2xl tabular">{v}</p>
+          <div key={l}>
+            <p className="font-headline text-[44px] leading-none">{v}</p>
+            <p className="mt-1 font-sans text-[14px] text-parchment-dim">{l}</p>
           </div>
         ))}
       </div>
-      <MiniBars values={values} labels={days.map(weekdayShort)} height={140} target={4} format={(v) => `${v} sessions`} />
-      <p className="mt-6 font-serif text-[15px] italic leading-relaxed text-parchment-dim">
-        Four focused sessions a day is a serious scholar&apos;s day. Two long rests are not a failure of will — they are how the
-        memory consolidates what you read.
-      </p>
+      <MiniBars values={values} labels={days.map(weekdayShort)} height={190} target={4} format={(v) => `${v} sessions`} />
     </Panel>
   );
 }

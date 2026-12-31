@@ -294,20 +294,20 @@ export function TermCard({ compact = false }: { compact?: boolean }) {
     const linked = reminders.find((r) => r.id === reminderId(e.id));
     const Icon = k.icon;
     return (
-      <motion.li key={e.id} layout initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="group flex items-start gap-3 border-b border-parchment/15 py-2.5">
+      <motion.li key={e.id} layout initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="group flex items-start gap-3 py-2.5">
         <Icon size={15} strokeWidth={1.8} className="mt-1 shrink-0 text-parchment-dim" aria-hidden />
         <button type="button" className="min-w-0 flex-1 text-left" onClick={() => openEdit(e)} aria-label={`Edit ${e.title}`}>
           <span className="flex items-baseline justify-between gap-3">
-            <span className="truncate text-[15px] group-hover:text-gold">{e.title}</span>
-            <span className={cn("shrink-0 text-[13px] tabular", c.soon ? "text-gold" : "text-parchment-muted")}>{c.text}</span>
+            <span className="truncate text-[18px] font-semibold group-hover:text-gold">{e.title}</span>
+            <span className={cn("font-sans shrink-0 text-[13px] tabular", c.soon ? "text-gold" : "text-parchment-muted")}>{c.text}</span>
           </span>
-          <span className="block truncate text-[13px] text-parchment-muted">
+          <span className="font-sans block truncate text-[13px] text-parchment-muted">
             {k.label} · {whenText(e)}
           </span>
         </button>
         <button
           type="button"
-          className={cn("icon-btn h-7 shrink-0 gap-1 px-1.5 text-[13px]", linked ? "w-auto text-parchment" : "w-7 text-parchment-dim")}
+          className={cn("font-sans icon-btn h-7 shrink-0 gap-1 px-1.5 text-[13px]", linked ? "w-auto text-parchment" : "w-7 text-parchment-dim")}
           onClick={() => openEdit(e)}
           aria-label={linked ? `Reminder set for ${e.title}. Change it` : `Add a reminder for ${e.title}`}
           title={linked ? "Change the reminder" : "Add a reminder"}
@@ -332,23 +332,20 @@ export function TermCard({ compact = false }: { compact?: boolean }) {
         animate={{ opacity: 1, y: 0 }}
         exit={{ opacity: 0, height: 0 }}
         className={cn(
-          "group flex items-center gap-2 rounded-xl sm:gap-3 border border-parchment/[0.08] bg-obsidian-950/40 px-3 py-2.5",
-          c.live && "border-gold/40 bg-gold/[0.05]",
+          "group flex items-center gap-2 sm:gap-4",
           isPast && "opacity-55",
         )}
       >
-        <span className={cn("flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border bg-obsidian-950/60", k.text)}>
-          <Icon size={15} strokeWidth={1.7} />
-        </span>
+        <span className={cn("h-3 w-3 shrink-0 rotate-45", k.dot, isPast && "opacity-60")} aria-hidden />
         <div className="min-w-0 flex-1">
-          <p className="truncate text-sm">{e.title}</p>
-          <p className="truncate text-xs text-parchment-muted">
+          <p className="text-[21px] leading-tight [overflow-wrap:anywhere]">{e.title}</p>
+          <p className="font-sans truncate text-xs text-parchment-muted">
             {k.label} · {whenText(e)}
             {e.note ? ` · ${e.note}` : ""}
           </p>
-          <p className={cn("text-xs tabular sm:hidden", c.soon ? "text-gold" : "text-parchment-dim")}>{c.text}</p>
+          <p className={cn("font-sans text-xs tabular sm:hidden", c.soon ? "text-gold" : "text-parchment-dim")}>{c.text}</p>
         </div>
-        <span className={cn("shrink-0 text-right text-xs tabular max-sm:hidden", c.soon ? "text-gold" : "text-parchment-muted")}>{c.text}</span>
+        <span className={cn("font-sans shrink-0 text-right text-xs tabular max-sm:hidden", c.soon ? "text-gold" : "text-parchment-muted")}>{c.text}</span>
         <button
           className={cn("icon-btn shrink-0", linked ? "text-parchment" : "text-parchment-dim")}
           onClick={() => openEdit(e)}
@@ -369,8 +366,8 @@ export function TermCard({ compact = false }: { compact?: boolean }) {
 
   return (
     <Panel
-      title="The Term Ahead"
-      eyebrow={term ? `${term.name} · ${short(term.start)} – ${short(term.end)}` : "Your trimester at a glance"}
+      title={compact ? "The term ahead" : undefined}
+      eyebrow={term ? `${term.name}, ${short(term.start)} to ${short(term.end)}` : "Your trimester at a glance"}
       icon={CalendarRange}
       delay={0.05}
     >
@@ -380,26 +377,26 @@ export function TermCard({ compact = false }: { compact?: boolean }) {
           {!compact && (
           <>
           <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-1">
-            <p className="font-display text-3xl tabular">
+            <p className="font-headline text-[clamp(56px,9vw,104px)] leading-[0.9]">
               {today < term.start ? "Not begun" : today > term.end ? "Complete" : `Week ${week}`}
-              <span className="ml-2 text-base text-parchment-muted">
+              <span className="ml-3 text-[28px] text-parchment-muted">
                 {today < term.start ? `starts ${inDays(diffDays(today, term.start))}` : today > term.end ? "" : `of ${Math.ceil(total / 7)}`}
               </span>
             </p>
-            <p className="text-sm text-parchment-muted">
-              {Math.round(progress * 100)}% gone · {Math.max(0, left)} days left
-              {nextExam && today ? ` · next exam ${inDays(diffDays(today, nextExam.start))}` : ""}
+            <p className="text-[19px] text-parchment-dim">
+              {Math.max(0, left)} days left.
+              {nextExam && today ? ` ${nextExam.title} is ${inDays(diffDays(today, nextExam.start))}.` : ""}
             </p>
           </div>
-          <ProgressBar value={progress} className="mt-3" />
+          <ProgressBar value={progress} className="mt-6 h-9" />
           </>
           )}
 
           {/* timeline */}
-          <div className={cn("relative h-12", compact ? "mb-3" : "mt-5")} aria-hidden>
-            <div className="absolute inset-x-0 top-4 h-px bg-gold/20" />
+          <div className={cn("relative h-12", compact ? "mb-3" : "mt-8")} aria-hidden>
+            <div className="absolute inset-x-0 top-4 h-px bg-parchment/30" />
             {months.map((m) => (
-              <div key={m.ymd} className="absolute top-2 h-5 border-l border-parchment/10" style={{ left: `${pos(m.ymd)}%` }}>
+              <div key={m.ymd} className="absolute top-2 h-5 border-l border-parchment/20" style={{ left: `${pos(m.ymd)}%` }}>
                 <span className={cn("absolute top-6 font-sans text-[13px] font-semibold text-parchment-dim", pos(m.ymd) > 92 ? "right-1" : "left-1")}>{m.label}</span>
               </div>
             ))}
@@ -429,7 +426,7 @@ export function TermCard({ compact = false }: { compact?: boolean }) {
               </div>
             )}
           </div>
-          <div className={cn("mb-4 flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-parchment-muted", compact && "hidden")}>
+          <div className={cn("font-sans mb-4 flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-parchment-muted", compact && "hidden")}>
             {(Object.keys(KINDS) as TermKind[])
               .filter((k) => events.some((e) => e.kind === k))
               .map((k) => (
@@ -443,10 +440,10 @@ export function TermCard({ compact = false }: { compact?: boolean }) {
       )}
 
       {/* upcoming */}
-      <div className="mb-2 flex items-center justify-between">
-        <p className="font-sans text-[13px] font-semibold text-parchment-muted">Dates to keep</p>
+      <div className={cn("flex items-center justify-between", compact ? "mb-2" : "mb-6 mt-14")}>
+        <h3 className={cn("font-headline font-normal leading-none", compact ? "text-[24px]" : "text-[34px]")}>Dates to keep</h3>
         {!formOpen && (
-          <button className="btn-ghost py-1 text-xs" onClick={openNew}>
+          <button className="font-sans btn-ghost py-1 text-xs" onClick={openNew}>
             <Plus size={13} /> Add date
           </button>
         )}
@@ -461,7 +458,7 @@ export function TermCard({ compact = false }: { compact?: boolean }) {
             exit={{ height: 0, opacity: 0 }}
             className="overflow-hidden"
           >
-            <div className="mb-3 space-y-2 rounded-xl border border-parchment/10 bg-obsidian-950/50 p-3">
+            <div className="mb-3 space-y-2 p-5 bg-obsidian-700/70">
               <div className="flex flex-wrap gap-1.5">
                 {(Object.keys(KINDS) as TermKind[]).map((k) => {
                   const Icon = KINDS[k].icon;
@@ -487,17 +484,17 @@ export function TermCard({ compact = false }: { compact?: boolean }) {
                 onChange={(e) => setDraft({ ...draft, title: e.target.value })}
               />
               <div className={cn("grid gap-2", ranged ? "grid-cols-2 sm:grid-cols-[1fr_1fr_auto]" : "grid-cols-[1fr_auto]")}>
-                <label className="text-[13px] text-parchment-muted">
+                <label className="font-sans text-[13px] text-parchment-muted">
                   {ranged ? (draft.kind === "submission" ? "Opens" : "From") : "Date"}
                   <input type="date" className="input mt-0.5" aria-label={ranged ? "From" : "Date"} value={draft.start} onChange={(e) => setDraft({ ...draft, start: e.target.value })} />
                 </label>
                 {ranged && (
-                  <label className="text-[13px] text-parchment-muted">
+                  <label className="font-sans text-[13px] text-parchment-muted">
                     {draft.kind === "submission" ? "Closes" : "To"}
                     <input type="date" className="input mt-0.5" aria-label="To" min={draft.start} value={draft.end} onChange={(e) => setDraft({ ...draft, end: e.target.value })} />
                   </label>
                 )}
-                <label className={cn("text-[13px] text-parchment-muted", ranged && "col-span-2 sm:col-span-1")}>
+                <label className={cn("font-sans text-[13px] text-parchment-muted", ranged && "col-span-2 sm:col-span-1")}>
                   {draft.kind === "submission" ? "Deadline time" : "Time (optional)"}
                   <input type="time" className="input mt-0.5" aria-label="Time" value={draft.time} onChange={(e) => setDraft({ ...draft, time: e.target.value })} />
                 </label>
@@ -505,12 +502,12 @@ export function TermCard({ compact = false }: { compact?: boolean }) {
               <input className="input" placeholder="Note: room, syllabus, portal link…" aria-label="Note" value={draft.note} onChange={(e) => setDraft({ ...draft, note: e.target.value })} />
 
               {/* reminder, small, at the end */}
-              <div className="flex flex-wrap items-center gap-2 border-t border-parchment/[0.08] pt-2 text-xs">
+              <div className="font-sans flex flex-wrap items-center gap-2 border-t border-parchment/20 pt-2 text-xs">
                 <Bell size={13} className="text-parchment-dim" />
                 {isPro ? (
                   <>
                     <select
-                      className="input w-auto py-1 text-xs"
+                      className="font-sans input w-auto py-1 text-xs"
                       aria-label="Remind me"
                       value={draft.days}
                       onChange={(e) => setDraft({ ...draft, days: Number(e.target.value) })}
@@ -542,7 +539,7 @@ export function TermCard({ compact = false }: { compact?: boolean }) {
                         >
                           <Mail size={11} /> Email
                         </button>
-                        <span className="text-[13px] text-parchment-dim">{draft.time ? `at ${formatTime12(draft.time)}` : "at 9 am"}</span>
+                        <span className="font-sans text-[13px] text-parchment-dim">{draft.time ? `at ${formatTime12(draft.time)}` : "at 9 am"}</span>
                       </>
                     )}
                   </>
@@ -552,18 +549,18 @@ export function TermCard({ compact = false }: { compact?: boolean }) {
                   </button>
                 )}
               </div>
-              {noChannel && <p className="text-[13px] text-oxblood-500">Pick Alert or Email for the reminder.</p>}
+              {noChannel && <p className="font-sans text-[13px] text-oxblood-500">Pick Alert or Email for the reminder.</p>}
 
               <div className="flex justify-end gap-2">
                 {compact && draft.id && (
-                  <button type="button" className="btn-ghost mr-auto py-1 text-xs" onClick={() => events.filter((x) => x.id === draft.id).forEach(remove)}>
+                  <button type="button" className="font-sans btn-ghost mr-auto py-1 text-xs" onClick={() => events.filter((x) => x.id === draft.id).forEach(remove)}>
                     <Trash2 size={13} /> Delete
                   </button>
                 )}
-                <button type="button" className="btn-ghost py-1 text-xs" onClick={() => setFormOpen(false)}>
+                <button type="button" className="font-sans btn-ghost py-1 text-xs" onClick={() => setFormOpen(false)}>
                   <X size={13} /> Cancel
                 </button>
-                <button className="btn-gold py-1 text-xs" disabled={!draft.title.trim() || !draft.start || noChannel}>
+                <button className="font-sans btn-gold py-1 text-xs" disabled={!draft.title.trim() || !draft.start || noChannel}>
                   {draft.id ? "Save" : "Add to term"}
                 </button>
               </div>
@@ -572,10 +569,10 @@ export function TermCard({ compact = false }: { compact?: boolean }) {
         )}
       </AnimatePresence>
 
-      {notice && <p className="mb-2 text-xs">{notice}</p>}
+      {notice && <p className="font-sans mb-2 text-xs">{notice}</p>}
 
       {compact && upcoming.length > 0 ? (
-        <ul className="border-t border-parchment/15">
+        <ul>
           <AnimatePresence initial={false}>{upcoming.slice(0, COMPACT_ROWS).map(compactRow)}</AnimatePresence>
         </ul>
       ) : upcoming.length === 0 && !formOpen ? (
@@ -587,14 +584,14 @@ export function TermCard({ compact = false }: { compact?: boolean }) {
           </Empty>
         )
       ) : (
-        <ul className="space-y-2">
+        <ul className="space-y-5">
           <AnimatePresence initial={false}>{upcoming.map((e) => row(e, false))}</AnimatePresence>
         </ul>
       )}
 
       {!compact && past.length > 0 && (
         <div className="mt-3">
-          <button className="text-xs text-parchment-muted hover:text-gold" onClick={() => setShowPast((s) => !s)}>
+          <button className="font-sans text-xs text-parchment-muted hover:text-gold" onClick={() => setShowPast((s) => !s)}>
             {showPast ? "Hide" : "Show"} past dates ({past.length})
           </button>
           {showPast && <ul className="mt-2 space-y-2">{past.map((e) => row(e, true))}</ul>}
@@ -606,9 +603,9 @@ export function TermCard({ compact = false }: { compact?: boolean }) {
           {upcoming.length > COMPACT_ROWS ? `All ${upcoming.length} dates in Studies › Term` : "The full term in Studies › Term"}
         </a>
       ) : (
-      <p className="mt-6 border-t border-parchment/30 pt-3">
+      <p className="mt-10">
         <a href="#studies-settings" className="flex w-fit items-center gap-1.5 font-sans text-[13px] font-semibold underline-offset-4 hover:underline">
-          <Settings2 size={13} /> Term dates and how terms work at your college are in Studies › Settings
+          Change the term dates, or how terms work at your college
         </a>
       </p>
       )}

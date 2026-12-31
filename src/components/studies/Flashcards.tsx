@@ -1,11 +1,10 @@
 "use client";
 
-import { AnimatePresence, motion } from "framer-motion";
+import { motion } from "framer-motion";
 import { Layers, Plus, RotateCcw, Shuffle, Trash2 } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Panel } from "@/components/ui/Panel";
 import { Empty, focusField } from "@/components/ui/Empty";
-import { ProgressBar } from "@/components/ui/ProgressBar";
 import { useLocalStorage } from "@/hooks/useLocalStorage";
 import { dropItem } from "@/components/ui/Feedback";
 import { cn, uid } from "@/lib/utils";
@@ -53,10 +52,10 @@ export function Flashcards() {
   };
 
   return (
-    <div className="grid gap-6 xl:grid-cols-[1.4fr_1fr]">
+    <div className="grid gap-x-16 gap-y-14 xl:grid-cols-[1.4fr_1fr]">
       <Panel
         title="Recitation"
-        eyebrow={`${queue.length} cards · ${Math.round(mastery * 100)}% mastery`}
+        eyebrow={`${queue.length} ${queue.length === 1 ? "card" : "cards"}, ${Math.round(mastery * 100)}% mastered`}
         icon={Layers}
         action={
           <div className="flex gap-1">
@@ -69,7 +68,7 @@ export function Flashcards() {
           </div>
         }
       >
-        <div className="mb-4 flex flex-wrap gap-x-4 gap-y-1">
+        <div className="mb-5 flex flex-wrap gap-x-5 gap-y-1">
           {decks.map((d) => (
             <button
               key={d}
@@ -81,7 +80,6 @@ export function Flashcards() {
             </button>
           ))}
         </div>
-        <ProgressBar value={mastery} tone="green" className="mb-5" />
 
         {!card ? (
           <Empty art="cards" title="No cards yet." action={{ label: "Write your first card", onClick: () => focusField("Question or prompt") }}>
@@ -89,42 +87,35 @@ export function Flashcards() {
           </Empty>
         ) : (
           <>
-            <div className="[perspective:1400px]">
-              <AnimatePresence mode="wait">
-                <motion.button
-                  key={card.id + pos}
-                  onClick={() => setFlipped((f) => !f)}
-                  initial={{ opacity: 0, x: 40 }}
-                  animate={{ opacity: 1, x: 0, rotateY: flipped ? 180 : 0 }}
-                  exit={{ opacity: 0, x: -40 }}
-                  transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-                  className="relative block h-64 w-full [transform-style:preserve-3d]"
-                  aria-label={flipped ? "Show question" : "Reveal answer"}
-                >
-                  <div className="absolute inset-0 flex flex-col rounded-2xl border border-parchment/15 bg-obsidian-700 p-6 text-left [backface-visibility:hidden]">
-                    <div className="flex justify-between gap-3">
-                      <span className="eyebrow min-w-0 truncate">{card.deck}</span>
-                      <span className="text-[13px] text-parchment-muted">{BOX_LABEL[card.box]}</span>
-                    </div>
-                    <p className="my-auto font-display text-2xl leading-snug md:text-3xl">{card.front}</p>
-                    <p className="text-center text-[13px] text-parchment-muted">Tap to reveal</p>
-                  </div>
-                  <div className="absolute inset-0 flex flex-col rounded-2xl border border-racing-500/50 bg-racing-900 p-6 text-left [backface-visibility:hidden] [transform:rotateY(180deg)]">
-                    <span className="eyebrow text-parchment">Answer</span>
-                    <p className="my-auto font-serif text-xl leading-relaxed md:text-2xl">{card.back}</p>
-                  </div>
-                </motion.button>
-              </AnimatePresence>
-            </div>
-            <div className="mt-4 flex items-center justify-between gap-3">
-              <span className="text-xs tabular text-parchment-muted">
-                Card {(pos % queue.length) + 1} of {queue.length} · this sitting {session.good} ✓ {session.again} ↺
+            <button
+              key={card.id + pos}
+              type="button"
+              onClick={() => setFlipped((f) => !f)}
+              aria-expanded={flipped}
+              className="flex min-h-[300px] w-full flex-col items-start bg-obsidian-700/70 p-6 text-left md:min-h-[380px] md:p-9"
+            >
+              <span className="flex w-full justify-between gap-3 font-sans text-[14px] text-parchment-dim">
+                <span className="min-w-0 truncate font-semibold text-parchment">{card.deck}</span>
+                <span className="shrink-0">{BOX_LABEL[card.box]}</span>
               </span>
-              <div className="flex gap-2">
-                <button className="btn-oxblood" onClick={() => grade(false)} disabled={!flipped}>
+              <span className={cn("mt-7 block w-full font-headline leading-[1.02] [overflow-wrap:anywhere]", card.front.length > 90 ? "text-[28px] md:text-[34px]" : "text-[36px] md:text-[52px]")}>{card.front}</span>
+              {flipped ? (
+                <motion.span initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.18 }} className="mt-6 block w-full whitespace-pre-line text-[21px] leading-[1.42] md:text-[23px]">
+                  {card.back}
+                </motion.span>
+              ) : (
+                <span className="mt-auto pt-8 font-sans text-[15px] font-semibold underline decoration-[1.5px] underline-offset-[5px]">Show the answer</span>
+              )}
+            </button>
+            <div className="mt-5 flex flex-wrap items-center justify-between gap-4">
+              <span className="font-sans text-[14px] tabular text-parchment-dim">
+                Card {(pos % queue.length) + 1} of {queue.length}. This sitting: {session.good} known, {session.again} to repeat.
+              </span>
+              <div className="flex gap-3 max-sm:w-full max-sm:[&>button]:flex-1">
+                <button className="btn-ghost" onClick={() => grade(false)} disabled={!flipped}>
                   Again
                 </button>
-                <button className="btn-green" onClick={() => grade(true)} disabled={!flipped}>
+                <button className="btn-gold" onClick={() => grade(true)} disabled={!flipped}>
                   Knew it
                 </button>
               </div>
@@ -133,9 +124,9 @@ export function Flashcards() {
         )}
       </Panel>
 
-      <div className="space-y-6">
-        <Panel title="Write a Card" eyebrow="Question · answer" icon={Plus} delay={0.05}>
-          <form onSubmit={add} className="space-y-2">
+      <div className="space-y-14">
+        <Panel title="Write a card" icon={Plus} delay={0.05}>
+          <form onSubmit={add} className="space-y-4">
             <input className="input" list="decks" placeholder="Deck (e.g. Contracts)" aria-label="Deck" value={draft.deck} onChange={(e) => setDraft({ ...draft, deck: e.target.value })} />
             <datalist id="decks">
               {decks.filter((d) => d !== "All").map((d) => (
@@ -149,22 +140,22 @@ export function Flashcards() {
             </button>
           </form>
         </Panel>
-        <Panel title="The Boxes" eyebrow="Leitner system" icon={Layers} delay={0.1}>
+        <Panel title="How well you know them" eyebrow="Know a card and it moves right. Miss it and it starts again." icon={Layers} delay={0.1}>
           <div className="grid grid-cols-5 gap-2">
             {[1, 2, 3, 4, 5].map((b) => {
               const n = pool.filter((c) => c.box === b).length;
               return (
                 <div key={b} className="text-center">
-                  <div className="flex h-24 items-end justify-center rounded-lg border border-parchment/[0.08] bg-obsidian-950/40 p-1">
+                  <div className="flex h-24 items-end">
                     <motion.div
-                      className="w-full rounded-sm bg-gold"
+                      className="min-h-[3px] w-full bg-parchment"
                       initial={{ height: 0 }}
                       animate={{ height: `${pool.length ? (n / pool.length) * 100 : 0}%` }}
                       transition={{ duration: 0.6 }}
                     />
                   </div>
-                  <p className="mt-1 font-display text-lg tabular">{n}</p>
-                  <p className="text-[13px] text-parchment-muted">{BOX_LABEL[b]}</p>
+                  <p className="mt-2 font-headline text-[26px] leading-none">{n}</p>
+                  <p className="font-sans text-[13px] text-parchment-muted">{BOX_LABEL[b]}</p>
                 </div>
               );
             })}
@@ -172,7 +163,6 @@ export function Flashcards() {
           <ul className="mt-5 max-h-52 space-y-1 overflow-y-auto pr-1 text-sm">
             {pool.map((c) => (
               <li key={c.id} className="group flex items-center gap-2 rounded px-1 py-1 hover:bg-parchment/[0.05]">
-                <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-gold" style={{ opacity: 0.2 + c.box * 0.16 }} />
                 <span className="flex-1 truncate text-parchment-dim">{c.front}</span>
                 <button className="icon-btn h-6 w-6 transition focus-visible:opacity-100 group-hover:opacity-100 [@media(hover:hover)]:opacity-0" aria-label="Delete card" onClick={() => dropItem("flashcards", c.id, c.front)}>
                   <Trash2 size={12} />

@@ -169,14 +169,14 @@ export function DataVault({ asText }: { asText?: boolean } = {}) {
                   <div className="mb-4 flex items-start justify-between">
                     <div>
                       <p className="eyebrow mb-1">The strongroom</p>
-                      <h2 className="font-display text-3xl">Your data</h2>
+                      <h2 className="font-headline text-3xl">Your data</h2>
                     </div>
                     <button className="icon-btn" onClick={() => setOpen(false)} aria-label="Close">
                       <X size={18} />
                     </button>
                   </div>
 
-                  <div className="rounded-xl border border-racing-500/40 bg-racing-700/20 p-4 text-sm leading-relaxed">
+                  <div className=" p-4 text-sm leading-relaxed bg-obsidian-700/70">
                     {syncing ? (
                       <>
                         <p className="flex items-center gap-2 font-medium text-parchment">
@@ -202,20 +202,20 @@ export function DataVault({ asText }: { asText?: boolean } = {}) {
                   </div>
 
                   <dl className="mt-4 grid grid-cols-3 gap-2 text-center">
-                    <div className="rounded-lg border border-parchment/[0.08] p-2.5">
-                      <dt className="text-[13px] text-parchment-muted">Collections</dt>
-                      <dd className="font-display text-xl tabular">{stats.keys}</dd>
+                    <div className="p-2.5 bg-obsidian-700/70">
+                      <dt className="font-sans text-[13px] text-parchment-muted">Collections</dt>
+                      <dd className="font-headline text-xl tabular">{stats.keys}</dd>
                     </div>
-                    <div className="rounded-lg border border-parchment/[0.08] p-2.5">
-                      <dt className="text-[13px] text-parchment-muted">Size</dt>
-                      <dd className="font-display text-xl tabular">{(stats.bytes / 1024).toFixed(1)} KB</dd>
+                    <div className="p-2.5 bg-obsidian-700/70">
+                      <dt className="font-sans text-[13px] text-parchment-muted">Size</dt>
+                      <dd className="font-headline text-xl tabular">{(stats.bytes / 1024).toFixed(1)} KB</dd>
                     </div>
-                    <div className="rounded-lg border border-parchment/[0.08] p-2.5">
-                      <dt className="text-[13px] text-parchment-muted">Last backup</dt>
+                    <div className="p-2.5 bg-obsidian-700/70">
+                      <dt className="font-sans text-[13px] text-parchment-muted">Last backup</dt>
                       <dd className="font-display text-base tabular">{lastBackup ? new Date(lastBackup).toLocaleDateString() : "Never"}</dd>
                     </div>
                   </dl>
-                  <p className="mt-2 text-[13px] text-parchment-muted">
+                  <p className="font-sans mt-2 text-[13px] text-parchment-muted">
                     Protected storage:{" "}
                     {persisted === null ? "not supported by this browser" : persisted ? "on — the browser won't clear it to save space" : "not granted — back up regularly"}
                   </p>
@@ -242,9 +242,9 @@ export function DataVault({ asText }: { asText?: boolean } = {}) {
                       }}
                     />
                   </div>
-                  <p className="mt-2 text-[13px] text-parchment-muted">Restoring merges the backup into this device, replacing any collection it contains.</p>
+                  <p className="font-sans mt-2 text-[13px] text-parchment-muted">Restoring merges the backup into this device, replacing any collection it contains.</p>
 
-                  <div className="mt-5 border-t border-parchment/[0.08] pt-4">
+                  <div className="mt-5 border-t border-parchment/20 pt-4">
                     {confirmErase ? (
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <span className="text-sm text-oxblood-500">{syncing ? "Erase every entry on this device and in your synced account? This can't be undone." : "Erase every entry on this device? This can't be undone."}</span>
@@ -258,7 +258,7 @@ export function DataVault({ asText }: { asText?: boolean } = {}) {
                         </div>
                       </div>
                     ) : (
-                      <button className="btn-ghost text-xs text-parchment-muted" onClick={() => setConfirmErase(true)}>
+                      <button className="font-sans btn-ghost text-xs text-parchment-muted" onClick={() => setConfirmErase(true)}>
                         <Trash2 size={13} /> Erase all data on this device
                       </button>
                     )}

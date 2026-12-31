@@ -52,7 +52,7 @@ export function PriveCode() {
       <div className="gold-rule my-5" />
       <div className="mb-2 flex items-center justify-between">
         <p className="eyebrow">Who opened Privè · last 30 days</p>
-        <button className="text-xs text-gold hover:underline" onClick={() => void loadUsage()}>
+        <button className="font-sans text-xs text-gold hover:underline" onClick={() => void loadUsage()}>
           Refresh
         </button>
       </div>
@@ -69,13 +69,13 @@ export function PriveCode() {
             {usage.map((r) => (
               <li key={r.email} className="flex items-center justify-between border-b border-parchment/25 py-2.5 text-sm">
                 <span className="min-w-0 truncate">{r.email || "(no email)"}</span>
-                <span className="shrink-0 pl-3 text-[13px] text-parchment-muted">
+                <span className="font-sans shrink-0 pl-3 text-[13px] text-parchment-muted">
                   {r.joins}× · last {new Date(r.last_at).toLocaleString(undefined, { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" })}
                 </span>
               </li>
             ))}
           </ul>
-          <p className="mt-3 text-[13px] leading-relaxed text-parchment-muted">To remove someone: end their Pro below (they lose every room), or change the code above so the old one stops working.</p>
+          <p className="font-sans mt-3 text-[13px] leading-relaxed text-parchment-muted">To remove someone: end their Pro below (they lose every room), or change the code above so the old one stops working.</p>
         </>
       )}
     </Panel>

@@ -45,12 +45,12 @@ export function KeyBox({
   return (
     <form onSubmit={save} className="space-y-3">
       <div className="text-sm text-parchment-dim">{intro}</div>
-      <ol className="list-decimal space-y-1 pl-5 text-xs leading-relaxed text-parchment-muted">
+      <ol className="font-sans list-decimal space-y-1 pl-5 text-xs leading-relaxed text-parchment-muted">
         {steps.map((s) => (
           <li key={s}>{s}</li>
         ))}
       </ol>
-      <a href={link.href} target="_blank" rel="noopener noreferrer" className="btn-ghost w-full justify-center text-xs">
+      <a href={link.href} target="_blank" rel="noopener noreferrer" className="font-sans btn-ghost w-full justify-center text-xs">
         <ExternalLink size={13} /> Get a free key: {link.label}
       </a>
       <label className="block">
@@ -71,11 +71,11 @@ export function KeyBox({
           />
         </div>
       </label>
-      {error && <p className="rounded-lg border border-oxblood-500/50 px-3 py-2 text-xs text-oxblood-500">{error}</p>}
+      {error && <p className="font-sans px-3 py-2 text-xs text-oxblood-500 bg-obsidian-700/70">{error}</p>}
       <button className="btn-gold w-full" disabled={busy || !key.trim()}>
         {busy ? <Loader2 size={14} className="animate-spin" /> : <ShieldCheck size={14} />} Save and check
       </button>
-      <p className="text-[13px] leading-relaxed text-parchment-muted">
+      <p className="font-sans text-[13px] leading-relaxed text-parchment-muted">
         {note ?? "Your key is kept in this browser and, with Pro sync, on your other signed-in devices. It isn't put in backup files. What you send goes straight to the AI service. Free tiers may let the provider use it to improve their products, so don't send anything confidential."}
       </p>
     </form>

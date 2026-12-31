@@ -297,7 +297,7 @@ function RedeemDialog({ open, prefill, onClose }: { open: boolean; prefill: stri
             <div className="mb-4 flex items-start justify-between">
               <div>
                 <p className="eyebrow mb-1">Membership</p>
-                <h2 className="font-display text-3xl">Sepra OS Pro</h2>
+                <h2 className="font-headline text-3xl">Sepra OS Pro</h2>
               </div>
               <button className="icon-btn" onClick={onClose} aria-label="Close">
                 <X size={18} />
@@ -305,23 +305,23 @@ function RedeemDialog({ open, prefill, onClose }: { open: boolean; prefill: stri
             </div>
 
             {status === "pro" && license ? (
-              <div className="rounded-xl border border-gold/40 bg-gold/[0.06] p-4">
+              <div className=" p-4 bg-obsidian-700/70">
                 <p className="flex items-center gap-2 font-display text-xl">
                   <Crown size={18} className="text-gold" /> Pro · {license.n}
                 </p>
                 <p className="mt-1 text-sm text-parchment-dim">
                   Valid until <span className="text-gold-light">{fmt(license.e)}</span> · {daysLeft} day{daysLeft === 1 ? "" : "s"} left
                 </p>
-                {license.i !== "granted" && <p className="mt-1 text-[13px] text-parchment-muted">Code {license.i}</p>}
+                {license.i !== "granted" && <p className="font-sans mt-1 text-[13px] text-parchment-muted">Code {license.i}</p>}
               </div>
             ) : status === "expired" && license ? (
-              <div className="rounded-xl border border-oxblood-500/50 bg-oxblood-deep/40 p-4 text-sm">
+              <div className=" p-4 text-sm bg-obsidian-700/70">
                 <p className="font-medium text-parchment">Your Pro pass ended on {fmt(license.e)}.</p>
                 <p className="mt-1 text-parchment-dim">Everything you wrote is still here — enter a renewal code to open it again.</p>
               </div>
             ) : (
               <>
-                <p className="mb-3 font-serif text-lg italic text-parchment-dim">Every chapter, every room, every tool.</p>
+                <p className="mb-3 font-serif text-lg text-parchment-dim">Every chapter, every room, every tool.</p>
                 <Perks />
               </>
             )}
@@ -329,15 +329,15 @@ function RedeemDialog({ open, prefill, onClose }: { open: boolean; prefill: stri
             <div className="gold-rule my-5" />
             <p className="eyebrow mb-2">{status === "pro" ? "Have a renewal code?" : "Redeem a code"}</p>
             <RedeemForm prefill={prefill} autoSubmit={!!prefill} />
-            <p className="mt-3 text-xs text-parchment-muted">{PRO_CONTACT}</p>
+            <p className="font-sans mt-3 text-xs text-parchment-muted">{PRO_CONTACT}</p>
 
             {cloud && email && (
-              <p className="mt-4 text-[13px] text-parchment-muted">
+              <p className="font-sans mt-4 text-[13px] text-parchment-muted">
                 Signed in as <span className="text-parchment-dim">{email}</span>. Pro follows your account to any device.
               </p>
             )}
             {license && !cloud && (
-              <button className="btn-ghost mt-4 text-xs text-parchment-muted" onClick={remove}>
+              <button className="font-sans btn-ghost mt-4 text-xs text-parchment-muted" onClick={remove}>
                 Remove code from this device
               </button>
             )}
@@ -371,8 +371,8 @@ export function LockedModule({ mod }: { mod: Module }) {
       <p className="flex items-center justify-center gap-1.5 font-sans text-[13px] font-semibold text-gold">
         <Lock size={12} strokeWidth={2.5} /> For Pro readers
       </p>
-      <h3 className="mt-2 font-display text-[40px] font-extrabold leading-none tracking-[-0.025em]">{mod.label}</h3>
-      <p className="mx-auto mt-3 max-w-md font-display text-[18px] italic leading-snug text-parchment-dim">
+      <h3 className="mt-2 font-headline text-[40px] leading-none">{mod.label}</h3>
+      <p className="mx-auto mt-3 max-w-md font-display text-[18px] leading-snug text-parchment-dim">
         {status === "expired" && license ? `Your pass ended on ${fmt(license.e)}. Your entries are safe and waiting.` : mod.blurb}
       </p>
       <div className="mx-auto mt-6 max-w-sm text-left">

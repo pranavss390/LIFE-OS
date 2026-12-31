@@ -23,7 +23,7 @@ export function Inbox({ courses, file, open }: { courses: Course[]; file: (text:
 
   return (
     <div>
-      <h2 className="font-display text-[34px] font-extrabold leading-none tracking-[-0.025em]">Inbox</h2>
+      <h2 className="font-headline text-[34px] leading-none">Inbox</h2>
       <p className="mt-2 text-parchment-dim">Thoughts you jotted down, ready to file to a course.</p>
       <textarea
         aria-label="New note"

@@ -138,7 +138,7 @@ export function Members() {
           <p className="text-sm text-parchment-dim">
             You&apos;re signed in as <span className="text-gold-light">{me}</span>, which isn&apos;t an owner account.
           </p>
-          <p className="mt-3 text-xs leading-relaxed text-parchment-muted">
+          <p className="font-sans mt-3 text-xs leading-relaxed text-parchment-muted">
             If this is your site: in Supabase, open the SQL Editor and run{" "}
             <code className="rounded bg-obsidian-950/70 px-1 py-0.5 text-gold-light">insert into public.admins (email) values (&apos;{me}&apos;);</code> then reload this page.
           </p>
@@ -152,18 +152,18 @@ export function Members() {
     <div className="mx-auto max-w-5xl">
       <header className="mb-8">
         <p className="eyebrow mb-2">Owner only</p>
-        <h1 className="font-display text-4xl md:text-5xl">The Mint</h1>
-        <p className="mt-2 max-w-2xl font-serif text-lg italic text-parchment-dim">
+        <h1 className="font-headline text-4xl md:text-5xl">The Mint</h1>
+        <p className="mt-2 max-w-2xl font-serif text-lg text-parchment-dim">
           Pro belongs to an account. Send a single-use code, or grant it straight to a friend&apos;s email, then extend or end it here.
         </p>
         <div className="gold-rule mt-6" />
       </header>
 
-      <div className="grid items-start gap-6 lg:grid-cols-[1fr_1.15fr]">
+      <div className="grid items-start gap-x-16 gap-y-14 lg:grid-cols-[1fr_1.15fr]">
         <div className="space-y-6">
           <PriveCode />
           <Panel title="Give Pro" eyebrow="New pass" icon={Stamp}>
-            <div className="mb-4 grid grid-cols-2 gap-1 border border-parchment/10 p-1 text-sm">
+            <div className="mb-4 grid grid-cols-2 gap-1 border border-parchment/20 p-1 text-sm">
               {(
                 [
                   ["code", "Make a code", Ticket],
@@ -208,14 +208,14 @@ export function Members() {
               </button>
             )}
             {error && <p className="mt-3 text-sm text-oxblood-500">{error}</p>}
-            {tab === "email" && granted && <p className="mt-3 rounded-lg border border-racing-500/40 px-3 py-2 text-sm text-racing-500">{granted}</p>}
+            {tab === "email" && granted && <p className="mt-3 px-3 py-2 text-sm text-racing-500 bg-obsidian-700/70">{granted}</p>}
           </Panel>
 
           <AnimatePresence>
             {issued && tab === "code" && (
               <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>
                 <Panel title={`For ${issued.name}`} eyebrow={`Valid until ${fmt(issued.ends_on)}`} icon={Check}>
-                  <p className="rounded-lg border border-parchment/[0.14] bg-obsidian-950/60 p-3 text-center font-mono text-2xl tracking-widest text-gold-light">{issued.code}</p>
+                  <p className=" p-5 text-center font-mono text-2xl tracking-widest text-gold-light bg-obsidian-700/70">{issued.code}</p>
                   <div className="mt-3 grid gap-2 sm:grid-cols-3">
                     <button className="btn-gold" onClick={() => copy(message(issued), "msg")}>
                       {copied === "msg" ? <Check size={14} /> : <ClipboardCopy size={14} />} Message
@@ -227,7 +227,7 @@ export function Members() {
                       {copied === "code" ? <Check size={14} /> : <ClipboardCopy size={14} />} Code
                     </button>
                   </div>
-                  <p className="mt-2 text-[13px] text-parchment-muted">Works once. Whoever redeems it first gets Pro on their account.</p>
+                  <p className="font-sans mt-2 text-[13px] text-parchment-muted">Works once. Whoever redeems it first gets Pro on their account.</p>
                 </Panel>
               </motion.div>
             )}
@@ -256,25 +256,25 @@ export function Members() {
                       <div className="flex items-center justify-between gap-2">
                         <span className="min-w-0">
                           <span className="font-display text-lg">{p.name || p.email.split("@")[0]}</span>
-                          <span className="block truncate text-xs text-parchment-muted">{p.email}</span>
+                          <span className="font-sans block truncate text-xs text-parchment-muted">{p.email}</span>
                         </span>
                         <span className={cn("chip shrink-0", active ? "border-racing-500/60 text-racing-500" : "border-oxblood-500/50 text-oxblood-500")}>
                           {p.revoked ? "Cancelled" : active ? "Active" : "Ended"}
                         </span>
                       </div>
-                      <div className="mt-1 flex flex-wrap items-center justify-between gap-2 text-xs text-parchment-muted">
+                      <div className="font-sans mt-1 flex flex-wrap items-center justify-between gap-2 text-xs text-parchment-muted">
                         <span className="tabular">until {fmt(p.ends_on)}</span>
                         <span className="flex gap-1">
-                          <button className="btn-ghost px-2 py-1 text-xs" onClick={() => update(p, { ends_on: addMonths(1, p.ends_on > today ? p.ends_on : today), revoked: false })}>
+                          <button className="font-sans btn-ghost px-2 py-1 text-xs" onClick={() => update(p, { ends_on: addMonths(1, p.ends_on > today ? p.ends_on : today), revoked: false })}>
                             +1 month
                           </button>
                           {p.revoked ? (
-                            <button className="btn-ghost px-2 py-1 text-xs" onClick={() => update(p, { revoked: false })}>
+                            <button className="font-sans btn-ghost px-2 py-1 text-xs" onClick={() => update(p, { revoked: false })}>
                               <RotateCcw size={12} /> Restore
                             </button>
                           ) : (
                             <button
-                              className="btn-ghost px-2 py-1 text-xs text-oxblood-500"
+                              className="font-sans btn-ghost px-2 py-1 text-xs text-oxblood-500"
                               onClick={async () => (await ask("Cancel Pro now?", `${p.email} loses Pro straight away.`, "Cancel Pro", "Keep Pro")) && update(p, { revoked: true })}
                             >
                               <Ban size={12} /> Cancel
@@ -298,7 +298,7 @@ export function Members() {
                   <li key={c.code} className="flex items-center justify-between gap-2 border-b border-parchment/25 py-2.5 text-sm">
                     <span className="min-w-0">
                       <span className="font-mono text-gold-light">{c.code}</span>
-                      <span className="block text-xs text-parchment-muted">
+                      <span className="font-sans block text-xs text-parchment-muted">
                         {c.name} · until {fmt(c.ends_on)}
                       </span>
                     </span>

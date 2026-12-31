@@ -282,11 +282,11 @@ function SignIn() {
       >
         <div className="mb-6 flex flex-col items-center text-center">
           <span className="mb-4 flex items-baseline gap-1.5">
-            <span className="font-display text-3xl tracking-[-0.02em] text-parchment">Sepra</span>
+            <span className="font-headline text-3xl text-parchment">Sepra</span>
             <span className="font-sans text-[13px] font-semibold text-gold">OS</span>
           </span>
           <p className="eyebrow mb-1">Vita bene ordinata</p>
-          <h1 className="font-display text-4xl">Sepra OS</h1>
+          <h1 className="font-headline text-4xl">Sepra OS</h1>
           <div className="gold-rule mt-4 w-24" />
         </div>
 
@@ -302,15 +302,15 @@ function SignIn() {
                 void (mode === "code" ? send() : mode === "password" ? signInPassword() : signUp());
               }}
             >
-              <p className="mb-4 text-center font-serif text-lg italic text-parchment-dim">{lede}</p>
-              {info && <p className="mb-3 rounded-lg border border-gold/25 px-3 py-2 text-xs leading-relaxed text-parchment-dim">{info}</p>}
+              <p className="mb-4 text-center font-serif text-lg text-parchment-dim">{lede}</p>
+              {info && <p className="font-sans mb-3 px-3 py-2 text-xs leading-relaxed text-parchment-dim bg-obsidian-700/70">{info}</p>}
               {emailField}
               {mode === "password" && <PasswordInput label="Password" value={password} onChange={setPassword} autoComplete="current-password" autoFocus={!!email} />}
               {mode === "signup" && (
                 <>
                   <PasswordInput label="Password" value={password} onChange={setPassword} autoComplete="new-password" />
                   <PasswordInput label="Confirm password" value={confirmPw} onChange={setConfirmPw} autoComplete="new-password" />
-                  <p className="mt-1 text-[13px] text-parchment-muted">At least {MIN_PASSWORD} characters. We&apos;ll email a code once to confirm it&apos;s your address.</p>
+                  <p className="font-sans mt-1 text-[13px] text-parchment-muted">At least {MIN_PASSWORD} characters. We&apos;ll email a code once to confirm it&apos;s your address.</p>
                 </>
               )}
               <button type="submit" className="btn-gold mt-4 w-full" disabled={busy || !email.trim() || (mode !== "code" && !password)}>
@@ -318,7 +318,7 @@ function SignIn() {
                 {mode === "code" ? "Email me a sign-in code" : mode === "password" ? "Sign in" : "Create account"}
               </button>
 
-              <div className="mt-4 flex flex-col items-center gap-1.5 text-xs">
+              <div className="font-sans mt-4 flex flex-col items-center gap-1.5 text-xs">
                 {mode === "code" && (
                   <button type="button" className={cn("flex items-center gap-1.5", link)} onClick={() => switchMode("password")}>
                     <KeyRound size={12} /> Use a password instead
@@ -378,7 +378,7 @@ function SignIn() {
               <button type="submit" className="btn-gold mt-4 w-full" disabled={busy || code.length < 6}>
                 {busy ? <Loader2 size={15} className="animate-spin" /> : <ShieldCheck size={15} />} {mode === "signup" ? "Confirm" : "Sign in"}
               </button>
-              <div className="mt-3 flex items-center justify-between text-xs">
+              <div className="font-sans mt-3 flex items-center justify-between text-xs">
                 <button
                   type="button"
                   className="flex items-center gap-1 text-parchment-muted hover:text-parchment"
@@ -398,9 +398,9 @@ function SignIn() {
           )}
         </AnimatePresence>
 
-        {error && <p className="mt-4 rounded-lg border border-oxblood-500/50 px-3 py-2 text-sm text-oxblood-500">{error}</p>}
+        {error && <p className="mt-4 px-3 py-2 text-sm text-oxblood-500 bg-obsidian-700/70">{error}</p>}
 
-        <p className="mt-6 text-center text-[13px] leading-relaxed text-parchment-muted">
+        <p className="font-sans mt-6 text-center text-[13px] leading-relaxed text-parchment-muted">
           Everything you write is saved on your device. With Pro, it also syncs to your account so it follows you to any device.
         </p>
       </motion.div>
@@ -466,7 +466,7 @@ function PasswordDialog({ email, onClose }: { email: string; onClose: () => void
         aria-label="Password"
       >
         <div className="mb-1 flex items-center justify-between">
-          <h2 className="font-display text-2xl">Password</h2>
+          <h2 className="font-headline text-2xl">Password</h2>
           <button type="button" className="icon-btn" onClick={onClose} aria-label="Close">
             <X size={16} />
           </button>
@@ -482,7 +482,7 @@ function PasswordDialog({ email, onClose }: { email: string; onClose: () => void
           </>
         ) : (
           <>
-            <p className="text-xs text-parchment-muted">
+            <p className="font-sans text-xs text-parchment-muted">
               Set a password for <span className="text-parchment-dim">{email}</span>. Email codes keep working too.
             </p>
             <input type="email" className="hidden" autoComplete="username" value={email} readOnly />
@@ -490,11 +490,11 @@ function PasswordDialog({ email, onClose }: { email: string; onClose: () => void
             <PasswordInput label="Confirm password" value={pw2} onChange={setPw2} autoComplete="new-password" />
             {nonceSent && (
               <label className="mt-3 block">
-                <span className="text-xs text-parchment-dim">To keep your account safe, enter the code we just emailed to {email}.</span>
+                <span className="font-sans text-xs text-parchment-dim">To keep your account safe, enter the code we just emailed to {email}.</span>
                 <input className="input mt-1" inputMode="numeric" autoComplete="one-time-code" aria-label="Confirmation code" value={nonce} onChange={(e) => setNonce(e.target.value)} autoFocus />
               </label>
             )}
-            {error && <p className="mt-3 text-xs text-oxblood-500">{error}</p>}
+            {error && <p className="font-sans mt-3 text-xs text-oxblood-500">{error}</p>}
             <button className="btn-gold mt-5 w-full" disabled={busy || !pw || !pw2}>
               {busy ? <Loader2 size={15} className="animate-spin" /> : <KeyRound size={15} />} Save password
             </button>

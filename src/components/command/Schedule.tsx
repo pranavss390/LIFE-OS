@@ -68,11 +68,11 @@ export function Schedule({ date, setDate }: { date: string; setDate: (key: strin
           <ChevronRight size={16} />
         </button>
         {!isToday && (
-          <button className="btn-ghost text-xs" onClick={() => setDate(today)}>
+          <button className="font-sans btn-ghost text-xs" onClick={() => setDate(today)}>
             Today
           </button>
         )}
-        <span className="ml-auto text-xs tabular text-parchment-muted">
+        <span className="font-sans ml-auto text-xs tabular text-parchment-muted">
           {doneIds.filter((id) => list.some((b) => b.id === id)).length}/{list.length} done
         </span>
       </div>
@@ -111,7 +111,7 @@ export function Schedule({ date, setDate }: { date: string; setDate: (key: strin
               const progress = live ? (nowMin - s) / (e - s) : 0;
               return (
                 <motion.li key={b.id} layout initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 10 }} className="group relative grid grid-cols-[60px_1fr] items-stretch gap-2 sm:gap-4">
-                  <div className="pt-3 text-right text-[13px] tabular text-parchment-muted">{formatTime12(b.start)}</div>
+                  <div className="font-sans pt-3 text-right text-[13px] tabular text-parchment-muted">{formatTime12(b.start)}</div>
                   <span className={cn("absolute left-[64px] top-[18px] h-2 w-2 rounded-full ring-4 ring-obsidian", CATEGORY[b.category].dot, live && "animate-pulse")} />
                   <div className={cn("relative ml-3 overflow-hidden border-b border-l-[3px] border-b-parchment/25 px-3 py-3 transition-colors", CATEGORY[b.category].bar, live && "bg-gold/[0.05]")}>
                     {live && <motion.div className="absolute inset-y-0 left-0 bg-gold/[0.06]" initial={false} animate={{ width: `${progress * 100}%` }} />}
@@ -128,7 +128,7 @@ export function Schedule({ date, setDate }: { date: string; setDate: (key: strin
                         <p className={cn("text-[16px] leading-snug", past && "text-parchment-dim")}>
                           <Struck on={ticked}>{b.title}</Struck>
                         </p>
-                        <p className="text-[13px] tabular text-parchment-muted">
+                        <p className="font-sans text-[13px] tabular text-parchment-muted">
                           {formatTime12(b.start)} – {formatTime12(b.end)} · {CATEGORY[b.category].label}
                           {b.place ? ` · ${b.place}` : ""} · {repeatLabel(b)}
                           {live && <span className="ml-2 text-gold-light">● now</span>}
