@@ -9,23 +9,9 @@ import { useToday } from "@/hooks/useToday";
 import { undoBar } from "@/components/ui/Feedback";
 import { get, put } from "@/lib/aiStore";
 import { cn, dayKey, uid } from "@/lib/utils";
+import { DEFAULT_PLAN, SPLITS, type Exercise, type Session, type Split } from "./workoutCore";
 
-export const SPLITS = ["Push", "Pull", "Legs", "Upper", "Lower", "Conditioning", "Rest"] as const;
-export type Split = (typeof SPLITS)[number];
 const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
-
-export interface Exercise {
-  id: string;
-  name: string;
-  sets: number;
-  reps: number;
-  weight: number;
-}
-export interface Session {
-  date: string;
-  split: Split;
-  exercises: Exercise[];
-}
 
 const SUGGESTED: Record<Split, string[]> = {
   Push: ["Bench Press", "Overhead Press", "Incline DB Press", "Lateral Raise", "Triceps Pushdown"],
@@ -36,8 +22,6 @@ const SUGGESTED: Record<Split, string[]> = {
   Conditioning: ["Rowing 2k", "Sled Push", "Farmer's Carry"],
   Rest: [],
 };
-
-export const DEFAULT_PLAN: Split[] = ["Rest", "Push", "Pull", "Legs", "Upper", "Lower", "Conditioning"];
 
 export function WorkoutLog() {
   const [plan, setPlan] = useLocalStorage<Split[]>("workout-plan", DEFAULT_PLAN);

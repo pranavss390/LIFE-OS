@@ -29,7 +29,7 @@ import {
   type Suggestion,
 } from "@/lib/gmail";
 import { prettyDate, type Block } from "@/lib/plan";
-import { REMIND_DAYS, reminderFor, reminderId, type TermEvent } from "@/components/command/TermPlanner";
+import { REMIND_DAYS, reminderFor, reminderId, type TermEvent } from "@/components/command/termCore";
 import { MailReminder, useReminderStore } from "./MailReminder";
 import { cn, formatTime12 } from "@/lib/utils";
 

@@ -7,13 +7,7 @@ import { useLocalStorage } from "@/hooks/useLocalStorage";
 import { NumberInput } from "@/components/ui/NumberInput";
 import { chime, startAmbient, type AmbientKind } from "@/lib/audio";
 import { dayKey, formatClock } from "@/lib/utils";
-
-export type Guide = "silent" | "box" | "478";
-export interface MeditationPrefs {
-  minutes: number;
-  guide: Guide;
-}
-export const MEDITATION_DEFAULTS: MeditationPrefs = { minutes: 10, guide: "box" };
+import { MEDITATION_DEFAULTS, type Guide, type MeditationPrefs } from "./meditationCore";
 
 /** Breath patterns: [label, seconds, target scale] */
 const PATTERNS: Record<Exclude<Guide, "silent">, [string, number, number][]> = {

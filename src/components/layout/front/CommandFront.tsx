@@ -4,7 +4,7 @@ import { useMemo } from "react";
 import { Struck, Tick } from "@/components/ui/Tick";
 import type { Task } from "@/components/command/PriorityTasks";
 import type { Reminder } from "@/components/command/reminderCore";
-import { KINDS, type Term, type TermEvent } from "@/components/command/TermPlanner";
+import { KINDS, type Term, type TermEvent } from "@/components/command/termCore";
 import { useClassData } from "@/components/studies/useClassData";
 import { useLocalStorage } from "@/hooks/useLocalStorage";
 import { useNow } from "@/hooks/useNow";

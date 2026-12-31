@@ -7,7 +7,7 @@ import { type Block } from "@/lib/plan";
 import { ATTENDANCE_DEFAULT, classesOf, courseStats, sittingKey, type AttendanceCfg, type Sitting, type SittingLog } from "@/lib/classes";
 import { attendanceSpan, dcBaselines, dcMarks, dcRegister, type DcData } from "@/lib/digicampus";
 import { dayKey } from "@/lib/utils";
-import type { Term } from "@/components/command/TermPlanner";
+import type { Term } from "@/components/command/termCore";
 
 /**
  * Everything Classes and Attendance share. Classes live in the one `schedule` list.

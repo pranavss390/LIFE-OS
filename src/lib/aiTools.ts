@@ -8,7 +8,7 @@ import { reviseBlock } from "@/lib/record";
 import { blocksOn, DAY_LONG, filedAs, kindOf, repeatLabel, weekKeys, type Block, type Category } from "@/lib/plan";
 import { addDone, removeDoneRef } from "@/lib/done";
 import { type Priority, type Task } from "@/components/command/PriorityTasks";
-import { KINDS, reminderFor, type Term, type TermEvent, type TermKind } from "@/components/command/TermPlanner";
+import { KINDS, reminderFor, type Term, type TermEvent, type TermKind } from "@/components/command/termCore";
 import { alertAt, deleteServerReminder, needsServer, saveServerReminder, type Reminder } from "@/components/command/reminderCore";
 import type { ToolDef } from "@/lib/ai";
 import { get, HHMM, put, str, validDay, type ToolCtx, type ToolResult } from "@/lib/aiStore";

@@ -5,7 +5,7 @@ import { useLocalStorage } from "@/hooks/useLocalStorage";
 import { NumberInput } from "@/components/ui/NumberInput";
 import { ShortcutsDialog } from "@/components/notes/ShortcutsUI";
 import { resolveBindings, type Bindings } from "@/components/notes/shortcuts";
-import { MEDITATION_DEFAULTS, type Guide, type MeditationPrefs } from "@/components/mind/Meditation";
+import { MEDITATION_DEFAULTS, type Guide, type MeditationPrefs } from "@/components/mind/meditationCore";
 import { Choice, Field, Row, SettingsPage, Toggle } from "./SettingsKit";
 
 /** Health › Settings */

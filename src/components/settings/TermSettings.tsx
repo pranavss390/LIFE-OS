@@ -7,7 +7,7 @@ import { NumberInput } from "@/components/ui/NumberInput";
 import { useNow } from "@/hooks/useNow";
 import { dayKey } from "@/lib/utils";
 import { layOut, TERM_SYSTEM_DEFAULT, TERM_SYSTEMS, withAuto, type TermSystem } from "@/lib/termSystem";
-import type { Term, TermEvent } from "@/components/command/TermPlanner";
+import type { Term, TermEvent } from "@/components/command/termCore";
 import { Choice, Field, Row } from "./SettingsKit";
 
 const addDays = (ymd: string, n: number) => {

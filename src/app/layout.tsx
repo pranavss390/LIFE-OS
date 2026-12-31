@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import { IBM_Plex_Mono, Libre_Franklin, Newsreader, UnifrakturMaguntia } from "next/font/google";
 import { themeBootScript } from "@/lib/themes";
+import { entryScript } from "@/lib/entry";
 import { SITE_DESCRIPTION, SITE_URL } from "@/lib/site";
 import "./globals.css";
 
@@ -14,7 +15,7 @@ const display = Newsreader({
   style: ["normal", "italic"],
   display: "swap",
 });
-const mono = IBM_Plex_Mono({ subsets: ["latin"], variable: "--font-mono", weight: ["400", "500"], display: "swap" });
+const mono = IBM_Plex_Mono({ subsets: ["latin"], variable: "--font-mono", weight: ["400", "500"], display: "swap", preload: false });
 const blackletter = UnifrakturMaguntia({ subsets: ["latin"], variable: "--font-blackletter", weight: "400", display: "swap" });
 
 // The headline is Roboto Serif cut to one condensed heavy weight (width 62, weight 680), so it is 29 KB instead of 150.
@@ -33,8 +34,8 @@ export const metadata: Metadata = {
   publisher: "Sepra",
   alternates: { canonical: "/" },
   robots: { index: true, follow: true },
-  openGraph: { type: "website", url: "/", siteName: "Sepra OS", title: "Sepra OS", description: siteDescription, images: ["/icon-512.png"] },
-  twitter: { card: "summary", title: "Sepra OS", description: siteDescription, images: ["/icon-512.png"] },
+  openGraph: { type: "website", url: "/", siteName: "Sepra OS", title: "Sepra OS", description: siteDescription, images: [{ url: "/share.png", width: 1200, height: 630, alt: "A front page from The Sepra" }] },
+  twitter: { card: "summary_large_image", title: "Sepra OS", description: siteDescription, images: ["/share.png"] },
   // Google Search Console ownership check. Set NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION in Vercel to the tag's content value.
   ...(process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION
     ? { verification: { google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION } }
@@ -57,6 +58,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en" className={`${display.variable} ${sans.variable} ${mono.variable} ${blackletter.variable} ${headline.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeBootScript() }} />
+        <script dangerouslySetInnerHTML={{ __html: entryScript }} />
         {/* relative paths so the site works at a domain root or in a sub-folder */}
         <link rel="manifest" href="manifest.webmanifest" />
         {/* ?v= forces browsers (Safari above all) to drop a cached favicon; bump it when the icon changes */}

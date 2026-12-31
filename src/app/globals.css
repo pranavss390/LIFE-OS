@@ -166,6 +166,33 @@
       line-height: 0.95;
     }
   }
+  /* The front door never shows to someone whose own paper is about to open. */
+  html[data-inside] .door {
+    display: none;
+  }
+  .door-caret {
+    display: inline-block;
+    width: 0.07em;
+    height: 0.86em;
+    margin-left: 0.08em;
+    margin-right: -0.15em;
+    vertical-align: -0.08em;
+    background: rgb(var(--c-gold));
+    animation: caret 1.1s steps(1) 4;
+  }
+  @keyframes caret {
+    50% {
+      opacity: 0;
+    }
+  }
+  .strip-in {
+    animation: strip-in 0.35s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  }
+  @keyframes strip-in {
+    from {
+      clip-path: inset(0 100% 0 0);
+    }
+  }
   .strip-block {
     container-type: inline-size;
   }

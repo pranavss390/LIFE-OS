@@ -3,7 +3,7 @@
  * preset (or sets their own), and the site lays out each term from the day classes end.
  */
 import { addDays } from "@/lib/plan";
-import type { Term, TermEvent } from "@/components/command/TermPlanner";
+import type { Term, TermEvent } from "@/components/command/termCore";
 
 export interface TermSystem {
   id: "nlsiu" | "trimester" | "semester" | "custom";

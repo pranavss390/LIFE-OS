@@ -66,6 +66,12 @@ function mergeValue(key: string, local: string, remote: string, remoteTrash: str
   return JSON.stringify([...out.values()]);
 }
 
+/** Two copies written apart, with no version in common: every item of both, and `kept` where only one can stand. */
+export function combineCopies(key: string, other: string, kept: string): string | null {
+  if (key === NOTES_TRASH || MERGE_LISTS.has(key)) return mergeValue(key, other, kept, [], false);
+  return mergeSaved(key, null, other, kept, false);
+}
+
 export type SyncState = "off" | "syncing" | "synced" | "offline" | "error";
 export interface SyncStatus {
   state: SyncState;
@@ -132,7 +138,7 @@ function markSynced(rows: { key: string; value: string | null }[]) {
   rawSet(BASE, JSON.stringify(base));
 }
 /** Nothing in it: what a page shows before anything is entered. */
-const isEmpty = (v: string | null) => v === null || /^\s*(null|""|\[\s*\]|\{\s*\})?\s*$/.test(v);
+export const isEmpty = (v: string | null) => v === null || /^\s*(null|""|\[\s*\]|\{\s*\})?\s*$/.test(v);
 
 function localKeys() {
   const out: string[] = [];

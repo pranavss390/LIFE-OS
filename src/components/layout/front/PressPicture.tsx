@@ -1,6 +1,5 @@
 "use client";
 
-import { useReducedMotion } from "framer-motion";
 import { useEffect, useRef } from "react";
 import { cn, dayKey } from "@/lib/utils";
 
@@ -121,7 +120,6 @@ function print(cv: HTMLCanvasElement, a: HTMLImageElement, b: HTMLImageElement, 
 export function PressPicture({ scene, now, className }: { scene: SceneName; now: Date; className?: string }) {
   const { hours, alt } = SCENES[scene];
   const ref = useRef<HTMLCanvasElement>(null);
-  const calm = useReducedMotion();
   // the light moves slowly: a new print every ten minutes is plenty
   const hour = Math.floor((now.getHours() + now.getMinutes() / 60) * 6) / 6;
   const today = dayKey(now);
@@ -165,7 +163,7 @@ export function PressPicture({ scene, now, className }: { scene: SceneName; now:
     const seen = scene === "court" ? PRINTED : `${PRINTED}-${scene}`;
     let fresh = false;
     try {
-      fresh = !calm && localStorage.getItem(seen) !== today;
+      fresh = !matchMedia("(prefers-reduced-motion: reduce)").matches && localStorage.getItem(seen) !== today;
       localStorage.setItem(seen, today);
     } catch {}
     let size = `${cv.clientWidth}x${cv.clientHeight}`;
@@ -194,7 +192,7 @@ export function PressPicture({ scene, now, className }: { scene: SceneName; now:
       look.disconnect();
       dark.removeEventListener("change", again);
     };
-  }, [scene, hours, hour, today, calm]);
+  }, [scene, hours, hour, today]);
 
   return <canvas ref={ref} role="img" aria-label={`${alt}, in the light of this hour`} className={cn("block", className)} />;
 }

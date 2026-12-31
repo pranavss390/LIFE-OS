@@ -1,6 +1,5 @@
 "use client";
 
-import { motion } from "framer-motion";
 import { at, length, type Gap, type Stretch } from "@/lib/front";
 import { CATEGORY } from "@/lib/plan";
 import { cn } from "@/lib/utils";
@@ -28,6 +27,13 @@ interface Props {
   gap: Gap | null;
   due: Due[];
   now: number;
+  /** where a block leads; null when the strip is only for show */
+  href?: string | null;
+}
+
+/** A block, as a link to the schedule or as plain print. */
+function Slot({ href, s, ...rest }: { href: string | null; s: Stretch; className: string; style?: React.CSSProperties; children: React.ReactNode }) {
+  return href ? <a href={href} title={say(s)} aria-label={say(s)} {...rest} /> : <span {...rest} />;
 }
 
 /** The whole day as one strip: what is over, what is on, the best free time, what is due. */
@@ -40,7 +46,7 @@ export function DayStrip(p: Props) {
   );
 }
 
-function WideDay({ day, gap, due, now }: Props) {
+function WideDay({ day, gap, due, now, href = "#command-schedule" }: Props) {
   const lo = Math.min(9 * 60, now, ...day.map((s) => s.start)) - 20;
   const hi = Math.min(1440, Math.max(21 * 60, now + 30, ...day.map((s) => s.end), ...due.map((d) => d.at + 6)) + 10);
   const pct = (m: number) => ((m - lo) / (hi - lo)) * 100;
@@ -74,23 +80,16 @@ function WideDay({ day, gap, due, now }: Props) {
       </div>
       <ol className="relative h-[72px]" aria-label="Today">
         {day.map((s) => (
-          <motion.li
-            key={s.id}
-            className="absolute"
-            style={{ ...place(s.start, s.end), ...placed(s) }}
-            initial={{ clipPath: "inset(0 100% 0 0)" }}
-            animate={{ clipPath: "inset(0 0% 0 0)" }}
-            transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-          >
-            <a href="#command-schedule" title={say(s)} aria-label={say(s)} className={cn("strip-block block h-full overflow-hidden font-sans text-[14px] font-semibold leading-[1.2] transition-colors hover:bg-gold hover:text-obsidian-950", tone(s))}>
+          <li key={s.id} className="strip-in absolute" style={{ ...place(s.start, s.end), ...placed(s) }}>
+            <Slot href={href} s={s} className={cn("strip-block block h-full overflow-hidden font-sans text-[14px] font-semibold leading-[1.2]", href && "transition-colors hover:bg-gold hover:text-obsidian-950", tone(s))}>
               {!thin(s) && (
                 <span className="block px-2.5 pt-2">
                   <span className={cn("[overflow-wrap:anywhere]", placed(s).height === "100%" ? "line-clamp-2" : "line-clamp-1")}>{s.title}</span>
                   {placed(s).height === "100%" && <span className="strip-time mt-0.5 block text-[13px] font-normal">{s.now ? `until ${at(s.end)}` : `${at(s.start)} to ${at(s.end)}`}</span>}
                 </span>
               )}
-            </a>
-          </motion.li>
+            </Slot>
+          </li>
         ))}
         {gap && (
           <li className="strip-block absolute inset-y-0 overflow-hidden border-y-2 border-gold px-2.5 pt-1.5 font-sans text-[14px] font-semibold leading-[1.2] text-gold" style={place(gap.start, Math.min(gap.end, hi))}>
@@ -127,7 +126,7 @@ function WideDay({ day, gap, due, now }: Props) {
 }
 
 /** On a phone the day runs down the page, each stretch as tall as it is long. */
-function TallDay({ day, gap, due, now }: Props) {
+function TallDay({ day, gap, due, now, href = "#command-schedule" }: Props) {
   const rows = [
     ...day.map((s) => ({ key: s.id, at: s.start, mins: s.end - s.start, s })),
     ...(gap ? [{ key: "gap", at: gap.start, mins: gap.end - gap.start, s: undefined }] : []),
@@ -139,9 +138,9 @@ function TallDay({ day, gap, due, now }: Props) {
   return (
     <div className="md:hidden">
       {over.length > 0 && (
-        <a href="#command-schedule" className="mb-2 block py-1.5 font-sans text-[14px] text-parchment-dim">
+        <Slot href={href} s={over[0]} className="mb-2 block py-1.5 font-sans text-[14px] text-parchment-dim">
           <span className="font-semibold">Earlier:</span> {over.map((s) => s.title).join(", ")}
-        </a>
+        </Slot>
       )}
       <ol className="grid gap-[3px]">
         {shown.map((r) => {
@@ -150,10 +149,10 @@ function TallDay({ day, gap, due, now }: Props) {
             <li key={r.key} className="grid grid-cols-[58px_minmax(0,1fr)] font-sans">
               <span className={cn("pt-3 text-[14px] tabular", r.s?.now ? "font-semibold text-gold" : "text-parchment-dim")}>{r.s?.now ? "Now" : at(Math.max(r.at, r.key === "gap" ? now : 0))}</span>
               {r.s ? (
-                <a href="#command-schedule" aria-label={say(r.s)} className={cn("px-3 py-3 text-[15px] font-semibold leading-tight", tone(r.s))} style={tall}>
+                <Slot href={href} s={r.s} className={cn("px-3 py-3 text-[15px] font-semibold leading-tight", tone(r.s))} style={tall}>
                   {r.s.title}
                   <span className="mt-1 block text-[13px] font-normal">{r.s.now ? `until ${at(r.s.end)}` : `to ${at(r.s.end)}`}</span>
-                </a>
+                </Slot>
               ) : "d" in r && r.d ? (
                 <span className="bg-gold px-3 py-3 text-[15px] font-semibold leading-tight text-obsidian-950" style={tall}>
                   {r.d.title}

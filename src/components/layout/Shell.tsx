@@ -12,18 +12,22 @@ import { Guard } from "@/components/ui/Guard";
 import { QUOTES } from "@/lib/quotes";
 import { ModuleTabs, TopNav } from "./TopNav";
 import { LockedModule, ProProvider, usePro } from "@/components/pro/Pro";
-import { Mint } from "@/components/pro/Mint";
-import { Members } from "@/components/pro/Members";
-import { Assistant } from "@/components/ai/Assistant";
 import { SyncProvider } from "@/components/sync/Sync";
 import { RoomCallProvider } from "@/components/studies/RoomCall";
 import { ReminderDaemon } from "@/components/command/reminderCore";
 import { AuthGate, AuthProvider, PENDING_REDEEM, useAuth } from "@/components/auth/Auth";
 import { PomodoroProvider } from "@/components/studies/PomodoroTimer";
+import { lazySection, loadAllSections } from "@/lib/lazySection";
+import { registerServiceWorker } from "@/lib/webpush";
 import { catchSync } from "@/lib/digicampus";
 import { setSectionTitle } from "@/lib/pageTitle";
 import { CLOUD } from "@/lib/supabase";
 import { installTracking } from "@/lib/sync";
+
+// Fetched after the page itself, so a front page never waits for them.
+const Mint = lazySection(() => import("@/components/pro/Mint"), (m) => m.Mint);
+const Members = lazySection(() => import("@/components/pro/Members"), (m) => m.Members);
+const Assistant = lazySection(() => import("@/components/ai/Assistant"), (m) => m.Assistant, null);
 
 export function Shell() {
   // Opened by the DigiCampus bookmarklet: keep the numbers, drop them from the address bar.
@@ -63,7 +67,7 @@ function ShellInner() {
   const { chapter, mod, hash, deep } = useHashRoute();
   const { isPro, status, openDialog } = usePro();
   const isMint = hash === "#mint";
-  const { cloud } = useAuth();
+  const { cloud, guest } = useAuth();
 
   // Unlock links: yourdomain.com/#redeem=LOS1…  → open the Pro dialog and redeem
   useEffect(() => {
@@ -79,15 +83,21 @@ function ShellInner() {
 
   // An unlock link opened while signed out: redeem it once the visitor is in.
   useEffect(() => {
-    if (!cloud || status === "checking" || window.location.hash.startsWith("#redeem=")) return;
+    if (!cloud || guest || status === "checking" || window.location.hash.startsWith("#redeem=")) return;
     let pending = "";
     try {
       pending = localStorage.getItem(PENDING_REDEEM) || "";
       localStorage.removeItem(PENDING_REDEEM);
     } catch {}
     if (pending) openDialog(pending);
-  }, [cloud, status, openDialog]);
+  }, [cloud, guest, status, openDialog]);
   const Module = mod.Component;
+
+  // Once this page has settled, fetch the rest, so every section opens at once and works with no connection.
+  useEffect(() => {
+    const t = setTimeout(() => void loadAllSections().then(registerServiceWorker), 2500);
+    return () => clearTimeout(t);
+  }, []);
 
   usePlace(hash);
 

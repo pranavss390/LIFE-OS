@@ -2,12 +2,14 @@
 
 import type { Session } from "@supabase/supabase-js";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowLeft, Eye, EyeOff, KeyRound, Loader2, LogOut, Mail, ShieldCheck, X } from "lucide-react";
+import { ArrowLeft, Eye, EyeOff, KeyRound, Loader2, LogIn, LogOut, Mail, ShieldCheck, X } from "lucide-react";
 import { createContext, useCallback, useContext, useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { MenuRow } from "@/components/ui/MenuRow";
 import { SignOutDialog } from "./SignOutDialog";
-import { claimDevice } from "@/lib/deviceOwner";
+import { adoptGuest, claimDevice, GUEST } from "@/lib/deviceOwner";
+import { isGuest, leaveApp, SIGN_IN, setGuest } from "@/lib/entry";
+import { saveFirstLine } from "@/lib/firstLine";
 import { AUTH_KEY, CLOUD, sb } from "@/lib/supabase";
 import { PressPicture } from "@/components/layout/front/PressPicture";
 import { Mark } from "@/components/ui/Mark";
@@ -33,13 +35,15 @@ interface AuthState {
   cloud: boolean;
   ready: boolean;
   session: Session | null;
+  /** using Sepra on this device without an account */
+  guest: boolean;
   email: string;
   isAdmin: boolean;
   /** false if the server couldn't be reached, so the account is still signed in */
   signOut: () => Promise<boolean>;
 }
 
-const Ctx = createContext<AuthState>({ cloud: false, ready: true, session: null, email: "", isAdmin: false, signOut: async () => false });
+const Ctx = createContext<AuthState>({ cloud: false, ready: true, session: null, guest: false, email: "", isAdmin: false, signOut: async () => false });
 
 export const useAuth = () => useContext(Ctx);
 
@@ -55,27 +59,39 @@ function savedSession(): Session | null {
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [ready, setReady] = useState(!CLOUD);
   const [session, setSession] = useState<Session | null>(null);
+  const [guest, setGuestHere] = useState(false);
   const [isAdmin, setIsAdmin] = useState(false);
 
   useEffect(() => {
     if (!CLOUD) return;
-    // keep an unlock link through the sign-in round trip
-    if (window.location.hash.startsWith("#redeem=")) {
-      try {
-        localStorage.setItem(PENDING_REDEEM, decodeURIComponent(window.location.hash.slice(8)));
-      } catch {}
+    keepRedeem();
+    let shown = "";
+    // No account to wait for: a guest's paper opens straight away.
+    if (isGuest() && !savedSession()) {
+      claimDevice(GUEST);
+      saveFirstLine();
+      shown = GUEST;
+      setGuestHere(true);
+      if (!arriving()) setReady(true);
     }
     const client = sb();
-    let shown = "";
     const show = (s: Session | null) => {
       // With no connection an expired sign-in can't be renewed, which isn't the same as being signed out:
       // the login library keeps it saved until the server refuses it.
       const now = s ?? savedSession();
       const uid = now?.user.id ?? "";
-      if (uid) claimDevice(uid);
+      // This tab is on the sign-in page, so no page is holding the guest's entries while they join the account.
+      const here = shown === GUEST && (arriving() || window.location.hash === SIGN_IN);
+      if (uid) {
+        if (isGuest()) adoptGuest(uid);
+        else claimDevice(uid);
+        setGuest(false);
+        setGuestHere(false);
+        if (window.location.hash === SIGN_IN) goBack();
+      }
       // Another tab switched accounts: start clean rather than show one person's page to the other.
-      if (shown && uid && uid !== shown) return window.location.reload();
-      shown = uid;
+      if (shown && uid && uid !== shown && !here) return window.location.reload();
+      shown = uid || (shown === GUEST ? GUEST : "");
       setSession(now);
       setReady(true);
     };
@@ -108,12 +124,35 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     return true;
   }, []);
 
-  return <Ctx.Provider value={{ cloud: CLOUD, ready, session, email, isAdmin, signOut }}>{children}</Ctx.Provider>;
+  return <Ctx.Provider value={{ cloud: CLOUD, ready, session, guest, email, isAdmin, signOut }}>{children}</Ctx.Provider>;
 }
 
-/** With Supabase switched on, nothing past this point renders until the visitor signs in. */
+/** The address asks for something only an account can do. */
+const wantsAccount = () => typeof window !== "undefined" && (window.location.hash === SIGN_IN || /^#(error|mint|redeem=)/.test(window.location.hash));
+
+/** Keep an unlock link through the sign-in round trip. */
+function keepRedeem() {
+  if (!window.location.hash.startsWith("#redeem=")) return;
+  try {
+    localStorage.setItem(PENDING_REDEEM, decodeURIComponent(window.location.hash.slice(8)));
+  } catch {}
+}
+
+/** Come back from an emailed link, whose key or fault is in the address. */
+const arriving = () => /^#(access_token|error)/.test(window.location.hash);
+
+/** With accounts switched on, nothing past this point renders until the visitor signs in or chooses to go without. */
 export function AuthGate({ children }: { children: React.ReactNode }) {
-  const { cloud, ready, session } = useAuth();
+  const { cloud, ready, session, guest } = useAuth();
+  const [asked, setAsked] = useState(wantsAccount);
+  useEffect(() => {
+    const read = () => {
+      keepRedeem();
+      setAsked(wantsAccount());
+    };
+    window.addEventListener("hashchange", read);
+    return () => window.removeEventListener("hashchange", read);
+  }, []);
   if (!cloud) return <>{children}</>;
   if (!ready)
     return (
@@ -121,8 +160,23 @@ export function AuthGate({ children }: { children: React.ReactNode }) {
         <Loader2 className="animate-spin text-gold/60" size={22} />
       </div>
     );
-  if (!session) return <SignIn />;
-  return <>{children}</>;
+  if (session) return <>{children}</>;
+  return <SignedOut guest={guest} asked={asked}>{children}</SignedOut>;
+}
+
+function SignedOut({ guest, asked, children }: { guest: boolean; asked: boolean; children: React.ReactNode }) {
+  const inside = asked || guest;
+  useEffect(() => {
+    if (!inside) leaveApp();
+  }, [inside]);
+  if (asked) return <SignIn />;
+  return guest ? <>{children}</> : null;
+}
+
+/** Leave the sign-in page for wherever the visitor was: their own paper, or the front door. */
+function goBack() {
+  history.replaceState(history.state, "", window.location.pathname + window.location.search);
+  window.dispatchEvent(new HashChangeEvent("hashchange"));
 }
 
 function hashError() {
@@ -163,6 +217,7 @@ function PasswordInput({ value, onChange, label, autoComplete, autoFocus }: { va
 }
 
 function SignIn() {
+  const { guest } = useAuth();
   const [mode, setMode] = useState<Mode>("code");
   const [step, setStep] = useState<"email" | "code">("email");
   const [email, setEmail] = useState("");
@@ -295,9 +350,14 @@ function SignIn() {
       <div className="relative h-[34vh] md:h-auto">{now && <PressPicture scene="court" now={now} className="absolute inset-0 h-full w-full" />}</div>
       <div className="flex flex-col justify-center px-5 pb-12 pt-6 sm:px-10 md:min-h-screen md:py-12 lg:px-16">
         <div className="w-full max-w-[420px]">
-        <p className="mb-8 flex items-center gap-3 font-blackletter text-[34px] leading-none">
-          <Mark className="h-10 w-10" /> Sepra
-        </p>
+        <div className="mb-8 flex items-center justify-between gap-4">
+          <p className="flex items-center gap-3 font-blackletter text-[34px] leading-none">
+            <Mark className="h-10 w-10" /> Sepra
+          </p>
+          <button type="button" className="link" onClick={goBack}>
+            Back
+          </button>
+        </div>
         <h1 className="mb-3 font-headline text-[52px] leading-[0.95] md:text-[64px]">{step !== "email" ? "Check your email" : mode === "signup" ? "Create your account" : "Sign in"}</h1>
 
         <AnimatePresence mode="wait">
@@ -411,7 +471,7 @@ function SignIn() {
         {error && <p className="mt-4 px-3 py-2 text-sm text-oxblood-500 bg-obsidian-700/70">{error}</p>}
 
         <p className="font-sans mt-10 text-[14px] leading-relaxed text-parchment-dim">
-          Everything you write is saved on your device. With Pro, it also syncs to your account so it follows you to any device.
+          {guest ? "What you have written here comes with you. " : "Everything you write is saved on your device. "}With Pro, it also syncs to your account so it follows you to any device.
         </p>
         </div>
       </div>
@@ -518,11 +578,12 @@ function PasswordDialog({ email, onClose }: { email: string; onClose: () => void
 
 /** Top-bar password and sign-out buttons, shown only when accounts are on. */
 export function AccountButton() {
-  const { cloud, session, email } = useAuth();
+  const { cloud, session, guest, email } = useAuth();
   const [pwOpen, setPwOpen] = useState(false);
   const [outOpen, setOutOpen] = useState(false);
   const closeOut = useCallback(() => setOutOpen(false), []);
   const close = useCallback(() => setPwOpen(false), []);
+  if (cloud && guest) return <MenuRow icon={LogIn} label="Sign in or make an account" onClick={() => (window.location.hash = SIGN_IN)} />;
   if (!cloud || !session) return null;
   return (
     <>

@@ -70,7 +70,7 @@ if (!g.dispatchEvent) {
 }
 g.localStorage = new Storage();
 const { SyncEngine, installTracking } = await import("@/lib/sync");
-const { claimDevice, clearDevice } = await import("@/lib/deviceOwner");
+const { adoptGuest, claimDevice, clearDevice } = await import("@/lib/deviceOwner");
 installTracking();
 
 const on = <T>(d: Storage, f: () => T): T => {
@@ -182,4 +182,45 @@ test("removing entries at sign-out leaves none behind, and they return on sign-i
   on(pc, () => claimDevice("carol"));
   await sync(pc);
   assert.equal(ids(pc), "one");
+});
+
+test("what a guest wrote joins the account they sign in to, and nothing of either is lost", async () => {
+  uid = "dana";
+  const pc = new Storage();
+  on(pc, () => claimDevice("dana"));
+  write(pc, "tasks", [T("mine")]);
+  write(pc, "theme", "bodleian");
+  await sync(pc);
+  // signed out, entries left here; then someone starts without an account
+  on(pc, () => claimDevice("guest"));
+  assert.equal(read(pc, "tasks"), null);
+  write(pc, "tasks", [T("typed")]);
+  write(pc, "theme", "old-money");
+  write(pc, "reading", [{ id: "r", title: "Torts" }]);
+  write(pc, "habits", []);
+  on(pc, () => adoptGuest("dana"));
+  assert.equal(ids(pc), "mine,typed");
+  assert.equal(read(pc, "theme"), "bodleian");
+  await sync(pc);
+  assert.match(server.get("dana|lifeos:tasks")!.value!, /typed/);
+  assert.match(server.get("dana|lifeos:tasks")!.value!, /mine/);
+  assert.match(server.get("dana|lifeos:reading")!.value!, /Torts/);
+  assert.equal([...pc.map.keys()].some((k) => k.startsWith("lifeos-kept:")), false);
+});
+
+test("a guest who makes a new account takes everything along, and another device's entries stay", async () => {
+  uid = "eve";
+  const phone = new Storage();
+  on(phone, () => claimDevice("eve"));
+  write(phone, "tasks", [T("phone")]);
+  await sync(phone);
+  const pc = new Storage();
+  on(pc, () => claimDevice("guest"));
+  write(pc, "tasks", [T("typed")]);
+  on(pc, () => adoptGuest("eve"));
+  assert.equal(ids(pc), "typed");
+  await sync(pc);
+  assert.equal(ids(pc), "phone,typed");
+  await sync(phone);
+  assert.equal(ids(phone), "phone,typed");
 });

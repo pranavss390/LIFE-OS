@@ -9,7 +9,8 @@ import { useLocalStorage } from "@/hooks/useLocalStorage";
 import { cryptoAvailable, normaliseCode, PRO_CONTACT, PRO_PERKS, verifyCode, type License } from "@/lib/pro";
 import { cn, dayKey } from "@/lib/utils";
 import type { Module } from "@/lib/chapters";
-import { useAuth } from "@/components/auth/Auth";
+import { PENDING_REDEEM, useAuth } from "@/components/auth/Auth";
+import { SIGN_IN } from "@/lib/entry";
 import { cleanCloudCode, redeemError, sb, type Pass } from "@/lib/supabase";
 
 const PASS_CACHE = "lifeos-cache:pass";
@@ -63,7 +64,7 @@ export function ProProvider({ children }: { children: React.ReactNode }) {
   const [license, setLicense] = useState<License | null>(null);
   const [status, setStatus] = useState<Status>("checking");
   const [dialog, setDialog] = useState<{ open: boolean; prefill: string }>({ open: false, prefill: "" });
-  const { cloud, email } = useAuth();
+  const { cloud, email, guest } = useAuth();
   // undefined = not loaded yet, null = no pass on this account
   const [pass, setPass] = useState<Pass | null | undefined>(undefined);
 
@@ -94,6 +95,10 @@ export function ProProvider({ children }: { children: React.ReactNode }) {
     if (!cloud || !hydrated) return;
     const today = effectiveToday(seen);
     if (today !== seen) setSeen(today);
+    if (guest) {
+      setLicense(null);
+      return setStatus("free");
+    }
     if (pass === undefined) return setStatus("checking");
     if (!pass || pass.revoked) {
       setLicense(null);
@@ -102,7 +107,7 @@ export function ProProvider({ children }: { children: React.ReactNode }) {
     const lic: License = { n: pass.name, e: pass.ends_on, i: pass.code ?? "granted", s: pass.granted_at.slice(0, 10) };
     setLicense(lic);
     setStatus(lic.e >= today ? "pro" : "expired");
-  }, [cloud, pass, hydrated, seen, setSeen]);
+  }, [cloud, guest, pass, hydrated, seen, setSeen]);
 
   /* ── Accounts off: offline signed codes stored on this device ── */
   useEffect(() => {
@@ -128,6 +133,15 @@ export function ProProvider({ children }: { children: React.ReactNode }) {
 
   const redeem = useCallback(
     async (raw: string) => {
+      if (cloud && guest) {
+        // Pro belongs to an account: the code waits while they make one.
+        try {
+          localStorage.setItem(PENDING_REDEEM, raw);
+        } catch {}
+        setDialog({ open: false, prefill: "" });
+        window.location.hash = SIGN_IN;
+        return { ok: false, message: "Sign in first. Your code is kept and used once you are in." };
+      }
       if (cloud) {
         const { data, error } = await sb().rpc("redeem_code", { p_code: cleanCloudCode(raw) });
         if (error) return { ok: false, message: redeemError(error.message) };
@@ -144,7 +158,7 @@ export function ProProvider({ children }: { children: React.ReactNode }) {
       setCode(normaliseCode(raw));
       return { ok: true, message: `Welcome to Pro, ${lic.n}. Unlocked until ${fmt(lic.e)}.` };
     },
-    [cloud, email, seen, setCode],
+    [cloud, guest, email, seen, setCode],
   );
 
   const openDialog = useCallback((prefill = "") => setDialog({ open: true, prefill }), []);
