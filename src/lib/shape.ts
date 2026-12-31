@@ -63,6 +63,10 @@ const MAPS: Record<string, Test | Item> = {
   "block-missed": texts,
   "block-log": (v) => Array.isArray(v) && v.every((b) => isObj(b) && text(b.id) && time(b.start) && time(b.end) && text(b.title) && CATEGORY(b.category)),
   "class-sessions": { may: { mark: text, topic: text, notes: text } },
+  issues: {
+    or: { headline: [text, "A day in print"], standfirst: [text, ""], scene: [oneOf("court", "books", "note", "bell", "bowl", "clock"), "court"], did: [texts, []], moved: [(v) => Array.isArray(v) && v.every((m) => isObj(m) && text(m.id) && text(m.title)), []], at: [num, 0] },
+    may: { line: text },
+  },
   journal: { or: { morning: [text, ""], evening: [text, ""], gratitude: [text, ""] } },
 };
 /** Single records, where null means not set. */

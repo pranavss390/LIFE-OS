@@ -3,12 +3,14 @@
 import { motion } from "framer-motion";
 import { useEffect, useRef } from "react";
 import { CHAPTERS, type Chapter } from "@/lib/chapters";
+import { parseKey } from "@/lib/plan";
 import { cn, dayKey } from "@/lib/utils";
 import { useNow } from "@/hooks/useNow";
 import { BottomBar } from "./BottomBar";
 import { openContents } from "./Contents";
 import { AccountMenu } from "./AccountMenu";
 import { useTermLine } from "./front/desks";
+import { useLate } from "./front/useLate";
 import { Mark } from "@/components/ui/Mark";
 import { JotButton } from "@/components/notes/Jot";
 import { usePro } from "@/components/pro/Pro";
@@ -56,16 +58,21 @@ function Clock() {
 /** The nameplate: blackletter title between the ears, then the dateline. */
 function Nameplate({ active, plate }: { active: Chapter; plate: React.RefObject<HTMLDivElement | null> }) {
   const now = useNow(60_000);
+  const late = useLate(now);
+  // after midnight the late edition is still last night's paper
+  const dated = now && late && late.day < dayKey(now) ? parseKey(late.day) : now;
   const term = useTermLine(now ? dayKey(now) : "");
   return (
     <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8" suppressHydrationWarning>
       <div ref={plate} className="flex origin-top items-center justify-between gap-4 py-2.5 font-sans text-[14px] font-medium md:grid md:grid-cols-[1fr_auto_1fr] md:py-3">
-        <span>{now ? now.toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" }) : "\u00a0"}</span>
+        <span>{dated ? dated.toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" }) : "\u00a0"}</span>
         <a href="#command" className="hidden font-blackletter text-[62px] font-normal leading-none text-parchment md:block lg:text-[74px]">
           The Sepra
         </a>
         <span className="text-right">
-          {term && (
+          {late && active.id === "command" ? (
+            "Late edition"
+          ) : term && (
             <>
               {term.name && <span className="max-w-[24ch] truncate max-md:inline-block max-md:align-bottom">{term.name}</span>}
               <span className={cn("whitespace-nowrap text-parchment-dim", term.name && "before:content-[',_']")}>{term.name ? "week" : "Week"} {term.week}</span>

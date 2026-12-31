@@ -23,6 +23,7 @@ const HOW: Record<string, How> = {
   "done-log": "items",
   "term-events": "items",
   journal: "writing",
+  issues: "items",
   "class-sessions": "fields",
   "workout-sessions": "fields",
   "habit-checks": "fields",

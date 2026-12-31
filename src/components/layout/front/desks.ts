@@ -19,6 +19,7 @@ import type { PageMeta } from "@/components/notes/store";
 import { currentSitting, nextSitting } from "@/lib/classes";
 import { healthLead, mindLead, plural, shortTerm, studiesLead, type Lead } from "@/lib/desk";
 import { at, atHalf, length } from "@/lib/front";
+import type { Issues } from "@/lib/late";
 import { addDays, blockMins, blocksOn, prettyDate, type Block } from "@/lib/plan";
 import { dayKey, toMinutes } from "@/lib/utils";
 
@@ -42,6 +43,7 @@ function useCommand(): Desk {
   const [blocks] = useLocalStorage<Block[]>("schedule", none);
   const [tasks] = useLocalStorage<Task[]>("tasks", none);
   const [done] = useLocalStorage<Record<string, string[]>>("block-done", {});
+  const [issues] = useLocalStorage<Issues>("issues", {});
   if (!today) return { lead: null, facts: {} };
   const list = blocksOn(blocks, today);
   const ticked = list.filter((b) => done[today]?.includes(b.id)).length;
@@ -51,6 +53,7 @@ function useCommand(): Desk {
     lead: null,
     facts: {
       schedule: list.length ? `${plural(list.length, "block")} today, ${length(list.reduce((s, b) => s + blockMins(b), 0))} in all.${ticked ? ` ${ticked} ticked off.` : ""}` : "Nothing is planned today.",
+      issues: issues[addDays(today, -1)] ? `Last night: ${issues[addDays(today, -1)].headline}.` : undefined,
       priorities: open.length ? `${open.length} left to do${first ? `, ${first} of them first priority` : ""}.` : tasks.length ? "Everything on the list is done." : undefined,
     },
   };

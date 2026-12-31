@@ -33,6 +33,7 @@ export interface Action {
   label: string;
   href?: string;
   hold?: Hold;
+  do?: () => void;
 }
 export interface Story {
   kind: "deadline" | "attendance" | "now" | "next" | "done" | "open" | "blank";
@@ -53,7 +54,7 @@ export interface FrontDate {
 const BREAK = 20; // a pause this short between two sittings of one class still reads as one
 const WORTH = 45; // the shortest gap worth naming
 const LATE = 23 * 60;
-const same = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
+export const same = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
 
 /** 13:05 → "1:05". The page is about today, so morning or evening is plain from context. */
 export const at = (m: number) => `${Math.floor(m / 60) % 12 || 12}:${String(m % 60).padStart(2, "0")}`;

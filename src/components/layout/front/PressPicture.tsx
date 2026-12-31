@@ -49,9 +49,11 @@ interface Print {
   /** 0 to 1: how far the dots have grown */
   grown: number;
   phone: boolean;
+  /** black on white, for a printer */
+  paper?: boolean;
 }
 
-function print(cv: HTMLCanvasElement, a: HTMLImageElement, b: HTMLImageElement, mix: number, night: boolean, { edge, rest }: Scene, { k, grown, phone }: Print) {
+function print(cv: HTMLCanvasElement, a: HTMLImageElement, b: HTMLImageElement, mix: number, night: boolean, { edge, rest }: Scene, { k, grown, phone, paper }: Print) {
   const W = Math.round(cv.clientWidth * k);
   const H = Math.round(cv.clientHeight * k);
   const x = cv.getContext("2d", { willReadFrequently: true });
@@ -72,8 +74,8 @@ function print(cv: HTMLCanvasElement, a: HTMLImageElement, b: HTMLImageElement, 
   x.drawImage(b, ox, oy, dw, dh);
   x.globalAlpha = 1;
 
-  const I = ink("parchment");
-  const A = ink("gold");
+  const I = paper ? [0, 0, 0] : ink("parchment");
+  const A = paper ? I : ink("gold");
   const d = x.getImageData(0, 0, W, H);
   const p = d.data;
   // tone → how much ink, and how much of it is the accent
@@ -117,7 +119,8 @@ function print(cv: HTMLCanvasElement, a: HTMLImageElement, b: HTMLImageElement, 
   x.putImageData(d, 0, 0);
 }
 
-export function PressPicture({ scene, now, className }: { scene: SceneName; now: Date; className?: string }) {
+/** `still`: a small picture of a day gone by, which draws once and stays. `paper`: the same for the printer, black on white. */
+export function PressPicture({ scene, now, className, still, paper }: { scene: SceneName; now: Date; className?: string; still?: boolean; paper?: boolean }) {
   const { hours, alt } = SCENES[scene];
   const ref = useRef<HTMLCanvasElement>(null);
   // the light moves slowly: a new print every ten minutes is plenty
@@ -133,7 +136,7 @@ export function PressPicture({ scene, now, className }: { scene: SceneName; now:
 
     const draw = async (firstOfDay = false) => {
       const [r, g, b] = ink("obsidian-900");
-      const night = (r * 0.3 + g * 0.59 + b * 0.11) / 255 < 0.4;
+      const night = !paper && (r * 0.3 + g * 0.59 + b * 0.11) / 255 < 0.4;
       const h = hour < 5.5 || hour > 20 ? 20 : Math.max(hours[0], hour);
       let i = 0;
       while (i < hours.length - 2 && hours[i + 1] <= h) i++;
@@ -142,14 +145,19 @@ export function PressPicture({ scene, now, className }: { scene: SceneName; now:
       try {
         pair = await Promise.all([frame(scene, hours[i], night), frame(scene, hours[i + 1], night)]);
       } catch {
+        cv.dataset.drawn = "none";
         return; // offline before the first visit: the page reads well without it
       }
       if (!live) return;
-      const phone = window.innerWidth < 768;
-      const full = Math.min(window.devicePixelRatio || 1, 2);
-      const go = (grown: number, k: number) => print(cv, pair[0], pair[1], mix, night, SCENES[scene], { k, grown, phone });
+      const phone = still || paper || window.innerWidth < 768;
+      const full = paper ? 3 : Math.min(window.devicePixelRatio || 1, 2);
+      const go = (grown: number, k: number) => print(cv, pair[0], pair[1], mix, night, SCENES[scene], { k, grown, phone, paper });
       cancelAnimationFrame(raf);
-      if (!firstOfDay) return go(1, full);
+      if (!firstOfDay) {
+        go(1, full);
+        cv.dataset.drawn = "yes";
+        return;
+      }
       // The day's first look: the dots grow into the picture, once
       const t0 = performance.now();
       const step = (t: number) => {
@@ -162,7 +170,7 @@ export function PressPicture({ scene, now, className }: { scene: SceneName; now:
 
     const seen = scene === "court" ? PRINTED : `${PRINTED}-${scene}`;
     let fresh = false;
-    try {
+    if (!still && !paper) try {
       fresh = !matchMedia("(prefers-reduced-motion: reduce)").matches && localStorage.getItem(seen) !== today;
       localStorage.setItem(seen, today);
     } catch {}
@@ -192,7 +200,7 @@ export function PressPicture({ scene, now, className }: { scene: SceneName; now:
       look.disconnect();
       dark.removeEventListener("change", again);
     };
-  }, [scene, hours, hour, today]);
+  }, [scene, hours, hour, today, still, paper]);
 
-  return <canvas ref={ref} role="img" aria-label={`${alt}, in the light of this hour`} className={cn("block", className)} />;
+  return <canvas ref={ref} role="img" aria-label={still || paper ? alt : `${alt}, in the light of this hour`} className={cn("block", className)} />;
 }

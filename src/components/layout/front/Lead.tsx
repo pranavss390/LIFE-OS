@@ -20,8 +20,8 @@ function Actions({ actions, today }: { actions: Action[]; today: string }) {
   return (
     <div className="mt-6 flex flex-col gap-x-6 gap-y-3 sm:flex-row sm:flex-wrap sm:items-center">
       {actions.slice(0, 2).map((a, i) =>
-        a.hold ? (
-          <button key={a.label} className="btn btn-gold min-h-[50px] px-5 text-[15px]" onClick={() => hold(a.hold!, today)}>
+        a.hold || a.do ? (
+          <button key={a.label} type="button" className={i ? "link py-2 text-center sm:text-left" : "btn btn-gold min-h-[50px] px-5 text-[15px]"} onClick={() => (a.do ? a.do() : hold(a.hold!, today))}>
             {a.label}
           </button>
         ) : (

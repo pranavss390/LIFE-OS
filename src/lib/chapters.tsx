@@ -22,6 +22,7 @@ import {
   Sprout,
   Timer,
   Wind,
+  Newspaper,
   type LucideIcon,
 } from "lucide-react";
 import type { SceneName } from "@/components/layout/front/PressPicture";
@@ -31,6 +32,7 @@ import { QUOTES, type QuoteT } from "./quotes";
 const Overview = lazySection(() => import("@/components/command/Overview"), (m) => m.Overview);
 const PrioritiesPage = lazySection(() => import("@/components/command/PrioritiesPage"), (m) => m.PrioritiesPage);
 const Plan = lazySection(() => import("@/components/command/Plan"), (m) => m.Plan);
+const BackIssues = lazySection(() => import("@/components/command/BackIssues"), (m) => m.BackIssues);
 const CollegeMail = lazySection(() => import("@/components/command/CollegeMail"), (m) => m.CollegeMail);
 const CaseBriefs = lazySection(() => import("@/components/studies/CaseBriefs"), (m) => m.CaseBriefs);
 const Flashcards = lazySection(() => import("@/components/studies/Flashcards"), (m) => m.Flashcards);
@@ -100,6 +102,7 @@ export const CHAPTERS: Chapter[] = [
       { id: "schedule", label: "Schedule", icon: CalendarClock, blurb: "Plan the day or the week, tick blocks off, and see where your time went.", Component: Plan },
       { id: "priorities", label: "Priorities", icon: ListChecks, blurb: "What comes first, what comes soon, and what can wait. Reminders sit alongside.", Component: PrioritiesPage },
       { id: "mail", label: "College Mail", icon: Mail, blurb: "Your college inbox, summarised, with the schedule changes it asks for.", Component: CollegeMail },
+      { id: "issues", label: "Back Issues", icon: Newspaper, blurb: "Every day you finished, kept as its own front page.", Component: BackIssues },
     ],
   },
   {

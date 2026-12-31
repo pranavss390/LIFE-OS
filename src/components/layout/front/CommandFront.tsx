@@ -5,6 +5,7 @@ import { Struck, Tick } from "@/components/ui/Tick";
 import type { Task } from "@/components/command/PriorityTasks";
 import type { Reminder } from "@/components/command/reminderCore";
 import { KINDS, type Term, type TermEvent } from "@/components/command/termCore";
+import { usePress } from "@/components/ui/PrintPage";
 import { useClassData } from "@/components/studies/useClassData";
 import { useLocalStorage } from "@/hooks/useLocalStorage";
 import { useNow } from "@/hooks/useNow";
@@ -15,7 +16,10 @@ import { addDays, blockMins, blocksOn, CATEGORY, kindOf, prettyDate, type Block,
 import { toHHMM } from "@/lib/quickBlock";
 import { cn, dayKey, formatTime12, toMinutes } from "@/lib/utils";
 import { DayStrip, type Due } from "./DayStrip";
+import { LateEdition } from "./LateEdition";
 import { Lead } from "./Lead";
+import { DaySheet } from "./Sheets";
+import { useLate } from "./useLate";
 
 const diffDays = (a: string, b: string) => {
   const day = (k: string) => Date.UTC(+k.slice(0, 4), +k.slice(5, 7) - 1, +k.slice(8, 10));
@@ -31,6 +35,11 @@ function Head({ children }: { children: React.ReactNode }) {
 }
 export function CommandFront() {
   const now = useNow(30_000);
+  const late = useLate(now);
+  return now && late ? <LateEdition key={late.day} now={now} day={late.day} /> : <DayFront now={now} />;
+}
+
+function DayFront({ now }: { now: Date | null }) {
   const today = now ? dayKey(now) : "";
   const { blocks, stats, cfg, term, log, classes } = useClassData();
   const [doneMap] = useLocalStorage<Record<string, string[]>>("block-done", {});
@@ -60,6 +69,13 @@ export function CommandFront() {
   const gap = day.length ? bestGap(day, min, Math.min(23 * 60, ...first)) : null;
   const totals = (Object.keys(CATEGORY) as Category[]).map((c) => [c, planned.filter((b) => b.category === c).reduce((s, b) => s + blockMins(b), 0)] as const).filter(([, m]) => m > 0);
 
+  const { sheet, print, busy } = usePress();
+  const printDay = () => {
+    const fresh = stretches(planned, new Set(), 0);
+    const told = leadStory({ now: 0, today, tomorrow, day: fresh, morning: undefined, dates: events, courses: stats, target: cfg.target, tasks, focus: pomo.focus || 25 });
+    print(<DaySheet day={today} headline={told.headline} blocks={planned} tasks={tasks.filter((t) => !t.done).sort((a, b) => a.priority.localeCompare(b.priority))} now={now!} />);
+  };
+
   return (
     <section className={cn("mb-12", !ready && "min-h-[100svh]")} suppressHydrationWarning>
       <Lead scene="court" now={now} today={today} story={story} />
@@ -68,10 +84,14 @@ export function CommandFront() {
         <div className="mt-8 md:mt-3">
           <DayStrip day={day} gap={gap} due={due} now={min} />
           {totals.length > 0 && (
-            <p className="mt-3 font-sans text-[14px] text-parchment-dim">
-              Planned today: {totals.map(([c, m]) => `${CATEGORY[c].label.toLowerCase()} ${length(m)}`).join(", ")}
+            <p className="mt-3 flex flex-wrap items-baseline justify-between gap-x-8 font-sans text-[14px] text-parchment-dim">
+              <span>Planned today: {totals.map(([c, m]) => `${CATEGORY[c].label.toLowerCase()} ${length(m)}`).join(", ")}</span>
+              <button type="button" className="link min-h-11 text-[14px]" disabled={busy} onClick={printDay}>
+                Print today&apos;s page
+              </button>
             </p>
           )}
+          {sheet}
         </div>
       )}
 

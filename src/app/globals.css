@@ -520,3 +520,46 @@ body { padding-bottom: calc(var(--bar-h) + env(safe-area-inset-bottom)); }
     height: 20px;
   }
 }
+
+/* The press: one page of A4 at a time, black on white, laid out of sight until it is printed */
+.press-sheet {
+  position: fixed;
+  left: -400mm;
+  top: 0;
+  width: 182mm;
+  color: #000;
+  background: #fff;
+  pointer-events: none;
+}
+.press-page {
+  width: 182mm;
+  height: 267mm;
+  overflow: hidden;
+}
+@page {
+  size: A4;
+  margin: 15mm 14mm;
+}
+@media print {
+  html[data-printing],
+  html[data-printing] body {
+    background: #fff !important;
+    min-height: 0;
+    height: auto;
+  }
+  html[data-printing] body::before,
+  html[data-printing] body > :not(.press-sheet) {
+    display: none !important;
+  }
+  html[data-printing] .press-sheet {
+    position: static;
+  }
+  html[data-printing] .press-page {
+    break-after: page;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+  html[data-printing] .press-page:last-child {
+    break-after: auto;
+  }
+}
