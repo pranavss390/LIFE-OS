@@ -100,7 +100,7 @@ function Courses({ data }: { data: Data }) {
                   <span className={cn("block text-[21px] leading-tight group-hover:text-gold md:text-[23px]", low && "font-semibold")}>{s.name}</span>
                   <span className={cn("mt-1 block font-sans text-[14px] leading-snug", v.warn ? "font-semibold text-gold" : "text-parchment-dim")}>{v.text}</span>
                 </span>
-                <span className={cn("text-right font-headline leading-none md:order-3", low ? "text-[44px] text-gold md:text-[52px]" : "text-[34px] md:text-[40px]")}>{s.pct === null ? "None" : `${s.pct.toFixed(1)}%`}</span>
+                <span className={cn("text-right font-headline leading-none md:order-3", low ? "text-[44px] text-gold md:text-[52px]" : "text-[34px] md:text-[40px]")}>{s.pct === null ? "" : `${s.pct.toFixed(1)}%`}</span>
                 {s.held > 0 && (
                   <span className="col-span-2 block md:order-2 md:col-span-1">
                     <Blocks s={s} warn={low} />

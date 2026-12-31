@@ -2,7 +2,6 @@
  * Sepra OS themes. Every colour in the UI reads from these CSS variables,
  * so a theme switch recolours panels, charts and the chapter illustrations.
  */
-import type { CSSProperties } from "react";
 
 type Tokens = {
   "obsidian-950": string;
@@ -189,20 +188,6 @@ export function applyMode(m: Mode) {
   if (m === "auto") delete r.dataset.mode;
   else r.dataset.mode = m;
 }
-
-/**
- * The chapter paintings are night scenes: they always paint with the original
- * night palette, whatever edition or mode the page is in.
- */
-export const ART_VARS = Object.fromEntries(
-  Object.entries({
-    "obsidian-950": "#080908", "obsidian-900": "#0D0F0E", "obsidian-800": "#141716", "obsidian-700": "#1B1F1D", "obsidian-600": "#252A27",
-    "oxblood-deep": "#3F1112", "oxblood-900": "#5C1A1B", "oxblood-700": "#802426", "oxblood-500": "#A33A3C",
-    "racing-deep": "#0C2119", "racing-900": "#143326", "racing-700": "#1E4D3B", "racing-500": "#2E6B53",
-    parchment: "#E5DEC9", "parchment-dim": "#BDB6A2", "parchment-muted": "#8C8676",
-    gold: "#B89F5D", "gold-light": "#D4BF85", "gold-dark": "#8A7743",
-  }).map(([k, v]) => [`--c-${k}`, hexToChannels(v)]),
-) as CSSProperties;
 
 /** Runs before first paint (inlined in <head>) so a saved edition or mode never flashes. */
 export function themeBootScript() {

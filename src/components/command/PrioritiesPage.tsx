@@ -32,7 +32,7 @@ export function PrioritiesPage() {
   }, []);
 
   return (
-    <div className="grid items-start gap-x-10 gap-y-10 xl:grid-cols-[1.3fr_1fr]">
+    <div className="grid items-start gap-x-16 gap-y-14 xl:grid-cols-[1.3fr_1fr]">
       <PriorityTasks
         onRemind={
           isPro

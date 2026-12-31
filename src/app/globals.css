@@ -187,6 +187,9 @@
   .eyebrow {
     @apply font-sans text-[14px] font-semibold text-parchment;
   }
+  label > .eyebrow:first-child {
+    @apply block;
+  }
 
   .input {
     @apply w-full rounded-none border-0 border-b-[1.5px] border-parchment/45 bg-transparent px-0.5 py-2.5 font-display text-[17px] text-parchment
@@ -292,23 +295,6 @@
       transform: translateX(-50%);
     }
   }
-
-  /* Press photo: night paintings print in halftone grey on the day edition */
-  .press-photo {
-    filter: grayscale(1) contrast(1.1) brightness(1.08);
-    transition: filter 0.8s ease;
-  }
-  .press-photo:hover {
-    filter: none;
-  }
-  @media (prefers-color-scheme: dark) {
-    :root:not([data-mode="light"]) .press-photo {
-      filter: saturate(0.85);
-    }
-  }
-  :root[data-mode="dark"] .press-photo {
-    filter: saturate(0.85);
-  }
 }
 
 @layer utilities {
@@ -371,8 +357,8 @@ html.theme-transition *::after {
 .notes-prose ::selection { background: rgb(var(--c-gold) / 0.28); }
 .notes-prose h1, .notes-prose h2, .notes-prose h3 { font-family: var(--font-display), Georgia, serif; color: rgb(var(--c-parchment)); line-height: 1.25; }
 .notes-prose h1 { font-size: 2rem; margin-top: 1.1em; }
-.notes-prose h2 { font-size: 1.55rem; margin-top: 1em; padding-bottom: 0.2em; border-bottom: 1px solid rgb(var(--c-gold) / 0.12); }
-.notes-prose h3 { font-size: 1.22rem; margin-top: 0.9em; color: rgb(var(--c-gold-light)); }
+.notes-prose h2 { font-size: 1.55rem; margin-top: 1em; }
+.notes-prose h3 { font-size: 1.22rem; margin-top: 0.9em; }
 .notes-prose > :first-child { margin-top: 0; }
 .notes-prose strong { color: rgb(var(--c-parchment)); font-weight: 600; }
 .notes-prose a { color: rgb(var(--c-gold-light)); text-decoration: underline; text-decoration-color: rgb(var(--c-gold) / 0.4); text-underline-offset: 3px; cursor: pointer; }
@@ -427,9 +413,9 @@ html.theme-transition *::after {
 .notes-prose .toggle [data-type="detailsContent"] > * + * { margin-top: 0.4em; }
 
 /* callouts */
-.notes-prose .callout { display: flex; gap: 0.7em; padding: 0.8em 1em; border: 1px solid rgb(var(--c-gold) / 0.22); background: rgb(var(--c-gold) / 0.06); }
-.notes-prose .callout[data-emoji="⚠️"] { border-color: rgb(var(--c-oxblood-500) / 0.45); background: rgb(var(--c-oxblood-700) / 0.18); }
-.notes-prose .callout[data-emoji="🎓"], .notes-prose .callout[data-emoji="🎯"] { border-color: rgb(var(--c-racing-500) / 0.45); background: rgb(var(--c-racing-700) / 0.2); }
+.notes-prose .callout { display: flex; gap: 0.7em; padding: 0.9em 1.1em; border-left: 5px solid rgb(var(--c-gold)); background: rgb(var(--c-obsidian-700) / 0.7); }
+.notes-prose .callout[data-emoji="⚠️"] { border-color: rgb(var(--c-oxblood-500)); }
+.notes-prose .callout[data-emoji="🎓"], .notes-prose .callout[data-emoji="🎯"] { border-color: rgb(var(--c-racing-500)); }
 .notes-prose .callout-emoji { font-size: 1.2em; line-height: 1.5; user-select: none; }
 .notes-prose .callout-body { flex: 1; min-width: 0; }
 .notes-prose .callout-body > * + * { margin-top: 0.4em; }

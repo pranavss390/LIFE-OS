@@ -148,7 +148,7 @@ export function FiracDialog({
                   ["text", "Paste text", FileText],
                 ] as const
               ).map(([id, label, Icon]) => (
-                <button key={id} onClick={() => setTab(id)} aria-pressed={tab === id} className={cn("flex items-center justify-center gap-1.5 rounded-lg border py-2 text-sm transition", tab === id ? "border-gold bg-gold/10 text-gold-light" : "border-parchment/10 text-parchment-muted hover:text-parchment")}>
+                <button key={id} onClick={() => setTab(id)} aria-pressed={tab === id} className={cn("flex items-center justify-center gap-1.5 border-b-[2.5px] py-2 text-[15px] font-semibold transition-colors", tab === id ? "border-gold" : "border-transparent text-parchment-muted hover:text-parchment")}>
                   <Icon size={14} /> {label}
                 </button>
               ))}
@@ -171,7 +171,7 @@ export function FiracDialog({
                   }}
                 />
                 <button
-                  className="flex w-full flex-col items-center gap-1 rounded-xl border border-dashed border-gold/30 px-4 py-6 text-sm text-parchment-dim transition hover:border-gold/60"
+                  className="flex w-full flex-col items-center gap-1 border-[1.5px] border-dashed border-parchment/50 px-4 py-6 text-sm text-parchment-dim transition hover:border-gold/60"
                   onClick={() => pick.current?.click()}
                   onDragOver={(e) => e.preventDefault()}
                   onDrop={(e) => {
@@ -216,7 +216,7 @@ export function FiracDialog({
                       key={id}
                       aria-pressed={style === id}
                       onClick={() => setStyle(id)}
-                      className={cn("rounded-lg border px-2 py-2 text-left transition", style === id ? "border-gold bg-gold/10" : "border-parchment/10 hover:border-gold/40")}
+                      className={cn("border-l-[5px] bg-obsidian-700/70 px-2 py-2 text-left transition", style === id ? "border-gold" : "border-transparent hover:bg-obsidian-600")}
                     >
                       <span className={cn("flex items-center gap-1.5 text-sm", style === id ? "text-gold-light" : "text-parchment-dim")}>
                         <Icon size={13} /> {label}

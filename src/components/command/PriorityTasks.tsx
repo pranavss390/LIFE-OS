@@ -5,7 +5,6 @@ import { Bell, ListChecks, Trash2 } from "lucide-react";
 import { useRef, useState } from "react";
 import { Panel } from "@/components/ui/Panel";
 import { Empty, focusField } from "@/components/ui/Empty";
-import { ProgressBar } from "@/components/ui/ProgressBar";
 import { useLocalStorage } from "@/hooks/useLocalStorage";
 import { addDone, removeDoneRef } from "@/lib/done";
 import { dropItem } from "@/components/ui/Feedback";
@@ -21,11 +20,7 @@ export interface Task {
   done: boolean;
 }
 
-const PRIORITY: Record<Priority, string> = {
-  A: "border-oxblood-500/60 bg-oxblood-700/30 text-parchment",
-  B: "border-parchment/40 text-parchment",
-  C: "border-racing-500/50 bg-racing-700/30 text-parchment-dim",
-};
+const WORTH: Record<Priority, string> = { A: "First", B: "Soon", C: "Whenever" };
 
 
 /** `onRemind` adds a bell to each open task; it is left out without Pro. */
@@ -54,31 +49,23 @@ export function PriorityTasks({ onRemind }: { onRemind?: (t: Task) => void }) {
       icon={ListChecks}
       delay={0.05}
       action={
-        <span className="font-sans text-xs tabular text-parchment-muted">
-          {done}/{tasks.length}
+        <span className="font-sans text-[15px] tabular text-parchment-dim">
+          {done} of {tasks.length} done
         </span>
       }
     >
-      <ProgressBar value={tasks.length ? done / tasks.length : 0} tone="green" className="mb-4" />
-      <form onSubmit={add} className="mb-4 flex gap-2">
-        <div className="flex shrink-0 p-0.5 bg-obsidian-700/70">
+      <form onSubmit={add} className="mb-9">
+        <input className="input !text-[21px]" placeholder="Add a task and press Enter" aria-label="Add a task" value={text} onChange={(e) => setText(e.target.value)} />
+        <div className="mt-3 flex items-center gap-5 font-sans text-[15px]">
           {(["A", "B", "C"] as Priority[]).map((p) => (
-            <button
-              key={p}
-              type="button"
-              aria-label={`Priority ${p}`}
-              aria-pressed={priority === p}
-              onClick={() => setPriority(p)}
-              className={cn(
-                "h-8 w-7 rounded-md font-display text-sm transition",
-                priority === p ? "bg-gold text-obsidian" : "text-parchment-muted hover:text-parchment",
-              )}
-            >
-              {p}
+            <button key={p} type="button" aria-label={`Priority ${p}`} aria-pressed={priority === p} onClick={() => setPriority(p)} className="pick">
+              {WORTH[p]}
             </button>
           ))}
+          <button type="submit" className="btn-ghost ml-auto" disabled={!text.trim()}>
+            Add
+          </button>
         </div>
-        <input className="input" placeholder="Add a task and press Enter" aria-label="Add a task" value={text} onChange={(e) => setText(e.target.value)} />
       </form>
 
       {sorted.length === 0 ? (
@@ -86,7 +73,7 @@ export function PriorityTasks({ onRemind }: { onRemind?: (t: Task) => void }) {
           Start with the one thing that matters most today.
         </Empty>
       ) : (
-        <ul className="space-y-1.5">
+        <ul className="space-y-3">
           <AnimatePresence initial={false}>
             {sorted.map((t) => (
               <motion.li
@@ -97,7 +84,7 @@ export function PriorityTasks({ onRemind }: { onRemind?: (t: Task) => void }) {
                 initial={{ opacity: 0, y: -6 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, height: 0 }}
-                className="group flex items-center gap-3 px-2 py-1.5 hover:bg-parchment/[0.05]"
+                className="group flex items-start gap-4"
               >
                 <button
                   onClick={() => {
@@ -107,13 +94,12 @@ export function PriorityTasks({ onRemind }: { onRemind?: (t: Task) => void }) {
                     setTasks((all) => all.map((x) => (x.id === t.id ? { ...x, done: !x.done } : x)));
                   }}
                   aria-label={t.done ? "Mark incomplete" : "Mark complete"}
-                  className="relative shrink-0 after:absolute after:-inset-2.5 after:content-['']"
+                  className={cn("relative shrink-0", t.priority === "A" ? "mt-[7px]" : "mt-[5px]", "after:absolute after:-inset-2.5 after:content-['']")}
                 >
                   <Tick on={t.done} />
                 </button>
-                <span className={cn("chip font-display", PRIORITY[t.priority])}>{t.priority}</span>
                 <span className="min-w-0 flex-1">
-                  <span className={cn("block text-[16px] leading-snug", t.done && "text-parchment-muted")}>
+                  <span className={cn("block leading-[1.15]", t.priority === "A" ? "font-headline text-[30px]" : "pt-0.5 text-[21px]", t.done && "text-parchment-muted")}>
                     <Struck on={t.done}>{t.text}</Struck>
                   </span>
                   {!t.done && onRemind && reminderOf(t.id) && (

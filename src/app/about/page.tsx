@@ -20,7 +20,7 @@ const CHAPTERS: { numeral: string; title: string; href: string; sections: [strin
     sections: [
       ["Overview", "today's edition: what is on now, the day's programme, the leading priorities and the notices ahead"],
       ["Schedule", "any day hour by hour, or the whole week with its dates; tick blocks off and see where your time went; upload a class timetable and let the AI fill the week"],
-      ["Priorities", "A first, B if time allows, C only when the rest is done; reminders by alert, email or webhook sit alongside"],
+      ["Priorities", "what comes first, what comes soon, and what can wait; reminders by alert, email or webhook sit alongside"],
       ["College Mail", "your college inbox summarised, with the schedule changes it asks for"],
     ],
   },
@@ -91,8 +91,7 @@ export default function AboutPage() {
         </p>
         {CHAPTERS.map((c) => (
           <section key={c.numeral}>
-            <h2 className="font-display text-[26px] font-extrabold leading-tight tracking-[-0.02em]">
-              <span className="mr-2 text-gold">{c.numeral}.</span>
+            <h2 className="mt-10 font-headline text-[38px] font-normal leading-none">
               <a href={c.href} className="hover:text-gold">
                 {c.title}
               </a>
@@ -107,7 +106,7 @@ export default function AboutPage() {
           </section>
         ))}
         <section>
-          <h2 className="font-display text-[26px] font-extrabold leading-tight tracking-[-0.02em]">Your data</h2>
+          <h2 className="mt-10 font-headline text-[38px] font-normal leading-none">Your data</h2>
           <p className="mt-2">
             You sign in with your email, and what you write is kept on your own device. Sepra Pro adds sync across devices and unlocks the extra
             sections, such as Reminders, Flashcards and Pomodoro study rooms. The paper comes in five editions (Newsprint, Sepia, Salmon, Blue ink

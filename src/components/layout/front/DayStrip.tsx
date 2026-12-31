@@ -55,11 +55,13 @@ function WideDay({ day, gap, due, now }: Props) {
     const to = pct(m) > 50 ? m : m + reach;
     return [...day, ...(gap ? [gap] : [])].some((s) => s.start < to && s.end > from);
   };
+  // …and one row higher still when a thin block's name is already there
+  const crowded = short.length > 0 && due.some((d) => taken(d.at));
   const busy = day.some((s) => s.start <= now && s.end > now);
   const ticks = Array.from({ length: 12 }, (_, i) => i * 120).filter((t) => t > lo + 10 && t < hi - 30 && Math.abs(t - now) > 50);
   return (
     <div className="hidden md:block">
-      <div className="relative h-6" aria-hidden>
+      <div className={cn("relative", crowded ? "h-12" : "h-6")} aria-hidden>
         {short.map((s, i) => (
           <span
             key={s.id}
@@ -98,7 +100,7 @@ function WideDay({ day, gap, due, now }: Props) {
         )}
         {due.map((d, i) => (
           <li key={d.id} className="pointer-events-none absolute -bottom-1 -top-2 border-l-4 border-gold" style={{ left: `${pct(d.at)}%` }}>
-            <span className={cn("absolute w-max max-w-[190px] bg-obsidian px-2 font-sans text-[14px] font-semibold leading-[1.2] text-gold", pct(d.at) > 50 ? "right-1 text-right" : "left-0", taken(d.at) ? "-top-5 !flex gap-1.5" : i % 2 ? "bottom-1" : "top-4")}>
+            <span className={cn("absolute w-max max-w-[190px] bg-obsidian px-2 font-sans text-[14px] font-semibold leading-[1.2] text-gold", pct(d.at) > 50 ? "right-1 text-right" : "left-0", taken(d.at) ? cn("!flex gap-1.5", crowded ? "-top-10" : "-top-5") : i % 2 ? "bottom-1" : "top-4")}>
               <span className="line-clamp-1">{d.title}</span>
               <span className="text-[13px] font-normal">{at(d.at)}</span>
             </span>

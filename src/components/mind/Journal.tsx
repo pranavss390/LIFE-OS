@@ -63,75 +63,84 @@ export function Journal() {
 
   const words = (entry.morning + " " + entry.evening + " " + entry.gratitude).trim().split(/\s+/).filter(Boolean).length;
 
-  return (
-    <Panel eyebrow="Meditations & reflection" icon={BookMarked} delay={0.05}>
-      <figure className="relative mb-5 border-l-2 border-oxblood-500/70 py-1 pl-5">
-        
-        <blockquote className="font-serif text-xl italic leading-snug text-parchment">{m.text}</blockquote>
-        <figcaption className="font-sans mt-2 text-xs text-parchment-muted">— {m.author}</figcaption>
-      </figure>
+  const friendly = (d: string) => new Date(d + "T12:00:00").toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" });
 
-      <div className="mb-3 flex items-center justify-between">
-        <Segmented
-          value={tab}
-          onChange={setTab}
-          options={[
-            { value: "morning", label: "Morning intention" },
-            { value: "evening", label: "Evening review" },
-          ]}
-        />
-        <span className="font-sans text-[13px] tabular text-parchment-muted">{words} words</span>
+  return (
+    <div className="grid items-start gap-x-16 gap-y-14 lg:grid-cols-[1.7fr_1fr]">
+      <div>
+        <div className="mb-6 flex items-center justify-between gap-4">
+          <Segmented
+            value={tab}
+            onChange={setTab}
+            options={[
+              { value: "morning", label: "Morning" },
+              { value: "evening", label: "Evening" },
+            ]}
+          />
+          <span className="font-sans text-[14px] tabular text-parchment-dim">
+            {words} {words === 1 ? "word" : "words"}
+          </span>
+        </div>
+
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.div key={tab} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.15 }}>
+            <p className="mb-5 font-headline text-[30px] leading-[1.06] md:text-[40px]">{tab === "morning" ? "What must be done today, and what kind of person will do it?" : m.prompt}</p>
+            <textarea
+              className="input min-h-[300px] resize-y !text-[20px] !leading-[34px]"
+              value={entry[tab]}
+              onChange={(e) => update({ [tab]: e.target.value })}
+              aria-label={tab === "morning" ? "Morning intention" : "Evening review"}
+              placeholder="Write freely"
+            />
+          </motion.div>
+        </AnimatePresence>
+
+        <label className="mt-9 block">
+          <span className="font-sans text-[15px] font-semibold">Three things I am grateful for</span>
+          <input className="input mt-1" value={entry.gratitude} onChange={(e) => update({ gratitude: e.target.value })} />
+        </label>
       </div>
 
-      <AnimatePresence mode="wait">
-        <motion.div key={tab} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.2 }}>
-          <p className="mb-2 font-serif text-[15px] text-parchment-dim">
-            {tab === "morning" ? "What must be done today, and what kind of person will do it?" : m.prompt}
-          </p>
-          <textarea
-            className="input min-h-[150px] resize-y bg-obsidian-950/40 font-serif text-[17px] leading-relaxed"
-            style={{ backgroundImage: "repeating-linear-gradient(transparent, transparent 27px, rgb(var(--c-parchment) / 0.12) 28px)" }}
-            value={entry[tab]}
-            onChange={(e) => update({ [tab]: e.target.value })}
-            aria-label={tab === "morning" ? "Morning intention" : "Evening review"}
-            placeholder="Write freely…"
-          />
-        </motion.div>
-      </AnimatePresence>
+      <div className="space-y-12">
+        <figure>
+          <blockquote className="font-serif text-[25px] italic leading-[1.28]">{m.text}</blockquote>
+          <figcaption className="mt-3 font-sans text-[14px] text-parchment-dim">{m.author}</figcaption>
+        </figure>
 
-      <label className="mt-3 block">
-        <span className="eyebrow">Three things I am grateful for</span>
-        <input className="input mt-1 font-serif text-[15px]" value={entry.gratitude} onChange={(e) => update({ gratitude: e.target.value })} placeholder="…" />
-      </label>
-
-      {past.length > 0 && (
-        <div className="mt-5 border-t border-parchment/20 pt-4">
-          <p className="eyebrow mb-2">Previous pages</p>
-          <div className="flex flex-wrap gap-x-4 gap-y-1">
-            {past.map(([d]) => (
-              <button
-                key={d}
-                onClick={() => setViewing(viewing === d ? null : d)}
-                aria-pressed={viewing === d}
-                className="pick"
-              >
-                {d}
-              </button>
-            ))}
-          </div>
-          <AnimatePresence>
-            {viewing && entries[viewing] && (
-              <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden">
-                <div className="mt-3 space-y-2 border-t border-parchment/40 pt-3 font-serif text-[15px] text-parchment-dim">
-                  {entries[viewing].morning && <p><span className="eyebrow mr-2">AM</span>{entries[viewing].morning}</p>}
-                  {entries[viewing].evening && <p><span className="eyebrow mr-2">PM</span>{entries[viewing].evening}</p>}
-                  {entries[viewing].gratitude && <p><span className="eyebrow mr-2">Gratitude</span>{entries[viewing].gratitude}</p>}
-                </div>
-              </motion.div>
-            )}
-          </AnimatePresence>
-        </div>
-      )}
-    </Panel>
+        {past.length > 0 && (
+          <section>
+            <h3 className="mb-3 font-headline text-[30px] font-normal leading-none">Earlier pages</h3>
+            <ul>
+              {past.map(([d, e]) => (
+                <li key={d}>
+                  <button onClick={() => setViewing(viewing === d ? null : d)} aria-expanded={viewing === d} className="group flex min-h-[44px] w-full items-baseline gap-4 py-1.5 text-left">
+                    <span className="w-[92px] shrink-0 font-sans text-[14px] font-semibold group-hover:text-gold">{friendly(d)}</span>
+                    {viewing !== d && <span className="min-w-0 truncate text-[17px] text-parchment-dim">{e.morning || e.evening || e.gratitude}</span>}
+                  </button>
+                  {viewing === d && (
+                    <div className="space-y-4 pb-5 text-[18px] leading-relaxed">
+                      {(
+                        [
+                          ["Morning", e.morning],
+                          ["Evening", e.evening],
+                          ["Grateful for", e.gratitude],
+                        ] as const
+                      )
+                        .filter(([, text]) => text)
+                        .map(([l, text]) => (
+                          <div key={l}>
+                            <p className="font-sans text-[14px] font-semibold text-parchment-dim">{l}</p>
+                            <p className="whitespace-pre-line [overflow-wrap:anywhere]">{text}</p>
+                          </div>
+                        ))}
+                    </div>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+      </div>
+    </div>
   );
 }

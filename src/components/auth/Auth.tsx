@@ -9,6 +9,9 @@ import { MenuRow } from "@/components/ui/MenuRow";
 import { SignOutDialog } from "./SignOutDialog";
 import { claimDevice } from "@/lib/deviceOwner";
 import { AUTH_KEY, CLOUD, sb } from "@/lib/supabase";
+import { PressPicture } from "@/components/layout/front/PressPicture";
+import { Mark } from "@/components/ui/Mark";
+import { useNow } from "@/hooks/useNow";
 import { cn } from "@/lib/utils";
 
 /** Where an unlock link waits while its owner signs in. */
@@ -248,7 +251,8 @@ function SignIn() {
     setWait(60);
   };
 
-  const lede = mode === "code" ? "Sign in with your email. No password needed." : mode === "password" ? "Sign in with your password." : "Create an account with a password.";
+  const now = useNow(60_000);
+  const lede = mode === "code" ? "With your email. No password needed." : mode === "password" ? "With your email and password." : "With your email and a password.";
 
   const emailField = (
     <label className="block">
@@ -273,22 +277,14 @@ function SignIn() {
   const link = "text-parchment-muted hover:text-gold-light";
 
   return (
-    <main className="relative z-10 flex min-h-screen items-center justify-center px-4 py-12">
-      <motion.div
-        initial={{ opacity: 0, y: 6 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.25, ease: "easeOut" }}
-        className="glass w-full max-w-md p-8"
-      >
-        <div className="mb-6 flex flex-col items-center text-center">
-          <span className="mb-4 flex items-baseline gap-1.5">
-            <span className="font-headline text-3xl text-parchment">Sepra</span>
-            <span className="font-sans text-[13px] font-semibold text-gold">OS</span>
-          </span>
-          <p className="eyebrow mb-1">Vita bene ordinata</p>
-          <h1 className="font-headline text-4xl">Sepra OS</h1>
-          <div className="gold-rule mt-4 w-24" />
-        </div>
+    <main className="relative z-10 min-h-screen md:grid md:grid-cols-[1.15fr_1fr]">
+      <div className="relative h-[34vh] md:h-auto">{now && <PressPicture scene="court" now={now} className="absolute inset-0 h-full w-full" />}</div>
+      <div className="flex flex-col justify-center px-5 pb-12 pt-6 sm:px-10 md:min-h-screen md:py-12 lg:px-16">
+        <div className="w-full max-w-[420px]">
+        <p className="mb-8 flex items-center gap-3 font-blackletter text-[34px] leading-none">
+          <Mark className="h-10 w-10" /> Sepra
+        </p>
+        <h1 className="mb-3 font-headline text-[52px] leading-[0.95] md:text-[64px]">{step !== "email" ? "Check your email" : mode === "signup" ? "Create your account" : "Sign in"}</h1>
 
         <AnimatePresence mode="wait">
           {step === "email" ? (
@@ -302,7 +298,7 @@ function SignIn() {
                 void (mode === "code" ? send() : mode === "password" ? signInPassword() : signUp());
               }}
             >
-              <p className="mb-4 text-center font-serif text-lg text-parchment-dim">{lede}</p>
+              <p className="mb-6 text-[20px] text-parchment-dim">{lede}</p>
               {info && <p className="font-sans mb-3 px-3 py-2 text-xs leading-relaxed text-parchment-dim bg-obsidian-700/70">{info}</p>}
               {emailField}
               {mode === "password" && <PasswordInput label="Password" value={password} onChange={setPassword} autoComplete="current-password" autoFocus={!!email} />}
@@ -318,7 +314,7 @@ function SignIn() {
                 {mode === "code" ? "Email me a sign-in code" : mode === "password" ? "Sign in" : "Create account"}
               </button>
 
-              <div className="font-sans mt-4 flex flex-col items-center gap-1.5 text-xs">
+              <div className="font-sans mt-4 flex flex-col items-start gap-1 text-[15px]">
                 {mode === "code" && (
                   <button type="button" className={cn("flex items-center gap-1.5", link)} onClick={() => switchMode("password")}>
                     <KeyRound size={12} /> Use a password instead
@@ -355,12 +351,12 @@ function SignIn() {
                 void verify();
               }}
             >
-              <p className="mb-4 text-center text-sm text-parchment-dim">
+              <p className="mb-6 text-[19px] text-parchment-dim">
                 We sent an email to <span className="text-gold-light">{email}</span>.<br />
                 {mode === "signup" ? "Enter its code to confirm your account." : "Tap the link in it, or enter its code here."}
               </p>
               <input
-                className="input text-center font-mono text-2xl tracking-[0.5em]"
+                className="input !text-[34px] font-headline tracking-[0.3em]"
                 inputMode="numeric"
                 autoComplete="one-time-code"
                 placeholder="••••••"
@@ -400,10 +396,11 @@ function SignIn() {
 
         {error && <p className="mt-4 px-3 py-2 text-sm text-oxblood-500 bg-obsidian-700/70">{error}</p>}
 
-        <p className="font-sans mt-6 text-center text-[13px] leading-relaxed text-parchment-muted">
+        <p className="font-sans mt-10 text-[14px] leading-relaxed text-parchment-dim">
           Everything you write is saved on your device. With Pro, it also syncs to your account so it follows you to any device.
         </p>
-      </motion.div>
+        </div>
+      </div>
     </main>
   );
 }

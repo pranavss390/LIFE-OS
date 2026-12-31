@@ -68,7 +68,7 @@ export function CourseDetail({ s, data }: { s: CourseStats; data: Data }) {
             ["Attended", s.attended],
             ["Absent", absent],
             ["Held", s.held],
-            ["Total classes", total || "—"],
+            ["Total classes", total || "None"],
             ["Classes left", left],
           ] as const
         ).map(([k, v]) => (

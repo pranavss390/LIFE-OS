@@ -9,7 +9,6 @@ import {
   Copy,
   Download,
   FilePlus2,
-  FileText,
   FolderPlus,
   Inbox as InboxIcon,
   Link2,
@@ -84,7 +83,7 @@ export function NotesApp() {
   const [stats, setStats] = useState({ words: 0 });
   const [rev, setRev] = useState(0); // bumps when any doc is saved (backlinks, search)
   const [customKeys, setCustomKeys] = useLocalStorage<Bindings>("notes-shortcuts", {});
-  const [keysOpen, setKeysOpen] = useLocalStorage<boolean>("notes-shortcuts-open", true);
+  const [keysOpen, setKeysOpen] = useLocalStorage<boolean>("notes-shortcuts-open", false);
   const [keysDialog, setKeysDialog] = useState(false);
   const [firacOpen, setFiracOpen] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useLocalStorage<boolean>("notes-sidebar", true);
@@ -523,7 +522,7 @@ export function NotesApp() {
               ))}
             </nav>
           )}
-          <button className="ml-auto flex items-center gap-1.5 border border-parchment/20 px-2.5 py-1 hover:text-parchment" onClick={() => setSwitcher(true)}>
+          <button className="ml-auto flex items-center gap-1.5 px-1 py-1 font-semibold hover:text-gold" onClick={() => setSwitcher(true)}>
             <Search size={12} /> Jump to page{" "}
             <span className="hidden sm:inline">
               <Kbd combo={bindings.jump} />
@@ -531,7 +530,7 @@ export function NotesApp() {
           </button>
           {current && (
             <button
-              className="flex items-center gap-1.5 border border-parchment/20 px-2.5 py-1 hover:text-parchment"
+              className="flex items-center gap-1.5 px-1 py-1 font-semibold hover:text-gold"
               onClick={() => setFocus((f) => !f)}
               aria-pressed={focus}
               title={`${focus ? "Leave full screen (Esc)" : "Full-screen writing"} · ${comboKeys(bindings.focus).join(" ")}`}
@@ -545,15 +544,14 @@ export function NotesApp() {
         {inInbox ? (
           <Inbox courses={courses} file={fileJotting} open={open} />
         ) : !current ? (
-          <div className="glass flex min-h-[50vh] flex-col items-center justify-center gap-4 p-10 text-center">
-            <FileText size={28} className="text-parchment-muted" />
-            <p className="font-serif text-xl italic text-parchment-dim">{courses.length ? "Pick a page, or start a new one." : "Start with a course — one for each subject."}</p>
+          <div className="flex min-h-[50vh] flex-col items-start justify-center gap-5">
+            <p className="max-w-[560px] font-headline text-[44px] leading-none md:text-[64px]">{courses.length ? "Pick a page, or start a new one." : "Start with a course, one for each subject."}</p>
             <button className="btn-gold" onClick={() => (courses.length ? newPage(courses[0].id) : addCourse())}>
               <Plus size={15} /> {courses.length ? "New page" : "New course"}
             </button>
           </div>
         ) : (
-          <motion.article key={current.id} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3 }} className={cn("glass px-5 py-6 sm:px-10 sm:py-8", focus && "mx-auto max-w-3xl border-transparent bg-transparent shadow-none")}>
+          <motion.article key={current.id} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3 }} className={cn("pt-3", focus && "mx-auto max-w-3xl ")}>
             <PageHeader
               page={current}
               words={stats.words}
@@ -583,7 +581,7 @@ export function NotesApp() {
                   <div>
                     <p className="eyebrow mb-2">Sub-pages</p>
                     {subPages.map((p) => (
-                      <button key={p.id} onClick={() => open(p.id)} className="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-sm text-parchment-dim hover:bg-gold/5 hover:text-parchment">
+                      <button key={p.id} onClick={() => open(p.id)} className="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-sm text-parchment-dim hover:bg-obsidian-700/70 hover:text-parchment">
                         <span>{p.icon}</span> <span className="truncate">{p.title || "Untitled"}</span>
                       </button>
                     ))}
@@ -595,7 +593,7 @@ export function NotesApp() {
                       <Link2 size={11} /> Linked from
                     </p>
                     {backlinks.map((p) => (
-                      <button key={p.id} onClick={() => open(p.id)} className="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-sm text-parchment-dim hover:bg-gold/5 hover:text-parchment">
+                      <button key={p.id} onClick={() => open(p.id)} className="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-sm text-parchment-dim hover:bg-obsidian-700/70 hover:text-parchment">
                         <span>{p.icon}</span> <span className="truncate">{p.title || "Untitled"}</span>
                         <span className="font-sans ml-auto text-[13px] text-parchment-muted">{courseOf(p.courseId)?.name}</span>
                       </button>
@@ -652,7 +650,7 @@ function Sidebar(s: SidebarProps) {
             <div
               className={cn(
                 "group flex items-center gap-1 rounded-lg pr-1 text-sm transition",
-                p.id === s.currentId ? "bg-gold/15 text-parchment" : "text-parchment-dim hover:bg-parchment/[0.05] hover:text-parchment",
+                p.id === s.currentId ? "bg-obsidian-600 text-parchment" : "text-parchment-dim hover:bg-parchment/[0.05] hover:text-parchment",
               )}
               style={{ paddingLeft: 6 + depth * 14 }}
             >
@@ -701,7 +699,7 @@ function Sidebar(s: SidebarProps) {
             {s.results.length} result{s.results.length === 1 ? "" : "s"}
           </p>
           {s.results.map(({ p, snippet }) => (
-            <button key={p.id} onClick={() => s.open(p.id)} className="mb-1 w-full rounded-lg px-2 py-2 text-left hover:bg-gold/5">
+            <button key={p.id} onClick={() => s.open(p.id)} className="mb-1 w-full rounded-lg px-2 py-2 text-left hover:bg-obsidian-700/70">
               <span className="flex items-center gap-2 text-sm">
                 {p.icon} <span className="truncate">{p.title || "Untitled"}</span>
               </span>
@@ -714,7 +712,7 @@ function Sidebar(s: SidebarProps) {
           <button
             onClick={() => s.open(INBOX)}
             aria-current={s.currentId === INBOX ? "page" : undefined}
-            className={cn("flex w-full items-center gap-2 px-2 py-2 text-left font-sans text-[15px] font-semibold", s.currentId === INBOX ? "bg-gold/15 text-parchment" : "text-parchment-dim hover:bg-parchment/[0.05] hover:text-parchment")}
+            className={cn("flex w-full items-center gap-2 px-2 py-2 text-left font-sans text-[15px] font-semibold", s.currentId === INBOX ? "bg-obsidian-600 text-parchment" : "text-parchment-dim hover:bg-parchment/[0.05] hover:text-parchment")}
           >
             <InboxIcon size={15} /> <span className="flex-1">Inbox</span>
             {jottings.length > 0 && <span className="tabular">{jottings.length}</span>}
@@ -727,7 +725,7 @@ function Sidebar(s: SidebarProps) {
                 <button
                   key={p.id}
                   onClick={() => s.open(p.id)}
-                  className={cn("flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-sm", p.id === s.currentId ? "bg-gold/15 text-parchment" : "text-parchment-dim hover:bg-parchment/[0.05]")}
+                  className={cn("flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-sm", p.id === s.currentId ? "bg-obsidian-600 text-parchment" : "text-parchment-dim hover:bg-parchment/[0.05]")}
                 >
                   <span>{p.icon}</span> <span className="truncate">{p.title || "Untitled"}</span>
                 </button>
@@ -780,7 +778,7 @@ function Sidebar(s: SidebarProps) {
                 </div>
               );
             })}
-            <button onClick={s.addCourse} className="mt-1 flex w-full items-center gap-2 rounded-lg border border-dashed border-parchment/[0.14] px-3 py-2 text-sm text-parchment-muted hover:border-gold/40 hover:text-parchment">
+            <button onClick={s.addCourse} className="mt-1 flex w-full items-center gap-2 px-3 py-2 font-sans text-[15px] font-semibold text-parchment-dim hover:text-parchment">
               <Plus size={14} /> New course
             </button>
           </div>
@@ -818,7 +816,7 @@ function Menu({ items, label, icon }: { items: MenuEntry[]; label: string; icon?
                 setOpen(false);
                 fn();
               }}
-              className={cn("flex w-full items-center gap-2 rounded-md px-2.5 py-1.5 text-left text-sm hover:bg-gold/10", danger ? "text-oxblood-500" : "text-parchment-dim")}
+              className={cn("flex w-full items-center gap-2 rounded-md px-2.5 py-1.5 text-left text-sm hover:bg-obsidian-700", danger ? "text-oxblood-500" : "text-parchment-dim")}
             >
               <Icon size={14} /> {text}
             </button>
@@ -861,7 +859,7 @@ function PageHeader({
     <header className="mb-4">
       <div className="mb-2 flex items-start justify-between gap-3">
         <div className="relative">
-          <button className="rounded-xl p-1 text-5xl leading-none transition hover:bg-gold/10" onClick={() => setPicker((p) => !p)} title="Change icon" aria-label="Change page icon">
+          <button className="rounded-xl p-1 text-5xl leading-none transition hover:bg-obsidian-700" onClick={() => setPicker((p) => !p)} title="Change icon" aria-label="Change page icon">
             {page.icon}
           </button>
           {picker && (
@@ -869,7 +867,7 @@ function PageHeader({
               {PAGE_ICONS.map((i) => (
                 <button
                   key={i}
-                  className="rounded-md p-1.5 text-2xl hover:bg-gold/10"
+                  className="rounded-md p-1.5 text-2xl hover:bg-obsidian-700"
                   onClick={() => {
                     onIcon(i);
                     setPicker(false);
@@ -1029,7 +1027,7 @@ function Switcher({
                   key={p.id}
                   onMouseEnter={() => setI(n)}
                   onClick={() => pick(n)}
-                  className={cn("flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm", n === i ? "bg-gold/15 text-parchment" : "text-parchment-dim")}
+                  className={cn("flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm", n === i ? "bg-obsidian-600 text-parchment" : "text-parchment-dim")}
                 >
                   <span>{p.icon}</span>
                   <span className="truncate">{p.title || "Untitled"}</span>
@@ -1040,7 +1038,7 @@ function Switcher({
                 <button
                   onMouseEnter={() => setI(list.length)}
                   onClick={() => pick(list.length)}
-                  className={cn("flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm", i === list.length ? "bg-gold/15 text-parchment" : "text-parchment-dim")}
+                  className={cn("flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm", i === list.length ? "bg-obsidian-600 text-parchment" : "text-parchment-dim")}
                 >
                   <Plus size={14} /> New page “{q.trim()}”
                 </button>

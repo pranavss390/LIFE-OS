@@ -65,7 +65,7 @@ export function Citations({
     <section className={cn(heading && "mt-14")} aria-label="Authorities">
       {heading && <h3 className="mb-3 font-headline text-[34px] font-normal leading-none">Authorities</h3>}
       {adding && <form onSubmit={add} className="mb-5 space-y-2">
-        <input className="input font-serif text-[15px]" placeholder="Citation — e.g. 347 U.S. 483 (1954)" value={draft.cite} onChange={(e) => setDraft({ ...draft, cite: e.target.value })} />
+        <input className="input font-serif text-[15px]" placeholder="Citation, e.g. 347 U.S. 483 (1954)" value={draft.cite} onChange={(e) => setDraft({ ...draft, cite: e.target.value })} />
         <textarea className="input min-h-[56px] resize-none" placeholder="Why it matters…" value={draft.note} onChange={(e) => setDraft({ ...draft, note: e.target.value })} />
         <div className="flex gap-2">
           <input className="input" placeholder="tags, comma, separated" value={draft.tags} onChange={(e) => setDraft({ ...draft, tags: e.target.value })} />

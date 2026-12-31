@@ -213,7 +213,7 @@ export function CollegeMail() {
         ) : (
           <div className="space-y-4">
             {!digest && (
-              <p className="text-sm text-parchment-dim">
+              <p className="text-[19px] leading-relaxed text-parchment-dim">
                 Connect the Google account you use for college. Sepra reads the last {settings.days} days of mail (read-only), summarises it with your AI key and suggests changes to your schedule. Your mail and its summaries stay in this browser; nothing is sent to Sepra&apos;s servers.
               </p>
             )}
@@ -222,7 +222,7 @@ export function CollegeMail() {
                 Add your section in <a href="#command-settings" className="underline underline-offset-2">Command › Settings</a> so mail for other sections is left out.
               </p>
             )}
-            {digest?.overview && <p className="font-display text-[17px] leading-relaxed">{digest.overview}</p>}
+            {digest?.overview && <p className="text-[23px] leading-[1.4]">{digest.overview}</p>}
             {error && <p className=" px-3 py-2 text-sm text-parchment bg-obsidian-700/70">{error}</p>}
             {note && <p className="text-sm text-racing-500">{note}</p>}
             <div className="flex flex-wrap items-center gap-3">
@@ -235,9 +235,9 @@ export function CollegeMail() {
 
             {digest && (
               <div>
-                <div className="mb-2 flex items-baseline justify-between border-b border-parchment/20 pb-1">
+                <div className="mb-4 mt-10 flex items-baseline justify-between">
                   <p className="eyebrow">
-                    {mails.filter((m) => m.important).length} that matter · {digest.mails.length} read
+                    {mails.filter((m) => m.important).length} that matter, {digest.mails.length} read
                     {settings.onlyMine && others.length > 0 && (
                       <button className="ml-2 inline-flex items-center gap-1 font-normal text-parchment-muted underline-offset-2 hover:underline" onClick={() => setShowOthers((v) => !v)}>
                         <EyeOff size={11} /> {showOthers ? "Hide" : "Show"} {others.length} for others
@@ -251,27 +251,27 @@ export function CollegeMail() {
                   ) : null}
                 </div>
                 {shown.length ? (
-                  <ul className="divide-y divide-parchment/10">
+                  <ul className="space-y-8">
                     {shown.map((m) => (
-                      <li key={m.id} className="py-2.5">
+                      <li key={m.id} >
                         <div className="flex items-start justify-between gap-3">
                           <div className="min-w-0">
-                            <p className="truncate text-sm font-semibold">{m.subject}</p>
-                            <p className="font-sans truncate text-[13px] text-parchment-muted">
-                              {m.forMe === false && <span className="mr-1 font-semibold text-oxblood-500">Not for you{m.audience ? ` (${m.audience})` : ""} ·</span>}
-                              {m.forMe !== false && m.audience ? `${m.audience} · ` : ""}
-                              {m.from} · {new Date(m.date).toLocaleDateString(undefined, { day: "numeric", month: "short" })}
+                            <p className="font-headline text-[26px] leading-[1.08] [overflow-wrap:anywhere]">{m.subject}</p>
+                            <p className="mt-1 font-sans text-[14px] text-parchment-dim">
+                              {m.forMe === false && <span className="mr-1 font-semibold text-oxblood-500">Not for you{m.audience ? ` (${m.audience})` : ""}, </span>}
+                              {m.forMe !== false && m.audience ? `${m.audience}, ` : ""}
+                              {m.from}, {new Date(m.date).toLocaleDateString(undefined, { day: "numeric", month: "short" })}
                             </p>
                           </div>
-                          <a href={gmailLink(m.threadId)} target="_blank" rel="noopener noreferrer" className="icon-btn h-7 w-7 shrink-0" aria-label="Open in Gmail">
+                          <a href={gmailLink(m.threadId)} target="_blank" rel="noopener noreferrer" className="icon-btn shrink-0" aria-label="Open in Gmail">
                             <ExternalLink size={13} />
                           </a>
                         </div>
-                        <p className="mt-1 text-sm text-parchment-dim">{m.summary}</p>
+                        <p className="mt-2 text-[19px] leading-snug">{m.summary}</p>
                         {(m.action || m.due) && (
-                          <p className="font-sans mt-1 text-xs text-parchment-dim">
+                          <p className="mt-1.5 text-[17px] font-semibold">
                             {m.action}
-                            {m.due ? `${m.action ? " · " : ""}by ${prettyDate(m.due, { weekday: "short", day: "numeric", month: "short" })}` : ""}
+                            {m.due ? `${m.action ? ", " : ""}by ${prettyDate(m.due, { weekday: "short", day: "numeric", month: "short" })}` : ""}
                           </p>
                         )}
                         <MailReminder mail={m} store={store} />
@@ -303,15 +303,15 @@ export function CollegeMail() {
                   {applied.map((s) => {
                     const Icon = ICON[s.kind];
                     return (
-                      <li key={s.id} className="flex items-start justify-between gap-3 border-b border-parchment/20 pb-2.5">
+                      <li key={s.id} className="flex items-start justify-between gap-3 pb-2.5">
                         <div className="min-w-0">
-                          <p className="font-sans flex items-center gap-1.5 text-[13px] font-semibold uppercase tracking-wide text-racing-500">
-                            <Icon size={12} /> {VERB[s.kind]} · {s.auto ? "added from mail" : "applied"}
+                          <p className="font-sans flex items-center gap-1.5 text-[13px] font-semibold text-racing-500">
+                            <Icon size={12} /> {VERB[s.kind]}, {s.auto ? "added from mail" : "applied"}
                           </p>
-                          <p className="mt-0.5 text-sm font-semibold">{describe(s, blocks)}</p>
-                          <p className="font-sans mt-0.5 text-xs text-parchment-dim">{s.reason}</p>
+                          <p className="mt-1 text-[21px] leading-tight">{describe(s, blocks)}</p>
+                          <p className="mt-1 text-[17px] text-parchment-dim">{s.reason}</p>
                         </div>
-                        <button className="font-sans btn-ghost min-h-[30px] shrink-0 px-2.5 py-1 text-xs" onClick={() => undo(s)}>
+                        <button className="font-sans btn-ghost shrink-0" onClick={() => undo(s)}>
                           <Undo2 size={13} /> Undo
                         </button>
                       </li>
@@ -328,13 +328,13 @@ export function CollegeMail() {
                     const Icon = ICON[s.kind];
                     const mail = digest.mails.find((m) => m.id === s.mailId);
                     return (
-                      <li key={s.id} className="border-b border-parchment/20 pb-3">
-                        <p className="font-sans flex items-center gap-1.5 text-[13px] font-semibold uppercase tracking-wide text-parchment-dim">
+                      <li key={s.id} className="pb-5">
+                        <p className="font-sans flex items-center gap-1.5 text-[13px] font-semibold text-parchment-dim">
                           <Icon size={12} /> {VERB[s.kind]}
                         </p>
-                        <p className="mt-0.5 text-sm font-semibold">{describe(s, blocks)}</p>
-                        <p className="font-sans mt-0.5 text-xs text-parchment-dim">{s.reason}</p>
-                        {mail && <p className="font-sans mt-0.5 truncate text-[13px] italic text-parchment-muted">“{mail.subject}”</p>}
+                        <p className="mt-1 text-[21px] leading-tight">{describe(s, blocks)}</p>
+                        <p className="mt-1 text-[17px] text-parchment-dim">{s.reason}</p>
+                        {mail && <p className="font-sans mt-0.5 truncate text-[14px] text-parchment-muted">“{mail.subject}”</p>}
                         {s.kind === "event" && store.isPro && (
                           <div className="font-sans mt-2 flex flex-wrap items-center gap-2 text-[13px] text-parchment-muted">
                             <Bell size={13} /> Remind me
@@ -359,10 +359,10 @@ export function CollegeMail() {
                           </div>
                         )}
                         <div className="mt-2 flex gap-2">
-                          <button className="font-sans btn-gold min-h-[32px] px-3 py-1 text-xs" onClick={() => apply(s)}>
+                          <button className="font-sans btn-gold text-[14px]" onClick={() => apply(s)}>
                             <Check size={13} /> Apply
                           </button>
-                          <button className="font-sans btn-ghost min-h-[32px] px-3 py-1 text-xs" onClick={() => mark(s.id, "dismissed")}>
+                          <button className="font-sans btn-ghost text-[14px]" onClick={() => mark(s.id, "dismissed")}>
                             <X size={13} /> Dismiss
                           </button>
                         </div>

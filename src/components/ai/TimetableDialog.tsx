@@ -127,7 +127,7 @@ export function TimetableDialog({ hasImported, onApply, onClose }: { hasImported
                   ["text", "Paste text", AlignLeft],
                 ] as const
               ).map(([k, l, Icon]) => (
-                <button key={k} onClick={() => setTab(k)} className={cn("flex items-center justify-center gap-2 rounded-lg border px-3 py-2 text-sm transition", tab === k ? "border-gold bg-gold/15 text-gold-light" : "border-parchment/10 text-parchment-dim hover:border-gold/40")}>
+                <button key={k} onClick={() => setTab(k)} className={cn("flex items-center justify-center gap-2 border-b-[2.5px] px-3 py-2 text-[15px] font-semibold transition-colors", tab === k ? "border-gold" : "border-transparent text-parchment-dim hover:border-gold/40")}>
                   <Icon size={14} /> {l}
                 </button>
               ))}
@@ -135,7 +135,7 @@ export function TimetableDialog({ hasImported, onApply, onClose }: { hasImported
             {tab === "file" ? (
               <>
                 <input ref={pick} type="file" accept="image/*,application/pdf" aria-label="Timetable file" className="hidden" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
-                <button className="mb-3 flex w-full items-center justify-center gap-2 rounded-xl border border-dashed border-gold/30 px-4 py-6 text-sm text-parchment-dim hover:border-gold" onClick={() => pick.current?.click()}>
+                <button className="mb-3 flex w-full items-center justify-center gap-2 border-[1.5px] border-dashed border-parchment/50 px-4 py-6 text-sm text-parchment-dim hover:border-gold" onClick={() => pick.current?.click()}>
                   <ImageUp size={16} /> {file ? file.name : "Choose a photo, screenshot or PDF"}
                 </button>
               </>

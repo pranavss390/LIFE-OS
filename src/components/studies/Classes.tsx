@@ -6,7 +6,7 @@ import { Panel } from "@/components/ui/Panel";
 import { Segmented } from "@/components/ui/Segmented";
 import { Empty } from "@/components/ui/Empty";
 import { TimetableDialog } from "@/components/ai/TimetableDialog";
-import { addDays, blocksOn, DAY_LONG, DAY_SHORT, prettyDate, repeatLabel, weekKeys, weekStart, WEEK_ORDER, type Block } from "@/lib/plan";
+import { addDays, blocksOn, DAY_LONG, DAY_SHORT, prettyDate, weekKeys, weekStart, WEEK_ORDER, type Block } from "@/lib/plan";
 import { begun, courseKey, currentSitting, nextSitting, occurrences, sittingKey, type Occurrence, type Sitting } from "@/lib/classes";
 import { dcTimetable, type DcStatus } from "@/lib/digicampus";
 import { dropItem } from "@/components/ui/Feedback";
@@ -175,10 +175,10 @@ function SittingRow({ o, data, started, showDate }: { o: Occurrence; data: Data;
       <div className="flex items-start gap-3">
         <span className="w-[74px] shrink-0 pt-0.5 font-sans text-[13px] tabular-nums text-parchment-muted">{showDate ? prettyDate(o.date, { day: "numeric", month: "short" }) : formatTime12(o.block.start)}</span>
         <button type="button" className="min-w-0 flex-1 text-left" onClick={() => setOpen((x) => !x)} aria-expanded={open}>
-          <span className="block text-[19px] leading-snug">{showDate ? DAY_SHORT[new Date(o.date + "T12:00").getDay()] + " · " : ""}{o.block.title}</span>
+          <span className="block text-[19px] leading-snug">{showDate ? DAY_SHORT[new Date(o.date + "T12:00").getDay()] + ", " : ""}{o.block.title}</span>
           <span className="font-sans line-clamp-2 text-[13px] text-parchment-dim">
-            {s.topic ? s.topic : <span className="italic text-parchment-muted">{started ? "What was covered? Tap to note it" : "Tap to add a note for this class"}</span>}
-            {dc?.length ? <span className="ml-2 not-italic text-parchment-muted">· DigiCampus: {dc.map((x) => DC_LABEL[x]).join(", ")}</span> : started ? <span className="ml-2 not-italic text-parchment-muted">· attendance comes from DigiCampus</span> : null}
+            {s.topic ? s.topic : <span className="text-parchment-muted">{started ? "Note what was covered" : "Add a note"}</span>}
+            {dc?.length ? <span className="ml-2 text-parchment-muted">DigiCampus: {dc.map((x) => DC_LABEL[x]).join(", ")}</span> : null}
           </span>
         </button>
         {dc?.length ? (
@@ -259,6 +259,14 @@ function Timetable({ data }: { data: Data }) {
   const [adding, setAdding] = useState(false);
   const [importing, setImporting] = useState(false);
   const byDay = WEEK_ORDER.map((d) => [d, classes.filter((b) => b.days?.includes(d)).sort((a, b) => toMinutes(a.start) - toMinutes(b.start))] as const).filter(([, l]) => l.length);
+  // days in a row with the very same classes read as one: "Monday to Friday"
+  const sameDays: { days: number[]; list: Block[] }[] = [];
+  for (const [d, list] of byDay) {
+    const prev = sameDays[sameDays.length - 1];
+    const follows = prev && WEEK_ORDER.indexOf(d) === WEEK_ORDER.indexOf(prev.days[prev.days.length - 1]) + 1;
+    if (follows && prev.list.map((b) => b.id).join() === list.map((b) => b.id).join()) prev.days.push(d);
+    else sameDays.push({ days: [d], list });
+  }
   const fromDc = dc ? dcTimetable(dc) : [];
   const hasDc = classes.some((b) => b.src === "digicampus");
 
@@ -271,7 +279,7 @@ function Timetable({ data }: { data: Data }) {
       eyebrow="Every week"
       icon={CalendarDays}
       action={
-        <button className="font-sans btn-ghost min-h-[34px] px-3 text-[13px]" onClick={() => setAdding((a) => !a)}>
+        <button className="font-sans btn-ghost" onClick={() => setAdding((a) => !a)}>
           {adding ? <X size={14} /> : <Plus size={14} />} Class
         </button>
       }
@@ -284,10 +292,10 @@ function Timetable({ data }: { data: Data }) {
           </Empty>
         )
       ) : (
-        <div className="space-y-3">
-          {byDay.map(([d, list]) => (
-            <div key={d} className="grid grid-cols-[44px_1fr] gap-3 pt-2">
-              <p className="font-sans text-[13px] font-bold">{DAY_SHORT[d]}</p>
+        <div className="space-y-7">
+          {sameDays.map(({ days, list }) => (
+            <div key={days[0]}>
+              <p className="mb-2 font-headline text-[24px] leading-none">{days.length === 1 ? DAY_LONG[days[0]] : `${DAY_LONG[days[0]]} to ${DAY_LONG[days[days.length - 1]]}`}</p>
               <ul className="space-y-1">
                 {list.map((b) => (
                   <li key={b.id} className="group flex items-start justify-between gap-2">
@@ -295,7 +303,7 @@ function Timetable({ data }: { data: Data }) {
                       <span className="block truncate text-[18px] leading-snug">{b.title}</span>
                       <span className="font-sans block text-[13px] tabular-nums text-parchment-muted">
                         {formatTime12(b.start)} – {formatTime12(b.end)}
-                        {b.place ? ` · ${b.place}` : ""} · {repeatLabel(b)}
+                        {b.place ? `, ${b.place}` : ""}
                       </span>
                     </span>
                     <button className="icon-btn h-7 w-7 shrink-0 transition focus-visible:opacity-100 group-hover:opacity-100 [@media(hover:hover)]:opacity-0 focus:opacity-100" aria-label={`Remove ${b.title} from every week`} title="Remove from every week" onClick={() => remove(b)}>

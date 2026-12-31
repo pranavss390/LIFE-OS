@@ -54,7 +54,7 @@ export function Flashcards() {
   return (
     <div className="grid gap-x-16 gap-y-14 xl:grid-cols-[1.4fr_1fr]">
       <Panel
-        title="Recitation"
+        title="Review"
         eyebrow={`${queue.length} ${queue.length === 1 ? "card" : "cards"}, ${Math.round(mastery * 100)}% mastered`}
         icon={Layers}
         action={

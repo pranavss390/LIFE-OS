@@ -221,7 +221,7 @@ export function Assistant() {
                     <button
                       key={id}
                       onClick={() => setProvider(id)}
-                      className={cn("rounded-lg border px-3 py-2 text-left text-sm transition", provider === id ? "border-gold bg-gold/10" : "border-parchment/10 hover:border-gold/40")}
+                      className={cn("border-l-[5px] bg-obsidian-700/70 px-3 py-2 text-left text-sm transition", provider === id ? "border-gold" : "border-transparent hover:bg-obsidian-600")}
                       aria-pressed={provider === id}
                     >
                       <span className="font-medium">{CHAT_PROVIDERS[id].name}</span>
@@ -251,7 +251,7 @@ export function Assistant() {
                       </p>
                       <p className="text-sm font-semibold">{canSee()}</p>
                       {SUGGEST.map((s) => (
-                        <button key={s} className="font-sans block w-full rounded-lg border border-parchment/20 px-3 py-2 text-left text-xs text-parchment-dim transition hover:border-gold/40 hover:text-parchment" onClick={() => void send(s)}>
+                        <button key={s} className="font-sans block w-full bg-obsidian-700/70 px-3 py-2.5 text-left text-[15px] text-parchment-dim transition hover:border-gold/40 hover:text-parchment" onClick={() => void send(s)}>
                           {s}
                         </button>
                       ))}

@@ -78,15 +78,6 @@ export interface Chapter {
   workspace?: boolean;
 }
 
-const narrow = (C: () => React.JSX.Element) =>
-  function Narrow() {
-    return (
-      <div className="max-w-4xl">
-        <C />
-      </div>
-    );
-  };
-
 const pair = (A: () => React.JSX.Element, B: () => React.JSX.Element, cols = "xl:grid-cols-[1.5fr_1fr]") =>
   function Pair() {
     return (
@@ -109,7 +100,7 @@ export const CHAPTERS: Chapter[] = [
     modules: [
       { id: "overview", label: "Overview", icon: LayoutDashboard, blurb: "Every chapter of today, at a glance.", Component: Overview },
       { id: "schedule", label: "Schedule", icon: CalendarClock, blurb: "Plan the day or the week, tick blocks off, and see where your time went.", Component: Plan },
-      { id: "priorities", label: "Priorities", icon: ListChecks, blurb: "A first, B if time allows, C only when the rest is done. Reminders sit alongside.", Component: PrioritiesPage },
+      { id: "priorities", label: "Priorities", icon: ListChecks, blurb: "What comes first, what comes soon, and what can wait. Reminders sit alongside.", Component: PrioritiesPage },
       { id: "mail", label: "College Mail", icon: Mail, blurb: "Your college inbox, summarised, with the schedule changes it asks for.", Component: CollegeMail },
       { id: "settings", label: "Settings", icon: Settings2, blurb: "Edition, AI keys, reminders, college mail and your data, for all of Sepra.", Component: CommandSettings, settings: true },
     ],
@@ -128,7 +119,7 @@ export const CHAPTERS: Chapter[] = [
       { id: "briefs", label: "Cases & Authorities", icon: Gavel, blurb: "Your case briefs, and the citations worth keeping.", Component: CaseBriefs },
       { id: "reading", label: "Reading List", icon: BookOpen, blurb: "Casebooks, treatises and articles, page by page.", Component: ReadingList },
       { id: "flashcards", label: "Flashcards", icon: Layers, blurb: "Recite until doctrine becomes reflex.", Component: Flashcards, pro: true },
-      { id: "focus", label: "Pomodoro", icon: Timer, blurb: "Twenty-five minutes of undivided attention — alone, or together in a study room.", Component: PomodoroHub, pro: true },
+      { id: "focus", label: "Pomodoro", icon: Timer, blurb: "Twenty-five minutes of undivided attention, alone or together in a study room.", Component: PomodoroHub, pro: true },
       { id: "term", label: "Term", icon: CalendarRange, blurb: "The trimester at a glance: classes, exams, the break after, and the dates to keep.", Component: TermPlanner },
       { id: "settings", label: "Settings", icon: Settings2, blurb: "How terms work at your college, this term's dates, attendance, DigiCampus and the Pomodoro.", Component: StudiesSettings, settings: true },
     ],
@@ -156,10 +147,10 @@ export const CHAPTERS: Chapter[] = [
     scene: "bell",
     quotes: QUOTES.health,
     modules: [
-      { id: "training", label: "Training", icon: Dumbbell, blurb: "Plan the split, log the lifts, watch the numbers climb.", Component: pair(WorkoutLog, TrainingRecords) },
+      { id: "training", label: "Training", icon: Dumbbell, blurb: "Plan the split, log the lifts, watch the numbers climb.", Component: pair(WorkoutLog, TrainingRecords, "") },
       { id: "daily", label: "Daily", icon: Sprout, blurb: "Your disciplines and your water, ticked off in one place.", Component: Daily },
       { id: "recipes", label: "Recipes", icon: ChefHat, blurb: "Reels and posts you want to cook, turned into recipes you can follow.", Component: Recipes },
-      { id: "metrics", label: "Metrics", icon: Activity, blurb: "Weight, composition, heart and sleep over time.", Component: narrow(Metrics), pro: true },
+      { id: "metrics", label: "Metrics", icon: Activity, blurb: "Weight, composition, heart and sleep over time.", Component: Metrics, pro: true },
       { id: "settings", label: "Settings", icon: Settings2, blurb: "Your hydration goal.", Component: HealthSettings, settings: true },
     ],
   },
@@ -172,10 +163,10 @@ export const CHAPTERS: Chapter[] = [
     scene: "bowl",
     quotes: QUOTES.mind,
     modules: [
-      { id: "meditate", label: "Meditate", icon: Wind, blurb: "Breathe with the orb; let the room fall away.", Component: pair(Meditation, MeditationHistory, "2xl:grid-cols-[1.6fr_1fr]") },
-      { id: "journal", label: "Stoic Journal", icon: BookMarked, blurb: "Morning intention, evening review.", Component: narrow(Journal) },
-      { id: "checkin", label: "Check-in", icon: Gauge, blurb: "Name the weather inside.", Component: narrow(CheckIns), pro: true },
-      { id: "memento", label: "Memento Mori", icon: Skull, blurb: "Your life in weeks — a reason to spend this one well.", Component: MementoMori, pro: true },
+      { id: "meditate", label: "Meditate", icon: Wind, blurb: "Breathe with the circle and let the room fall away.", Component: pair(Meditation, MeditationHistory, "") },
+      { id: "journal", label: "Stoic Journal", icon: BookMarked, blurb: "Morning intention, evening review.", Component: Journal },
+      { id: "checkin", label: "Check-in", icon: Gauge, blurb: "Name the weather inside.", Component: CheckIns, pro: true },
+      { id: "memento", label: "Memento Mori", icon: Skull, blurb: "Your life in weeks, and a reason to spend this one well.", Component: MementoMori, pro: true },
       { id: "settings", label: "Settings", icon: Settings2, blurb: "Where each meditation starts, and the span for Memento Mori.", Component: MindSettings, settings: true },
     ],
   },

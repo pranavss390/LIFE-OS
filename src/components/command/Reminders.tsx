@@ -154,7 +154,7 @@ export function Reminders({ task = null }: { task?: Task | null }) {
       }
     >
 
-      <form onSubmit={add} className="mb-4 space-y-2">
+      <form onSubmit={add} className="mb-10 space-y-4">
         <input
           ref={titleBox}
           className="input"
@@ -246,7 +246,7 @@ export function Reminders({ task = null }: { task?: Task | null }) {
         )}
       </form>
 
-      <div className="max-h-96 space-y-1.5 overflow-y-auto pr-1">
+      <div className="space-y-4">
         {sorted.length === 0 ? (
           <Empty art="bell" title="No reminders set." action={{ label: "Set your first one", onClick: () => focusField("Remind me to") }}>
             Name it, pick a time, and Sepra will call you.
@@ -260,13 +260,13 @@ export function Reminders({ task = null }: { task?: Task | null }) {
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
-                className={cn("group flex items-start gap-3 rounded-lg px-2 py-1.5 hover:bg-parchment/[0.05]", r.fired && "opacity-50")}
+                className={cn("group flex items-start gap-3", r.fired && "opacity-50")}
               >
                 <span className="mt-0.5 text-parchment-dim">
                   {r.fired ? <Check size={14} /> : norm(r).email ? <Mail size={14} /> : norm(r).alert ? <Bell size={14} /> : <Link2 size={14} />}
                 </span>
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm">{r.title}</p>
+                  <p className="text-[19px] leading-snug [overflow-wrap:anywhere]">{r.title}</p>
                   <p className="font-sans flex items-center gap-1 text-[13px] tabular text-parchment-muted" suppressHydrationWarning>
                     {new Date(r.dueAt).toLocaleString(undefined, { weekday: "short", hour: "numeric", minute: "2-digit" })}
                     {!!r.lead && <span className="ml-1">· {leadLabel(r.lead)}</span>}
@@ -279,7 +279,7 @@ export function Reminders({ task = null }: { task?: Task | null }) {
                   </p>
                 </div>
                 <button
-                  className="icon-btn h-6 w-6 transition focus-visible:opacity-100 group-hover:opacity-100 [@media(hover:hover)]:opacity-0"
+                  className="icon-btn transition focus-visible:opacity-100 group-hover:opacity-100 [@media(hover:hover)]:opacity-0"
                   aria-label="Fire now"
                   title="Fire now"
                   onClick={() => deliver(r)}
@@ -287,7 +287,7 @@ export function Reminders({ task = null }: { task?: Task | null }) {
                   <Send size={12} />
                 </button>
                 <button
-                  className="icon-btn h-6 w-6 transition focus-visible:opacity-100 group-hover:opacity-100 [@media(hover:hover)]:opacity-0"
+                  className="icon-btn transition focus-visible:opacity-100 group-hover:opacity-100 [@media(hover:hover)]:opacity-0"
                   aria-label="Delete reminder"
                   onClick={() => remove(r)}
                 >
@@ -438,7 +438,7 @@ export function ReminderDelivery() {
           </button>
         </div>
         <p className="font-sans mt-1 text-[13px] text-parchment-muted">
-          POSTs JSON <code>{"{ text, content, reminder }"}</code> — readable by Slack &amp; Discord as-is.
+          POSTs JSON <code>{"{ text, content, reminder }"}</code>, readable by Slack &amp; Discord as-is.
         </p>
       </div>
       <p className="font-sans text-[13px] leading-relaxed text-parchment-muted">

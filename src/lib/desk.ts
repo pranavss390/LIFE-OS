@@ -88,5 +88,5 @@ export function mindLead(o: { hour: number; sat: number; minutes: number; mornin
   if (o.hour < 15 && !o.morning) return { headline: "Say what today is for", standfirst: `One line in the journal before the day fills up.${run}`, actions: [write, sit] };
   if (o.hour >= 17 && !o.evening) return { headline: "Look back on the day", standfirst: `${o.morning ? "You set an intention this morning. See how it went." : "A few lines before you close the book."}${run}`, actions: [write, sit] };
   if (!o.sat) return { headline: `Sit still for ${inWords(o.minutes)} minutes`, standfirst: `Nothing to finish and nothing to read.${run}`, actions: [sit, write] };
-  return { headline: `${capital(inWords(o.sat))} ${o.sat === 1 ? "minute" : "minutes"} of quiet today`, standfirst: `The page is written and the sitting is done.${run}`, actions: [{ ...sit, label: "Sit again" }, write] };
+  return { headline: `${capital(inWords(o.sat))} ${o.sat === 1 ? "minute" : "minutes"} of quiet today`, standfirst: `${o.evening ? "The page is written and the sitting is done." : o.morning ? "This morning's page is written. The evening one can wait." : "The journal is open if you want it."}${run}`, actions: [{ ...sit, label: "Sit again" }, write] };
 }

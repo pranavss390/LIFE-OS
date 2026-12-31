@@ -31,11 +31,11 @@ export default function FounderPage() {
           Pranav is a second-year B.A. LL.B. (Hons.) student at the National Law School of India University (NLSIU), Bengaluru, a philanthropist,
           and a philosopher known for the Shark Fish Theory.
         </p>
-        <dl className="grid grid-cols-[minmax(0,9rem)_1fr] gap-x-6 border-t border-parchment/40 pt-4 text-[17px]">
+        <dl className="grid grid-cols-[minmax(0,9rem)_1fr] gap-x-6 pt-6 text-[20px]">
           {FACTS.map(([k, v]) => (
             <div key={k} className="contents">
-              <dt className="border-b border-parchment/20 py-2 font-sans text-[13px] font-semibold text-parchment-dim">{k}</dt>
-              <dd className="border-b border-parchment/20 py-2">{v}</dd>
+              <dt className="py-2 font-sans text-[15px] font-semibold text-parchment-dim">{k}</dt>
+              <dd className="py-1.5">{v}</dd>
             </div>
           ))}
         </dl>

@@ -1,23 +1,24 @@
 import type { ReactNode } from "react";
+import { Mark } from "@/components/ui/Mark";
 
 /** A plain printed page (About, Founder): server-rendered so search engines read it in full. */
 export function InfoPage({ eyebrow, title, deck, children }: { eyebrow: string; title: string; deck: string; children: ReactNode }) {
   return (
     <div className="relative z-10 mx-auto max-w-3xl px-5 pb-20 pt-8 sm:px-8">
-      <header className="border-b-[3px] border-double border-parchment pb-3 text-center">
-        <a href="/" className="font-blackletter text-[56px] leading-none sm:text-[72px]">
-          The Sepra
+      <header>
+        <a href="/" className="inline-flex items-center gap-3 font-blackletter text-[32px] leading-none hover:text-gold">
+          <Mark className="h-9 w-9" /> The Sepra
         </a>
       </header>
-      <main className="pt-10">
+      <main className="pt-14">
         <p className="eyebrow mb-2">{eyebrow}</p>
-        <h1 className="font-headline text-[44px] leading-[0.95] sm:text-[58px]">{title}</h1>
-        <p className="mt-4 font-display text-[21px] italic leading-snug text-parchment-dim">{deck}</p>
-        <div className="mt-8 space-y-5 border-t border-parchment pt-6 font-display text-[18px] leading-relaxed">{children}</div>
+        <h1 className="font-headline text-[56px] leading-[0.92] sm:text-[92px]">{title}</h1>
+        <p className="mt-5 text-[24px] leading-snug text-parchment-dim">{deck}</p>
+        <div className="mt-12 space-y-5 text-[19px] leading-relaxed">{children}</div>
       </main>
-      <footer className="mt-14 border-t border-parchment pt-3 font-sans text-[13px] font-semibold text-parchment-dim">
-        <a href="/" className="hover:text-gold">
-          Open Sepra OS
+      <footer className="mt-16 font-sans text-[15px] font-semibold text-parchment-dim">
+        <a href="/" className="btn-gold">
+          Open Sepra
         </a>
       </footer>
     </div>

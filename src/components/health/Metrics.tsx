@@ -1,8 +1,6 @@
 "use client";
 
-import { Activity, ArrowDownRight, ArrowUpRight, HeartPulse, Moon, Percent, Scale } from "lucide-react";
 import { useState } from "react";
-import { Panel } from "@/components/ui/Panel";
 import { Sparkline } from "@/components/ui/Sparkline";
 import { useLocalStorage } from "@/hooks/useLocalStorage";
 import { cn, dayKey } from "@/lib/utils";
@@ -10,11 +8,11 @@ import { cn, dayKey } from "@/lib/utils";
 export type MetricKey = "weight" | "bodyFat" | "rhr" | "sleep";
 export type Entry = { date: string } & Partial<Record<MetricKey, number>>;
 
-const META: Record<MetricKey, { label: string; short: string; unit: string; icon: typeof Scale; goodWhenDown: boolean; step: string; min: number; max: number }> = {
-  weight: { label: "Body Weight", short: "Weight", unit: "kg", icon: Scale, goodWhenDown: true, step: "any", min: 1, max: 500 },
-  bodyFat: { label: "Body Fat", short: "Fat", unit: "%", icon: Percent, goodWhenDown: true, step: "any", min: 1, max: 100 },
-  rhr: { label: "Resting HR", short: "RHR", unit: "bpm", icon: HeartPulse, goodWhenDown: true, step: "1", min: 20, max: 250 },
-  sleep: { label: "Sleep", short: "Sleep", unit: "h", icon: Moon, goodWhenDown: false, step: "any", min: 0, max: 24 },
+const META: Record<MetricKey, { label: string; short: string; unit: string; goodWhenDown: boolean; step: string; min: number; max: number }> = {
+  weight: { label: "Body Weight", short: "Weight", unit: "kg", goodWhenDown: true, step: "any", min: 1, max: 500 },
+  bodyFat: { label: "Body Fat", short: "Fat", unit: "%", goodWhenDown: true, step: "any", min: 1, max: 100 },
+  rhr: { label: "Resting HR", short: "RHR", unit: "bpm", goodWhenDown: true, step: "1", min: 20, max: 250 },
+  sleep: { label: "Sleep", short: "Sleep", unit: "h", goodWhenDown: false, step: "any", min: 0, max: 24 },
 };
 
 
@@ -40,42 +38,8 @@ export function Metrics() {
   };
 
   return (
-    <Panel title="Physical Metrics" eyebrow="Last 30 entries" icon={Activity} delay={0.15}>
-      <div className="grid gap-3 sm:grid-cols-2">
-        {(Object.keys(META) as MetricKey[]).map((k) => {
-          const series = sorted.filter((e) => e[k] !== undefined).slice(-30);
-          const values = series.map((e) => e[k] as number);
-          const latest = values[values.length - 1];
-          const prev = values[values.length - 2];
-          const delta = latest !== undefined && prev !== undefined ? latest - prev : 0;
-          const good = delta === 0 ? null : META[k].goodWhenDown ? delta < 0 : delta > 0;
-          const Icon = META[k].icon;
-          return (
-            <div key={k} className="border-t border-parchment/40 pt-3">
-              <div className="flex items-center justify-between">
-                <p className="font-sans flex items-center gap-1.5 text-xs text-parchment-muted">
-                  <Icon size={13} className="text-parchment-dim" /> {META[k].label}
-                </p>
-                {delta !== 0 && (
-                  <span className={cn("font-sans flex items-center text-[13px] tabular", good ? "text-racing-500" : "text-oxblood-500")}>
-                    {delta > 0 ? <ArrowUpRight size={12} /> : <ArrowDownRight size={12} />}
-                    {Math.abs(delta).toFixed(k === "rhr" ? 0 : 1)}
-                  </span>
-                )}
-              </div>
-              <div className="mt-2 flex items-end justify-between gap-2">
-                <p className="font-headline text-3xl tabular">
-                  {latest !== undefined ? latest : "—"}
-                  <span className="ml-1 text-sm text-parchment-muted">{META[k].unit}</span>
-                </p>
-                <Sparkline values={values} color={k === "sleep" ? "rgb(var(--c-racing-500))" : "rgb(var(--c-gold))"} />
-              </div>
-            </div>
-          );
-        })}
-      </div>
-
-      <form onSubmit={log} className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-5">
+    <section>
+      <form onSubmit={log} className="mb-14 grid grid-cols-2 items-end gap-x-6 gap-y-4 sm:grid-cols-5">
         {(Object.keys(META) as MetricKey[]).map((k) => (
           <input
             key={k}
@@ -85,7 +49,7 @@ export function Metrics() {
             max={META[k].max}
             aria-label={`${META[k].label} in ${META[k].unit}`}
             className="input tabular"
-            placeholder={`${META[k].short} · ${META[k].unit}`}
+            placeholder={`${META[k].short}, ${META[k].unit}`}
             title={META[k].label}
             value={draft[k]}
             onChange={(e) => setDraft({ ...draft, [k]: e.target.value })}
@@ -95,6 +59,37 @@ export function Metrics() {
           Log today
         </button>
       </form>
-    </Panel>
+
+      <div className="grid gap-x-16 gap-y-14 sm:grid-cols-2">
+        {(Object.keys(META) as MetricKey[]).map((k) => {
+          const values = sorted.filter((e) => e[k] !== undefined).slice(-30).map((e) => e[k] as number);
+          const latest = values[values.length - 1];
+          const prev = values[values.length - 2];
+          const delta = latest !== undefined && prev !== undefined ? latest - prev : 0;
+          const good = META[k].goodWhenDown ? delta < 0 : delta > 0;
+          return (
+            <div key={k}>
+              <p className="font-sans text-[15px] font-semibold">{META[k].label}</p>
+              {latest === undefined ? (
+                <p className="mt-2 text-[19px] text-parchment-dim">Not logged yet.</p>
+              ) : (
+                <div className="mt-1 flex items-end justify-between gap-6">
+                  <div className="shrink-0">
+                    <p className="font-headline text-[72px] leading-none tabular">
+                      {latest}
+                      <span className="ml-2 text-[24px] text-parchment-muted">{META[k].unit}</span>
+                    </p>
+                    <p className={cn("mt-1 font-sans text-[14px]", delta === 0 ? "text-parchment-dim" : good ? "text-racing-500" : "text-oxblood-500")}>
+                      {values.length < 2 ? "First entry" : delta === 0 ? "No change" : `${delta > 0 ? "Up" : "Down"} ${Math.abs(delta).toFixed(k === "rhr" ? 0 : 1)} ${META[k].unit} since last time`}
+                    </p>
+                  </div>
+                  <Sparkline values={values} color="rgb(var(--c-parchment))" />
+                </div>
+              )}
+            </div>
+          );
+        })}
+      </div>
+    </section>
   );
 }

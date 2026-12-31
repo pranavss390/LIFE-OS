@@ -89,7 +89,7 @@ export function DataVault({ asText }: { asText?: boolean } = {}) {
       a.remove();
       setTimeout(() => URL.revokeObjectURL(a.href), 2000);
       localStorage.setItem(PREFIX + "last-backup", JSON.stringify(new Date().toISOString()));
-      flash(true, "Backup downloaded. Keep it somewhere safe — iCloud, Drive, email to yourself.");
+      flash(true, "Backup downloaded. Keep it somewhere safe: iCloud, Drive, email to yourself.");
     } catch {
       flash(false, "Your browser blocked the download. Use “Copy backup” instead.");
     }
@@ -217,7 +217,7 @@ export function DataVault({ asText }: { asText?: boolean } = {}) {
                   </dl>
                   <p className="font-sans mt-2 text-[13px] text-parchment-muted">
                     Protected storage:{" "}
-                    {persisted === null ? "not supported by this browser" : persisted ? "on — the browser won't clear it to save space" : "not granted — back up regularly"}
+                    {persisted === null ? "not supported by this browser" : persisted ? "on: the browser won't clear it to save space" : "not granted: back up regularly"}
                   </p>
 
                   <div className="mt-5 grid gap-2 sm:grid-cols-2">

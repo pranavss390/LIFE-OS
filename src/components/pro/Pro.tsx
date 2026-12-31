@@ -317,7 +317,7 @@ function RedeemDialog({ open, prefill, onClose }: { open: boolean; prefill: stri
             ) : status === "expired" && license ? (
               <div className=" p-4 text-sm bg-obsidian-700/70">
                 <p className="font-medium text-parchment">Your Pro pass ended on {fmt(license.e)}.</p>
-                <p className="mt-1 text-parchment-dim">Everything you wrote is still here — enter a renewal code to open it again.</p>
+                <p className="mt-1 text-parchment-dim">Everything you wrote is still here. Enter a renewal code to open it again.</p>
               </div>
             ) : (
               <>

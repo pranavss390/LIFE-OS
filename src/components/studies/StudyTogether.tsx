@@ -131,12 +131,12 @@ export function StudyRooms() {
 
   const join = (key: string, label: string) => {
     setMeet(null);
-    if (!name.trim()) return setError("Add a name first — it's what others in the room will see.");
+    if (!name.trim()) return setError("Add a name first. It's what others in the room will see.");
     setError("");
     setRoom({ key, label, me: name.trim() });
   };
   const joinPrive = async () => {
-    if (!name.trim()) return setError("Add a name first — it's what others in the room will see.");
+    if (!name.trim()) return setError("Add a name first. It's what others in the room will see.");
     if (!priveCode.trim()) return;
     setPriveBusy(true);
     setError("");

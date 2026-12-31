@@ -48,8 +48,8 @@ export function WeekReview({ keys, onOpenDay }: { keys: string[]; onOpenDay: (ke
     <Panel title={title} eyebrow={eyebrow} icon={Award}>
       <div className="grid gap-8 lg:grid-cols-[1.15fr_1fr]">
         <div>
-          <p className="font-headline text-[44px] leading-none sm:text-[52px]">{fmtMins(done)}</p>
-          <p className="mt-1 text-[17px] text-parchment-dim">
+          <p className="font-headline text-[64px] leading-none sm:text-[88px]">{fmtMins(done)}</p>
+          <p className="mt-2 text-[21px] text-parchment-dim">
             done of {fmtMins(planned)} planned
             {before > 0 && (delta ? `, ${fmtMins(Math.abs(delta))} ${delta > 0 ? "more" : "less"} than ${current ? "by this day last week" : "the week before"}` : `, the same as ${current ? "by this day last week" : "the week before"}`)}
           </p>
@@ -66,31 +66,31 @@ export function WeekReview({ keys, onOpenDay }: { keys: string[]; onOpenDay: (ke
                 <span className="flex h-44 w-full flex-col items-center justify-end">
                   <span className="font-sans mb-1 whitespace-nowrap text-[13px] tabular sm:text-[13px]">{d.done ? fmtMins(d.done) : ""}</span>
                   {d.planned > 0 && (
-                    <span className="flex w-[62%] max-w-[46px] items-end border border-b-0 border-parchment/50 group-hover:border-gold" style={{ height: Math.max(4, (d.planned / max) * 145) }}>
+                    <span className="flex w-[62%] max-w-[64px] items-end bg-obsidian-600" style={{ height: Math.max(4, (d.planned / max) * 145) }}>
                       <span className="w-full bg-parchment transition-[height] duration-300 ease-out group-hover:bg-gold" style={{ height: `${(d.done / d.planned) * 100}%` }} />
                     </span>
                   )}
                 </span>
-                <span className={cn("w-full border-t border-parchment pt-1 text-center font-sans text-[13px] group-hover:text-gold", d.day === today && "font-bold text-gold")}>{DAY_SHORT[weekdayOf(d.day)]}</span>
+                <span className={cn("w-full pt-2 text-center font-sans text-[13px] group-hover:text-gold", d.day === today && "font-bold text-gold")}>{DAY_SHORT[weekdayOf(d.day)]}</span>
               </button>
             ))}
           </div>
-          <p className="mt-2 font-sans text-[13px] text-parchment-muted">Filled is done, outline is planned.</p>
+          <p className="mt-2 font-sans text-[13px] text-parchment-muted">Solid is done, pale is planned.</p>
         </div>
         <div>
-          <h3 className="mb-3 text-[19px]">Where it went</h3>
+          <h3 className="mb-3 font-headline text-[30px] font-normal leading-none">Where it went</h3>
           <BalanceBars entries={week.flatMap((d) => d.entries)} />
         </div>
       </div>
 
       {(notes.length > 0 || moved) && (
-        <section className="mt-9">
-          <h3 className="mb-1 text-[19px]">What stands out</h3>
-          <ul className="border-b border-parchment/25">
+        <section className="mt-14">
+          <h3 className="mb-3 font-headline text-[30px] font-normal leading-none">What stands out</h3>
+          <ul className="space-y-3">
             {notes.map((n) => {
               const b = n.move && blocks.find((x) => x.id === n.move!.id);
               return (
-                <li key={n.key} className="flex flex-wrap items-baseline gap-x-2 gap-y-1 border-t border-parchment/25 py-2.5 text-[17px]">
+                <li key={n.key} className="flex flex-wrap items-baseline gap-x-2 gap-y-1 text-[19px]">
                   <b>{n.lead}</b>
                   <span className="text-parchment-dim">{n.detail}</span>
                   {n.move && b && !moved && (
@@ -112,7 +112,7 @@ export function WeekReview({ keys, onOpenDay }: { keys: string[]; onOpenDay: (ke
               );
             })}
             {moved && (
-              <li role="status" className="flex flex-wrap items-baseline gap-x-3 border-t border-parchment/25 py-2.5 text-[17px]">
+              <li role="status" className="flex flex-wrap items-baseline gap-x-3 text-[19px]">
                 {moved.text}
                 {JSON.stringify(blocks) === JSON.stringify(moved.after) && (
                   <button

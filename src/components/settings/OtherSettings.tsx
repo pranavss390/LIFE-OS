@@ -87,7 +87,7 @@ export function MindSettings() {
 /** Notes › Settings */
 export function NotesSettings() {
   const [sidebar, setSidebar] = useLocalStorage<boolean>("notes-sidebar", true);
-  const [keysOpen, setKeysOpen] = useLocalStorage<boolean>("notes-shortcuts-open", true);
+  const [keysOpen, setKeysOpen] = useLocalStorage<boolean>("notes-shortcuts-open", false);
   const [custom, setCustom] = useLocalStorage<Bindings>("notes-shortcuts", {});
   const bindings = useMemo(() => resolveBindings(custom), [custom]);
   const [dialog, setDialog] = useState(false);

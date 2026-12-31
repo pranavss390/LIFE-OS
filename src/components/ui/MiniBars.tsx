@@ -19,6 +19,7 @@ export function MiniBars({
   target?: number;
   format?: (v: number) => string;
 }) {
+  if (values.length && values.every((v) => !v)) return <p className="text-[19px] text-parchment-dim">Nothing in these days yet.</p>;
   const max = Math.max(1, target ?? 0, ...values);
   const last = tone === "green" ? "bg-racing-500" : tone === "oxblood" ? "bg-oxblood-500" : "bg-gold";
   return (
@@ -34,8 +35,7 @@ export function MiniBars({
             <motion.div
               className={cn("w-full", i === values.length - 1 ? last : v ? "bg-parchment" : "bg-obsidian-600")}
               initial={{ height: 0 }}
-              whileInView={{ height: Math.max(2, (v / max) * height) }}
-              viewport={{ once: true }}
+              animate={{ height: Math.max(2, (v / max) * height) }}
               transition={{ duration: 0.3, delay: i * 0.012, ease: "easeOut" }}
             />
             <span className="pointer-events-none absolute -top-5 left-1/2 -translate-x-1/2 max-sm:group-last:left-auto max-sm:group-last:right-0 max-sm:group-last:translate-x-0 whitespace-nowrap bg-parchment px-1.5 font-sans py-0.5 text-[13px] tabular text-obsidian opacity-0 transition group-hover:opacity-100">

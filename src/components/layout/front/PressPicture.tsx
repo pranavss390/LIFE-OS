@@ -59,10 +59,12 @@ function print(cv: HTMLCanvasElement, a: HTMLImageElement, b: HTMLImageElement, 
   if (!W || !H || !x) return;
   cv.width = W;
   cv.height = H;
-  const s = Math.max(H / a.height, (W * 0.9) / (edge * a.width));
+  // on a phone an object fills the width; elsewhere the picture stops short of the headline
+  const whole = phone && edge === 1;
+  const s = Math.max(H / a.height, (W * (whole ? 1 : 0.9)) / (edge * a.width));
   const dw = a.width * s;
   const dh = a.height * s;
-  const ox = Math.min(0, W * 0.9 - dw * edge);
+  const ox = edge === 1 ? Math.min(0, (W - dw) / 2) : Math.min(0, W * 0.9 - dw * edge);
   const oy = (H - dh) * rest;
   x.fillStyle = night ? "#000" : "#fff";
   x.fillRect(0, 0, W, H);
@@ -89,10 +91,14 @@ function print(cv: HTMLCanvasElement, a: HTMLImageElement, b: HTMLImageElement, 
   for (let i = 0; i < W + H; i++) wave[i] = Math.cos(i * f);
   // fade into the page: to the right beside the headline, downwards on a phone
   const fade = new Float32Array(W).fill(1);
-  if (!phone) for (let i = 0; i < W; i++) fade[i] = 1 - Math.min(1, Math.max(0, (i / W - 0.86) / 0.14));
+  const right = edge === 1 ? Math.min(1, (ox + dw) / W) : 1;
+  const run = edge === 1 ? 0.22 : 0.14;
+  if (!phone) for (let i = 0; i < W; i++) fade[i] = 1 - Math.min(1, Math.max(0, (i / W - right + run) / run));
+  // an object stands on its own floor, which fades out below it
+  const floats = edge === 1;
   const soft = 0.11;
   for (let y = 0, n = 0; y < H; y++) {
-    const low = phone ? 1 - Math.min(1, Math.max(0, (y / H - 0.84) / 0.16)) : 1;
+    const low = phone ? 1 - Math.min(1, Math.max(0, (y / H - 0.84) / 0.16)) : floats ? 1 - Math.min(1, Math.max(0, (y / H - 0.8) / 0.2)) : 1;
     for (let i = 0; i < W; i++, n += 4) {
       const v = p[n];
       const t = tone[v] * fade[i] * low;

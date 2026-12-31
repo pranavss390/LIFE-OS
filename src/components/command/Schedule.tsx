@@ -100,7 +100,7 @@ export function Schedule({ date, setDate }: { date: string; setDate: (key: strin
           Give the hours a shape before they slip away.
         </Empty>
       ) : (
-        <ol className="relative before:absolute before:bottom-2 before:left-[68px] before:top-2 before:w-px before:bg-parchment/25">
+        <ol className="relative before:absolute ">
           <AnimatePresence initial={false}>
             {list.map((b) => {
               const s = toMinutes(b.start);
@@ -110,11 +110,10 @@ export function Schedule({ date, setDate }: { date: string; setDate: (key: strin
               const past = ticked || (isToday ? nowMin >= e : shown < today);
               const progress = live ? (nowMin - s) / (e - s) : 0;
               return (
-                <motion.li key={b.id} layout initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 10 }} className="group relative grid grid-cols-[60px_1fr] items-stretch gap-2 sm:gap-4">
-                  <div className="font-sans pt-3 text-right text-[13px] tabular text-parchment-muted">{formatTime12(b.start)}</div>
-                  <span className={cn("absolute left-[64px] top-[18px] h-2 w-2 rounded-full ring-4 ring-obsidian", CATEGORY[b.category].dot, live && "animate-pulse")} />
-                  <div className={cn("relative ml-3 overflow-hidden border-b border-l-[3px] border-b-parchment/25 px-3 py-3 transition-colors", CATEGORY[b.category].bar, live && "bg-gold/[0.05]")}>
-                    {live && <motion.div className="absolute inset-y-0 left-0 bg-gold/[0.06]" initial={false} animate={{ width: `${progress * 100}%` }} />}
+                <motion.li key={b.id} layout initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 10 }} className="group relative grid grid-cols-[64px_1fr] items-stretch gap-3 sm:grid-cols-[76px_1fr] sm:gap-5">
+                  <div className="font-sans pt-3.5 text-[14px] tabular text-parchment-dim">{formatTime12(b.start)}</div>
+                  <div className={cn("relative mb-1.5 overflow-hidden border-l-[6px] bg-obsidian-700/70 px-4 py-3 transition-colors", CATEGORY[b.category].bar, live && "!bg-gold/20")}>
+                    {live && <motion.div className="absolute inset-y-0 left-0 bg-gold/20" initial={false} animate={{ width: `${progress * 100}%` }} />}
                     <div className="relative flex items-center gap-2 max-sm:-mr-2 max-sm:gap-x-1.5 max-sm:[&>.icon-btn]:w-7">
                       <button
                         onClick={() => mark(shown, b, ticked ? "open" : "done")}
@@ -125,13 +124,13 @@ export function Schedule({ date, setDate }: { date: string; setDate: (key: strin
                         <Tick on={ticked} />
                       </button>
                       <div className="min-w-0 flex-1">
-                        <p className={cn("text-[16px] leading-snug", past && "text-parchment-dim")}>
+                        <p className={cn("text-[19px] leading-snug", past && "text-parchment-dim")}>
                           <Struck on={ticked}>{b.title}</Struck>
                         </p>
                         <p className="font-sans text-[13px] tabular text-parchment-muted">
                           {formatTime12(b.start)} – {formatTime12(b.end)} · {CATEGORY[b.category].label}
                           {b.place ? ` · ${b.place}` : ""} · {repeatLabel(b)}
-                          {live && <span className="ml-2 text-gold-light">● now</span>}
+                          {live && <span className="ml-2 font-semibold text-gold">Now</span>}
                         </p>
                       </div>
                       {b.src !== "digicampus" && (
