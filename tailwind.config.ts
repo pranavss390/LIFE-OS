@@ -30,6 +30,7 @@ const config: Config = {
         serif: ["var(--font-display)", "Georgia", "serif"],
         display: ["var(--font-display)", "Georgia", "serif"],
         sans: ["var(--font-sans)", "system-ui", "sans-serif"],
+        headline: ["var(--font-headline)", "var(--font-display)", "Georgia", "serif"],
         blackletter: ["var(--font-blackletter)", "serif"],
         mono: ["var(--font-mono)", "ui-monospace", "SFMono-Regular", "monospace"],
       },

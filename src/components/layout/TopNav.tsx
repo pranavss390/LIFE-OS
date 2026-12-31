@@ -60,24 +60,16 @@ function Nameplate({ active, plate }: { active: Chapter; plate: React.RefObject<
   const inTerm = term && today && today >= term.start && today <= term.end;
   const week = inTerm ? Math.floor((+new Date(today) - +new Date(term.start)) / (7 * 864e5)) + 1 : 0;
   return (
-    <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8" suppressHydrationWarning>
-      <div ref={plate} className="flex origin-top justify-center pb-3 pt-4 md:pt-5">
-        <motion.a
-          href="#command"
-          className="mx-auto block text-center font-blackletter text-[56px] leading-[0.9] text-parchment sm:text-[84px] lg:text-[112px]"
-          initial={{ opacity: 0, y: 14 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-        >
+    <div className="front relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8" suppressHydrationWarning>
+      <div ref={plate} className="flex origin-top items-center justify-between gap-4 py-2.5 font-sans text-[14px] font-medium md:grid md:grid-cols-[1fr_auto_1fr] md:py-3">
+        <span>{now ? now.toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" }) : " "}</span>
+        <a href="#command" className="hidden font-blackletter text-[62px] font-normal leading-none text-parchment md:block lg:text-[74px]">
           The Sepra
-        </motion.a>
-      </div>
-      <div className="flex items-center justify-between gap-3 border-y border-parchment py-1.5 font-sans text-[13px] font-semibold sm:border-b-[3px] sm:border-double">
-        <span>{now ? now.toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long", year: "numeric" }) : " "}</span>
-        <span className="hidden text-parchment-dim sm:block">
-          {inTerm ? `Week ${week}${term.name ? ` of ${term.name}` : ""}` : `Chapter ${active.numeral} · ${active.scene}`}
+        </a>
+        <span className="text-right text-parchment-dim">
+          {inTerm ? `Week ${week}` : ""}
+          {inTerm && term.name && <span className="hidden md:inline"> of {term.name}</span>}
         </span>
-        <span className="hidden sm:block">{now ? `Edition of ${now.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" })}` : " "}</span>
       </div>
     </div>
   );
@@ -123,14 +115,14 @@ export function TopNav({ active }: { active: Chapter }) {
   useShrinkingPlate(head, plate);
   return (
     <>
-      <header ref={head} className="group sticky top-0 z-50 border-b border-parchment/20 bg-obsidian">
+      <header ref={head} className="front group sticky top-0 z-50 border-b border-parchment/20 bg-obsidian">
         <div className="mx-auto flex h-[calc(var(--nav-h)-1px)] max-w-7xl items-center gap-3 px-4 sm:px-6 md:gap-0 lg:px-8">
           <a
             href="#command"
             aria-label="Sepra home"
             className="shrink-0 whitespace-nowrap font-blackletter text-[26px] leading-none md:w-[calc(var(--logo,0)*84px)] md:overflow-hidden md:opacity-[var(--logo,0)] md:group-data-[logo=off]:invisible"
           >
-            Sepra
+            <span className="md:hidden">The </span>Sepra
           </a>
           <div className="hidden min-w-0 flex-1 md:flex">
             <ChapterTabs active={active} id="wide" />

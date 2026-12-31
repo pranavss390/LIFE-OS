@@ -4,10 +4,10 @@ import { motion } from "framer-motion";
 import { Fragment } from "react";
 
 /** A headline whose words rise out of a mask, one after another. */
-export function Rise({ text, className, delay = 0, as = "h1" }: { text: string; className?: string; delay?: number; as?: "h1" | "h2" | "p" }) {
+export function Rise({ text, className, delay = 0, as = "h1", style }: { text: string; className?: string; style?: React.CSSProperties; delay?: number; as?: "h1" | "h2" | "p" }) {
   const Tag = as;
   return (
-    <Tag className={className} aria-label={text}>
+    <Tag className={className} style={style} aria-label={text}>
       {text.split(" ").map((w, i) => (
         <Fragment key={i}>
           {i > 0 && " "}

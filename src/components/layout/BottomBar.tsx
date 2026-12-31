@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils";
 /** Phones: the five chapters under the thumb. Wider screens have them in the masthead. */
 export function BottomBar({ active }: { active: Chapter }) {
   return (
-    <nav aria-label="Chapters" className="fixed inset-x-0 bottom-0 z-50 grid grid-cols-5 border-t-[1.5px] border-parchment bg-obsidian pb-[env(safe-area-inset-bottom)] md:hidden">
+    <nav aria-label="Chapters" className="front fixed inset-x-0 bottom-0 z-50 grid grid-cols-5 border-t-[1.5px] border-parchment bg-obsidian pb-[env(safe-area-inset-bottom)] md:hidden">
       {CHAPTERS.map((c) => {
         const on = c.id === active.id;
         return (

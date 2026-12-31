@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
-import { Archivo_Narrow, IBM_Plex_Mono, Newsreader, UnifrakturMaguntia } from "next/font/google";
+import localFont from "next/font/local";
+import { Archivo_Narrow, IBM_Plex_Mono, Libre_Franklin, Newsreader, UnifrakturMaguntia } from "next/font/google";
 import { themeBootScript } from "@/lib/themes";
 import { SITE_DESCRIPTION, SITE_URL } from "@/lib/site";
 import "./globals.css";
@@ -16,6 +17,11 @@ const display = Newsreader({
 const sans = Archivo_Narrow({ subsets: ["latin"], variable: "--font-sans", weight: ["400", "500", "600", "700"], display: "swap" });
 const mono = IBM_Plex_Mono({ subsets: ["latin"], variable: "--font-mono", weight: ["400", "500"], display: "swap" });
 const blackletter = UnifrakturMaguntia({ subsets: ["latin"], variable: "--font-blackletter", weight: "400", display: "swap" });
+
+// The overhaul's faces, on the front page first. The headline is Roboto Serif cut to one
+// condensed heavy weight (width 62, weight 680), so it is 29 KB instead of 150.
+const headline = localFont({ src: "./fonts/roboto-serif-headline.woff2", variable: "--font-headline", display: "swap", weight: "680" });
+const franklin = Libre_Franklin({ subsets: ["latin"], variable: "--font-franklin", display: "swap" });
 
 const siteDescription = SITE_DESCRIPTION;
 
@@ -50,7 +56,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${display.variable} ${sans.variable} ${mono.variable} ${blackletter.variable}`} suppressHydrationWarning>
+    <html lang="en" className={`${display.variable} ${sans.variable} ${mono.variable} ${blackletter.variable} ${headline.variable} ${franklin.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeBootScript() }} />
         {/* relative paths so the site works at a domain root or in a sub-folder */}

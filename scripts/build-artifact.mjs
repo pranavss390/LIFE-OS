@@ -11,7 +11,7 @@ rmSync(dest, { recursive: true, force: true });
 mkdirSync(dest);
 cpSync(join(out, "index.html"), join(dest, "index.html"));
 // public/ files (app icons, web manifest) sit at the export root
-for (const f of readdirSync("public")) cpSync(join(out, f), join(dest, f));
+for (const f of readdirSync("public")) cpSync(join(out, f), join(dest, f), { recursive: true });
 // Hosts may reserve names starting with "_": ship Next's _next/ as assets/,
 // and leave out underscore files a single static page never loads
 // (_buildManifest, _ssgManifest, _not-found, pages/_app, pages/_error).
