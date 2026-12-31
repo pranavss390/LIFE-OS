@@ -1,5 +1,6 @@
 "use client";
 
+import { askText } from "@/components/ui/Feedback";
 import { SYNC_APPLIED } from "@/lib/sync";
 import { EditorContent, useEditor, type Editor, type JSONContent } from "@tiptap/react";
 import { BubbleMenu } from "@tiptap/react/menus";
@@ -250,9 +251,9 @@ const showBubble = ({ editor, from, to }: { editor: Editor; from: number; to: nu
 
 function FormatBubble({ editor }: { editor: Editor }) {
   const c = () => editor.chain().focus();
-  const setLink = () => {
+  const setLink = async () => {
     const prev = editor.getAttributes("link").href as string | undefined;
-    const url = window.prompt("Link address (leave empty to remove)", prev ?? "https://");
+    const url = await askText("Link address", "Leave it empty to remove the link", prev ?? "https://");
     if (url === null) return;
     if (!url.trim() || url === "https://") return void c().extendMarkRange("link").unsetLink().run();
     c().extendMarkRange("link").setLink({ href: url.trim() }).run();

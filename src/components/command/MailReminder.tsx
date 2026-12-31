@@ -95,7 +95,7 @@ export function MailReminder({ mail, store }: { mail: MailNote; store: ReturnTyp
         </p>
       ))}
       {!open && !set.length && (
-        <button type="button" className="font-sans inline-flex items-center gap-1.5 text-[13px] font-semibold text-parchment-dim underline-offset-4 hover:text-gold hover:underline" onClick={start}>
+        <button type="button" className="tap font-sans inline-flex items-center gap-1.5 text-[13px] font-semibold text-parchment-dim underline-offset-4 hover:text-gold hover:underline" onClick={start}>
           {isPro ? <BellPlus size={13} /> : <Lock size={12} />} Remind me
         </button>
       )}

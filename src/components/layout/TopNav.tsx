@@ -59,7 +59,7 @@ function Nameplate({ active, plate }: { active: Chapter; plate: React.RefObject<
   return (
     <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8" suppressHydrationWarning>
       <div ref={plate} className="flex origin-top items-center justify-between gap-4 py-2.5 font-sans text-[14px] font-medium md:grid md:grid-cols-[1fr_auto_1fr] md:py-3">
-        <span>{now ? now.toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" }) : " "}</span>
+        <span>{now ? now.toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" }) : "\u00a0"}</span>
         <a href="#command" className="hidden font-blackletter text-[62px] font-normal leading-none text-parchment md:block lg:text-[74px]">
           The Sepra
         </a>

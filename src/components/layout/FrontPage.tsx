@@ -14,9 +14,10 @@ function ChapterFront({ chapter }: { chapter: Chapter }) {
   const { lead, facts } = DESKS[chapter.id]();
   const sections = chapter.modules.filter((m) => !m.settings);
   return (
-    <section className="mb-14" suppressHydrationWarning>
+    <section className={cn("mb-14", !now && "min-h-[100svh]")} suppressHydrationWarning>
       <Lead scene={chapter.scene} now={now} today={now ? dayKey(now) : ""} story={lead} />
-      <div className="mt-10 grid gap-x-14 gap-y-10 lg:grid-cols-[2.4fr_1fr]">
+      {/* after the clock is known, so the headline above has its height and nothing below it jumps */}
+      <div className={cn("mt-10 grid gap-x-14 gap-y-10 lg:grid-cols-[2.4fr_1fr]", !now && "invisible absolute")}>
         <ul className={cn("grid content-start gap-x-10 gap-y-7 sm:grid-cols-2", sections.length > 4 && "md:grid-cols-3")}>
           {sections.map((m) => (
             <li key={m.id}>

@@ -6,6 +6,7 @@
  * and finished schedule blocks are read from where those pages already keep them.
  */
 import { dayKey } from "@/lib/utils";
+import { readSaved, saveRaw } from "@/lib/shape";
 
 export interface Done {
   id: string;
@@ -23,14 +24,14 @@ const KEY = "lifeos:done-log";
 
 export function readDone(): Done[] {
   try {
-    return JSON.parse(localStorage.getItem(KEY) || "[]") as Done[];
+    return readSaved<Done[]>("done-log", localStorage.getItem(KEY), []);
   } catch {
     return [];
   }
 }
 function write(list: Done[]) {
   const raw = JSON.stringify(list.slice(-5000));
-  localStorage.setItem(KEY, raw);
+  if (!saveRaw(KEY, raw)) return;
   window.dispatchEvent(new CustomEvent("lifeos-storage", { detail: { key: KEY, raw } }));
 }
 

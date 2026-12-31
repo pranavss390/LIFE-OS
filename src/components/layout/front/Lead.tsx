@@ -36,7 +36,7 @@ function Actions({ actions, today }: { actions: Action[]; today: string }) {
 
 /** How a chapter opens: a picture that runs off the page, and the one thing worth knowing now. */
 export function Lead({ scene, now, today, story, short }: { scene: SceneName; now: Date | null; today: string; story: Pick<Story, "headline" | "standfirst" | "actions"> | null; short?: boolean }) {
-  const headline = story?.headline ?? " ";
+  const headline = story?.headline ?? "\u00a0";
   const size = headline.length <= 44 ? 1 : headline.length <= 70 ? 0.8 : 0.6;
   const longest = Math.max(8, ...headline.split(/\s+/).map((w) => w.length));
   return (

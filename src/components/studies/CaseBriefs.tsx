@@ -221,7 +221,7 @@ export function CaseBriefs() {
                     </div>
                   </button>
                   <button
-                    className={cn("chip shrink-0", STATUS[b.status].cls)}
+                    className={cn("chip tap shrink-0", STATUS[b.status].cls)}
                     title="Click to advance status"
                     onClick={() => update(b.id, { status: NEXT[b.status] })}
                   >

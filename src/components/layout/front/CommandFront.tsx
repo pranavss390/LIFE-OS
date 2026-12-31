@@ -61,7 +61,7 @@ export function CommandFront() {
   const totals = (Object.keys(CATEGORY) as Category[]).map((c) => [c, planned.filter((b) => b.category === c).reduce((s, b) => s + blockMins(b), 0)] as const).filter(([, m]) => m > 0);
 
   return (
-    <section className="mb-12" suppressHydrationWarning>
+    <section className={cn("mb-12", !ready && "min-h-[100svh]")} suppressHydrationWarning>
       <Lead scene="court" now={now} today={today} story={story} />
 
       {ready && (day.length > 0 || due.length > 0) && (

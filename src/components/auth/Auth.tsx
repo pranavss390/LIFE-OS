@@ -14,6 +14,18 @@ import { Mark } from "@/components/ui/Mark";
 import { useNow } from "@/hooks/useNow";
 import { cn } from "@/lib/utils";
 
+/** The sign-in server's faults in words that say what to do. */
+type Fault = { status?: number; message: string; name?: string };
+const unreachable = (e: Fault) => !e.status || e.status >= 500 || /fetch|network|load failed/i.test(e.message);
+const said = (e: Fault) =>
+  e.status === 429
+    ? "Too many emails just now. Wait a minute and try again."
+    : unreachable(e)
+      ? navigator.onLine === false
+        ? "You are not connected to the internet. Connect, then try again."
+        : "The sign-in service did not answer. Wait a moment, then try again."
+      : e.message;
+
 /** Where an unlock link waits while its owner signs in. */
 export const PENDING_REDEEM = "lifeos-pending-redeem";
 
@@ -196,7 +208,7 @@ function SignIn() {
       options: { emailRedirectTo: window.location.origin + window.location.pathname, shouldCreateUser: true },
     });
     setBusy(false);
-    if (error) return setError(error.status === 429 ? "Too many emails just now. Wait a minute and try again." : error.message);
+    if (error) return setError(said(error));
     setEmail(e);
     setStep("code");
     setWait(60);
@@ -211,6 +223,7 @@ function SignIn() {
     setBusy(false);
     if (!error) return;
     if (error.status === 429) return setError("Too many tries just now. Wait a minute and try again.");
+    if (unreachable(error)) return setError(said(error));
     if (/not confirmed/i.test(error.message)) return setError("This email isn't confirmed yet. Use “Email me a code instead” to sign in.");
     setError("Wrong email or password. If you've never set a password, sign in with an email code, then set one from the account menu at the top.");
   };
@@ -224,7 +237,7 @@ function SignIn() {
     setError("");
     const { data, error } = await sb().auth.signUp({ email: e, password, options: { emailRedirectTo: window.location.origin + window.location.pathname } });
     setBusy(false);
-    if (error) return setError(error.status === 429 ? "Too many emails just now. Wait a minute and try again." : error.message);
+    if (error) return setError(said(error));
     if (data.session) return; // confirmation switched off: already signed in
     if (data.user && data.user.identities?.length === 0)
       return setError("There's already an account with this email. Sign in with your password, or with an email code if you never set one.");
@@ -239,6 +252,7 @@ function SignIn() {
     setError("");
     const { error } = await sb().auth.verifyOtp({ email, token, type: mode === "signup" ? "signup" : "email" });
     setBusy(false);
+    if (error && unreachable(error)) return setError(said(error));
     if (error) setError("That code didn't work. Check the latest email, or send a new one.");
   };
 
@@ -247,7 +261,7 @@ function SignIn() {
     setBusy(true);
     const { error } = await sb().auth.resend({ type: "signup", email, options: { emailRedirectTo: window.location.origin + window.location.pathname } });
     setBusy(false);
-    if (error) return setError(error.status === 429 ? "Too many emails just now. Wait a minute and try again." : error.message);
+    if (error) return setError(said(error));
     setWait(60);
   };
 

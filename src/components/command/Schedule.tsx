@@ -113,7 +113,7 @@ export function Schedule({ date, setDate }: { date: string; setDate: (key: strin
                 <motion.li key={b.id} layout initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 10 }} className="group relative grid grid-cols-[64px_1fr] items-stretch gap-3 sm:grid-cols-[76px_1fr] sm:gap-5">
                   <div className="font-sans pt-3.5 text-[14px] tabular text-parchment-dim">{formatTime12(b.start)}</div>
                   <div className={cn("relative mb-1.5 overflow-hidden border-l-[6px] bg-obsidian-700/70 px-4 py-3 transition-colors", CATEGORY[b.category].bar, live && "!bg-gold/20")}>
-                    {live && <motion.div className="absolute inset-y-0 left-0 bg-gold/20" initial={false} animate={{ width: `${progress * 100}%` }} />}
+                    {live && <span aria-hidden className="absolute bottom-0 left-0 h-[4px] bg-gold" style={{ width: `${progress * 100}%` }} />}
                     <div className="relative flex items-center gap-2 max-sm:-mr-2 max-sm:gap-x-1.5 max-sm:[&>.icon-btn]:w-7">
                       <button
                         onClick={() => mark(shown, b, ticked ? "open" : "done")}
@@ -127,10 +127,10 @@ export function Schedule({ date, setDate }: { date: string; setDate: (key: strin
                         <p className={cn("text-[19px] leading-snug", past && "text-parchment-dim")}>
                           <Struck on={ticked}>{b.title}</Struck>
                         </p>
-                        <p className="font-sans text-[13px] tabular text-parchment-muted">
+                        <p className={cn("font-sans text-[13px] tabular", live ? "text-parchment" : "text-parchment-muted")}>
+                          {live && <span className="mr-2 font-bold">Now</span>}
                           {formatTime12(b.start)} – {formatTime12(b.end)} · {CATEGORY[b.category].label}
                           {b.place ? ` · ${b.place}` : ""} · {repeatLabel(b)}
-                          {live && <span className="ml-2 font-semibold text-gold">Now</span>}
                         </p>
                       </div>
                       {b.src !== "digicampus" && (

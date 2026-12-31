@@ -8,7 +8,7 @@ import { withoutTracking } from "@/lib/sync";
 const OWNER = "lifeos-device:owner"; // account id the entries on show belong to
 const KEPT = "lifeos-kept:"; // lifeos-kept:<account id>|<original key>
 /** Everything a person writes or links. The sign-in, this device's alert switch and the Mint's own keys stay put. */
-const PERSONAL = ["lifeos:", "lifeos-sync:", "lifeos-ai:", "lifeos-gmail:"];
+const PERSONAL = ["lifeos:", "lifeos-damaged:", "lifeos-sync:", "lifeos-ai:", "lifeos-gmail:"];
 
 function keysWhere(test: (k: string) => boolean) {
   const out: string[] = [];

@@ -71,8 +71,8 @@ export function MementoMori() {
         </blockquote>
       </section>
       <section aria-label="A life in weeks">
-        <div className="overflow-x-auto">
-          <svg viewBox={`-26 -16 ${width + 30} ${height + 20}`} className="block w-full min-w-[520px]" aria-label="Weeks of life">
+        <div className="overflow-x-auto focus-visible:outline focus-visible:outline-2 focus-visible:outline-gold" tabIndex={0} role="group" aria-label="Weeks of life, scrolls sideways">
+          <svg viewBox={`-26 -16 ${width + 30} ${height + 20}`} className="block w-full min-w-[520px]" role="img" aria-label={`${lived.toLocaleString()} of ${total.toLocaleString()} weeks lived`}>
             {Array.from({ length: Math.floor(years / 10) + 1 }).map((_, d) => (
               <text key={d} x={-8} y={d * 10 * (cell + gap) + d * 6 + cell} textAnchor="end" style={{ fill: "rgb(var(--c-parchment-muted))", fontSize: 9 }}>
                 {d * 10}

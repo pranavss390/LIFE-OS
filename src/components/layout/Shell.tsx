@@ -8,6 +8,7 @@ import { reveal, usePlace } from "@/hooks/usePlace";
 import { FrontPage, SectionHead, WorkspaceHead } from "./FrontPage";
 import { SmoothScroll } from "./SmoothScroll";
 import { Feedback } from "@/components/ui/Feedback";
+import { Guard } from "@/components/ui/Guard";
 import { QUOTES } from "@/lib/quotes";
 import { ModuleTabs, TopNav } from "./TopNav";
 import { LockedModule, ProProvider, usePro } from "@/components/pro/Pro";
@@ -47,7 +48,9 @@ export function Shell() {
                   <ShellInner />
                 </PomodoroProvider>
               </MotionConfig>
-              <Assistant />
+              <Guard fallback={null}>
+                <Assistant />
+              </Guard>
             </RoomCallProvider>
           </SyncProvider>
         </ProProvider>
@@ -129,24 +132,30 @@ function ShellInner() {
           >
             {chapter.workspace ? (
               <>
-                <WorkspaceHead chapter={chapter} />
+                <Guard fallback={null}>
+                  <WorkspaceHead chapter={chapter} />
+                </Guard>
                 {/* a workspace has no tab row, so its settings sit behind a link */}
                 <p className="-mt-4 mb-4 flex justify-end">
                   {mod.settings ? (
-                    <a href={`#${chapter.id}`} className="font-sans text-[13px] font-semibold underline-offset-4 hover:underline">
+                    <a href={`#${chapter.id}`} className="tap font-sans text-[13px] font-semibold underline-offset-4 hover:underline">
                       Back to the {chapter.modules[0].label.toLowerCase()}
                     </a>
                   ) : (
-                    <a href={`#${chapter.id}-settings`} className="flex items-center gap-1.5 font-sans text-[13px] font-semibold text-parchment-dim underline-offset-4 hover:text-parchment hover:underline">
+                    <a href={`#${chapter.id}-settings`} className="tap flex items-center gap-1.5 font-sans text-[13px] font-semibold text-parchment-dim underline-offset-4 hover:text-parchment hover:underline">
                       <Settings2 size={13} aria-hidden /> {chapter.short} settings
                     </a>
                   )}
                 </p>
-                <Module />
+                <Guard>
+                  <Module />
+                </Guard>
               </>
             ) : (
               <>
-            <FrontPage chapter={chapter} />
+            <Guard title="The front page could not open">
+              <FrontPage chapter={chapter} />
+            </Guard>
             <div id="module-anchor" data-chapter={chapter.id} className="scroll-mt-[calc(var(--nav-h)+8px)]" />
             {/* min height: while sections swap the page must stay tall enough to scroll the tabs to the top */}
             <div className="min-h-[100svh]">
@@ -160,13 +169,17 @@ function ShellInner() {
                 exit={{ opacity: 0, transition: { duration: 0.09 } }}
                 transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
               >
-                <SectionHead chapter={chapter} mod={mod} />
+                <Guard fallback={<h2 className="mb-7 font-headline text-[44px] font-normal leading-none md:text-[60px]">{mod.label}</h2>}>
+                  <SectionHead chapter={chapter} mod={mod} />
+                </Guard>
                 {mod.pro && status === "checking" ? (
                   <div className="h-[520px]" />
                 ) : mod.pro && !isPro ? (
                   <LockedModule mod={mod} />
                 ) : (
-                  <Module />
+                  <Guard>
+                    <Module />
+                  </Guard>
                 )}
               </motion.div>
             </AnimatePresence>

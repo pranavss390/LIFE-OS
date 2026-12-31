@@ -1,10 +1,11 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { BatteryFull, BatteryLow, BatteryMedium, Cloud, CloudLightning, CloudRain, CloudSun, Focus, Gauge, Sun, Zap, type LucideIcon } from "lucide-react";
+import { BatteryFull, BatteryLow, BatteryMedium, Cloud, CloudLightning, CloudRain, CloudSun, Focus, Gauge, Sun, Trash2, Zap, type LucideIcon } from "lucide-react";
 import { useState } from "react";
 import { Panel } from "@/components/ui/Panel";
 import { Empty, focusField } from "@/components/ui/Empty";
+import { dropItem } from "@/components/ui/Feedback";
 import { useLocalStorage } from "@/hooks/useLocalStorage";
 import { cn, uid } from "@/lib/utils";
 
@@ -91,16 +92,26 @@ export function CheckIns() {
               ))}
             </div>
             <ul className="mt-9 space-y-4">
-              {recent
-                .filter((c) => c.note)
-                .map((c) => (
-                  <li key={c.id}>
-                    <p className="text-[19px] leading-snug [overflow-wrap:anywhere]">{c.note}</p>
-                    <p className="font-sans text-[14px] text-parchment-dim" suppressHydrationWarning>
-                      {new Date(c.at).toLocaleString(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}
-                    </p>
+              {recent.map((c) => {
+                const when = new Date(c.at).toLocaleString(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+                return (
+                  <li key={c.id} className="group flex items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <p className="text-[19px] leading-snug [overflow-wrap:anywhere]">{c.note || DIMS.map((d) => d.words[Math.min(5, Math.max(1, Math.round(c[d.key]))) - 1]).join(", ")}</p>
+                      <p className="font-sans text-[14px] text-parchment-dim" suppressHydrationWarning>
+                        {when}
+                      </p>
+                    </div>
+                    <button
+                      className="icon-btn shrink-0 transition focus-visible:opacity-100 group-hover:opacity-100 [@media(hover:hover)]:opacity-0"
+                      aria-label={`Delete the check-in from ${when}`}
+                      onClick={() => dropItem("checkins", c.id, `Check-in, ${when}`)}
+                    >
+                      <Trash2 size={14} />
+                    </button>
                   </li>
-                ))}
+                );
+              })}
             </ul>
           </>
         )}

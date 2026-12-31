@@ -106,7 +106,7 @@ export function NotesSettings() {
       </Row>
       <ShortcutsDialog open={dialog} onClose={() => setDialog(false)} custom={custom} setCustom={setCustom} bindings={bindings} />
       <p className="mt-6">
-        <a href="#notes" className="font-sans text-[13px] font-semibold underline underline-offset-4">
+        <a href="#notes" className="tap font-sans text-[13px] font-semibold underline underline-offset-4">
           Back to the notebook
         </a>
       </p>

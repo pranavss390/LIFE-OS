@@ -599,12 +599,12 @@ export function TermCard({ compact = false }: { compact?: boolean }) {
       )}
 
       {compact ? (
-        <a href="#studies-term" className="mt-3 block w-fit font-sans text-[13px] font-semibold underline-offset-4 hover:underline">
+        <a href="#studies-term" className="tap mt-3 block w-fit font-sans text-[13px] font-semibold underline-offset-4 hover:underline">
           {upcoming.length > COMPACT_ROWS ? `All ${upcoming.length} dates in Studies › Term` : "The full term in Studies › Term"}
         </a>
       ) : (
       <p className="mt-10">
-        <a href="#studies-settings" className="flex w-fit items-center gap-1.5 font-sans text-[13px] font-semibold underline-offset-4 hover:underline">
+        <a href="#studies-settings" className="tap flex w-fit items-center gap-1.5 font-sans text-[13px] font-semibold underline-offset-4 hover:underline">
           Change the term dates, or how terms work at your college
         </a>
       </p>

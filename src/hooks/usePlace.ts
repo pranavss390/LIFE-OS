@@ -102,9 +102,15 @@ export function usePlace(hash: string) {
         if (performance.now() - placed < 300) return void (frame = requestAnimationFrame(settle));
         return done();
       }
-      if (!late && !(sameChapter && !opening) && !ready()) return void (frame = requestAnimationFrame(settle));
+      const jump = opening || !sameChapter;
+      if (!placed && !late && jump && !ready()) return void (frame = requestAnimationFrame(settle));
+      if (!placed) {
+        placed = performance.now();
+        reveal(hash, jump, opening);
+      } else if (jump && Math.abs(sectionTop(hash) ?? 0) > 1) reveal(hash, true, opening);
+      // the front page above a section fills in just after: stay with the section while it does
+      if (jump && performance.now() - placed < 1200) return void (frame = requestAnimationFrame(settle));
       done();
-      reveal(hash, opening || !sameChapter, opening);
     };
     settle();
   }, [hash]);
@@ -122,7 +128,14 @@ export function reveal(hash: string, jump: boolean, onLoad = false) {
     if (!onLoad) go(0);
     return;
   }
+  const away = sectionTop(hash);
+  if (away !== null) go(away + window.scrollY);
+}
+
+/** How far the open section's tabs are from their place under the bar; null for a link to a whole chapter. */
+function sectionTop(hash: string): number | null {
+  const { chapter } = parseHash(hash);
+  if (chapter.workspace || !hash.startsWith(`#${chapter.id}-`)) return null;
   const tabs = document.querySelector<HTMLElement>(`#module-anchor[data-chapter="${chapter.id}"]`);
-  if (!tabs) return;
-  go(tabs.getBoundingClientRect().top + window.scrollY - parseFloat(getComputedStyle(tabs).scrollMarginTop));
+  return tabs && tabs.getBoundingClientRect().top - parseFloat(getComputedStyle(tabs).scrollMarginTop);
 }

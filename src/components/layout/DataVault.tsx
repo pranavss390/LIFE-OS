@@ -8,29 +8,13 @@ import { createPortal } from "react-dom";
 import { MenuRow } from "@/components/ui/MenuRow";
 import { useSync } from "@/components/sync/Sync";
 import { useAuth } from "@/components/auth/Auth";
+import { ASIDE, collect, downloadBackup, PREFIX } from "@/lib/backup";
 
 /**
  * Everything Sepra OS stores lives in this browser's localStorage under "lifeos:".
  * There is no server: this panel lets each person back up, restore or erase
  * their own data, and asks the browser not to evict it.
  */
-const PREFIX = "lifeos:";
-
-function collect() {
-  const data: Record<string, unknown> = {};
-  for (let i = 0; i < localStorage.length; i++) {
-    const k = localStorage.key(i);
-    // API keys stay out of backup files, which tend to get shared around
-    if (!k || !k.startsWith(PREFIX) || k.startsWith(PREFIX + "ai-")) continue;
-    try {
-      data[k.slice(PREFIX.length)] = JSON.parse(localStorage.getItem(k) ?? "null");
-    } catch {
-      data[k.slice(PREFIX.length)] = localStorage.getItem(k);
-    }
-  }
-  return { app: "sepra-os", version: 1, exportedAt: new Date().toISOString(), data };
-}
-
 function sizeOf() {
   let bytes = 0;
   for (let i = 0; i < localStorage.length; i++) {
@@ -80,15 +64,7 @@ export function DataVault({ asText }: { asText?: boolean } = {}) {
 
   const download = () => {
     try {
-      const blob = new Blob([JSON.stringify(collect(), null, 2)], { type: "application/json" });
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = `sepra-os-backup-${new Date().toISOString().slice(0, 10)}.json`;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      setTimeout(() => URL.revokeObjectURL(a.href), 2000);
-      localStorage.setItem(PREFIX + "last-backup", JSON.stringify(new Date().toISOString()));
+      downloadBackup();
       flash(true, "Backup downloaded. Keep it somewhere safe: iCloud, Drive, email to yourself.");
     } catch {
       flash(false, "Your browser blocked the download. Use “Copy backup” instead.");
@@ -108,7 +84,18 @@ export function DataVault({ asText }: { asText?: boolean } = {}) {
     try {
       const parsed = JSON.parse(await file.text());
       if (!["life-os", "sepra-os"].includes(parsed?.app) || typeof parsed.data !== "object") throw new Error("not a Sepra OS backup");
-      Object.entries(parsed.data as Record<string, unknown>).forEach(([k, v]) => localStorage.setItem(PREFIX + k, JSON.stringify(v)));
+      // all or nothing: a half-restored backup would be worse than none
+      const before = new Map<string, string | null>();
+      try {
+        for (const [k, v] of Object.entries(parsed.data as Record<string, unknown>)) {
+          before.set(PREFIX + k, localStorage.getItem(PREFIX + k));
+          localStorage.setItem(PREFIX + k, JSON.stringify(v));
+        }
+      } catch {
+        for (const k of before.keys()) localStorage.removeItem(k);
+        for (const [k, v] of before) if (v !== null) localStorage.setItem(k, v);
+        throw new Error("there isn't enough room on this device");
+      }
       flash(true, `Restored ${Object.keys(parsed.data).length} collections. Reloading…`);
       setTimeout(() => window.location.reload(), 900);
     } catch (e) {
@@ -120,6 +107,7 @@ export function DataVault({ asText }: { asText?: boolean } = {}) {
     const keys: string[] = [];
     for (let i = 0; i < localStorage.length; i++) {
       const k = localStorage.key(i);
+      if (k?.startsWith(ASIDE)) keys.push(k);
       if (k?.startsWith(PREFIX) && ![PREFIX + "theme", PREFIX + "pro-license", PREFIX + "pro-seen"].includes(k)) keys.push(k);
     }
     keys.forEach((k) => localStorage.removeItem(k));

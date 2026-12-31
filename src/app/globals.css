@@ -223,6 +223,26 @@
       hover:bg-parchment/[0.08] hover:text-parchment focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold;
   }
 
+  /* On a touch screen everything that is tapped answers to at least 44 pixels, however small it is drawn */
+  @media (pointer: coarse) {
+    .icon-btn,
+    .tap,
+    .link {
+      position: relative;
+    }
+    .icon-btn::after,
+    .tap::after,
+    .link::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: max(100%, 40px);
+      height: max(100%, 44px);
+      transform: translate(-50%, -50%);
+    }
+  }
+
   .chip {
     @apply inline-flex items-center gap-1 font-sans text-[14px] font-semibold;
   }
@@ -250,6 +270,11 @@
   .pick {
     @apply inline-flex min-h-[32px] items-center gap-1 border-b-2 border-transparent px-0.5 py-1 text-left font-sans text-[14.5px] font-semibold text-parchment-muted transition-colors duration-150
       [overflow-wrap:anywhere] hover:text-parchment focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold;
+  }
+  @media (pointer: coarse) {
+    .pick {
+      min-height: 44px;
+    }
   }
   .pick:is([aria-pressed="true"], [aria-checked="true"]) {
     @apply border-gold text-parchment;

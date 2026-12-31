@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { get, put } from "@/lib/aiStore";
+import { onStorageFull } from "@/lib/shape";
 
 /**
  * Sepra's own "Undo" bar and "are you sure" box. <Feedback /> sits once in the Shell;
@@ -25,6 +26,8 @@ interface Question {
   /** the first is the main button; closing the box answers "" */
   choices: Choice[];
   cancel: string;
+  /** asks for a line of text instead: its label and what is in the box to begin with */
+  field?: { label: string; value: string };
   answer: (value: string) => void;
 }
 
@@ -69,6 +72,14 @@ export function choose(title: string, choices: Choice[], detail?: string, cancel
   });
 }
 
+/** Ask for a line of text; null means the box was closed. */
+export function askText(title: string, label: string, value = "", save = "Save"): Promise<string | null> {
+  return new Promise((resolve) => {
+    if (tellAsk) tellAsk({ title, choices: [{ label: save, value: "yes" }], cancel: "Cancel", field: { label, value }, answer: (v) => resolve(v ? v.slice(1) : null) });
+    else resolve(null);
+  });
+}
+
 /** Ask before something that can't be undone. */
 export const ask = async (title: string, detail?: string, yes = "Delete", no = "Keep it") => (await choose(title, [{ label: yes, value: "yes" }], detail, no)) === "yes";
 
@@ -83,6 +94,7 @@ export function Feedback() {
   const [questions, setQuestions] = useState<Question[]>([]);
   const [held, setHeld] = useState(false);
   const [mounted, setMounted] = useState(false);
+  const [unsaved, setUnsaved] = useState(0);
   const top = undos[undos.length - 1];
 
   useEffect(() => {
@@ -95,6 +107,8 @@ export function Feedback() {
     };
   }, []);
 
+  useEffect(() => onStorageFull(setUnsaved), []);
+
   // The bar waits while it is pointed at or focused
   useEffect(() => {
     if (!top || held) return;
@@ -106,6 +120,16 @@ export function Feedback() {
   const q = questions[0];
   return createPortal(
     <>
+      {unsaved > 0 && (
+        <div role="alert" className="fixed inset-x-0 top-[var(--nav-h)] z-[60] bg-gold px-4 py-3 font-sans text-[15px] font-semibold text-obsidian sm:px-6">
+          <p className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-6 gap-y-1">
+            <span>Your last change is not saved, because this device has no room left. Keep this page open.</span>
+            <a href="#command-settings" className="py-1 underline underline-offset-4">
+              Back up or clear space
+            </a>
+          </p>
+        </div>
+      )}
       <div className="above-bar pointer-events-none fixed left-4 right-20 z-[90] flex sm:left-20 sm:justify-center" role="status">
         <AnimatePresence>
           {top && (
@@ -155,11 +179,14 @@ export function Feedback() {
 function AskBox({ q, onClose }: { q: Question; onClose: (value: string) => void }) {
   const box = useRef<HTMLDialogElement>(null);
   const safe = useRef<HTMLButtonElement>(null);
+  const line = useRef<HTMLInputElement>(null);
+  const [text, setText] = useState(q.field?.value ?? "");
   // A real dialog keeps the focus inside, sits above everything and gives the focus back after
   useEffect(() => {
     const el = box.current;
     el?.showModal();
-    safe.current?.focus();
+    if (line.current) line.current.select();
+    else safe.current?.focus();
     return () => el?.close();
   }, []);
   return (
@@ -180,9 +207,21 @@ function AskBox({ q, onClose }: { q: Question; onClose: (value: string) => void 
           {q.title}
         </h2>
         {q.detail && <p className="mt-2 max-h-[40vh] overflow-y-auto whitespace-pre-line break-words text-[16px] text-parchment-dim">{q.detail}</p>}
+        {q.field && (
+          <form
+            id="ask-text"
+            className="mt-3"
+            onSubmit={(e) => {
+              e.preventDefault();
+              onClose(`=${text}`);
+            }}
+          >
+            <input ref={line} className="input" aria-label={q.field.label} placeholder={q.field.label} value={text} onChange={(e) => setText(e.target.value)} />
+          </form>
+        )}
         <div className="mt-5 flex flex-wrap gap-2">
           {q.choices.map((c, i) => (
-            <button key={c.value} type="button" className={i ? "btn-ghost" : "btn-gold"} onClick={() => onClose(c.value)}>
+            <button key={c.value} type={q.field ? "submit" : "button"} form={q.field && "ask-text"} className={i ? "btn-ghost" : "btn-gold"} onClick={q.field ? undefined : () => onClose(c.value)}>
               {c.label}
             </button>
           ))}

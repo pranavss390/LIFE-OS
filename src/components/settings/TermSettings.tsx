@@ -126,7 +126,7 @@ export function TermSettings() {
                 <Check size={13} /> Saved
               </span>
             )}
-            <a href="#studies-term" className="ml-auto font-sans text-[13px] font-semibold underline-offset-4 hover:underline">
+            <a href="#studies-term" className="tap ml-auto font-sans text-[13px] font-semibold underline-offset-4 hover:underline">
               See the term
             </a>
           </div>

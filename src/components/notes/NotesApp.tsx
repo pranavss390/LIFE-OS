@@ -31,7 +31,7 @@ import {
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useLocalStorage } from "@/hooks/useLocalStorage";
-import { ask } from "@/components/ui/Feedback";
+import { ask, askText } from "@/components/ui/Feedback";
 import { cn } from "@/lib/utils";
 import { NoteEditor } from "./NoteEditor";
 import { Inbox } from "./Inbox";
@@ -320,8 +320,8 @@ export function NotesApp() {
     setPages((all) => all.map((x) => (ids.includes(x.id) ? { ...x, courseId, parentId: x.id === p.id ? null : x.parentId } : x)));
   };
 
-  const addCourse = () => {
-    const name = prompt("Course name", "New course");
+  const addCourse = async () => {
+    const name = await askText("New course", "Course name", "", "Add course");
     if (!name?.trim()) return;
     const c: Course = { id: nid(), name: name.trim(), color: COURSE_COLORS[courses.length % COURSE_COLORS.length], createdAt: Date.now() };
     setCourses((all) => [...all, c]);
@@ -428,8 +428,8 @@ export function NotesApp() {
       open={open}
       newPage={newPage}
       addCourse={addCourse}
-      renameCourse={(c) => {
-        const name = prompt("Rename course", c.name);
+      renameCourse={async (c) => {
+        const name = await askText("Rename the course", "Course name", c.name);
         if (name?.trim()) setCourses((all) => all.map((x) => (x.id === c.id ? { ...x, name: name.trim() } : x)));
       }}
       recolorCourse={(c) =>
@@ -522,7 +522,7 @@ export function NotesApp() {
               ))}
             </nav>
           )}
-          <button className="ml-auto flex items-center gap-1.5 px-1 py-1 font-semibold hover:text-gold" onClick={() => setSwitcher(true)}>
+          <button className="tap ml-auto flex items-center gap-1.5 px-1 py-1 font-semibold hover:text-gold" onClick={() => setSwitcher(true)}>
             <Search size={12} /> Jump to page{" "}
             <span className="hidden sm:inline">
               <Kbd combo={bindings.jump} />

@@ -25,6 +25,13 @@ const DC_LABEL: Record<Exclude<DcStatus, "">, string> = { P: "Present", A: "Abse
 export function Classes() {
   const data = useClassData();
   const [view, setView] = useState<"week" | "course">("week");
+  // Nothing to look back on yet: the form comes first, already open
+  if (data.hydrated && !data.classes.length)
+    return (
+      <div className="max-w-[640px]">
+        <Timetable data={data} />
+      </div>
+    );
   return (
     <div className="space-y-16">
       <NextClass data={data} />
@@ -56,15 +63,7 @@ function NextClass({ data }: { data: Data }) {
   const cur = currentSitting(classes, now);
   const next = nextSitting(classes, log, now);
   const lead = cur ?? next;
-  if (!lead) {
-    return (
-      <section>
-        <p className="eyebrow mb-1">Classes</p>
-        <h2 className="font-headline text-[clamp(28px,4vw,44px)] leading-[1.02]">No classes on the timetable yet</h2>
-        <p className="mt-2 max-w-xl font-display text-[17px] text-parchment-dim">Add your weekly classes to the timetable below, import a photo of it, or sync it from DigiCampus on the Attendance page.</p>
-      </section>
-    );
-  }
+  if (!lead) return null;
   // What happened last time in this course, and what was said about the next one
   const key = courseKey(lead.block.title);
   const past = occurrences(
@@ -129,7 +128,7 @@ function Sessions({ data }: { data: Data }) {
             <ChevronLeft size={16} />
           </button>
           {start !== weekStart(today) && (
-            <button className="px-2 font-sans text-[13px] font-semibold underline-offset-4 hover:underline" onClick={() => setAnchor("")}>
+            <button className="tap px-2 font-sans text-[13px] font-semibold underline-offset-4 hover:underline" onClick={() => setAnchor("")}>
               This week
             </button>
           )}
@@ -256,7 +255,8 @@ function CourseLog({ data }: { data: Data }) {
 
 function Timetable({ data }: { data: Data }) {
   const { classes, setBlocks, dc } = data;
-  const [adding, setAdding] = useState(false);
+  const first = !classes.length;
+  const [adding, setAdding] = useState(first);
   const [importing, setImporting] = useState(false);
   const byDay = WEEK_ORDER.map((d) => [d, classes.filter((b) => b.days?.includes(d)).sort((a, b) => toMinutes(a.start) - toMinutes(b.start))] as const).filter(([, l]) => l.length);
   // days in a row with the very same classes read as one: "Monday to Friday"
@@ -275,16 +275,16 @@ function Timetable({ data }: { data: Data }) {
 
   return (
     <Panel
-      title="The timetable"
-      eyebrow="Every week"
+      title={first ? "Add your first class" : "The timetable"}
+      eyebrow={first ? "Enter it once and it repeats every week" : "Every week"}
       icon={CalendarDays}
       action={
-        <button className="font-sans btn-ghost" onClick={() => setAdding((a) => !a)}>
+        first && adding ? undefined : <button className="font-sans btn-ghost" onClick={() => setAdding((a) => !a)}>
           {adding ? <X size={14} /> : <Plus size={14} />} Class
         </button>
       }
     >
-      {adding && <ClassForm onAdd={(b) => setBlocks((all) => [...all, b])} onClose={() => setAdding(false)} />}
+      {adding && <ClassForm calm={first} onAdd={(b) => setBlocks((all) => [...all, b])} onClose={() => setAdding(false)} />}
       {byDay.length === 0 ? (
         adding ? null : (
           <Empty art="list" title="No weekly classes yet." action={{ label: "Add your first class", onClick: () => setAdding(true) }}>
@@ -317,11 +317,11 @@ function Timetable({ data }: { data: Data }) {
         </div>
       )}
       <div className="mt-5 flex flex-wrap gap-x-5 gap-y-2 pt-1 font-sans text-[14px] font-semibold">
-        <button className="flex items-center gap-1.5 underline-offset-4 hover:underline" onClick={() => setImporting(true)}>
+        <button className="tap flex items-center gap-1.5 underline-offset-4 hover:underline" onClick={() => setImporting(true)}>
           <Sparkles size={13} /> Import a photo of the timetable
         </button>
         {fromDc.length > 0 && (
-          <button className="flex items-center gap-1.5 underline-offset-4 hover:underline" onClick={useDc}>
+          <button className="tap flex items-center gap-1.5 underline-offset-4 hover:underline" onClick={useDc}>
             <RefreshCw size={13} /> {hasDc ? "Refresh from DigiCampus" : `Use DigiCampus timetable (${fromDc.length} slots)`}
           </button>
         )}
@@ -341,7 +341,7 @@ function Timetable({ data }: { data: Data }) {
   );
 }
 
-function ClassForm({ onAdd, onClose }: { onAdd: (b: Block) => void; onClose: () => void }) {
+function ClassForm({ calm, onAdd, onClose }: { /** already open when the page appeared, so it doesn't take the keyboard */ calm: boolean; onAdd: (b: Block) => void; onClose: () => void }) {
   const [d, setD] = useState({ title: "", start: "09:00", end: "10:00", place: "" });
   const [days, setDays] = useState<number[]>([]);
   const ok = d.title.trim() && days.length && toMinutes(d.end) > toMinutes(d.start);
@@ -355,11 +355,11 @@ function ClassForm({ onAdd, onClose }: { onAdd: (b: Block) => void; onClose: () 
         onClose();
       }}
     >
-      <input autoFocus className="input" placeholder="Course, e.g. Constitutional Law" aria-label="Course" value={d.title} onChange={(e) => setD({ ...d, title: e.target.value })} />
-      <div className="grid grid-cols-[1fr_1fr_1.3fr] gap-2">
+      <input autoFocus={!calm} className="input" placeholder="Course, e.g. Constitutional Law" aria-label="Course" value={d.title} onChange={(e) => setD({ ...d, title: e.target.value })} />
+      <div className="grid grid-cols-2 gap-x-4 gap-y-2 sm:grid-cols-[1fr_1fr_1.3fr]">
         <input type="time" className="input" aria-label="Starts" value={d.start} onChange={(e) => setD({ ...d, start: e.target.value })} />
         <input type="time" className="input" aria-label="Ends" value={d.end} onChange={(e) => setD({ ...d, end: e.target.value })} />
-        <input className="input" placeholder="Room" aria-label="Room" value={d.place} onChange={(e) => setD({ ...d, place: e.target.value })} />
+        <input className="input max-sm:col-span-2" placeholder="Room" aria-label="Room" value={d.place} onChange={(e) => setD({ ...d, place: e.target.value })} />
       </div>
       <div className="flex flex-wrap gap-x-4 gap-y-1" role="group" aria-label="Days it meets">
         {WEEK_ORDER.map((n) => (

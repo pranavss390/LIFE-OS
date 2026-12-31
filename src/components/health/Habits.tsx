@@ -127,7 +127,7 @@ export function Habits() {
         <table className="w-full table-fixed">
           <thead>
             <tr>
-              <th className="w-[38%] sm:w-[44%]" />
+              <th className="w-[30%] sm:w-[44%]" />
               {days.map((d) => (
                 <th key={d} className={cn("font-sans pb-2 text-center text-[13px] font-medium", d === today ? "text-gold" : "text-parchment-muted")}>
                   {weekdayShort(d)}
@@ -141,12 +141,12 @@ export function Habits() {
           <tbody>
             {habits.map((h) => (
               <tr key={h.id} className="group">
-                <td className="w-[46%] py-1 pr-2 sm:pr-4">
+                <td className="py-1 pr-2 sm:pr-4">
                   <div className="flex items-center gap-1">
                     <span className="text-[17px] leading-tight sm:text-[20px]">{h.name}</span>
                     <button
-                      className="icon-btn h-6 w-6 shrink-0 transition focus-visible:opacity-100 group-hover:opacity-100 [@media(hover:hover)]:opacity-0"
-                      aria-label="Delete habit"
+                      className="icon-btn h-7 w-7 shrink-0 transition focus-visible:opacity-100 group-hover:opacity-100 [@media(hover:hover)]:opacity-0"
+                      aria-label={`Delete ${h.name}`}
                       onClick={() => dropItem("habits", h.id, h.name)}
                     >
                       <Trash2 size={11} />
@@ -162,7 +162,7 @@ export function Habits() {
                         onClick={() => toggle(d, h.id)}
                         aria-label={`${h.name} on ${d}`}
                         className={cn(
-                          "inline-flex h-9 w-full max-w-[52px] items-center justify-center transition-colors",
+                          "inline-flex h-9 w-full max-w-[52px] align-middle [@media(pointer:coarse)]:h-11 items-center justify-center transition-colors",
                           on ? "bg-racing-500 text-obsidian-950" : d === today ? "bg-obsidian-600 hover:bg-parchment/40" : "bg-obsidian-700/70 hover:bg-obsidian-600",
                         )}
                       >

@@ -160,7 +160,7 @@ function RecipeList({ recipes, onAdd, onOpen }: { recipes: Recipe[]; onAdd: () =
           {tags.length > 0 && (
             <div className="no-scrollbar mt-3 flex gap-5 overflow-x-auto whitespace-nowrap font-sans text-[14.5px] font-semibold">
               {["", ...tags].map((t) => (
-                <button key={t} aria-pressed={t === on} onClick={() => setTag(t)} className={cn("border-b-2 py-1", t === on ? "border-gold" : "border-transparent text-parchment-muted hover:text-parchment")}>
+                <button key={t} aria-pressed={t === on} onClick={() => setTag(t)} className={cn("tap border-b-2 py-1", t === on ? "border-gold" : "border-transparent text-parchment-muted hover:text-parchment")}>
                   {t || "All"}
                 </button>
               ))}
@@ -529,7 +529,7 @@ function RecipeForm({ eyebrow, start, photo: firstPhoto, read, cancel, onCancel,
           {TAGS.map((t) => {
             const on = tags.includes(t);
             return (
-              <button type="button" key={t} aria-pressed={on} className={cn("border-b-2 py-1", on ? "border-gold" : "border-transparent text-parchment-muted hover:text-parchment")} onClick={() => setTags((all) => (on ? all.filter((x) => x !== t) : [...all, t]))}>
+              <button type="button" key={t} aria-pressed={on} className={cn("tap border-b-2 py-1", on ? "border-gold" : "border-transparent text-parchment-muted hover:text-parchment")} onClick={() => setTags((all) => (on ? all.filter((x) => x !== t) : [...all, t]))}>
                 {t}
               </button>
             );
