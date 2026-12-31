@@ -25,13 +25,13 @@ import { DEFAULT_THEME, THEMES } from "@/lib/themes";
 import { dayKey, uid } from "@/lib/utils";
 import type { Task } from "@/components/command/PriorityTasks";
 import { alertAt, deleteServerReminder, placeServerReminder, type Reminder } from "@/components/command/reminderCore";
-import { KINDS, reminderFor, type Term, type TermEvent, type TermKind } from "@/components/command/TermPlanner";
+import { KINDS, reminderFor, type Term, type TermEvent, type TermKind } from "@/components/command/termCore";
 import type { Habit } from "@/components/health/Habits";
 import type { Entry as MetricEntry, MetricKey } from "@/components/health/Metrics";
-import { DEFAULT_PLAN, SPLITS, type Session, type Split } from "@/components/health/WorkoutLog";
+import { DEFAULT_PLAN, SPLITS, type Session, type Split } from "@/components/health/workoutCore";
 import type { CheckIn } from "@/components/mind/CheckIn";
 import type { Entry as JournalEntry } from "@/components/mind/Journal";
-import { MEDITATION_DEFAULTS, type Guide, type MeditationPrefs } from "@/components/mind/Meditation";
+import { MEDITATION_DEFAULTS, type Guide, type MeditationPrefs } from "@/components/mind/meditationCore";
 import type { Jotting } from "@/components/notes/jottings";
 import { COURSE_COLORS, deleteDoc, nid, readDoc, toMarkdown, trashIds, writeDoc, type Course, type PageMeta } from "@/components/notes/store";
 import type { Brief, Status } from "@/components/studies/CaseBriefs";
@@ -170,7 +170,7 @@ const longDay = (d: string) => prettyDate(d, { weekday: "short", day: "numeric",
 export function attendanceLines(now = new Date(), want?: number): string[] {
   const { dc, target: required, stats, classes, termEnd } = attendance(now);
   const target = want ?? required;
-  if (!dc) return ["(nothing synced on this device yet: the user sets up the Sync to Sepra button in Studies › Settings, then taps it on DigiCampus)"];
+  if (!dc) return ["(nothing synced on this device yet: the user sets up the Sync to Sepra button in Settings › Studies, then taps it on DigiCampus)"];
   const counted = stats.filter((s) => s.held > 0);
   const held = counted.reduce((a, s) => a + s.held, 0);
   const attended = counted.reduce((a, s) => a + s.attended, 0);
@@ -328,7 +328,7 @@ function saveSettings(_id: string, f: Fields, ctx: ToolCtx) {
   const pomo: Record<string, number> = { ...POMO_DEFAULTS, ...get<Record<string, number>>("pomodoro-durations", {}) };
   for (const m of ["focus", "short", "long"]) if (has(f, `pomodoro_${m}`)) pomo[m] = num(f, `pomodoro_${m}`, 1, 120);
   if (["focus", "short", "long"].some((m) => has(f, `pomodoro_${m}`))) {
-    pro("the Pomodoro");
+    pro("the focus timer");
     writes.push(["pomodoro-durations", pomo]);
   }
   if (has(f, "birth_date") || has(f, "life_years")) pro("Memento Mori");
@@ -337,7 +337,7 @@ function saveSettings(_id: string, f: Fields, ctx: ToolCtx) {
   if (has(f, "term_pattern")) {
     const { label: _l, about: _a, ...sys } = TERM_SYSTEMS[oneOf(f, "term_pattern", PATTERNS)];
     writes.push(["term-system", sys]);
-    // as in Studies › Settings: a new pattern lays the exams and break out again
+    // as in Settings › Studies: a new pattern lays the exams and break out again
     const term = get<Term | null>("term", null);
     if (term?.classesEnd && term.classesEnd > term.start) {
       const laid = layOut({ name: term.name, start: term.start, classesEnd: term.classesEnd }, sys);
@@ -777,7 +777,7 @@ const SECTIONS: Record<string, Section> = {
   mail: {
     head: () => {
       const g = mail();
-      return g ? `College Mail, summarised ${new Date(g.ranAt).toLocaleString("en-GB")}. ${g.overview}` : "No mail summary on this device yet; it's made in Command › College Mail.";
+      return g ? `College Mail, summarised ${new Date(g.ranAt).toLocaleString("en-GB")}. ${g.overview}` : "No mail summary on this device yet; it's made in Today › College Mail.";
     },
     rows: () => (mail()?.mails ?? []).map((m) => ({ id: m.id, line: `${m.date.slice(0, 16)} ${m.from}: ${m.subject}. ${flat(m.summary, 240)}${m.action ? ` To do: ${m.action}` : ""}${m.due ? ` Due ${m.due}` : ""}${m.forMe === false ? " [not for their section]" : ""}` })),
   },
@@ -805,7 +805,7 @@ export function canSee() {
   const courses = stats.filter((s) => s.held > 0).length;
   return dc && courses
     ? `Attendance for ${courses} course${courses === 1 ? "" : "s"} is ready to ask about, synced ${new Date(dc.at).toLocaleDateString(undefined, { day: "numeric", month: "short" })}.`
-    : "No attendance is synced on this device yet. Set up Sync to Sepra in Studies › Settings.";
+    : "No attendance is synced on this device yet. Set up Sync to Sepra in Settings › Studies.";
 }
 
 /** One line naming what's saved, so the assistant knows what it can look up. */

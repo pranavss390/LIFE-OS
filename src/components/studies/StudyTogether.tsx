@@ -131,12 +131,12 @@ export function StudyRooms() {
 
   const join = (key: string, label: string) => {
     setMeet(null);
-    if (!name.trim()) return setError("Add a name first — it's what others in the room will see.");
+    if (!name.trim()) return setError("Add a name first. It's what others in the room will see.");
     setError("");
     setRoom({ key, label, me: name.trim() });
   };
   const joinPrive = async () => {
-    if (!name.trim()) return setError("Add a name first — it's what others in the room will see.");
+    if (!name.trim()) return setError("Add a name first. It's what others in the room will see.");
     if (!priveCode.trim()) return;
     setPriveBusy(true);
     setError("");
@@ -165,21 +165,21 @@ export function StudyRooms() {
 
   if (!cloud) {
     return (
-      <Panel title="Study together" eyebrow="Rooms" icon={Users} tone="green">
-        <p className="text-sm text-parchment-dim">Study rooms need the online version of Sepra OS (sepra.in), where you can sign in.</p>
+      <Panel title="Study together" eyebrow="Rooms" icon={Users}>
+        <p className="text-sm text-parchment-dim">Study rooms need the online version of Sepra (sepra.in), where you can sign in.</p>
       </Panel>
     );
   }
   if (!session) {
     return (
-      <Panel title="Study together" eyebrow="Rooms" icon={Users} tone="green">
+      <Panel title="Study together" eyebrow="Rooms" icon={Users}>
         <p className="text-sm text-parchment-dim">Sign in (top right) to join a study room.</p>
       </Panel>
     );
   }
   if (!isPro) {
     return (
-      <Panel title="Study together" eyebrow="Rooms · Pro" icon={Users} tone="green">
+      <Panel title="Study together" eyebrow="Rooms · Pro" icon={Users}>
         <p className="mb-3 text-sm text-parchment-dim">Study rooms are for Pro members: see who else is studying and join them on video.</p>
         <button className="btn-gold" onClick={() => openDialog()}>
           <Lock size={14} /> Unlock Pro
@@ -198,7 +198,6 @@ export function StudyRooms() {
         title={room.label}
         eyebrow={`${Math.max(members.length, me ? 1 : 1)} studying now`}
         icon={Users}
-        tone="green"
         action={
           <button className="btn-ghost" onClick={() => setRoom(null)}>
             <LogOut size={14} /> Leave
@@ -212,9 +211,9 @@ export function StudyRooms() {
               <span className="flex items-center gap-2">
                 <span className={cn("h-2 w-2 rounded-full", m.status === "focus" ? "bg-gold" : m.status === "break" ? "bg-racing-500" : "bg-parchment-muted")} />
                 {m.name}
-                {m.name === name.trim() && <span className="text-[13px] text-parchment-muted">(you)</span>}
+                {m.name === name.trim() && <span className="font-sans text-[13px] text-parchment-muted">(you)</span>}
               </span>
-              <span className="text-[13px] text-parchment-muted">
+              <span className="font-sans text-[13px] text-parchment-muted">
                 {STATUS_LABEL[m.status]} · {ago(m.since)}
               </span>
             </li>
@@ -226,7 +225,7 @@ export function StudyRooms() {
           video ? (
             <div>
               <CallSlot height={480} />
-              <div className="mt-2 flex flex-wrap items-center gap-3 text-xs">
+              <div className="font-sans mt-2 flex flex-wrap items-center gap-3 text-xs">
                 <button className="btn-ghost" onClick={() => setVideo(false)}>
                   Close video
                 </button>
@@ -244,8 +243,8 @@ export function StudyRooms() {
               <a className="btn-gold inline-flex" href={meet.url} target="_blank" rel="noopener noreferrer">
                 <Video size={15} /> {isPriv ? `Join the call (${host(meet.url)})` : "Join the Meet"} <ExternalLink size={13} />
               </a>
-              <span className="text-[13px] text-parchment-muted">Started by {meet.set_by}</span>
-              <button className="btn-ghost text-xs" onClick={() => void clearMeet(room.key)}>
+              <span className="font-sans text-[13px] text-parchment-muted">Started by {meet.set_by}</span>
+              <button className="font-sans btn-ghost text-xs" onClick={() => void clearMeet(room.key)}>
                 Call ended
               </button>
             </div>
@@ -254,7 +253,7 @@ export function StudyRooms() {
               <a className="btn-gold inline-flex" href="https://meet.new" target="_blank" rel="noopener noreferrer">
                 <Video size={15} /> Start a Google Meet <ExternalLink size={13} />
               </a>
-              <p className="mb-2 mt-3 text-[13px] text-parchment-muted">
+              <p className="font-sans mb-2 mt-3 text-[13px] text-parchment-muted">
                 {isPriv ? "Start a call on Google Meet, or any service you like (Zoom, Discord, WhatsApp…), then paste its link here so the others in this room can join." : "Sign in to Google in the new tab, start the meeting, then paste its link here so the others can join."}
               </p>
               <div className="flex gap-2">
@@ -273,7 +272,7 @@ export function StudyRooms() {
           video ? (
             <div>
               <CallSlot height={420} />
-              <div className="mt-2 flex flex-wrap items-center gap-3 text-xs">
+              <div className="font-sans mt-2 flex flex-wrap items-center gap-3 text-xs">
                 <button className="btn-ghost" onClick={() => setVideo(false)}>
                   Close video
                 </button>
@@ -293,7 +292,7 @@ export function StudyRooms() {
             <Video size={15} /> Join on {v.label} <ExternalLink size={13} />
           </a>
         )}
-        <p className="mt-4 text-[13px] leading-relaxed text-parchment-muted">
+        <p className="font-sans mt-4 text-[13px] leading-relaxed text-parchment-muted">
           {v?.kind === "jitsi" ? "Your camera and microphone start off. " : v?.kind === "meet" && isPriv ? "The call opens in a new tab on whichever service the link is from. " : v?.kind === "link" || v?.kind === "meet" ? `Video opens on ${v.label} and asks you to sign in there. ` : "Your camera and microphone start off. "}Others in the room see your name and whether you&apos;re focusing — nothing else. Use only a first name.
         </p>
       </Panel>
@@ -301,7 +300,7 @@ export function StudyRooms() {
   }
 
   return (
-    <Panel title="Study together" eyebrow="Pro · Rooms" icon={Users} tone="green">
+    <Panel title="Study together" eyebrow="Pro · Rooms" icon={Users}>
       <label className="mb-4 block">
         <span className="eyebrow">Your name in the room</span>
         <input className="input mt-1" aria-label="Your name in the room" placeholder="First name" maxLength={30} value={name} onChange={(e) => setName(e.target.value)} />
@@ -316,7 +315,7 @@ export function StudyRooms() {
             <li key={r.id} className="flex items-center justify-between gap-3 border-b border-parchment/25 py-2.5">
               <div className="min-w-0">
                 <p className="text-sm">{r.name}</p>
-                <p className="truncate text-[13px] text-parchment-muted">
+                <p className="font-sans truncate text-[13px] text-parchment-muted">
                   {here.length ? `${here.length} studying: ${here.slice(0, 4).map((m) => m.name).join(", ")}${here.length > 4 ? "…" : ""}` : r.blurb}
                 </p>
               </div>
@@ -341,7 +340,7 @@ export function StudyRooms() {
           <Camera size={14} /> Join
         </button>
       </div>
-      <p className="mt-2 text-[13px] text-parchment-muted">Anyone with the same code lands in the same room. It isn&apos;t listed anywhere.</p>
+      <p className="font-sans mt-2 text-[13px] text-parchment-muted">Anyone with the same code lands in the same room. It isn&apos;t listed anywhere.</p>
     </Panel>
   );
 }

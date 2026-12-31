@@ -13,7 +13,7 @@ export function Sparkline({
 }) {
   if (values.length < 2) {
     return (
-      <div style={{ width, height }} className="flex items-center text-[13px] text-parchment-muted">
+      <div style={{ width, height }} className="font-sans flex items-center text-[13px] text-parchment-muted">
         Log two days to see a line
       </div>
     );

@@ -1,14 +1,11 @@
 "use client";
 
-import { motion } from "framer-motion";
-import { Skull } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
-import { Panel } from "@/components/ui/Panel";
 import { useLocalStorage } from "@/hooks/useLocalStorage";
 
 const WEEK = 7 * 864e5;
 
-/** A life in weeks: each square is one week; the gold ones are spent. */
+/** A life in weeks: each square is one week; the solid ones are spent. */
 export function MementoMori() {
   const [birth] = useLocalStorage<string>("memento-birth", "2000-01-01");
   const [years] = useLocalStorage<number>("memento-years", 80);
@@ -38,15 +35,13 @@ export function MementoMori() {
           y={y}
           width={cell}
           height={cell}
-          rx={1.5}
           style={
             state === "past"
-              ? { fill: "rgb(var(--c-gold) / 0.85)" }
+              ? { fill: "rgb(var(--c-parchment))" }
               : state === "now"
                 ? { fill: "rgb(var(--c-oxblood-500))" }
-                : { fill: "none", stroke: "rgb(var(--c-parchment) / 0.14)" }
+                : { fill: "rgb(var(--c-obsidian-600))" }
           }
-          className={state === "now" ? "animate-pulse" : undefined}
         />,
       );
     }
@@ -57,61 +52,37 @@ export function MementoMori() {
   const height = years * (cell + gap) + Math.floor(years / 10) * 6;
 
   return (
-    <div className="grid gap-6 xl:grid-cols-[1fr_340px]">
-      <Panel title="A Life in Weeks" eyebrow={`${lived.toLocaleString()} of ${total.toLocaleString()} weeks`} icon={Skull}>
-        <div className="overflow-x-auto">
-          <svg viewBox={`-26 -16 ${width + 30} ${height + 20}`} className="mx-auto block w-full min-w-[520px] max-w-[760px]" aria-label="Weeks of life">
+    <div className="grid gap-x-16 gap-y-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.35fr)]">
+      <section className="lg:sticky lg:top-[calc(var(--nav-h)+90px)] lg:self-start">
+        <p className="-ml-[0.03em] font-headline text-[clamp(84px,12vw,176px)] leading-[0.86] tracking-[-0.03em]">{(total - lived).toLocaleString()}</p>
+        <p className="mt-4 text-[24px] leading-snug">weeks remain of {total.toLocaleString()}. That is about {Math.round((total - lived) / 52)} summers.</p>
+        <p className="mt-4 text-[19px] leading-relaxed text-parchment-dim">
+          Each solid square is a week already spent, {(pct * 100).toFixed(1)}% so far. The red one is this week. Spend it on what you would defend.
+        </p>
+        <p className="mt-5 font-sans text-[14px] text-parchment-dim">
+          Born {new Date(birth + "T00:00:00").toLocaleDateString(undefined, { day: "numeric", month: "long", year: "numeric" })}, planning for {years} years.{" "}
+          <a href="#settings-body" className="font-semibold text-parchment underline underline-offset-4 hover:text-gold">
+            Change
+          </a>
+        </p>
+        <blockquote className="mt-12 max-w-[440px]">
+          <p className="font-serif text-[23px] italic leading-snug">“You could leave life right now. Let that determine what you do and say and think.”</p>
+          <footer className="mt-2 font-sans text-[14px] text-parchment-dim">Marcus Aurelius, Meditations</footer>
+        </blockquote>
+      </section>
+      <section aria-label="A life in weeks">
+        <div className="overflow-x-auto focus-visible:outline focus-visible:outline-2 focus-visible:outline-gold" tabIndex={0} role="group" aria-label="Weeks of life, scrolls sideways">
+          <svg viewBox={`-26 -16 ${width + 30} ${height + 20}`} className="block w-full min-w-[520px]" role="img" aria-label={`${lived.toLocaleString()} of ${total.toLocaleString()} weeks lived`}>
             {Array.from({ length: Math.floor(years / 10) + 1 }).map((_, d) => (
               <text key={d} x={-8} y={d * 10 * (cell + gap) + d * 6 + cell} textAnchor="end" style={{ fill: "rgb(var(--c-parchment-muted))", fontSize: 9 }}>
                 {d * 10}
               </text>
             ))}
-            <text x={0} y={-6} style={{ fill: "rgb(var(--c-parchment-muted))", fontSize: 9 }}>
-              Week 1 →
-            </text>
             {rects}
           </svg>
         </div>
-      </Panel>
-      <div className="space-y-6">
-        <Panel title="Your Span" eyebrow="Spent so far" icon={Skull} tone="oxblood" delay={0.05}>
-          <p className="font-sans text-[13px] text-parchment-muted">
-            Born {new Date(birth + "T00:00:00").toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" })} · planning for {years} years.{" "}
-            <a href="#mind-settings" className="-my-2 inline-block py-2 font-semibold underline-offset-4 hover:text-parchment hover:underline">
-              Change
-            </a>
-          </p>
-          <div className="mt-5">
-            <div className="mb-1 flex justify-between text-xs text-parchment-muted">
-              <span>Spent</span>
-              <span>{(pct * 100).toFixed(1)}%</span>
-            </div>
-            <div className="h-1 overflow-hidden bg-parchment/10">
-              <motion.div className="h-full bg-gold" animate={{ width: `${pct * 100}%` }} />
-            </div>
-          </div>
-          <div className="mt-5 grid grid-cols-2 gap-3 text-center">
-            <div className="rounded-xl border border-parchment/[0.08] p-3">
-              <p className="font-display text-2xl tabular text-gold-light">{(total - lived).toLocaleString()}</p>
-              <p className="text-[13px] text-parchment-muted">weeks remain</p>
-            </div>
-            <div className="rounded-xl border border-parchment/[0.08] p-3">
-              <p className="font-display text-2xl tabular text-gold-light">{Math.round((total - lived) / 52)}</p>
-              <p className="text-[13px] text-parchment-muted">summers left</p>
-            </div>
-          </div>
-        </Panel>
-        <Panel title="Memento Mori" eyebrow="Remember you must die" icon={Skull} delay={0.1}>
-          <blockquote className="font-serif text-xl italic leading-snug">
-            “You could leave life right now. Let that determine what you do and say and think.”
-          </blockquote>
-          <p className="mt-2 text-xs text-parchment-muted">— Marcus Aurelius · Meditations</p>
-          <p className="mt-4 text-sm leading-relaxed text-parchment-dim">
-            Not a morbid exercise: a clarifying one. Each gold square is a week already given. The pulsing square is this one — spend it on
-            what you would defend.
-          </p>
-        </Panel>
-      </div>
+        <p className="mt-3 font-sans text-[14px] text-parchment-dim">One row is a year, one square a week. The numbers are your age.</p>
+      </section>
     </div>
   );
 }

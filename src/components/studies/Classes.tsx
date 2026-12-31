@@ -6,9 +6,10 @@ import { Panel } from "@/components/ui/Panel";
 import { Segmented } from "@/components/ui/Segmented";
 import { Empty } from "@/components/ui/Empty";
 import { TimetableDialog } from "@/components/ai/TimetableDialog";
-import { addDays, blocksOn, DAY_LONG, DAY_SHORT, prettyDate, repeatLabel, weekKeys, weekStart, WEEK_ORDER, type Block } from "@/lib/plan";
+import { addDays, blocksOn, DAY_LONG, DAY_SHORT, prettyDate, weekKeys, weekStart, WEEK_ORDER, type Block } from "@/lib/plan";
 import { begun, courseKey, currentSitting, nextSitting, occurrences, sittingKey, type Occurrence, type Sitting } from "@/lib/classes";
 import { dcTimetable, type DcStatus } from "@/lib/digicampus";
+import { dropItem } from "@/components/ui/Feedback";
 import { cn, formatTime12, toMinutes, uid } from "@/lib/utils";
 import { useClassData } from "./useClassData";
 
@@ -24,11 +25,18 @@ const DC_LABEL: Record<Exclude<DcStatus, "">, string> = { P: "Present", A: "Abse
 export function Classes() {
   const data = useClassData();
   const [view, setView] = useState<"week" | "course">("week");
+  // Nothing to look back on yet: the form comes first, already open
+  if (data.hydrated && !data.classes.length)
+    return (
+      <div className="max-w-[640px]">
+        <Timetable data={data} />
+      </div>
+    );
   return (
-    <div className="space-y-10">
+    <div className="space-y-16">
       <NextClass data={data} />
-      <div className="grid items-start gap-10 xl:grid-cols-[1.45fr_1fr]">
-        <div className="space-y-4">
+      <div className="grid items-start gap-x-16 gap-y-14 xl:grid-cols-[1.45fr_1fr]">
+        <div className="space-y-7">
           <Segmented
             value={view}
             onChange={setView}
@@ -55,15 +63,7 @@ function NextClass({ data }: { data: Data }) {
   const cur = currentSitting(classes, now);
   const next = nextSitting(classes, log, now);
   const lead = cur ?? next;
-  if (!lead) {
-    return (
-      <section className="border-y border-parchment py-6">
-        <p className="eyebrow mb-1">Classes</p>
-        <h2 className="font-display text-[clamp(28px,4vw,44px)] font-extrabold leading-[1.02] tracking-[-0.02em]">No classes on the timetable yet</h2>
-        <p className="mt-2 max-w-xl font-display text-[17px] italic text-parchment-dim">Add your weekly classes to the timetable below, import a photo of it, or sync it from DigiCampus on the Attendance page.</p>
-      </section>
-    );
-  }
+  if (!lead) return null;
   // What happened last time in this course, and what was said about the next one
   const key = courseKey(lead.block.title);
   const past = occurrences(
@@ -80,26 +80,26 @@ function NextClass({ data }: { data: Data }) {
     : `Next class · ${withDay(lead.date)}, ${formatTime12(lead.block.start)} · ${lead.date === today ? `in ${fmtMins(toMinutes(lead.block.start) - (now.getHours() * 60 + now.getMinutes()))}` : when(today, lead.date)}`;
   const after = cur ? next : nextSitting(classes, log, new Date(new Date(lead.date + "T" + lead.block.end).getTime() + 60_000));
   return (
-    <section className="grid gap-6 border-y border-parchment py-6 md:grid-cols-[1.6fr_1fr] md:gap-0" suppressHydrationWarning>
-      <div className="md:border-r md:border-parchment/40 md:pr-8">
-        <p className="eyebrow mb-1">{kicker}</p>
-        <h2 className="font-display text-[clamp(30px,4.4vw,52px)] font-extrabold leading-[1.0] tracking-[-0.025em]">{lead.block.title}</h2>
-        <p className="mt-2 font-display text-[17px] italic text-parchment-dim">
+    <section className="grid gap-x-16 gap-y-8 md:grid-cols-[1.45fr_1fr]" suppressHydrationWarning>
+      <div>
+        <p className={cn("eyebrow mb-1", cur && "!text-gold")}>{kicker}</p>
+        <h2 className="font-headline text-[clamp(30px,4.4vw,52px)] leading-[1.0]">{lead.block.title}</h2>
+        <p className="mt-2 font-display text-[17px] text-parchment-dim">
           {DAY_LONG[new Date(lead.date + "T12:00").getDay()]}, {formatTime12(lead.block.start)} – {formatTime12(lead.block.end)}
           {lead.block.place ? `, ${lead.block.place}` : ""}.{" "}
           {after && after.key !== lead.key ? `Then ${after.block.title}, ${after.date === lead.date ? formatTime12(after.block.start) : `${withDay(after.date)}`}.` : ""}
         </p>
       </div>
-      <div className="md:pl-8">
-        <p className="mb-1 font-sans text-[13px] font-semibold text-parchment-muted">Last time in this class</p>
+      <div>
+        <p className="mb-2 font-sans text-[14px] font-semibold">Last time in this class</p>
         {lastS && last ? (
           <>
-            <p className="text-[13px] text-parchment-muted">{withDay(last.date)}</p>
+            <p className="font-sans text-[13px] text-parchment-muted">{withDay(last.date)}</p>
             {lastS.topic && <p className="mt-1 font-display text-[19px] font-bold leading-snug">{lastS.topic}</p>}
             {lastS.notes && <p className="mt-1 whitespace-pre-line text-sm text-parchment-dim">{lastS.notes}</p>}
           </>
         ) : (
-          <p className="font-display text-[16px] italic text-parchment-muted">Nothing written down yet. Note what was covered after each class and it will show here before the next one.</p>
+          <p className="font-display text-[16px] text-parchment-muted">Nothing written down yet. Note what was covered after each class and it will show here before the next one.</p>
         )}
       </div>
     </section>
@@ -128,7 +128,7 @@ function Sessions({ data }: { data: Data }) {
             <ChevronLeft size={16} />
           </button>
           {start !== weekStart(today) && (
-            <button className="px-2 font-sans text-[13px] font-semibold underline-offset-4 hover:underline" onClick={() => setAnchor("")}>
+            <button className="tap px-2 font-sans text-[13px] font-semibold underline-offset-4 hover:underline" onClick={() => setAnchor("")}>
               This week
             </button>
           )}
@@ -139,15 +139,15 @@ function Sessions({ data }: { data: Data }) {
       }
     >
       {!classes.length ? (
-        <Empty>Add your weekly classes and every sitting appears here, dated, with what DigiCampus recorded and your notes.</Empty>
+        <Empty art="day" title="No classes this week.">Add your weekly classes and every sitting appears here, dated, with what DigiCampus recorded and your notes.</Empty>
       ) : (
-        <div className="divide-y divide-parchment/20">
+        <div className="space-y-6">
           {keys.map((k) => {
             const list = blocksOn(classes, k);
             if (!list.length) return null;
             return (
-              <div key={k} className="py-3 first:pt-0">
-                <p className={cn("mb-1.5 font-sans text-[13px] font-bold", k === today ? "text-gold" : "text-parchment-dim")}>
+              <div key={k}>
+                <p className={cn("mb-1.5 font-sans text-[14px] font-semibold", k === today ? "text-gold" : "text-parchment-dim")}>
                   {withDay(k)}
                   {k === today ? " · Today" : ""}
                 </p>
@@ -174,10 +174,10 @@ function SittingRow({ o, data, started, showDate }: { o: Occurrence; data: Data;
       <div className="flex items-start gap-3">
         <span className="w-[74px] shrink-0 pt-0.5 font-sans text-[13px] tabular-nums text-parchment-muted">{showDate ? prettyDate(o.date, { day: "numeric", month: "short" }) : formatTime12(o.block.start)}</span>
         <button type="button" className="min-w-0 flex-1 text-left" onClick={() => setOpen((x) => !x)} aria-expanded={open}>
-          <span className="block font-display text-[17px] font-bold leading-snug">{showDate ? DAY_SHORT[new Date(o.date + "T12:00").getDay()] + " · " : ""}{o.block.title}</span>
-          <span className="line-clamp-2 text-[13px] text-parchment-dim">
-            {s.topic ? s.topic : <span className="italic text-parchment-muted">{started ? "What was covered? Tap to note it" : "Tap to add a note for this class"}</span>}
-            {dc?.length ? <span className="ml-2 not-italic text-parchment-muted">· DigiCampus: {dc.map((x) => DC_LABEL[x]).join(", ")}</span> : started ? <span className="ml-2 not-italic text-parchment-muted">· attendance comes from DigiCampus</span> : null}
+          <span className="block text-[19px] leading-snug">{showDate ? DAY_SHORT[new Date(o.date + "T12:00").getDay()] + ", " : ""}{o.block.title}</span>
+          <span className="font-sans line-clamp-2 text-[13px] text-parchment-dim">
+            {s.topic ? s.topic : <span className="text-parchment-muted">{started ? "Note what was covered" : "Add a note"}</span>}
+            {dc?.length ? <span className="ml-2 text-parchment-muted">DigiCampus: {dc.map((x) => DC_LABEL[x]).join(", ")}</span> : null}
           </span>
         </button>
         {dc?.length ? (
@@ -227,7 +227,7 @@ function CourseLog({ data }: { data: Data }) {
           </select>
           {upcoming.length > 0 && (
             <>
-              <p className="mb-1 font-sans text-[13px] font-bold text-gold">Coming up</p>
+              <p className="mb-1 font-sans text-[13px] font-bold text-parchment-dim">Coming up</p>
               <ul className="mb-4">
                 {upcoming.map((o) => (
                   <SittingRow key={o.key} o={o} data={data} started={false} showDate />
@@ -243,7 +243,7 @@ function CourseLog({ data }: { data: Data }) {
               ))}
             </ul>
           ) : (
-            <p className="font-display italic text-parchment-muted">No sittings yet this term.</p>
+            <p className="font-display text-parchment-muted">No sittings yet this term.</p>
           )}
         </>
       )}
@@ -255,44 +255,55 @@ function CourseLog({ data }: { data: Data }) {
 
 function Timetable({ data }: { data: Data }) {
   const { classes, setBlocks, dc } = data;
-  const [adding, setAdding] = useState(false);
+  const first = !classes.length;
+  const [adding, setAdding] = useState(first);
   const [importing, setImporting] = useState(false);
   const byDay = WEEK_ORDER.map((d) => [d, classes.filter((b) => b.days?.includes(d)).sort((a, b) => toMinutes(a.start) - toMinutes(b.start))] as const).filter(([, l]) => l.length);
+  // days in a row with the very same classes read as one: "Monday to Friday"
+  const sameDays: { days: number[]; list: Block[] }[] = [];
+  for (const [d, list] of byDay) {
+    const prev = sameDays[sameDays.length - 1];
+    const follows = prev && WEEK_ORDER.indexOf(d) === WEEK_ORDER.indexOf(prev.days[prev.days.length - 1]) + 1;
+    if (follows && prev.list.map((b) => b.id).join() === list.map((b) => b.id).join()) prev.days.push(d);
+    else sameDays.push({ days: [d], list });
+  }
   const fromDc = dc ? dcTimetable(dc) : [];
   const hasDc = classes.some((b) => b.src === "digicampus");
 
-  const remove = (b: Block) => {
-    setBlocks((all) => all.filter((x) => x.id !== b.id));
-  };
+  const remove = (b: Block) => dropItem("schedule", b.id, b.title);
   const useDc = () => setBlocks((all) => [...all.filter((b) => b.src !== "digicampus"), ...fromDc]);
 
   return (
     <Panel
-      title="The timetable"
-      eyebrow="Every week"
+      title={first ? "Add your first class" : "The timetable"}
+      eyebrow={first ? "Enter it once and it repeats every week" : "Every week"}
       icon={CalendarDays}
       action={
-        <button className="btn-ghost min-h-[34px] px-3 text-[13px]" onClick={() => setAdding((a) => !a)}>
+        first && adding ? undefined : <button className="font-sans btn-ghost" onClick={() => setAdding((a) => !a)}>
           {adding ? <X size={14} /> : <Plus size={14} />} Class
         </button>
       }
     >
-      {adding && <ClassForm onAdd={(b) => setBlocks((all) => [...all, b])} onClose={() => setAdding(false)} />}
+      {adding && <ClassForm calm={first} onAdd={(b) => setBlocks((all) => [...all, b])} onClose={() => setAdding(false)} />}
       {byDay.length === 0 ? (
-        <Empty>No weekly classes yet.</Empty>
+        adding ? null : (
+          <Empty art="list" title="No weekly classes yet." action={{ label: "Add your first class", onClick: () => setAdding(true) }}>
+            Enter each one once and it repeats every week.
+          </Empty>
+        )
       ) : (
-        <div className="space-y-3">
-          {byDay.map(([d, list]) => (
-            <div key={d} className="grid grid-cols-[44px_1fr] gap-3 border-t border-parchment/20 pt-2">
-              <p className="font-sans text-[13px] font-bold">{DAY_SHORT[d]}</p>
+        <div className="space-y-7">
+          {sameDays.map(({ days, list }) => (
+            <div key={days[0]}>
+              <p className="mb-2 font-headline text-[24px] leading-none">{days.length === 1 ? DAY_LONG[days[0]] : `${DAY_LONG[days[0]]} to ${DAY_LONG[days[days.length - 1]]}`}</p>
               <ul className="space-y-1">
                 {list.map((b) => (
                   <li key={b.id} className="group flex items-start justify-between gap-2">
                     <span className="min-w-0">
-                      <span className="block truncate font-display text-[16px] font-bold leading-snug">{b.title}</span>
-                      <span className="block text-[13px] tabular-nums text-parchment-muted">
+                      <span className="block truncate text-[18px] leading-snug">{b.title}</span>
+                      <span className="font-sans block text-[13px] tabular-nums text-parchment-muted">
                         {formatTime12(b.start)} – {formatTime12(b.end)}
-                        {b.place ? ` · ${b.place}` : ""} · {repeatLabel(b)}
+                        {b.place ? `, ${b.place}` : ""}
                       </span>
                     </span>
                     <button className="icon-btn h-7 w-7 shrink-0 transition focus-visible:opacity-100 group-hover:opacity-100 [@media(hover:hover)]:opacity-0 focus:opacity-100" aria-label={`Remove ${b.title} from every week`} title="Remove from every week" onClick={() => remove(b)}>
@@ -305,17 +316,17 @@ function Timetable({ data }: { data: Data }) {
           ))}
         </div>
       )}
-      <div className="mt-5 flex flex-wrap gap-x-5 gap-y-2 border-t border-parchment/20 pt-3 font-sans text-[13px] font-semibold">
-        <button className="flex items-center gap-1.5 underline-offset-4 hover:underline" onClick={() => setImporting(true)}>
+      <div className="mt-5 flex flex-wrap gap-x-5 gap-y-2 pt-1 font-sans text-[14px] font-semibold">
+        <button className="tap flex items-center gap-1.5 underline-offset-4 hover:underline" onClick={() => setImporting(true)}>
           <Sparkles size={13} /> Import a photo of the timetable
         </button>
         {fromDc.length > 0 && (
-          <button className="flex items-center gap-1.5 underline-offset-4 hover:underline" onClick={useDc}>
+          <button className="tap flex items-center gap-1.5 underline-offset-4 hover:underline" onClick={useDc}>
             <RefreshCw size={13} /> {hasDc ? "Refresh from DigiCampus" : `Use DigiCampus timetable (${fromDc.length} slots)`}
           </button>
         )}
       </div>
-      <p className="mt-3 text-[13px] text-parchment-muted">Classes live in your Schedule too, so they show on the front page, the Week and every device you sync.</p>
+      <p className="font-sans mt-3 text-[13px] text-parchment-muted">Classes live in your Schedule too, so they show on the front page, the Week and every device you sync.</p>
       {importing && (
         <TimetableDialog
           hasImported={classes.some((b) => b.src === "timetable")}
@@ -330,13 +341,13 @@ function Timetable({ data }: { data: Data }) {
   );
 }
 
-function ClassForm({ onAdd, onClose }: { onAdd: (b: Block) => void; onClose: () => void }) {
+function ClassForm({ calm, onAdd, onClose }: { /** already open when the page appeared, so it doesn't take the keyboard */ calm: boolean; onAdd: (b: Block) => void; onClose: () => void }) {
   const [d, setD] = useState({ title: "", start: "09:00", end: "10:00", place: "" });
   const [days, setDays] = useState<number[]>([]);
   const ok = d.title.trim() && days.length && toMinutes(d.end) > toMinutes(d.start);
   return (
     <form
-      className="mb-5 space-y-3 border border-parchment/30 p-3"
+      className="mb-6 space-y-4 bg-obsidian-700/70 p-5"
       onSubmit={(e) => {
         e.preventDefault();
         if (!ok) return;
@@ -344,20 +355,20 @@ function ClassForm({ onAdd, onClose }: { onAdd: (b: Block) => void; onClose: () 
         onClose();
       }}
     >
-      <input autoFocus className="input" placeholder="Course, e.g. Constitutional Law" aria-label="Course" value={d.title} onChange={(e) => setD({ ...d, title: e.target.value })} />
-      <div className="grid grid-cols-[1fr_1fr_1.3fr] gap-2">
+      <input autoFocus={!calm} className="input" placeholder="Course, e.g. Constitutional Law" aria-label="Course" value={d.title} onChange={(e) => setD({ ...d, title: e.target.value })} />
+      <div className="grid grid-cols-2 gap-x-4 gap-y-2 sm:grid-cols-[1fr_1fr_1.3fr]">
         <input type="time" className="input" aria-label="Starts" value={d.start} onChange={(e) => setD({ ...d, start: e.target.value })} />
         <input type="time" className="input" aria-label="Ends" value={d.end} onChange={(e) => setD({ ...d, end: e.target.value })} />
-        <input className="input" placeholder="Room" aria-label="Room" value={d.place} onChange={(e) => setD({ ...d, place: e.target.value })} />
+        <input className="input max-sm:col-span-2" placeholder="Room" aria-label="Room" value={d.place} onChange={(e) => setD({ ...d, place: e.target.value })} />
       </div>
-      <div className="flex flex-wrap gap-1" role="group" aria-label="Days it meets">
+      <div className="flex flex-wrap gap-x-4 gap-y-1" role="group" aria-label="Days it meets">
         {WEEK_ORDER.map((n) => (
           <button
             key={n}
             type="button"
             aria-pressed={days.includes(n)}
             onClick={() => setDays((ds) => (ds.includes(n) ? ds.filter((x) => x !== n) : [...ds, n]))}
-            className={cn("h-8 min-w-10 border px-2 font-sans text-[13px] font-semibold", days.includes(n) ? "border-parchment bg-parchment text-obsidian" : "border-parchment/30 text-parchment-dim hover:border-parchment")}
+            className="pick px-1.5"
           >
             {DAY_SHORT[n]}
           </button>

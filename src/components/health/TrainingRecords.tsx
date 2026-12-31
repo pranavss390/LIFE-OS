@@ -1,8 +1,6 @@
 "use client";
 
-import { Trophy } from "lucide-react";
 import { Panel } from "@/components/ui/Panel";
-import { Empty } from "@/components/ui/Empty";
 import { MiniBars } from "@/components/ui/MiniBars";
 import { useLocalStorage } from "@/hooks/useLocalStorage";
 import { useToday } from "@/hooks/useToday";
@@ -31,37 +29,29 @@ export function TrainingRecords() {
   const count = Object.values(sessions).filter((s) => s.exercises.length).length;
 
   return (
-    <Panel title="Honours Board" eyebrow={`${count} sessions logged`} icon={Trophy} tone="oxblood" delay={0.1}>
-      <p className="eyebrow mb-2">Volume · fourteen days</p>
-      <MiniBars values={vol} labels={days.map(weekdayShort)} height={90} tone="oxblood" format={(v) => `${v.toLocaleString()} kg`} />
-      <p className="eyebrow mb-2 mt-6">Personal records</p>
-      {board.length === 0 ? (
-        <Empty>Log a loaded lift to open the board.</Empty>
-      ) : (
-        <table className="w-full text-sm">
-          <thead>
-            <tr className="font-sans text-[13px] font-semibold text-parchment-muted">
-              <th className="pb-2 text-left font-medium">Lift</th>
-              <th className="pb-2 text-right font-medium">Best set</th>
-              <th className="pb-2 text-right font-medium">Est. 1RM</th>
-            </tr>
-          </thead>
-          <tbody>
-            {board.map(([name, r], i) => (
-              <tr key={name} className="border-t border-parchment/[0.05]">
-                <td className="py-2 [overflow-wrap:anywhere]">
-                  <span className="mr-2 font-display text-gold/70">{i + 1}.</span>
-                  {name}
-                </td>
-                <td className="py-2 text-right tabular text-parchment-dim">
-                  {r.weight} kg × {r.reps}
-                </td>
-                <td className="py-2 text-right font-display tabular text-gold-light">{Math.round(r.e1rm)} kg</td>
-              </tr>
+    <div className="mt-4 grid gap-x-16 gap-y-14 lg:grid-cols-[1.2fr_1fr]">
+      <Panel title="Weight moved" eyebrow={`Last fourteen days, ${count} ${count === 1 ? "session" : "sessions"} logged in all`}>
+        <MiniBars values={vol} labels={days.map(weekdayShort)} height={170} format={(v) => `${v.toLocaleString()} kg`} />
+      </Panel>
+      <Panel title="Personal records" eyebrow="Best set, and the single lift it suggests">
+        {board.length === 0 ? (
+          <p className="text-[19px] text-parchment-dim">Log a lift with a weight and your best goes here.</p>
+        ) : (
+          <ul className="space-y-4">
+            {board.map(([name, r]) => (
+              <li key={name} className="flex items-end justify-between gap-4">
+                <span className="min-w-0">
+                  <span className="block text-[21px] leading-tight [overflow-wrap:anywhere]">{name}</span>
+                  <span className="font-sans text-[14px] tabular text-parchment-dim">
+                    {r.weight} kg for {r.reps}
+                  </span>
+                </span>
+                <span className="shrink-0 font-headline text-[34px] leading-none tabular">{Math.round(r.e1rm)} kg</span>
+              </li>
             ))}
-          </tbody>
-        </table>
-      )}
-    </Panel>
+          </ul>
+        )}
+      </Panel>
+    </div>
   );
 }

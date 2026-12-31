@@ -1,12 +1,13 @@
 "use client";
 
-import { UserRound } from "lucide-react";
+import { Settings2, UserRound } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { DataVault } from "./DataVault";
 import { ThemeButton } from "./ThemePicker";
 import { AccountButton, useAuth } from "@/components/auth/Auth";
 import { ProBadge, usePro } from "@/components/pro/Pro";
 import { SyncButton, useSync } from "@/components/sync/Sync";
+import { MenuRow } from "@/components/ui/MenuRow";
 import { cn } from "@/lib/utils";
 
 /** One button for the account, Pro, sync, backup and edition. A dot on it means something inside needs a look. */
@@ -44,8 +45,8 @@ export function AccountMenu() {
         type="button"
         aria-expanded={open}
         aria-controls="account-menu"
-        aria-label={`Account and backup${alert ? `: ${alert}` : ""}`}
-        title="Account, Pro, sync, backup and edition"
+        aria-label={`Account and settings${alert ? `: ${alert}` : ""}`}
+        title="Account and settings"
         onClick={() => setOpen((o) => !o)}
         className={cn(
           "relative flex h-9 w-9 items-center justify-center rounded-full border-[1.5px] font-sans text-[15px] font-semibold transition-colors duration-200",
@@ -67,6 +68,7 @@ export function AccountMenu() {
           <SyncButton />
           <DataVault />
           <ThemeButton />
+          <MenuRow icon={Settings2} label="Settings" onClick={() => (window.location.hash = "#settings")} />
           <AccountButton />
         </div>
       </div>

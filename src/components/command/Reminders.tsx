@@ -4,7 +4,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { Bell, BellRing, Check, Clock, Link2, Mail, MoonStar, Repeat, Send, Settings2, Trash2, Webhook } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Panel } from "@/components/ui/Panel";
-import { Empty } from "@/components/ui/Empty";
+import { Empty, focusField } from "@/components/ui/Empty";
 import { useLocalStorage } from "@/hooks/useLocalStorage";
 import {
   notificationsSupported,
@@ -14,6 +14,7 @@ import {
   type ReminderChannel,
   type ReminderPayload,
 } from "@/lib/notifications";
+import { dropItem } from "@/components/ui/Feedback";
 import { cn, uid } from "@/lib/utils";
 import { useAuth } from "@/components/auth/Auth";
 import { CLOUD } from "@/lib/supabase";
@@ -134,7 +135,7 @@ export function Reminders({ task = null }: { task?: Task | null }) {
   };
 
   const remove = (r: Reminder) => {
-    setReminders((all) => all.filter((x) => x.id !== r.id));
+    dropItem("reminders", r.id, r.title, { undone: () => canEmail && !r.fired && needsServer(r) && void saveServerReminder(r) });
     if (canEmail) void deleteServerReminder(r.id);
   };
 
@@ -146,15 +147,14 @@ export function Reminders({ task = null }: { task?: Task | null }) {
       eyebrow={canEmail ? "Alert · Email · Webhook" : "Alert · Webhook"}
       icon={BellRing}
       delay={0.15}
-      tone="oxblood"
       action={
-        <a href="#command-settings" className="icon-btn" aria-label="Delivery settings" title="Delivery settings">
+        <a href="#settings" className="icon-btn" aria-label="Delivery settings" title="Delivery settings">
           <Settings2 size={16} />
         </a>
       }
     >
 
-      <form onSubmit={add} className="mb-4 space-y-2">
+      <form onSubmit={add} className="mb-10 space-y-4">
         <input
           ref={titleBox}
           className="input"
@@ -176,7 +176,7 @@ export function Reminders({ task = null }: { task?: Task | null }) {
         </div>
         <div className="grid grid-cols-[1fr_auto] gap-2">
           <label className="relative">
-            <Clock size={14} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-gold/70" />
+            <Clock size={14} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-parchment-dim" />
             <select
               className="input pl-8"
               aria-label="Remind me"
@@ -192,7 +192,7 @@ export function Reminders({ task = null }: { task?: Task | null }) {
             </select>
           </label>
           {draft.lead === "custom" ? (
-            <label className="flex items-center gap-1.5 text-xs text-parchment-muted">
+            <label className="font-sans flex items-center gap-1.5 text-xs text-parchment-muted">
               <input
                 type="number"
                 min={0}
@@ -224,11 +224,7 @@ export function Reminders({ task = null }: { task?: Task | null }) {
                 disabled={!enabled}
                 title={!enabled ? "Sign in to get reminders by email" : undefined}
                 onClick={() => setDraft({ ...draft, [key]: !draft[key] })}
-                className={cn(
-                  "chip gap-1 px-2.5 py-1.5",
-                  draft[key] && enabled ? "border-gold bg-gold/15 text-gold-light" : "border-parchment/10 text-parchment-muted hover:text-parchment",
-                  !enabled && "cursor-not-allowed opacity-40",
-                )}
+                className={cn("pick mr-2", !enabled && "cursor-not-allowed opacity-40")}
               >
                 <Icon size={12} /> {label}
               </button>
@@ -239,20 +235,22 @@ export function Reminders({ task = null }: { task?: Task | null }) {
           </button>
         </div>
         {draft.email && canEmail && (
-          <p className="text-[13px] leading-relaxed text-parchment-muted">
+          <p className="font-sans text-[13px] leading-relaxed text-parchment-muted">
             Emailed to <span className="text-parchment-dim">{myEmail}</span> {leadLabel(leadMinutes)}. To send it, this reminder&apos;s title and note are stored on the server.
           </p>
         )}
         {draft.alert && closedOn && canEmail && !(draft.email && canEmail) && (
-          <p className="text-[13px] leading-relaxed text-parchment-muted">
+          <p className="font-sans text-[13px] leading-relaxed text-parchment-muted">
             The alert arrives even with the site closed. To send it, this reminder&apos;s title and note are stored on the server.
           </p>
         )}
       </form>
 
-      <div className="max-h-96 space-y-1.5 overflow-y-auto pr-1">
+      <div className="space-y-4">
         {sorted.length === 0 ? (
-          <Empty>No reminders set.</Empty>
+          <Empty art="bell" title="No reminders set." action={{ label: "Set your first one", onClick: () => focusField("Remind me to") }}>
+            Name it, pick a time, and Sepra will call you.
+          </Empty>
         ) : (
           <AnimatePresence initial={false}>
             {sorted.map((r) => (
@@ -262,14 +260,14 @@ export function Reminders({ task = null }: { task?: Task | null }) {
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
-                className={cn("group flex items-start gap-3 rounded-lg px-2 py-1.5 hover:bg-parchment/[0.05]", r.fired && "opacity-50")}
+                className={cn("group flex items-start gap-3", r.fired && "opacity-50")}
               >
-                <span className="mt-0.5 text-gold/70">
+                <span className="mt-0.5 text-parchment-dim">
                   {r.fired ? <Check size={14} /> : norm(r).email ? <Mail size={14} /> : norm(r).alert ? <Bell size={14} /> : <Link2 size={14} />}
                 </span>
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm">{r.title}</p>
-                  <p className="flex items-center gap-1 text-[13px] tabular text-parchment-muted" suppressHydrationWarning>
+                  <p className="text-[19px] leading-snug [overflow-wrap:anywhere]">{r.title}</p>
+                  <p className="font-sans flex items-center gap-1 text-[13px] tabular text-parchment-muted" suppressHydrationWarning>
                     {new Date(r.dueAt).toLocaleString(undefined, { weekday: "short", hour: "numeric", minute: "2-digit" })}
                     {!!r.lead && <span className="ml-1">· {leadLabel(r.lead)}</span>}
                     {r.repeat !== "none" && (
@@ -277,11 +275,11 @@ export function Reminders({ task = null }: { task?: Task | null }) {
                         <Repeat size={10} className="ml-1" /> {r.repeat}
                       </>
                     )}
-                    {r.lastResult && <span className="ml-1 text-gold/60">· {r.lastResult}</span>}
+                    {r.lastResult && <span className="ml-1">· {r.lastResult}</span>}
                   </p>
                 </div>
                 <button
-                  className="icon-btn h-6 w-6 transition focus-visible:opacity-100 group-hover:opacity-100 [@media(hover:hover)]:opacity-0"
+                  className="icon-btn transition focus-visible:opacity-100 group-hover:opacity-100 [@media(hover:hover)]:opacity-0"
                   aria-label="Fire now"
                   title="Fire now"
                   onClick={() => deliver(r)}
@@ -289,7 +287,7 @@ export function Reminders({ task = null }: { task?: Task | null }) {
                   <Send size={12} />
                 </button>
                 <button
-                  className="icon-btn h-6 w-6 transition focus-visible:opacity-100 group-hover:opacity-100 [@media(hover:hover)]:opacity-0"
+                  className="icon-btn transition focus-visible:opacity-100 group-hover:opacity-100 [@media(hover:hover)]:opacity-0"
                   aria-label="Delete reminder"
                   onClick={() => remove(r)}
                 >
@@ -307,7 +305,7 @@ export function Reminders({ task = null }: { task?: Task | null }) {
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 8 }}
-            className="mt-3 rounded-lg border border-gold/30 bg-obsidian-950/80 px-3 py-2 text-xs text-gold-light"
+            className="font-sans mt-3 px-3 py-2 text-xs text-parchment bg-obsidian-700/70"
           >
             <BellRing size={12} className="mr-1.5 inline" />
             {toast}
@@ -318,7 +316,7 @@ export function Reminders({ task = null }: { task?: Task | null }) {
   );
 }
 
-/** How reminders reach you: browser alerts, alerts with the site closed, and a webhook. Lives in Command › Settings. */
+/** How reminders reach you: browser alerts, alerts with the site closed, and a webhook. Lives in Settings › Paper. */
 export function ReminderDelivery() {
   const [reminders] = useLocalStorage<Reminder[]>("reminders", []);
   const [webhookUrl, setWebhookUrl] = useLocalStorage<string>("webhook-url", "");
@@ -365,7 +363,7 @@ export function ReminderDelivery() {
     <div className="space-y-4">
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2 text-sm">
-          <Bell size={14} className="text-gold" />
+          <Bell size={14} className="text-parchment-dim" />
           Browser push
           <span
             className={cn(
@@ -377,7 +375,7 @@ export function ReminderDelivery() {
           </span>
         </div>
         {permission !== "granted" && permission !== "unsupported" && (
-          <button className="btn-gold py-1 text-xs" onClick={async () => setPermission(await requestPushPermission())}>
+          <button className="font-sans btn-gold py-1 text-xs" onClick={async () => setPermission(await requestPushPermission())}>
             Enable
           </button>
         )}
@@ -386,7 +384,7 @@ export function ReminderDelivery() {
         <div>
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2 text-sm">
-              <MoonStar size={14} className="text-gold" />
+              <MoonStar size={14} className="text-parchment-dim" />
               Alerts with the site closed
               <span className={cn("chip", closedOn ? "border-racing-500/50 text-racing-500" : "border-parchment/[0.14] text-parchment-muted")}>
                 {closedOn ? "on" : "off"}
@@ -394,7 +392,7 @@ export function ReminderDelivery() {
             </div>
             <div className="flex shrink-0 gap-1.5">
               {closedOn && (
-                <button className="btn-ghost py-1 text-xs" disabled={closedBusy} onClick={async () => flash(await sendTestPush())}>
+                <button className="font-sans btn-ghost py-1 text-xs" disabled={closedBusy} onClick={async () => flash(await sendTestPush())}>
                   <Send size={12} /> Test
                 </button>
               )}
@@ -408,47 +406,47 @@ export function ReminderDelivery() {
               </button>
             </div>
           </div>
-          <p className="mt-1 text-[13px] leading-relaxed text-parchment-muted">
+          <p className="font-sans mt-1 text-[13px] leading-relaxed text-parchment-muted">
             {!canEmail
-              ? "Sign in to get alerts on this device when no Sepra OS tab is open."
+              ? "Sign in to get alerts on this device when no Sepra tab is open."
               : !canClosed
                 ? "This browser can't receive alerts with the site closed."
                 : closedOn
                   ? "This device gets reminders with Alert on, even when no tab is open. To send them, each reminder's title and note are stored on the server."
-                  : "Get reminders with Alert on as notifications on this device, even when no tab is open. On iPhone, add Sepra OS to your Home Screen first."}
+                  : "Get reminders with Alert on as notifications on this device, even when no tab is open. On iPhone, add Sepra to your Home Screen first."}
           </p>
         </div>
       )}
       <div>
         <label className="mb-1 flex items-center gap-2 text-sm">
-          <Webhook size={14} className="text-gold" /> Webhook URL
+          <Webhook size={14} className="text-parchment-dim" /> Webhook URL
         </label>
         <div className="flex gap-2">
           <input
-            className="input text-xs"
+            className="font-sans input text-xs"
             aria-label="Webhook URL"
             placeholder="https://hooks.slack.com/… · ntfy.sh/… · Zapier / n8n"
             value={webhookUrl}
             onChange={(e) => setWebhookUrl(e.target.value)}
           />
           <button
-            className="btn-ghost shrink-0 text-xs"
+            className="font-sans btn-ghost shrink-0 text-xs"
             disabled={!webhookUrl}
             onClick={async () => flash((await sendWebhook(webhookUrl, { id: "test", title: "Test reminder", note: "Webhook wired correctly.", dueAt: new Date().toISOString() })) ? "Test sent to your webhook." : "The webhook didn't answer. Check the address.")}
           >
             <Send size={13} /> Test
           </button>
         </div>
-        <p className="mt-1 text-[13px] text-parchment-muted">
-          POSTs JSON <code className="text-gold">{"{ text, content, reminder }"}</code> — readable by Slack &amp; Discord as-is.
+        <p className="font-sans mt-1 text-[13px] text-parchment-muted">
+          POSTs JSON <code>{"{ text, content, reminder }"}</code>, readable by Slack &amp; Discord as-is.
         </p>
       </div>
-      <p className="text-[13px] leading-relaxed text-parchment-muted">
-        {closedOn ? "Webhooks go off while a Sepra OS tab is open; alerts also arrive with it closed." : "Browser alerts and webhooks go off while a Sepra OS tab is open."}{" "}
+      <p className="font-sans text-[13px] leading-relaxed text-parchment-muted">
+        {closedOn ? "Webhooks go off while a Sepra tab is open; alerts also arrive with it closed." : "Browser alerts and webhooks go off while a Sepra tab is open."}{" "}
         {canEmail ? "Email reminders are sent by the server, so they arrive even with every tab closed." : "Sign in to also get reminders by email when the site is closed."}
       </p>
     </div>
-      {toast && <p className="mt-3 font-sans text-[13px] font-semibold text-gold">{toast}</p>}
+      {toast && <p className="mt-3 font-sans text-[13px] font-semibold">{toast}</p>}
     </div>
   );
 }

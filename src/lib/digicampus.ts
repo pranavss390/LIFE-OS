@@ -10,7 +10,7 @@
 import { addDays, type Block } from "@/lib/plan";
 import { dayKey, uid } from "@/lib/utils";
 import { courseKey, type Baseline } from "@/lib/classes";
-import type { Term, TermEvent } from "@/components/command/TermPlanner";
+import type { Term, TermEvent } from "@/components/command/termCore";
 import { layOut, TERM_SYSTEM_DEFAULT, withAuto, type TermSystem } from "@/lib/termSystem";
 
 export type DcStatus = "P" | "A" | "X" | "";

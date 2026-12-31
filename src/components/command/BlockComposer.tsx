@@ -28,7 +28,7 @@ function Choice({ on, onClick, children, label }: { on: boolean; onClick: () => 
       aria-pressed={on}
       aria-label={label}
       onClick={onClick}
-      className={cn("min-h-[36px] border-b-2 font-sans sm:min-h-[32px] text-[14px] transition-colors", on ? "border-gold font-semibold text-parchment" : "border-transparent text-parchment-dim hover:text-gold")}
+      className={cn("min-h-[36px] border-b-2 font-sans sm:min-h-[32px] text-[14px] transition-colors", on ? "border-parchment font-semibold text-parchment" : "border-transparent text-parchment-dim hover:text-gold")}
     >
       {children}
     </button>
@@ -229,7 +229,7 @@ export function BlockComposer({ blocks, date, edit, onSave, onClose }: { blocks:
   const some = picking || (!!days?.length && !weekdays);
   const starts = [...new Set([...Array.from({ length: 96 }, (_, i) => i * STEP), start])].sort((a, b) => a - b);
   const ends = [...new Set([...Array.from({ length: 32 }, (_, i) => start + (i + 1) * STEP), DAY_END, end])].filter((m) => m <= DAY_END).sort((a, b) => a - b);
-  const picker = "cursor-pointer appearance-none border-0 border-b border-parchment/50 bg-transparent font-display text-[22px] font-bold tabular text-parchment outline-none hover:border-gold focus:border-gold [&>option]:bg-obsidian [&>option]:text-[15px] [&>option]:font-normal";
+  const picker = "cursor-pointer appearance-none border-0 border-b border-parchment/50 bg-transparent font-headline text-[22px] tabular text-parchment outline-none hover:border-gold focus:border-gold [&>option]:bg-obsidian [&>option]:text-[15px] [&>option]:font-normal";
 
   return (
     <form onSubmit={save} onKeyDown={(e) => e.key === "Escape" && onClose()} className="mb-6 space-y-4 border-b border-parchment/40 pb-5">

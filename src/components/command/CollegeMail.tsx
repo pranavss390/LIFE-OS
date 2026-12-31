@@ -29,7 +29,7 @@ import {
   type Suggestion,
 } from "@/lib/gmail";
 import { prettyDate, type Block } from "@/lib/plan";
-import { REMIND_DAYS, reminderFor, reminderId, type TermEvent } from "@/components/command/TermPlanner";
+import { REMIND_DAYS, reminderFor, reminderId, type TermEvent } from "@/components/command/termCore";
 import { MailReminder, useReminderStore } from "./MailReminder";
 import { cn, formatTime12 } from "@/lib/utils";
 
@@ -182,14 +182,14 @@ export function CollegeMail() {
   const gmailLink = (threadId: string) => `https://mail.google.com/mail/?authuser=${encodeURIComponent(digest?.account ?? "")}#all/${threadId}`;
 
   return (
-    <div className="grid items-start gap-6 xl:grid-cols-[1.5fr_1fr]">
+    <div className="grid items-start gap-x-16 gap-y-14 xl:grid-cols-[1.5fr_1fr]">
       <Panel
         eyebrow={digest?.account ? `College mail · ${digest.account}` : "College mail"}
         icon={Mail}
         title={digest ? "This week in your inbox" : "Summarise your college mail"}
         action={
           <div className="flex items-center gap-1">
-            <a href="#command-settings" className="icon-btn" aria-label="Mail settings" title="Mail settings">
+            <a href="#settings" className="icon-btn" aria-label="Mail settings" title="Mail settings">
               <Settings2 size={16} />
             </a>
             {digest && (
@@ -200,6 +200,11 @@ export function CollegeMail() {
           </div>
         }
       >
+        {!digest && (
+          <p className="mb-5 max-w-[40em] text-[17px] leading-snug text-parchment-dim">
+            For invited testers only, for now. Google turns away any account that is not on our test list. You also need your own free AI key, and your mail goes from this browser to that AI service to be summarised.
+          </p>
+        )}
         {!clientId ? (
           <MailSettings onSaved={setSettings} />
         ) : !hasAi ? (
@@ -213,31 +218,31 @@ export function CollegeMail() {
         ) : (
           <div className="space-y-4">
             {!digest && (
-              <p className="text-sm text-parchment-dim">
+              <p className="text-[19px] leading-relaxed text-parchment-dim">
                 Connect the Google account you use for college. Sepra reads the last {settings.days} days of mail (read-only), summarises it with your AI key and suggests changes to your schedule. Your mail and its summaries stay in this browser; nothing is sent to Sepra&apos;s servers.
               </p>
             )}
             {!settings.section.trim() && (
-              <p className="text-xs text-gold">
-                Add your section in <a href="#command-settings" className="underline underline-offset-2">Command › Settings</a> so mail for other sections is left out.
+              <p className="font-sans text-xs text-parchment-dim">
+                Add your section in <a href="#settings" className="underline underline-offset-2">Settings › Paper</a> so mail for other sections is left out.
               </p>
             )}
-            {digest?.overview && <p className="font-display text-[17px] leading-relaxed">{digest.overview}</p>}
-            {error && <p className="rounded-lg border border-oxblood-500/40 bg-oxblood-700/20 px-3 py-2 text-sm text-parchment">{error}</p>}
+            {digest?.overview && <p className="text-[23px] leading-[1.4]">{digest.overview}</p>}
+            {error && <p className=" px-3 py-2 text-sm text-parchment bg-obsidian-700/70">{error}</p>}
             {note && <p className="text-sm text-racing-500">{note}</p>}
             <div className="flex flex-wrap items-center gap-3">
               <button className="btn-gold" disabled={!!busy} onClick={run}>
                 {busy ? <Loader2 size={15} className="animate-spin" /> : digest ? <RefreshCw size={15} /> : <Sparkles size={15} />}
                 {busy || (digest ? "Check again" : "Connect Gmail and summarise")}
               </button>
-              {digest && <span className="text-xs text-parchment-muted">Last checked {new Date(digest.ranAt).toLocaleString(undefined, { weekday: "short", hour: "numeric", minute: "2-digit" })}</span>}
+              {digest && <span className="font-sans text-xs text-parchment-muted">Last checked {new Date(digest.ranAt).toLocaleString(undefined, { weekday: "short", hour: "numeric", minute: "2-digit" })}</span>}
             </div>
 
             {digest && (
               <div>
-                <div className="mb-2 flex items-baseline justify-between border-b border-parchment/20 pb-1">
+                <div className="mb-4 mt-10 flex items-baseline justify-between">
                   <p className="eyebrow">
-                    {mails.filter((m) => m.important).length} that matter · {digest.mails.length} read
+                    {mails.filter((m) => m.important).length} that matter, {digest.mails.length} read
                     {settings.onlyMine && others.length > 0 && (
                       <button className="ml-2 inline-flex items-center gap-1 font-normal text-parchment-muted underline-offset-2 hover:underline" onClick={() => setShowOthers((v) => !v)}>
                         <EyeOff size={11} /> {showOthers ? "Hide" : "Show"} {others.length} for others
@@ -245,33 +250,33 @@ export function CollegeMail() {
                     )}
                   </p>
                   {mails.length > shown.length || showAll ? (
-                    <button className="text-xs text-parchment-dim underline-offset-2 hover:underline" onClick={() => setShowAll((v) => !v)}>
+                    <button className="font-sans text-xs text-parchment-dim underline-offset-2 hover:underline" onClick={() => setShowAll((v) => !v)}>
                       {showAll ? "Only what matters" : "Show all"}
                     </button>
                   ) : null}
                 </div>
                 {shown.length ? (
-                  <ul className="divide-y divide-parchment/10">
+                  <ul className="space-y-8">
                     {shown.map((m) => (
-                      <li key={m.id} className="py-2.5">
+                      <li key={m.id} >
                         <div className="flex items-start justify-between gap-3">
                           <div className="min-w-0">
-                            <p className="truncate text-sm font-semibold">{m.subject}</p>
-                            <p className="truncate text-[13px] text-parchment-muted">
-                              {m.forMe === false && <span className="mr-1 font-semibold text-oxblood-500">Not for you{m.audience ? ` (${m.audience})` : ""} ·</span>}
-                              {m.forMe !== false && m.audience ? `${m.audience} · ` : ""}
-                              {m.from} · {new Date(m.date).toLocaleDateString(undefined, { day: "numeric", month: "short" })}
+                            <p className="font-headline text-[26px] leading-[1.08] [overflow-wrap:anywhere]">{m.subject}</p>
+                            <p className="mt-1 font-sans text-[14px] text-parchment-dim">
+                              {m.forMe === false && <span className="mr-1 font-semibold text-oxblood-500">Not for you{m.audience ? ` (${m.audience})` : ""}, </span>}
+                              {m.forMe !== false && m.audience ? `${m.audience}, ` : ""}
+                              {m.from}, {new Date(m.date).toLocaleDateString(undefined, { day: "numeric", month: "short" })}
                             </p>
                           </div>
-                          <a href={gmailLink(m.threadId)} target="_blank" rel="noopener noreferrer" className="icon-btn h-7 w-7 shrink-0" aria-label="Open in Gmail">
+                          <a href={gmailLink(m.threadId)} target="_blank" rel="noopener noreferrer" className="icon-btn shrink-0" aria-label="Open in Gmail">
                             <ExternalLink size={13} />
                           </a>
                         </div>
-                        <p className="mt-1 text-sm text-parchment-dim">{m.summary}</p>
+                        <p className="mt-2 text-[19px] leading-snug">{m.summary}</p>
                         {(m.action || m.due) && (
-                          <p className="mt-1 text-xs text-gold">
+                          <p className="mt-1.5 text-[17px] font-semibold">
                             {m.action}
-                            {m.due ? `${m.action ? " · " : ""}by ${prettyDate(m.due, { weekday: "short", day: "numeric", month: "short" })}` : ""}
+                            {m.due ? `${m.action ? ", " : ""}by ${prettyDate(m.due, { weekday: "short", day: "numeric", month: "short" })}` : ""}
                           </p>
                         )}
                         <MailReminder mail={m} store={store} />
@@ -287,7 +292,7 @@ export function CollegeMail() {
         )}
       </Panel>
 
-      <Panel eyebrow="From your mail" title="Schedule changes" tone="oxblood">
+      <Panel eyebrow="From your mail" title="Schedule changes">
         {!digest ? (
           <Empty>
             {settings.autoAdd
@@ -303,15 +308,15 @@ export function CollegeMail() {
                   {applied.map((s) => {
                     const Icon = ICON[s.kind];
                     return (
-                      <li key={s.id} className="flex items-start justify-between gap-3 border-b border-parchment/10 pb-2.5">
+                      <li key={s.id} className="flex items-start justify-between gap-3 pb-2.5">
                         <div className="min-w-0">
-                          <p className="flex items-center gap-1.5 text-[13px] font-semibold uppercase tracking-wide text-racing-500">
-                            <Icon size={12} /> {VERB[s.kind]} · {s.auto ? "added from mail" : "applied"}
+                          <p className="font-sans flex items-center gap-1.5 text-[13px] font-semibold text-racing-500">
+                            <Icon size={12} /> {VERB[s.kind]}, {s.auto ? "added from mail" : "applied"}
                           </p>
-                          <p className="mt-0.5 text-sm font-semibold">{describe(s, blocks)}</p>
-                          <p className="mt-0.5 text-xs text-parchment-dim">{s.reason}</p>
+                          <p className="mt-1 text-[21px] leading-tight">{describe(s, blocks)}</p>
+                          <p className="mt-1 text-[17px] text-parchment-dim">{s.reason}</p>
                         </div>
-                        <button className="btn-ghost min-h-[30px] shrink-0 px-2.5 py-1 text-xs" onClick={() => undo(s)}>
+                        <button className="font-sans btn-ghost shrink-0" onClick={() => undo(s)}>
                           <Undo2 size={13} /> Undo
                         </button>
                       </li>
@@ -328,18 +333,18 @@ export function CollegeMail() {
                     const Icon = ICON[s.kind];
                     const mail = digest.mails.find((m) => m.id === s.mailId);
                     return (
-                      <li key={s.id} className="border-b border-parchment/10 pb-3">
-                        <p className="flex items-center gap-1.5 text-[13px] font-semibold uppercase tracking-wide text-gold">
+                      <li key={s.id} className="pb-5">
+                        <p className="font-sans flex items-center gap-1.5 text-[13px] font-semibold text-parchment-dim">
                           <Icon size={12} /> {VERB[s.kind]}
                         </p>
-                        <p className="mt-0.5 text-sm font-semibold">{describe(s, blocks)}</p>
-                        <p className="mt-0.5 text-xs text-parchment-dim">{s.reason}</p>
-                        {mail && <p className="mt-0.5 truncate text-[13px] italic text-parchment-muted">“{mail.subject}”</p>}
+                        <p className="mt-1 text-[21px] leading-tight">{describe(s, blocks)}</p>
+                        <p className="mt-1 text-[17px] text-parchment-dim">{s.reason}</p>
+                        {mail && <p className="font-sans mt-0.5 truncate text-[14px] text-parchment-muted">“{mail.subject}”</p>}
                         {s.kind === "event" && store.isPro && (
-                          <div className="mt-2 flex flex-wrap items-center gap-2 text-[13px] text-parchment-muted">
-                            <Bell size={13} className="text-gold" /> Remind me
+                          <div className="font-sans mt-2 flex flex-wrap items-center gap-2 text-[13px] text-parchment-muted">
+                            <Bell size={13} /> Remind me
                             <select
-                              className="input w-auto py-1 text-[13px]"
+                              className="font-sans input w-auto py-1 text-[13px]"
                               aria-label={`Remind me about ${s.title}`}
                               value={remindDays[s.id] ?? -1}
                               onChange={(e) => setRemindDays({ ...remindDays, [s.id]: Number(e.target.value) })}
@@ -359,10 +364,10 @@ export function CollegeMail() {
                           </div>
                         )}
                         <div className="mt-2 flex gap-2">
-                          <button className="btn-gold min-h-[32px] px-3 py-1 text-xs" onClick={() => apply(s)}>
+                          <button className="font-sans btn-gold text-[14px]" onClick={() => apply(s)}>
                             <Check size={13} /> Apply
                           </button>
-                          <button className="btn-ghost min-h-[32px] px-3 py-1 text-xs" onClick={() => mark(s.id, "dismissed")}>
+                          <button className="font-sans btn-ghost text-[14px]" onClick={() => mark(s.id, "dismissed")}>
                             <X size={13} /> Dismiss
                           </button>
                         </div>
@@ -376,9 +381,9 @@ export function CollegeMail() {
             )}
           </div>
         )}
-        <p className="mt-4 text-[13px] leading-relaxed text-parchment-muted">
+        <p className="font-sans mt-4 text-[13px] leading-relaxed text-parchment-muted">
           {settings.autoAdd
-            ? "The AI reads the changes from your mail, so check them against the email. Undo puts the class back as it was. Turn auto-add off in Command › Settings."
+            ? "The AI reads the changes from your mail, so check them against the email. Undo puts the class back as it was. Turn auto-add off in Settings › Paper."
             : "Suggestions come from the AI reading your mail. Nothing changes until you press Apply; check the date against the email first."}
         </p>
       </Panel>
@@ -386,7 +391,7 @@ export function CollegeMail() {
   );
 }
 
-/** Which mail to read and how far back. Lives in Command › Settings (and shows here before the first setup). */
+/** Which mail to read and how far back. Lives in Settings › Paper (and shows here before the first setup). */
 export function MailSettings({ onSaved }: { onSaved?: (s: GmailSettings) => void }) {
   const [settings, setSettings] = useLocal<GmailSettings>(GMAIL_SETTINGS, DEFAULT_SETTINGS);
   const [draft, setDraft] = useState<GmailSettings>(settings);
@@ -408,13 +413,13 @@ export function MailSettings({ onSaved }: { onSaved?: (s: GmailSettings) => void
         <label className="block">
           <span className="eyebrow">Google OAuth client ID</span>
           <input className="input mt-1 font-mono text-xs" spellCheck={false} autoComplete="off" placeholder="1234…apps.googleusercontent.com" value={draft.clientId} onChange={(e) => setDraft({ ...draft, clientId: e.target.value })} />
-          <span className="mt-1 block text-[13px] text-parchment-muted">From Google Cloud → APIs &amp; Services → Credentials (type: Web application). The site owner can also set it once for everyone.</span>
+          <span className="font-sans mt-1 block text-[13px] text-parchment-muted">From Google Cloud → APIs &amp; Services → Credentials (type: Web application). The site owner can also set it once for everyone.</span>
         </label>
       )}
       <label className="block">
         <span className="eyebrow">Your section</span>
         <input className="input mt-1 w-32" placeholder="e.g. B" value={draft.section} onChange={(e) => setDraft({ ...draft, section: e.target.value })} />
-        <span className="mt-1 block text-[13px] text-parchment-muted">Mail for other sections is hidden and never changes your schedule.</span>
+        <span className="font-sans mt-1 block text-[13px] text-parchment-muted">Mail for other sections is hidden and never changes your schedule.</span>
       </label>
       <label className="block">
         <span className="eyebrow">Anything else that decides which mail is yours (optional)</span>
@@ -428,13 +433,13 @@ export function MailSettings({ onSaved }: { onSaved?: (s: GmailSettings) => void
         <input type="checkbox" className="mt-1" checked={draft.autoAdd} onChange={(e) => setDraft({ ...draft, autoAdd: e.target.checked })} />
         <span>
           Add extra, moved and cancelled classes to my schedule automatically
-          <span className="block text-[13px] text-parchment-muted">Each one can be undone. Exams and deadlines still ask first.</span>
+          <span className="font-sans block text-[13px] text-parchment-muted">Each one can be undone. Exams and deadlines still ask first.</span>
         </span>
       </label>
       <label className="block">
         <span className="eyebrow">College email domain (optional)</span>
         <input className="input mt-1" placeholder="e.g. nls.ac.in" value={draft.domain} onChange={(e) => setDraft({ ...draft, domain: e.target.value.replace(/^@/, "") })} />
-        <span className="mt-1 block text-[13px] text-parchment-muted">Google will only offer accounts on this domain when you connect.</span>
+        <span className="font-sans mt-1 block text-[13px] text-parchment-muted">Google will only offer accounts on this domain when you connect.</span>
       </label>
       <label className="block">
         <span className="eyebrow">Only mail matching (optional Gmail search)</span>
@@ -444,7 +449,7 @@ export function MailSettings({ onSaved }: { onSaved?: (s: GmailSettings) => void
         <span className="eyebrow">Look back (days)</span>
         <input className="input mt-1 w-24" type="number" min={1} max={30} value={draft.days} onChange={(e) => setDraft({ ...draft, days: Number(e.target.value) })} />
       </label>
-      <p className="text-[13px] text-parchment-muted">
+      <p className="font-sans text-[13px] text-parchment-muted">
         Search used: <code className="font-mono">{searchQuery(draft)}</code>
       </p>
       <div className="flex items-center gap-3">

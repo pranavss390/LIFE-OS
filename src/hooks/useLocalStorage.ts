@@ -1,6 +1,10 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
+import { readSaved, saveRaw } from "@/lib/shape";
+
+/** Inside this, entries come from the example given and nothing is read or saved: a locked page shows itself at work. */
+export const Example = createContext<Record<string, unknown> | null>(null);
 
 const PREFIX = "lifeos:";
 
@@ -22,47 +26,50 @@ export function useLocalStorage<T>(key: string, initial: T) {
   // component can already be out of date, and writing it back would undo the newer change.
   const mine = useRef(false);
   const self = useRef({});
+  const example = useContext(Example);
 
-  const setValue = useCallback<typeof setState>((v) => {
-    mine.current = true;
-    setState(v);
-  }, []);
+  const setValue = useCallback<typeof setState>(
+    (v) => {
+      if (example) return;
+      mine.current = true;
+      setState(v);
+    },
+    [example],
+  );
 
   useEffect(() => {
+    if (example) {
+      if (key in example) setState(example[key] as T);
+      return setHydrated(true);
+    }
     try {
-      const raw = window.localStorage.getItem(fullKey);
-      if (raw !== null) setState(JSON.parse(raw) as T);
-      else setState(initialRef.current);
+      setState(readSaved(key, window.localStorage.getItem(fullKey), initialRef.current));
     } catch {
-      /* corrupted entry — fall back to initial */
+      /* storage is switched off in this browser: carry on without it */
     }
     setHydrated(true);
-  }, [fullKey]);
+  }, [key, fullKey, example]);
 
   useEffect(() => {
     if (!hydrated || !mine.current) return;
+    let saved: string | null = null;
     try {
-      const saved = window.localStorage.getItem(fullKey);
-      // Only looking at a page must not save its empty default: sync would take that for a new
-      // edit and could replace the real data from another device with it.
-      if (saved === null && value === initialRef.current) return;
-      const raw = JSON.stringify(value);
-      if (saved === raw) return;
-      window.localStorage.setItem(fullKey, raw);
-      window.dispatchEvent(new CustomEvent(SAME_TAB, { detail: { key: fullKey, raw, from: self.current } }));
-    } catch {
-      /* quota exceeded or private mode */
-    }
+      saved = window.localStorage.getItem(fullKey);
+    } catch {}
+    // Only looking at a page must not save its empty default: sync would take that for a new
+    // edit and could replace the real data from another device with it.
+    if (saved === null && value === initialRef.current) return;
+    const raw = JSON.stringify(value);
+    if (saved === raw) return;
+    if (saveRaw(fullKey, raw)) window.dispatchEvent(new CustomEvent(SAME_TAB, { detail: { key: fullKey, raw, from: self.current } }));
   }, [fullKey, value, hydrated]);
 
   useEffect(() => {
+    if (example) return;
     const onStorage = (e: StorageEvent) => {
       if (e.key !== fullKey || e.newValue === null) return;
-      try {
-        const next = JSON.parse(e.newValue) as T;
-        mine.current = false;
-        setState(next);
-      } catch {}
+      mine.current = false;
+      setState(readSaved(key, e.newValue, initialRef.current));
     };
     const onLocal = (e: Event) => {
       const { key, raw, from } = (e as CustomEvent<{ key: string; raw: string | null; from?: object }>).detail;
@@ -71,11 +78,7 @@ export function useLocalStorage<T>(key: string, initial: T) {
       if (raw === null) return setState(initialRef.current); // removed on another device
       setState((cur) => {
         if (JSON.stringify(cur) === raw) return cur;
-        try {
-          return JSON.parse(raw) as T;
-        } catch {
-          return cur;
-        }
+        return readSaved(key, raw, initialRef.current);
       });
     };
     window.addEventListener("storage", onStorage);
@@ -84,7 +87,7 @@ export function useLocalStorage<T>(key: string, initial: T) {
       window.removeEventListener("storage", onStorage);
       window.removeEventListener(SAME_TAB, onLocal);
     };
-  }, [fullKey]);
+  }, [key, fullKey, example]);
 
   const reset = useCallback(() => setValue(initialRef.current), [setValue]);
 

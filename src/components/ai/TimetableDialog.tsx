@@ -56,7 +56,7 @@ export function TimetableDialog({ hasImported, onApply, onClose }: { hasImported
         <div className="mb-3 flex items-start justify-between">
           <div>
             <p className="eyebrow mb-0.5">AI · Gemini</p>
-            <h2 className="font-display text-2xl">Import your timetable</h2>
+            <h2 className="font-headline text-2xl">Import your timetable</h2>
           </div>
           <div className="flex items-center gap-1">
             {gemini && (
@@ -93,7 +93,7 @@ export function TimetableDialog({ hasImported, onApply, onClose }: { hasImported
                     <input type="checkbox" className="mt-1" checked={!off.includes(b.id)} onChange={() => setOff((o) => (o.includes(b.id) ? o.filter((x) => x !== b.id) : [...o, b.id]))} />
                     <span className="min-w-0 text-sm">
                       <span className="block truncate">{b.title}</span>
-                      <span className="block text-[13px] text-parchment-muted">
+                      <span className="font-sans block text-[13px] text-parchment-muted">
                         {repeatLabel(b)} · {formatTime12(b.start)} – {formatTime12(b.end)} · {CATEGORY[kindOf(b)].label}
                         {b.place ? ` · ${b.place}` : ""}
                       </span>
@@ -127,7 +127,7 @@ export function TimetableDialog({ hasImported, onApply, onClose }: { hasImported
                   ["text", "Paste text", AlignLeft],
                 ] as const
               ).map(([k, l, Icon]) => (
-                <button key={k} onClick={() => setTab(k)} className={cn("flex items-center justify-center gap-2 rounded-lg border px-3 py-2 text-sm transition", tab === k ? "border-gold bg-gold/15 text-gold-light" : "border-parchment/10 text-parchment-dim hover:border-gold/40")}>
+                <button key={k} onClick={() => setTab(k)} className={cn("flex items-center justify-center gap-2 border-b-[2.5px] px-3 py-2 text-[15px] font-semibold transition-colors", tab === k ? "border-parchment" : "border-transparent text-parchment-dim hover:border-gold/40")}>
                   <Icon size={14} /> {l}
                 </button>
               ))}
@@ -135,7 +135,7 @@ export function TimetableDialog({ hasImported, onApply, onClose }: { hasImported
             {tab === "file" ? (
               <>
                 <input ref={pick} type="file" accept="image/*,application/pdf" aria-label="Timetable file" className="hidden" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
-                <button className="mb-3 flex w-full items-center justify-center gap-2 rounded-xl border border-dashed border-gold/30 px-4 py-6 text-sm text-parchment-dim hover:border-gold" onClick={() => pick.current?.click()}>
+                <button className="mb-3 flex w-full items-center justify-center gap-2 border-[1.5px] border-dashed border-parchment/50 px-4 py-6 text-sm text-parchment-dim hover:border-gold" onClick={() => pick.current?.click()}>
                   <ImageUp size={16} /> {file ? file.name : "Choose a photo, screenshot or PDF"}
                 </button>
               </>
@@ -146,7 +146,7 @@ export function TimetableDialog({ hasImported, onApply, onClose }: { hasImported
               <span className="eyebrow">Anything to change? (optional)</span>
               <input className="input mt-1" aria-label="Instruction" placeholder="e.g. skip Friday labs, only this semester's classes" value={extra} onChange={(e) => setExtra(e.target.value)} />
             </label>
-            {error && <p className="mb-3 rounded-lg border border-oxblood-500/40 bg-oxblood-700/20 px-3 py-2 text-sm text-parchment">{error}</p>}
+            {error && <p className="mb-3 px-3 py-2 text-sm text-parchment bg-obsidian-700/70">{error}</p>}
             <button className="btn-gold w-full" disabled={!ok || busy} onClick={run}>
               {busy ? <Loader2 size={15} className="animate-spin" /> : <Sparkles size={15} />}
               {busy ? "Reading your timetable…" : "Read my timetable"}

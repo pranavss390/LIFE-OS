@@ -1,4 +1,4 @@
--- Sepra OS: Pro sync. Each account's saved data, one row per storage key.
+-- Sepra: Pro sync. Each account's saved data, one row per storage key.
 -- Run after schema.sql. Safe to run again.
 --
 -- Only the signed-in account can read or write its own rows, and only while

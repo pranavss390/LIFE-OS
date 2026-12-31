@@ -30,26 +30,18 @@ const config: Config = {
         serif: ["var(--font-display)", "Georgia", "serif"],
         display: ["var(--font-display)", "Georgia", "serif"],
         sans: ["var(--font-sans)", "system-ui", "sans-serif"],
+        headline: ["var(--font-headline)", "var(--font-display)", "Georgia", "serif"],
         blackletter: ["var(--font-blackletter)", "serif"],
         mono: ["var(--font-mono)", "ui-monospace", "SFMono-Regular", "monospace"],
       },
       // 13px is the smallest text in the app
-      fontSize: { xs: ["13px", "18px"] },
-      // Flat, printed surfaces: tight corners, no soft glows. Overriding the scale
-      // here re-cuts every rounded-* in the app without touching the modules.
-      borderRadius: {
-        sm: "1px",
-        DEFAULT: "2px",
-        md: "2px",
-        lg: "2px",
-        xl: "3px",
-        "2xl": "3px",
-        "3xl": "4px",
-      },
+      fontSize: { xs: ["13px", "18px"], sm: ["16px", "23px"] },
+      // Square, flat edges everywhere: this scale turns every rounded-* in the app into a
+      // sharp corner. rounded-full stays for things that are truly round (dots, dials).
+      borderRadius: { sm: "0", DEFAULT: "0", md: "0", lg: "0", xl: "0", "2xl": "0", "3xl": "0" },
       boxShadow: {
         glass: "none",
         glow: "0 0 0 1.5px rgb(var(--c-gold))",
-        pop: "4px 4px 0 0 rgb(var(--c-parchment) / 0.9)",
       },
       backgroundImage: {
         "gold-rule": "linear-gradient(90deg, transparent, rgb(var(--c-gold) / 0.5), transparent)",

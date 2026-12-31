@@ -90,8 +90,8 @@ export function SyncButton() {
           Sync now
         </button>
       </div>
-      {status.message && <p className="mt-1 text-[13px] text-oxblood-500">{status.message}</p>}
-      <p className="mt-1 text-[13px] leading-snug text-parchment-muted">Saved on this device first, then to your account.</p>
+      {status.message && <p className="font-sans mt-1 text-[13px] text-oxblood-500">{status.message}</p>}
+      <p className="font-sans mt-1 text-[13px] leading-snug text-parchment-muted">Saved on this device first, then to your account.</p>
     </div>
   );
 }

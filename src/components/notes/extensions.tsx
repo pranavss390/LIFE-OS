@@ -150,7 +150,7 @@ export const CommandList = forwardRef<MenuHandle, MenuProps>(function CommandLis
 
   let lastGroup = "";
   return (
-    <div ref={list} className="notes-menu glass max-h-80 w-72 overflow-y-auto p-1.5 shadow-pop" role="listbox">
+    <div ref={list} className="notes-menu glass max-h-80 w-72 overflow-y-auto p-1.5 border-parchment" role="listbox">
       {items.length === 0 && <p className="px-3 py-2 text-sm text-parchment-muted">{empty}</p>}
       {items.map((it, i) => {
         const header = it.group && it.group !== lastGroup ? it.group : null;
@@ -175,7 +175,7 @@ export const CommandList = forwardRef<MenuHandle, MenuProps>(function CommandLis
               </span>
               <span className="min-w-0">
                 <span className="block truncate text-sm">{it.title}</span>
-                {it.hint && <span className="block truncate text-[13px] text-parchment-muted">{it.hint}</span>}
+                {it.hint && <span className="font-sans block truncate text-[13px] text-parchment-muted">{it.hint}</span>}
               </span>
             </button>
           </div>

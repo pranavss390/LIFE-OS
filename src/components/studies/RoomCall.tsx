@@ -11,7 +11,7 @@ import { JitsiFrame } from "./JitsiFrame";
 
 /**
  * The study room you're in and its video call live here, above the chapters, so
- * the call keeps going when you open another page of Sepra OS. On the Pomodoro
+ * the call keeps going when you open another page of Sepra. On the Pomodoro
  * page the call sits in the room panel; anywhere else it shrinks to a mini player
  * in the corner, and it can pop out into its own always-on-top window.
  */
@@ -138,7 +138,7 @@ function dressPopout(w: Window) {
   for (const a of Array.from(root.attributes)) if (a.name.startsWith("data-") || a.name === "style") w.document.documentElement.setAttribute(a.name, a.value);
   w.document.body.className = "bg-obsidian text-parchment";
   w.document.body.style.margin = "0";
-  w.document.title = "Study room · Sepra OS";
+  w.document.title = "Study room · Sepra";
 }
 
 function CallDock({ slot }: { slot: HTMLElement | null }) {
@@ -201,7 +201,7 @@ function CallDock({ slot }: { slot: HTMLElement | null }) {
     v.kind === "jitsi" ? (
       <JitsiFrame appId={v.appId} room={v.room} jwt={v.jwt} name={room.me || "Student"} height="100%" onClose={() => setVideo(false)} />
     ) : v.kind === "embed" ? (
-      <iframe title="Study room video" src={v.url} allow="camera; microphone; display-capture; fullscreen; autoplay; picture-in-picture" className="h-full w-full rounded-xl border border-parchment/10 bg-black" />
+      <iframe title="Study room video" src={v.url} allow="camera; microphone; display-capture; fullscreen; autoplay; picture-in-picture" className="h-full w-full rounded-xl border border-parchment/20 bg-black" />
     ) : null;
 
   const back = () => {
@@ -249,7 +249,7 @@ function CallDock({ slot }: { slot: HTMLElement | null }) {
       className={
         docked
           ? "fixed left-0 top-0 z-30 flex flex-col"
-          : "above-bar fixed left-5 z-[60] flex h-[204px] w-[min(320px,calc(100vw-2.5rem))] flex-col overflow-hidden border-[1.5px] border-parchment bg-obsidian shadow-pop"
+          : "above-bar fixed left-5 z-[60] flex h-[204px] w-[min(320px,calc(100vw-2.5rem))] flex-col overflow-hidden border-[1.5px] border-parchment bg-obsidian"
       }
     >
       {!docked && bar}

@@ -15,16 +15,13 @@ import { cn } from "@/lib/utils";
 import { Field, Row, SettingsPage } from "./SettingsKit";
 import { TermSettings } from "./TermSettings";
 
-/** Studies › Settings: the term, attendance, DigiCampus and the Pomodoro. */
+/** Settings › Studies: the term, attendance, DigiCampus and the Pomodoro. */
 export function StudiesSettings() {
   return (
-    <SettingsPage chapter="studies">
+    <SettingsPage>
       <TermSettings />
       <AttendanceRow />
       <DigiCampusRow />
-      <Row id="device-sync" title="On your other devices" about="Your timetable, attendance, settings and linked AI keys can follow you to your phone.">
-        <DeviceSync />
-      </Row>
       <PomodoroRow />
     </SettingsPage>
   );
@@ -99,7 +96,7 @@ function DigiCampusRow() {
             >
               Sync to Sepra
             </a>
-            <span className="mt-1 block text-[13px] text-parchment-muted">
+            <span className="font-sans mt-1 block text-[13px] text-parchment-muted">
               On a phone or if dragging doesn&apos;t work: bookmark any page, then edit the bookmark, name it &ldquo;Sync to Sepra&rdquo; and paste this as its address.{" "}
               <button
                 className="inline-flex items-center gap-1 font-semibold text-parchment underline underline-offset-4"
@@ -173,7 +170,7 @@ function PomodoroRow() {
   const [saved, setSaved] = useLocalStorage<Partial<Record<Mode, number>>>("pomodoro-durations", POMO_DEFAULTS);
   const LABEL: Record<Mode, string> = { focus: "Deep work", short: "Short rest", long: "Long rest" };
   return (
-    <Row id="pomodoro" title="Pomodoro lengths" about="In minutes, for the Pomodoro timer.">
+    <Row id="pomodoro" title="Focus timer" about="How long each stretch lasts, in minutes.">
       <div className="grid max-w-md grid-cols-3 gap-3">
         {(Object.keys(POMO_DEFAULTS) as Mode[]).map((m) => (
           <Field key={m} label={LABEL[m]}>

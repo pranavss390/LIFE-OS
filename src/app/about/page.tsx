@@ -3,25 +3,26 @@ import { InfoPage, JsonLd } from "@/components/layout/InfoPage";
 import { SITE_URL, graph, organization, website } from "@/lib/site";
 
 const description =
-  "What Sepra OS does: a newspaper-style personal operating system for students to plan the day, track classes and attendance, brief cases, keep notes, train, and meditate.";
+  "What Sepra does: a newspaper-style personal operating system for students to plan the day, track classes and attendance, brief cases, keep notes, train, and meditate.";
 
 export const metadata: Metadata = {
-  title: { absolute: "About Sepra OS" },
+  title: { absolute: "About Sepra" },
   description,
   alternates: { canonical: "/about" },
-  openGraph: { type: "website", url: "/about", title: "About Sepra OS", description },
+  openGraph: { type: "website", url: "/about", title: "About Sepra", description },
 };
 
 const CHAPTERS: { numeral: string; title: string; href: string; sections: [string, string][] }[] = [
   {
     numeral: "I",
-    title: "Command Center",
+    title: "Today",
     href: "/#command",
     sections: [
       ["Overview", "today's edition: what is on now, the day's programme, the leading priorities and the notices ahead"],
       ["Schedule", "any day hour by hour, or the whole week with its dates; tick blocks off and see where your time went; upload a class timetable and let the AI fill the week"],
-      ["Priorities", "A first, B if time allows, C only when the rest is done; reminders by alert, email or webhook sit alongside"],
-      ["College Mail", "your college inbox summarised, with the schedule changes it asks for"],
+      ["Priorities", "what comes first, what comes soon, and what can wait; reminders by alert, email or webhook sit alongside"],
+      ["College Mail", "for invited testers: your college inbox summarised, with the schedule changes it asks for"],
+      ["Back Issues", "every day you finished, kept as its own front page, to read again or print"],
     ],
   },
   {
@@ -34,7 +35,7 @@ const CHAPTERS: { numeral: string; title: string; href: string; sections: [strin
       ["Cases & Authorities", "briefs by facts, issue, holding and reasoning, beside a private repository of citations and why they matter"],
       ["Reading List", "casebooks, treatises and articles, page by page"],
       ["Flashcards", "spaced recitation until doctrine becomes reflex"],
-      ["Pomodoro", "focused study sessions, alone or together in a study room with video"],
+      ["Focus", "focused study sessions, alone or together in a study room with video"],
     ],
   },
   {
@@ -53,6 +54,7 @@ const CHAPTERS: { numeral: string; title: string; href: string; sections: [strin
     sections: [
       ["Training", "plan the split, log the lifts, watch the numbers climb"],
       ["Daily", "small daily disciplines and your water, ticked off in one place"],
+      ["Recipes", "reels and posts you want to cook, turned into recipes you can follow"],
       ["Metrics", "weight, body composition, heart and sleep over time"],
     ],
   },
@@ -75,7 +77,7 @@ export default function AboutPage() {
       <JsonLd
         data={graph(organization, website, {
           "@type": "WebApplication",
-          name: "Sepra OS",
+          name: "Sepra",
           url: SITE_URL,
           applicationCategory: "ProductivityApplication",
           operatingSystem: "Any (web browser)",
@@ -83,16 +85,15 @@ export default function AboutPage() {
           publisher: { "@id": organization["@id"] },
         })}
       />
-      <InfoPage eyebrow="About this paper" title="About Sepra OS" deck="A personal operating system for study, body and mind, printed like a newspaper.">
+      <InfoPage eyebrow="About this paper" title="About Sepra" deck="A personal operating system for study, body and mind, printed like a newspaper.">
         <p>
-          Sepra OS is a personal operating system for students, laid out like a newspaper front page. It opens on today&apos;s edition: what is on
+          Sepra is a personal operating system for students, laid out like a newspaper front page. It opens on today&apos;s edition: what is on
           now, the day&apos;s programme hour by hour, your leading priorities and the notices ahead, such as the next class, a term paper or the
           end-term exams. Five chapters cover study, notes, the body and the mind.
         </p>
         {CHAPTERS.map((c) => (
           <section key={c.numeral}>
-            <h2 className="font-display text-[26px] font-extrabold leading-tight tracking-[-0.02em]">
-              <span className="mr-2 text-gold">{c.numeral}.</span>
+            <h2 className="mt-10 font-headline text-[38px] font-normal leading-none">
               <a href={c.href} className="hover:text-gold">
                 {c.title}
               </a>
@@ -107,10 +108,10 @@ export default function AboutPage() {
           </section>
         ))}
         <section>
-          <h2 className="font-display text-[26px] font-extrabold leading-tight tracking-[-0.02em]">Your data</h2>
+          <h2 className="mt-10 font-headline text-[38px] font-normal leading-none">Your data</h2>
           <p className="mt-2">
-            You sign in with your email, and what you write is kept on your own device. Sepra Pro adds sync across devices and unlocks the extra
-            sections, such as Reminders, Flashcards and Pomodoro study rooms. The paper comes in five editions (Newsprint, Sepia, Salmon, Blue ink
+            You can start without an account, and what you write is kept on your own device. Sepra Pro adds sync across devices and unlocks the extra
+            sections, such as Reminders, Flashcards and study rooms. The paper comes in five editions (Newsprint, Sepia, Salmon, Blue ink
             and Mono), each with a day and a night printing that follow your device.
           </p>
         </section>

@@ -1,5 +1,6 @@
 "use client";
 
+import { askText } from "@/components/ui/Feedback";
 import { SYNC_APPLIED } from "@/lib/sync";
 import { EditorContent, useEditor, type Editor, type JSONContent } from "@tiptap/react";
 import { BubbleMenu } from "@tiptap/react/menus";
@@ -198,7 +199,7 @@ function Toolbar({ editor }: { editor: Editor }) {
   const c = () => editor.chain().focus();
   const inTable = editor.isActive("table");
   return (
-    <div className="no-scrollbar sticky top-[var(--notes-toolbar-top,63px)] z-20 -mx-2 mb-2 flex items-center gap-0.5 overflow-x-auto rounded border border-parchment/10 bg-obsidian-950 px-1.5 py-1 md:top-[var(--notes-toolbar-top-md,58px)]">
+    <div className="no-scrollbar sticky top-[var(--notes-toolbar-top,63px)] z-20 -mx-2 mb-2 flex items-center gap-0.5 overflow-x-auto bg-obsidian-700 px-1.5 py-1 md:top-[var(--notes-toolbar-top-md,58px)]">
       <Btn label="Heading 1" icon={Heading1} active={editor.isActive("heading", { level: 1 })} on={() => c().toggleHeading({ level: 1 }).run()} />
       <Btn label="Heading 2" icon={Heading2} active={editor.isActive("heading", { level: 2 })} on={() => c().toggleHeading({ level: 2 }).run()} />
       <Btn label="Heading 3" icon={Heading3} active={editor.isActive("heading", { level: 3 })} on={() => c().toggleHeading({ level: 3 }).run()} />
@@ -219,7 +220,7 @@ function Toolbar({ editor }: { editor: Editor }) {
       <Btn label="Divider" icon={Minus} on={() => c().setHorizontalRule().run()} />
       <Btn label="Table" icon={Table2} active={inTable} on={() => c().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run()} disabled={inTable} />
       {inTable && (
-        <span className="flex shrink-0 items-center gap-1 pl-1 text-[13px]">
+        <span className="font-sans flex shrink-0 items-center gap-1 pl-1 text-[13px]">
           {(
             [
               ["+ Row", () => c().addRowAfter().run()],
@@ -229,7 +230,7 @@ function Toolbar({ editor }: { editor: Editor }) {
               ["Delete table", () => c().deleteTable().run()],
             ] as const
           ).map(([l, f]) => (
-            <button key={l} onMouseDown={(e) => e.preventDefault()} onClick={f} className="rounded-md border border-parchment/10 px-1.5 py-1 text-parchment-dim hover:text-parchment">
+            <button key={l} onMouseDown={(e) => e.preventDefault()} onClick={f} className="rounded-md border border-parchment/20 px-1.5 py-1 text-parchment-dim hover:text-parchment">
               {l}
             </button>
           ))}
@@ -250,9 +251,9 @@ const showBubble = ({ editor, from, to }: { editor: Editor; from: number; to: nu
 
 function FormatBubble({ editor }: { editor: Editor }) {
   const c = () => editor.chain().focus();
-  const setLink = () => {
+  const setLink = async () => {
     const prev = editor.getAttributes("link").href as string | undefined;
-    const url = window.prompt("Link address (leave empty to remove)", prev ?? "https://");
+    const url = await askText("Link address", "Leave it empty to remove the link", prev ?? "https://");
     if (url === null) return;
     if (!url.trim() || url === "https://") return void c().extendMarkRange("link").unsetLink().run();
     c().extendMarkRange("link").setLink({ href: url.trim() }).run();
@@ -261,7 +262,7 @@ function FormatBubble({ editor }: { editor: Editor }) {
     <BubbleMenu
       editor={editor}
       shouldShow={showBubble}
-      className="glass flex items-center gap-0.5 p-1 shadow-pop"
+      className="glass flex items-center gap-0.5 p-1 border-parchment"
     >
       <Btn label="Bold (Ctrl+B)" icon={Bold} active={editor.isActive("bold")} on={() => c().toggleBold().run()} />
       <Btn label="Italic (Ctrl+I)" icon={Italic} active={editor.isActive("italic")} on={() => c().toggleItalic().run()} />

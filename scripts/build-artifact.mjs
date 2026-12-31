@@ -1,9 +1,17 @@
-// Builds the single-page, relative-path version of Sepra OS into ./artifact
+// Builds the single-page, relative-path version of Sepra into ./artifact
 import { execSync } from "node:child_process";
-import { cpSync, existsSync, readdirSync, readFileSync, rmSync, writeFileSync, mkdirSync, statSync } from "node:fs";
+import { cpSync, existsSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync, mkdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 
-execSync("next build", { stdio: "inherit", env: { ...process.env, NEXT_PUBLIC_SPA: "1" } });
+// A static page has no server, so the api routes step aside while it is built.
+const API = "src/app/api";
+const ASIDE = "src/.api-aside";
+renameSync(API, ASIDE);
+try {
+  execSync("next build", { stdio: "inherit", env: { ...process.env, NEXT_PUBLIC_SPA: "1" } });
+} finally {
+  renameSync(ASIDE, API);
+}
 
 const out = ".next-artifact"; // with distDir set, `output: export` writes here
 const dest = "artifact";
@@ -11,7 +19,7 @@ rmSync(dest, { recursive: true, force: true });
 mkdirSync(dest);
 cpSync(join(out, "index.html"), join(dest, "index.html"));
 // public/ files (app icons, web manifest) sit at the export root
-for (const f of readdirSync("public")) cpSync(join(out, f), join(dest, f));
+for (const f of readdirSync("public")) cpSync(join(out, f), join(dest, f), { recursive: true });
 // Hosts may reserve names starting with "_": ship Next's _next/ as assets/,
 // and leave out underscore files a single static page never loads
 // (_buildManifest, _ssgManifest, _not-found, pages/_app, pages/_error).

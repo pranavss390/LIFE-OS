@@ -5,8 +5,8 @@
  * sides' items are kept.
  */
 
-/** "fields": two edits to one item are combined field by field. "items": the later copy of an item wins whole. */
-type How = "fields" | "items" | "max";
+/** "fields": two edits to one item are combined field by field. "items": the later copy of an item wins whole. "writing": like "fields", but one box written in on both devices keeps both texts. */
+type How = "fields" | "items" | "max" | "writing";
 const HOW: Record<string, How> = {
   tasks: "fields",
   briefs: "fields",
@@ -22,7 +22,8 @@ const HOW: Record<string, How> = {
   recipes: "items",
   "done-log": "items",
   "term-events": "items",
-  journal: "fields",
+  journal: "writing",
+  issues: "items",
   "class-sessions": "fields",
   "workout-sessions": "fields",
   "habit-checks": "fields",
@@ -58,12 +59,22 @@ function names(list: unknown[]): string[] | null {
   return out.every((x): x is string => typeof x === "string") && new Set(out).size === out.length ? out : null;
 }
 
+/** Two texts written from the same start: what they share once, then each one's own words, earlier first. */
+function both(mine: string, theirs: string, base: string, mineLater: boolean): string {
+  const [first, last] = mineLater ? [theirs, mine] : [mine, theirs];
+  if (last.includes(first)) return last;
+  if (first.includes(last)) return first;
+  const start = base && first.startsWith(base) && last.startsWith(base) ? base.length : 0;
+  return `${first.trimEnd()}\n\n${last.slice(start).trim()}`;
+}
+
 function merge(base: unknown, mine: unknown, theirs: unknown, mineLater: boolean, mode: How, inItem = false): unknown {
   if (same(mine, theirs) || same(theirs, base)) return mine;
   if (same(mine, base)) return theirs;
   // Nothing agreed yet (a journal day just begun on both): a box left blank never beats a filled one.
   if (base === undefined && blank(mine) !== blank(theirs)) return blank(mine) ? theirs : mine;
   const later = mineLater ? mine : theirs;
+  if (mode === "writing" && typeof mine === "string" && typeof theirs === "string") return both(mine, theirs, typeof base === "string" ? base : "", mineLater);
 
   if (mode === "max" && typeof mine === "number" && typeof theirs === "number") return Math.max(mine, theirs);
 

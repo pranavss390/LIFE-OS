@@ -49,7 +49,7 @@ export function Week({ onOpenDay }: { onOpenDay: (key: string) => void }) {
           <ChevronRight size={16} />
         </button>
         {start !== weekStart(today || base) && (
-          <button className="btn-ghost text-xs" onClick={() => setAnchor("")}>
+          <button className="font-sans btn-ghost text-xs" onClick={() => setAnchor("")}>
             This week
           </button>
         )}
@@ -70,7 +70,7 @@ export function Week({ onOpenDay }: { onOpenDay: (key: string) => void }) {
           </div>
         }
       >
-        <label className="mb-4 flex items-center justify-end gap-2 text-xs text-parchment-dim">
+        <label className="font-sans mb-4 flex items-center justify-end gap-2 text-xs text-parchment-dim">
           <input type="checkbox" checked={routine} onChange={(e) => setRoutine(e.target.checked)} />
           Include daily routine ({routineCount})
         </label>
@@ -88,14 +88,14 @@ export function Week({ onOpenDay }: { onOpenDay: (key: string) => void }) {
           />
         )}
 
-        <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-7">
+        <div className="grid gap-x-3 gap-y-9 md:grid-cols-2 xl:grid-cols-7">
           {keys.map((k) => {
             const list = blocksOn(shown, k);
             const isToday = k === today;
             const dn = doneIds(k);
             const [wd] = [new Date(k + "T12:00:00").getDay()];
             return (
-              <section key={k} aria-label={`${DAY_SHORT[wd]} ${prettyDate(k)}`} className={cn("rounded-xl border p-2.5", isToday ? "border-gold/40 bg-racing-700/15" : "border-parchment/[0.08] bg-obsidian-950/30")}>
+              <section key={k} aria-label={`${DAY_SHORT[wd]} ${prettyDate(k)}`} className="min-w-0">
                 <div className="mb-2 flex items-center justify-between">
                   <button
                     type="button"
@@ -105,30 +105,30 @@ export function Week({ onOpenDay }: { onOpenDay: (key: string) => void }) {
                     className="group text-left"
                     title="Open this day"
                   >
-                    <p className={cn("font-display text-lg leading-none", isToday && "text-gold-light")}>{DAY_SHORT[wd]}</p>
-                    <p className="text-[13px] text-parchment-muted group-hover:text-gold">{prettyDate(k)}</p>
+                    <p className={cn("font-headline text-[30px] leading-none", isToday && "text-gold")}>{DAY_SHORT[wd]}</p>
+                    <p className="font-sans text-[13px] text-parchment-muted group-hover:text-gold">{prettyDate(k)}</p>
                   </button>
                   <button className="icon-btn h-7 w-7" aria-label={`Add a block on ${DAY_SHORT[wd]} ${prettyDate(k)}`} onClick={() => setAdding(k)}>
                     <Plus size={13} />
                   </button>
                 </div>
                 {list.length === 0 ? (
-                  <p className="py-3 text-center font-serif text-xs italic text-parchment-muted">Free day</p>
+                  <p className="py-1 text-[17px] text-parchment-muted">Free</p>
                 ) : (
                   <ul className="space-y-1.5">
                     {list.map((b) => (
-                      <li key={b.id} className={cn("group rounded-lg border border-l-2 border-parchment/[0.08] bg-parchment/[0.05] px-2 py-1.5", CATEGORY[b.category].bar, dn.includes(b.id) && "opacity-50")}>
+                      <li key={b.id} className={cn("group border-l-[6px] bg-obsidian-700/70 px-2.5 py-2", CATEGORY[b.category].bar, dn.includes(b.id) && "opacity-50")}>
                         <div className="flex items-start justify-between gap-1">
-                          <p className={cn("text-[13px] leading-snug", dn.includes(b.id) && "line-through decoration-gold/30")}>{b.title}</p>
-                          <button className="icon-btn -mr-1 -mt-0.5 h-6 w-6 shrink-0 transition focus-visible:opacity-100 group-hover:opacity-100 [@media(hover:hover)]:opacity-0 focus:opacity-100" aria-label={`Delete ${b.title}`} onClick={() => removeBlock(setBlocks, b, k)}>
+                          <p className={cn("text-[17px] leading-[1.15] [overflow-wrap:anywhere]", dn.includes(b.id) && "line-through ")}>{b.title}</p>
+                          <button className="icon-btn -mr-1 -mt-0.5 h-6 w-6 shrink-0 transition focus-visible:opacity-100 group-hover:opacity-100 [@media(hover:hover)]:opacity-0 focus:opacity-100" aria-label={`Delete ${b.title}`} onClick={() => void removeBlock(b, k)}>
                             <Trash2 size={12} />
                           </button>
                         </div>
-                        <p className="text-[13px] tabular text-parchment-muted">
+                        <p className="font-sans text-[13px] tabular text-parchment-muted">
                           {formatTime12(b.start)} – {formatTime12(b.end)}
-                          {b.place ? ` · ${b.place}` : ""}
+                          {b.place ? `, ${b.place}` : ""}
                         </p>
-                        <p className="text-[13px] text-parchment-muted/80">{repeatLabel(b)}</p>
+                        <p className="font-sans text-[13px] text-parchment-muted">{repeatLabel(b)}</p>
                       </li>
                     ))}
                   </ul>

@@ -1,79 +1,65 @@
 "use client";
 
-import { Pause, Play, RotateCcw, SkipForward, Timer } from "lucide-react";
-import { Panel } from "@/components/ui/Panel";
-import { Ring } from "@/components/ui/Ring";
+import { PressPicture } from "@/components/layout/front/PressPicture";
 import { Segmented } from "@/components/ui/Segmented";
+import { useNow } from "@/hooks/useNow";
+import { inWords } from "@/lib/desk";
+import { atHalf } from "@/lib/front";
 import { cn, formatClock } from "@/lib/utils";
-import { LABEL, usePomodoro } from "./PomodoroTimer";
+import { usePomodoro } from "./PomodoroTimer";
 
+/** The timer: a clock, the minutes as large as the page allows, and nothing else to look at. */
 export function Pomodoro() {
   const { mode, remaining, running, durations, completedToday, setMode, toggle, reset } = usePomodoro();
+  const now = useNow(30_000);
   const total = durations[mode] * 60;
   const progress = 1 - remaining / total;
+  const ends = now ? new Date(now.getTime() + remaining * 1000) : null;
+  const end = ends ? atHalf(ends.getHours() * 60 + ends.getMinutes()) : "";
+  const say = running ? (mode === "focus" ? `A break at ${end}` : `Back to work at ${end}`) : mode === "focus" ? "One thing, until the time runs out" : "Stand up, look at something far away";
 
   return (
-    <Panel title="Timer" eyebrow="One session at a time" icon={Timer} tone="green" delay={0.05}>
-      <div className="flex flex-col items-center">
+    <section aria-label="Timer" className="relative -mx-4 sm:-mx-6 md:mx-0 md:flex md:min-h-[clamp(460px,42vw,600px)] md:items-center md:justify-end">
+      <div className="relative h-[64vw] max-h-[340px] md:absolute md:inset-y-0 md:left-[calc((100%-100vw)/2)] md:h-auto md:max-h-none md:w-[calc((100vw-100%)/2+50%)]">
+        {now && <PressPicture scene="clock" now={now} className="absolute inset-0 h-full w-full" />}
+      </div>
+      <div className="relative px-4 sm:px-6 md:w-[52%] md:px-0">
         <Segmented
           value={mode}
           onChange={setMode}
           options={[
             { value: "focus", label: "Focus" },
-            { value: "short", label: "Short" },
-            { value: "long", label: "Long" },
+            { value: "short", label: "Short break" },
+            { value: "long", label: "Long break" },
           ]}
         />
-        <div className="my-6">
-          <Ring progress={progress} size={200} color={mode === "focus" ? "rgb(var(--c-gold))" : "rgb(var(--c-racing-500))"}>
-            <p className="eyebrow">{LABEL[mode]}</p>
-            <p className="font-display text-5xl tabular text-parchment">{formatClock(remaining)}</p>
-          </Ring>
-        </div>
-        <div className="flex items-center gap-2">
-          <button
-            className="icon-btn"
-            aria-label="Reset"
-            onClick={reset}
-          >
-            <RotateCcw size={16} />
-          </button>
-          <button className="btn-gold w-28" onClick={toggle}>
-            {running ? <Pause size={15} /> : <Play size={15} />}
-            {running ? "Pause" : "Begin"}
-          </button>
-          <button
-            className="icon-btn"
-            aria-label="Skip"
-            onClick={() => setMode(mode === "focus" ? "short" : "focus")}
-          >
-            <SkipForward size={16} />
-          </button>
-        </div>
-
-        <div className="mt-6 flex items-center gap-1.5" aria-label={`${completedToday} sessions today`}>
-          {Array.from({ length: Math.max(8, completedToday) }).map((_, i) => (
-            <span
-              key={i}
-              className={cn(
-                "h-2 w-2 rotate-45 border",
-                i < completedToday ? "border-gold bg-gold" : "border-gold/25",
-                i % 4 === 3 && "mr-2",
-              )}
-            />
-          ))}
-        </div>
-        <p className="mt-2 text-xs text-parchment-muted">
-          {completedToday} session{completedToday === 1 ? "" : "s"} · {completedToday * durations.focus} min today
+        <p className="-ml-[0.03em] mt-3 font-headline text-[clamp(116px,39vw,190px)] leading-[0.86] tracking-[-0.03em] tabular md:text-[clamp(150px,17.5vw,264px)]" role="timer" aria-label={`${formatClock(remaining)} left`}>
+          {formatClock(remaining)}
         </p>
-
-        <p className="mt-5 w-full border-t border-parchment/[0.08] pt-3 text-center font-sans text-[13px] text-parchment-muted">
-          {durations.focus} · {durations.short} · {durations.long} min.{" "}
-          <a href="#studies-settings" className="-my-2 inline-block py-2 font-semibold underline-offset-4 hover:text-parchment hover:underline">
-            Change lengths in Settings
+        <div className="mt-6 h-2 bg-obsidian-600" aria-hidden>
+          <div className={cn("h-full origin-left transition-transform duration-300 ease-linear", mode === "focus" ? "bg-gold" : "bg-racing-500")} style={{ transform: `scaleX(${progress})` }} />
+        </div>
+        <p className="mt-4 text-[21px] leading-snug">{say}</p>
+        <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
+          <button className="btn-gold min-h-[50px] min-w-[136px] px-6" onClick={toggle}>
+            {running ? "Pause" : progress > 0 ? "Carry on" : mode === "focus" ? "Start" : "Start the break"}
+          </button>
+          {(running || progress > 0) && (
+            <button className="link py-2" onClick={reset}>
+              Start again
+            </button>
+          )}
+          <button className="link py-2" onClick={() => setMode(mode === "focus" ? "short" : "focus")}>
+            {mode === "focus" ? "Skip to a break" : "Back to work"}
+          </button>
+        </div>
+        <p className="mt-6 font-sans text-[14px] text-parchment-dim">
+          {completedToday ? `${completedToday} ${completedToday === 1 ? "session" : "sessions"} today, ${completedToday * durations.focus} minutes.` : "No sessions yet today."} {completedToday % 4 ? `${4 - (completedToday % 4) === 1 ? "One" : inWords(4 - (completedToday % 4)).replace(/^./, (c) => c.toUpperCase())} more until a long break. ` : ""}
+          <a href="#settings-studies" className="font-semibold text-parchment underline underline-offset-4 hover:text-gold">
+            Change the lengths
           </a>
         </p>
       </div>
-    </Panel>
+    </section>
   );
 }

@@ -1,11 +1,12 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
-import { ChevronDown, Gavel, Library, Lock, Plus, Search, Sparkles, Trash2 } from "lucide-react";
+import { Gavel, Library, Lock, Plus, Search } from "lucide-react";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Panel } from "@/components/ui/Panel";
 import { Empty } from "@/components/ui/Empty";
 import { useLocalStorage } from "@/hooks/useLocalStorage";
+import { ask, dropItem } from "@/components/ui/Feedback";
 import { cn, uid } from "@/lib/utils";
 import { FiracDialog, type FiracResult } from "@/components/ai/FiracDialog";
 import { LockedModule, usePro } from "@/components/pro/Pro";
@@ -30,7 +31,7 @@ export interface Brief {
 
 const STATUS: Record<Status, { label: string; cls: string }> = {
   "to-brief": { label: "To brief", cls: "border-oxblood-500/50 text-oxblood-500" },
-  briefed: { label: "Briefed", cls: "border-gold/50 text-gold" },
+  briefed: { label: "Briefed", cls: "border-parchment/50 text-parchment" },
   reviewed: { label: "Reviewed", cls: "border-racing-500/60 text-racing-500" },
 };
 const NEXT: Record<Status, Status> = { "to-brief": "briefed", briefed: "reviewed", reviewed: "to-brief" };
@@ -54,21 +55,42 @@ const FIELDS: { key: keyof Pick<Brief, "facts" | "issue" | "holding" | "reasonin
   { key: "reasoning", label: "Reasoning" },
 ];
 
+const HINT: Record<string, string> = {
+  Facts: "What happened, in a few lines",
+  Issue: "The question the court had to answer",
+  Holding: "What the court decided",
+  Reasoning: "Why it decided that",
+};
+
 /** A text box that grows to fit what's in it, so long notes never need a scrollbar. */
-function GrowArea({ label, value, onChange }: { label: string; value: string; onChange: (v: string) => void }) {
+function GrowArea({ label, holding, value, onChange }: { label: string; holding?: boolean; value: string; onChange: (v: string) => void }) {
   const ref = useRef<HTMLTextAreaElement>(null);
   const fit = () => {
     const el = ref.current;
     if (!el) return;
     el.style.height = "auto";
-    el.style.height = el.scrollHeight + 2 + "px";
+    el.style.height = el.scrollHeight + 1 + "px";
   };
   useLayoutEffect(fit, [value]);
   useEffect(() => {
     window.addEventListener("resize", fit);
     return () => window.removeEventListener("resize", fit);
   }, []);
-  return <textarea ref={ref} aria-label={label} className="input mt-1 min-h-[170px] resize-y overflow-hidden font-serif text-[15px] leading-relaxed" value={value} onChange={(e) => onChange(e.target.value)} />;
+  return (
+    <textarea
+      ref={ref}
+      rows={1}
+      aria-label={label}
+      placeholder={HINT[label]}
+      // the holding is the one line to remember, so it is set as a headline
+      className={cn(
+        "mt-1 block w-full resize-none overflow-hidden border-0 border-b border-transparent bg-transparent p-0 pb-1 outline-none placeholder:text-parchment-muted hover:border-parchment/30 focus:border-gold",
+        holding ? "font-headline text-[30px] leading-[1.06] text-gold md:text-[40px]" : "text-[19px] leading-[1.5] md:text-[20px]",
+      )}
+      value={value}
+      onChange={(e) => onChange(e.target.value)}
+    />
+  );
 }
 
 /** Case briefs and authorities in one place: one search, one row of filters. */
@@ -142,7 +164,6 @@ export function CaseBriefs() {
 
   return (
     <Panel
-      eyebrow="Briefs · Authorities"
       icon={Gavel}
       action={
         <div className="flex flex-wrap justify-end gap-2">
@@ -157,7 +178,7 @@ export function CaseBriefs() {
         </div>
       }
     >
-      <div className="mb-4 flex flex-wrap items-center gap-2">
+      <div className="mb-4 flex flex-wrap items-center gap-x-4 gap-y-1">
         <div className="relative min-w-[180px] flex-1 basis-full sm:basis-0">
           <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-parchment-muted" />
           <input className="input pl-8" aria-label="Search cases and authorities" placeholder="Search cases, citations, courses, notes" value={query} onChange={(e) => setQuery(e.target.value)} />
@@ -167,10 +188,7 @@ export function CaseBriefs() {
             key={s}
             onClick={() => setFilter(s)}
             aria-pressed={filter === s}
-            className={cn(
-              "chip text-left transition [overflow-wrap:anywhere]",
-              filter === s ? "border-gold bg-gold/15 text-gold-light" : "border-parchment/10 text-parchment-muted hover:text-parchment",
-            )}
+            className="pick"
           >
             {s === "all" ? `All ${total}` : s === "authorities" ? `Authorities${isPro ? ` ${cites.length}` : ""}` : `${STATUS[s].label} ${counts(s)}`}
             {s === "authorities" && !isPro && proStatus !== "checking" && <Lock size={10} aria-label="Pro" />}
@@ -179,28 +197,31 @@ export function CaseBriefs() {
       </div>
 
       {!showBriefs ? null : visible.length === 0 ? (
-        <Empty>{briefs.length ? "No cases match." : "No cases yet. Add one and brief it as you read."}</Empty>
+        briefs.length ? (
+          <Empty>No cases match.</Empty>
+        ) : (
+          <Empty art="scales" title="No cases yet." action={{ label: "Add your first case", onClick: add }}>
+            Add one and brief it as you read.
+          </Empty>
+        )
       ) : (
-        <ul className="border-t border-parchment/25">
+        <ul className="mt-3">
           {visible.map((b) => {
             const isOpen = open === b.id;
             return (
-              <motion.li layout key={b.id} className="overflow-hidden border-b border-parchment/25">
-                <div className="flex items-center gap-3 py-3">
-                  <button className="flex min-w-0 flex-1 items-center gap-3 text-left" onClick={() => setOpen(isOpen ? null : b.id)}>
-                    <motion.span animate={{ rotate: isOpen ? 0 : -90 }} className="text-gold/60">
-                      <ChevronDown size={16} />
-                    </motion.span>
+              <motion.li layout="position" key={b.id} className="overflow-hidden">
+                <div className="flex items-baseline gap-6 py-3.5">
+                  <button className="group flex min-w-0 flex-1 items-center gap-3 text-left" aria-expanded={isOpen} onClick={() => setOpen(isOpen ? null : b.id)}>
                     <div className="min-w-0">
-                      <p className="truncate font-display text-lg italic leading-tight">{b.name.trim() || "Untitled case"}</p>
-                      <p className="truncate text-xs text-parchment-muted">
+                      <p className={cn("font-headline leading-[0.98] transition-[font-size] duration-200 group-hover:text-gold [overflow-wrap:anywhere]", isOpen ? "text-[clamp(40px,6.4vw,84px)]" : "text-[27px]")}>{b.name.trim() || "Untitled case"}</p>
+                      <p className="font-sans truncate text-xs text-parchment-muted">
                         {b.citation || "No citation"}
                         {b.course && ` · ${b.course}`}
                       </p>
                     </div>
                   </button>
                   <button
-                    className={cn("chip shrink-0", STATUS[b.status].cls)}
+                    className={cn("chip tap shrink-0", STATUS[b.status].cls)}
                     title="Click to advance status"
                     onClick={() => update(b.id, { status: NEXT[b.status] })}
                   >
@@ -215,34 +236,34 @@ export function CaseBriefs() {
                       exit={{ height: 0, opacity: 0 }}
                       transition={{ duration: 0.3 }}
                     >
-                      <div className="space-y-3 pb-5 pt-1">
-                        <div className="grid gap-2 sm:grid-cols-3">
-                          <input className="input font-display italic" value={b.name} onChange={(e) => update(b.id, { name: e.target.value })} onBlur={() => !b.name.trim() && update(b.id, { name: "Untitled case" })} placeholder="Case name" />
-                          <input className="input" value={b.citation} onChange={(e) => update(b.id, { citation: e.target.value })} placeholder="Citation" />
-                          <input className="input" value={b.course} onChange={(e) => update(b.id, { course: e.target.value })} placeholder="Course" />
+                      <div className="grid gap-x-14 gap-y-8 pb-14 pt-6 lg:grid-cols-[220px_1fr]">
+                        <div className="space-y-4">
+                          <input aria-label="Case name" className="input" value={b.name} onChange={(e) => update(b.id, { name: e.target.value })} onBlur={() => !b.name.trim() && update(b.id, { name: "Untitled case" })} placeholder="Case name" />
+                          <input aria-label="Citation" className="input" value={b.citation} onChange={(e) => update(b.id, { citation: e.target.value })} placeholder="Citation" />
+                          <input aria-label="Course" className="input" value={b.course} onChange={(e) => update(b.id, { course: e.target.value })} placeholder="Course" />
+                          <div className="flex flex-col items-start gap-4 pt-3">
+                            <button
+                              className="link text-left"
+                              title="Read a case PDF or pasted text and fill Facts, Issue, Holding and Reasoning"
+                              onClick={async () => {
+                                if ((b.facts || b.issue || b.holding || b.reasoning).trim() && !(await ask("Replace what you wrote?", "The Facts, Issue, Holding and Reasoning will be written again by the AI.", "Replace", "Keep mine"))) return;
+                                setFiracFor(b.id);
+                              }}
+                            >
+                              Fill from PDF or text
+                            </button>
+                            <button className="link" onClick={() => dropItem("briefs", b.id, b.name || "Untitled brief")}>
+                              Remove brief
+                            </button>
+                          </div>
                         </div>
-                        <div className="grid gap-3 md:grid-cols-2">
+                        <div className="max-w-[720px] space-y-7">
                           {FIELDS.map((f) => (
                             <label key={f.key} className="block">
-                              <span className="eyebrow">{f.label}</span>
-                              <GrowArea label={f.label} value={b[f.key]} onChange={(v) => update(b.id, { [f.key]: v })} />
+                              <span className="font-sans text-[14px] font-semibold">{f.label}</span>
+                              <GrowArea label={f.label} holding={f.key === "holding"} value={b[f.key]} onChange={(v) => update(b.id, { [f.key]: v })} />
                             </label>
                           ))}
-                        </div>
-                        <div className="flex flex-wrap items-center justify-between gap-2">
-                          <button
-                            className="btn-ghost text-xs"
-                            title="Read a case PDF or pasted text and fill Facts, Issue, Holding and Reasoning"
-                            onClick={() => {
-                              if ((b.facts || b.issue || b.holding || b.reasoning).trim() && !confirm("Replace the Facts, Issue, Holding and Reasoning with AI-written text?")) return;
-                              setFiracFor(b.id);
-                            }}
-                          >
-                            <Sparkles size={13} /> Fill from PDF or text
-                          </button>
-                          <button className="btn-ghost text-xs" onClick={() => setBriefs((all) => all.filter((x) => x.id !== b.id))}>
-                            <Trash2 size={13} /> Remove brief
-                          </button>
                         </div>
                       </div>
                     </motion.div>

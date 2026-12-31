@@ -18,19 +18,19 @@ export function BalanceBars({ entries }: { entries: Entry[] }) {
     .filter((r) => r.planned > 0);
   const max = Math.max(1, ...rows.map((r) => r.planned));
   return (
-    <ul className="space-y-3.5">
+    <ul className="space-y-5">
       {rows.map(({ c, planned, done }) => (
         <li key={c}>
-          <div className="mb-1 flex justify-between text-[16px]">
+          <div className="mb-1.5 flex justify-between text-[18px]">
             <span className="flex items-center gap-2">
-              <span className={cn("h-2.5 w-2.5 rounded-full", CATEGORY[c].dot)} />
+              <span className={cn("h-2.5 w-2.5", CATEGORY[c].dot)} />
               {CATEGORY[c].label}
             </span>
             <span className="tabular">
               <b>{fmtMins(done)}</b> <span className="text-parchment-muted">of {fmtMins(planned)}</span>
             </span>
           </div>
-          <div className="h-3 min-w-[6px] border border-parchment/50" style={{ width: `${(planned / max) * 100}%` }} aria-hidden>
+          <div className="h-6 min-w-[6px] bg-obsidian-600" style={{ width: `${(planned / max) * 100}%` }} aria-hidden>
             <div className={cn("h-full transition-[width] duration-300 ease-out", CATEGORY[c].dot)} style={{ width: `${(done / planned) * 100}%` }} />
           </div>
         </li>
@@ -45,25 +45,25 @@ export function Balance({ date }: { date: string }) {
   const today = now ? dayKey(now) : "";
   const { dayRecord, mark } = useRecord();
   const extrasOn = useExtras();
-  if (!now || !date) return <Panel title="Balance" eyebrow=" " icon={Scale} tone="green" delay={0.1}>{null}</Panel>;
+  if (!now || !date) return <Panel title="Balance" eyebrow=" " icon={Scale} delay={0.1}>{null}</Panel>;
   const rec = dayRecord(date, today, now.getHours() * 60 + now.getMinutes());
   const unanswered = rec.entries.filter((e) => e.over && e.state === "open");
   const also = extrasOn(date);
   const answer = "flex min-h-[40px] items-center gap-1 px-1.5 font-sans text-[14px] font-semibold transition-colors";
 
   return (
-    <Panel title="Balance" eyebrow={rec.planned ? `${fmtMins(rec.done)} done of ${fmtMins(rec.planned)} planned` : "Nothing planned"} icon={Scale} tone="green" delay={0.1}>
+    <Panel title="Balance" eyebrow={rec.planned ? `${fmtMins(rec.done)} done of ${fmtMins(rec.planned)} planned` : undefined} icon={Scale} delay={0.1}>
       {rec.planned > 0 ? <BalanceBars entries={rec.entries} /> : <p className="text-parchment-muted">Add a block and tick it off when it&apos;s done. The time shows here.</p>}
 
       {unanswered.length > 0 && (
-        <section className="mt-7">
-          <h3 className="mb-1 text-[19px]">Did {unanswered.length === 1 ? "this" : "these"} happen?</h3>
+        <section className="mt-10">
+          <h3 className="mb-3 font-headline text-[30px] font-normal leading-none">Did {unanswered.length === 1 ? "this" : "these"} happen?</h3>
           <ul>
             {unanswered.map((e) => (
-              <li key={e.block.id} className="flex items-center justify-between gap-3 border-b border-parchment/25 py-2">
+              <li key={e.block.id} className="flex items-center justify-between gap-3 py-2">
                 <div className="min-w-0">
-                  <p className="truncate">{e.block.title}</p>
-                  <p className="text-[13px] tabular text-parchment-muted">
+                  <p className="truncate text-[19px]">{e.block.title}</p>
+                  <p className="font-sans text-[13px] tabular text-parchment-muted">
                     {formatTime12(e.block.start)} – {formatTime12(e.block.end)}
                   </p>
                 </div>
@@ -81,10 +81,10 @@ export function Balance({ date }: { date: string }) {
         </section>
       )}
 
-      <section className="mt-7">
+      <section className="mt-10">
         {also.length > 0 && (
           <>
-            <h3 className="mb-1 text-[19px]">Also done</h3>
+            <h3 className="mb-3 font-headline text-[30px] font-normal leading-none">Also done</h3>
             <ul>
               <ExtraItems extras={also} />
             </ul>

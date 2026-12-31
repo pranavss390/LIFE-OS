@@ -1,9 +1,10 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { Check, Droplets, Flame, GlassWater, Minus, Plus, Sprout, Trash2 } from "lucide-react";
+import { Check, Droplets, Plus, Sprout, Trash2 } from "lucide-react";
 import { useState } from "react";
-import { Empty } from "@/components/ui/Empty";
+import { dropItem } from "@/components/ui/Feedback";
+import { Empty, focusField } from "@/components/ui/Empty";
 import { Panel } from "@/components/ui/Panel";
 import { useLocalStorage } from "@/hooks/useLocalStorage";
 import { useToday } from "@/hooks/useToday";
@@ -25,58 +26,53 @@ export function Hydration() {
   const set = (n: number) => today && setLog((l) => ({ ...l, [today]: Math.max(0, n) }));
 
   return (
-    <Panel title="Hydration" eyebrow={`${glasses * glass} ml of ${target * glass} ml`} icon={Droplets} tone="green" delay={0.05}>
-      <div className="flex flex-wrap gap-2">
+    <Panel title="Water" eyebrow={`${glasses * glass} ml of ${target * glass} ml`} icon={Droplets} delay={0.05}>
+      <p className="font-headline text-[88px] leading-[0.86]">
+        {glasses}
+        <span className="ml-2 text-[28px] text-parchment-muted">of {target}</span>
+      </p>
+      <div className="mt-6 flex gap-1.5">
         {Array.from({ length: Math.max(target, glasses) }).map((_, i) => {
           const filled = i < glasses;
           return (
-            <motion.button
+            <button
               key={i}
-              whileTap={{ scale: 0.85 }}
               onClick={() => set(filled && i === glasses - 1 ? i : i + 1)}
               aria-label={`Glass ${i + 1}`}
-              className={cn(
-                "flex h-11 w-9 items-center justify-center rounded-md border transition",
-                filled ? "border-gold/50 bg-gold/15 text-gold-light" : "border-parchment/[0.08] text-parchment-muted/50 hover:border-gold/30",
-              )}
-            >
-              <GlassWater size={18} strokeWidth={1.5} />
-            </motion.button>
+              aria-pressed={filled}
+              className={cn("h-16 min-w-0 flex-1 transition-colors", filled ? "bg-parchment" : "bg-obsidian-600 hover:bg-parchment/40")}
+            />
           );
         })}
       </div>
-      <div className="mt-4 flex items-center justify-between">
-        <div className="flex items-center gap-1">
-          <button className="icon-btn" aria-label="Remove glass" onClick={() => set(glasses - 1)}>
-            <Minus size={15} />
+      <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2">
+        <button className="btn-gold" onClick={() => set(glasses + 1)}>
+          Add a glass
+        </button>
+        {glasses > 0 && (
+          <button className="link py-2" onClick={() => set(glasses - 1)}>
+            Take one off
           </button>
-          <span className="font-display text-3xl tabular">
-            {glasses}
-            <span className="text-base text-parchment-muted">/{target}</span>
-          </span>
-          <button className="icon-btn" aria-label="Add glass" onClick={() => set(glasses + 1)}>
-            <Plus size={15} />
-          </button>
-        </div>
-        <a href="#health-settings" className="-my-2 py-2 font-sans text-[13px] font-semibold text-parchment-muted underline-offset-4 hover:text-parchment hover:underline">
+        )}
+        <a href="#settings-body" className="link ml-auto py-2">
           Change target
         </a>
       </div>
-      <div className="mt-4 flex h-12 items-end gap-1.5">
+      {week.some((d) => log[d]) && <div className="mt-10 flex h-28 items-end gap-1.5">
         {week.map((d) => {
           const v = log[d] ?? 0;
           return (
             <div key={d} className="flex flex-1 flex-col items-center gap-1">
               <motion.div
-                className={cn("w-full rounded-sm", v >= target ? "bg-gold/70" : "bg-racing-500/50")}
+                className={cn("w-full", v >= target ? "bg-parchment" : "bg-racing-500")}
                 initial={false}
-                animate={{ height: `${Math.min(1, v / target) * 32 + 2}px` }}
+                animate={{ height: `${Math.min(1, v / target) * 72 + 2}px` }}
               />
-              <span className="text-[13px] text-parchment-muted">{weekdayShort(d)}</span>
+              <span className="font-sans text-[13px] text-parchment-muted">{weekdayShort(d)}</span>
             </div>
           );
         })}
-      </div>
+      </div>}
     </Panel>
   );
 }
@@ -112,44 +108,48 @@ export function Habits() {
 
   return (
     <Panel
-      title="Daily Disciplines"
-      eyebrow="Habit tracker"
+      title="Disciplines"
+      eyebrow="The last seven days"
       icon={Sprout}
       delay={0.1}
       action={
-        <span className="text-xs tabular text-parchment-muted">
-          {doneToday}/{habits.length} today
-        </span>
+        habits.length > 0 && (
+          <span className="font-sans text-[15px] tabular text-parchment-dim">
+            {doneToday} of {habits.length} today
+          </span>
+        )
       }
     >
       {habits.length === 0 ? (
-        <Empty>No disciplines yet. Name one small thing to keep every day.</Empty>
+        <Empty art="plant" title="No disciplines yet." action={{ label: "Name your first one", onClick: () => focusField("New discipline") }}>
+          One small thing, kept every day.
+        </Empty>
       ) : (
       <div className="overflow-x-auto">
-        <table className="w-full text-sm">
+        <table className="w-full table-fixed">
           <thead>
             <tr>
-              <th />
+              <th className="w-[30%] sm:w-[44%]" />
               {days.map((d) => (
-                <th key={d} className={cn("pb-2 text-center text-[13px] font-medium", d === today ? "text-gold" : "text-parchment-muted")}>
+                <th key={d} className={cn("font-sans pb-2 text-center text-[13px] font-medium", d === today ? "text-gold" : "text-parchment-muted")}>
                   {weekdayShort(d)}
                 </th>
               ))}
-              <th className="pb-2 pl-2 text-right text-parchment-muted" title="Current streak">
-                <Flame size={12} className="ml-auto text-gold/70" />
+              <th className="w-[52px] pb-2 pl-1 text-right text-parchment-muted" title="Current streak">
+                <span className="font-sans text-[13px] font-medium">Streak</span>
               </th>
             </tr>
           </thead>
           <tbody>
             {habits.map((h) => (
               <tr key={h.id} className="group">
-                <td className="py-1 pr-1 sm:pr-3">
+                <td className="py-1 pr-2 sm:pr-4">
                   <div className="flex items-center gap-1">
-                    <span className="leading-snug">{h.name}</span>
+                    <span className="text-[17px] leading-tight sm:text-[20px]">{h.name}</span>
                     <button
-                      className="icon-btn h-6 w-6 shrink-0 transition focus-visible:opacity-100 group-hover:opacity-100 [@media(hover:hover)]:opacity-0"
-                      aria-label="Delete habit"
-                      onClick={() => setHabits((all) => all.filter((x) => x.id !== h.id))}
+                      className="icon-btn h-7 w-7 shrink-0 transition focus-visible:opacity-100 group-hover:opacity-100 [@media(hover:hover)]:opacity-0"
+                      aria-label={`Delete ${h.name}`}
+                      onClick={() => dropItem("habits", h.id, h.name)}
                     >
                       <Trash2 size={11} />
                     </button>
@@ -164,12 +164,8 @@ export function Habits() {
                         onClick={() => toggle(d, h.id)}
                         aria-label={`${h.name} on ${d}`}
                         className={cn(
-                          "inline-flex h-7 w-6 items-center sm:w-7 justify-center rounded-md border transition",
-                          on
-                            ? "border-racing-500 bg-racing-700/70 text-gold-light"
-                            : d === today
-                              ? "border-gold/40 hover:bg-gold/10"
-                              : "border-parchment/[0.08] hover:border-gold/30",
+                          "inline-flex h-9 w-full max-w-[52px] align-middle [@media(pointer:coarse)]:h-11 items-center justify-center transition-colors",
+                          on ? "bg-racing-500 text-obsidian-950" : d === today ? "bg-obsidian-600 hover:bg-parchment/40" : "bg-obsidian-700/70 hover:bg-obsidian-600",
                         )}
                       >
                         {on && <Check size={13} strokeWidth={2.5} />}
@@ -177,7 +173,7 @@ export function Habits() {
                     </td>
                   );
                 })}
-                <td className="py-1 text-right font-display tabular text-gold-light">{streak(h.id)}</td>
+                <td className="py-1 pl-2 text-right font-headline text-[26px] leading-none tabular">{streak(h.id)}</td>
               </tr>
             ))}
           </tbody>
@@ -185,7 +181,7 @@ export function Habits() {
       </div>
       )}
       <form
-        className="mt-4 flex gap-2"
+        className="mt-8 flex items-end gap-4"
         onSubmit={(e) => {
           e.preventDefault();
           if (!name.trim()) return;

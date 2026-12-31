@@ -32,7 +32,7 @@ export function Plan() {
         ]}
       />
       {view === "day" ? (
-        <div className="grid items-start gap-6 xl:grid-cols-[1.5fr_1fr]">
+        <div className="grid items-start gap-x-16 gap-y-14 xl:grid-cols-[1.5fr_1fr]">
           <Schedule date={date} setDate={setDate} />
           <Balance date={date} />
         </div>

@@ -8,29 +8,13 @@ import { createPortal } from "react-dom";
 import { MenuRow } from "@/components/ui/MenuRow";
 import { useSync } from "@/components/sync/Sync";
 import { useAuth } from "@/components/auth/Auth";
+import { ASIDE, collect, downloadBackup, PREFIX } from "@/lib/backup";
 
 /**
- * Everything Sepra OS stores lives in this browser's localStorage under "lifeos:".
+ * Everything Sepra stores lives in this browser's localStorage under "lifeos:".
  * There is no server: this panel lets each person back up, restore or erase
  * their own data, and asks the browser not to evict it.
  */
-const PREFIX = "lifeos:";
-
-function collect() {
-  const data: Record<string, unknown> = {};
-  for (let i = 0; i < localStorage.length; i++) {
-    const k = localStorage.key(i);
-    // API keys stay out of backup files, which tend to get shared around
-    if (!k || !k.startsWith(PREFIX) || k.startsWith(PREFIX + "ai-")) continue;
-    try {
-      data[k.slice(PREFIX.length)] = JSON.parse(localStorage.getItem(k) ?? "null");
-    } catch {
-      data[k.slice(PREFIX.length)] = localStorage.getItem(k);
-    }
-  }
-  return { app: "sepra-os", version: 1, exportedAt: new Date().toISOString(), data };
-}
-
 function sizeOf() {
   let bytes = 0;
   for (let i = 0; i < localStorage.length; i++) {
@@ -80,16 +64,8 @@ export function DataVault({ asText }: { asText?: boolean } = {}) {
 
   const download = () => {
     try {
-      const blob = new Blob([JSON.stringify(collect(), null, 2)], { type: "application/json" });
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = `sepra-os-backup-${new Date().toISOString().slice(0, 10)}.json`;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      setTimeout(() => URL.revokeObjectURL(a.href), 2000);
-      localStorage.setItem(PREFIX + "last-backup", JSON.stringify(new Date().toISOString()));
-      flash(true, "Backup downloaded. Keep it somewhere safe — iCloud, Drive, email to yourself.");
+      downloadBackup();
+      flash(true, "Backup downloaded. Keep it somewhere safe: iCloud, Drive, email to yourself.");
     } catch {
       flash(false, "Your browser blocked the download. Use “Copy backup” instead.");
     }
@@ -107,8 +83,19 @@ export function DataVault({ asText }: { asText?: boolean } = {}) {
   const restore = async (file: File) => {
     try {
       const parsed = JSON.parse(await file.text());
-      if (!["life-os", "sepra-os"].includes(parsed?.app) || typeof parsed.data !== "object") throw new Error("not a Sepra OS backup");
-      Object.entries(parsed.data as Record<string, unknown>).forEach(([k, v]) => localStorage.setItem(PREFIX + k, JSON.stringify(v)));
+      if (!["life-os", "sepra-os"].includes(parsed?.app) || typeof parsed.data !== "object") throw new Error("not a Sepra backup");
+      // all or nothing: a half-restored backup would be worse than none
+      const before = new Map<string, string | null>();
+      try {
+        for (const [k, v] of Object.entries(parsed.data as Record<string, unknown>)) {
+          before.set(PREFIX + k, localStorage.getItem(PREFIX + k));
+          localStorage.setItem(PREFIX + k, JSON.stringify(v));
+        }
+      } catch {
+        for (const k of before.keys()) localStorage.removeItem(k);
+        for (const [k, v] of before) if (v !== null) localStorage.setItem(k, v);
+        throw new Error("there isn't enough room on this device");
+      }
       flash(true, `Restored ${Object.keys(parsed.data).length} collections. Reloading…`);
       setTimeout(() => window.location.reload(), 900);
     } catch (e) {
@@ -120,6 +107,7 @@ export function DataVault({ asText }: { asText?: boolean } = {}) {
     const keys: string[] = [];
     for (let i = 0; i < localStorage.length; i++) {
       const k = localStorage.key(i);
+      if (k?.startsWith(ASIDE)) keys.push(k);
       if (k?.startsWith(PREFIX) && ![PREFIX + "theme", PREFIX + "pro-license", PREFIX + "pro-seen"].includes(k)) keys.push(k);
     }
     keys.forEach((k) => localStorage.removeItem(k));
@@ -137,7 +125,7 @@ export function DataVault({ asText }: { asText?: boolean } = {}) {
     <>
       {asText ? (
         <button onClick={() => setOpen(true)} className="btn-ghost">
-          Open Data Vault: back up, restore or erase
+          Back up, restore or erase
         </button>
       ) : (
         <MenuRow icon={HardDrive} label="Back up or restore" onClick={() => setOpen(true)} />
@@ -168,22 +156,21 @@ export function DataVault({ asText }: { asText?: boolean } = {}) {
                 >
                   <div className="mb-4 flex items-start justify-between">
                     <div>
-                      <p className="eyebrow mb-1">The strongroom</p>
-                      <h2 className="font-display text-3xl">Your data</h2>
+                      <h2 className="font-headline text-3xl">Your data</h2>
                     </div>
                     <button className="icon-btn" onClick={() => setOpen(false)} aria-label="Close">
                       <X size={18} />
                     </button>
                   </div>
 
-                  <div className="rounded-xl border border-racing-500/40 bg-racing-700/20 p-4 text-sm leading-relaxed">
+                  <div className=" p-4 text-sm leading-relaxed bg-obsidian-700/70">
                     {syncing ? (
                       <>
                         <p className="flex items-center gap-2 font-medium text-parchment">
                           <ShieldCheck size={16} className="text-gold" /> Synced to your account
                         </p>
                         <p className="mt-1 text-parchment-dim">
-                          Everything you write is saved in this browser and copied to your Sepra OS account, so it appears wherever you sign in.
+                          Everything you write is saved in this browser and copied to your Sepra account, so it appears wherever you sign in.
                           Only your account can read it. A backup file is still a good idea.
                         </p>
                       </>
@@ -202,22 +189,22 @@ export function DataVault({ asText }: { asText?: boolean } = {}) {
                   </div>
 
                   <dl className="mt-4 grid grid-cols-3 gap-2 text-center">
-                    <div className="rounded-lg border border-parchment/[0.08] p-2.5">
-                      <dt className="text-[13px] text-parchment-muted">Collections</dt>
-                      <dd className="font-display text-xl tabular">{stats.keys}</dd>
+                    <div className="p-2.5 bg-obsidian-700/70">
+                      <dt className="font-sans text-[13px] text-parchment-muted">Collections</dt>
+                      <dd className="font-headline text-xl tabular">{stats.keys}</dd>
                     </div>
-                    <div className="rounded-lg border border-parchment/[0.08] p-2.5">
-                      <dt className="text-[13px] text-parchment-muted">Size</dt>
-                      <dd className="font-display text-xl tabular">{(stats.bytes / 1024).toFixed(1)} KB</dd>
+                    <div className="p-2.5 bg-obsidian-700/70">
+                      <dt className="font-sans text-[13px] text-parchment-muted">Size</dt>
+                      <dd className="font-headline text-xl tabular">{(stats.bytes / 1024).toFixed(1)} KB</dd>
                     </div>
-                    <div className="rounded-lg border border-parchment/[0.08] p-2.5">
-                      <dt className="text-[13px] text-parchment-muted">Last backup</dt>
+                    <div className="p-2.5 bg-obsidian-700/70">
+                      <dt className="font-sans text-[13px] text-parchment-muted">Last backup</dt>
                       <dd className="font-display text-base tabular">{lastBackup ? new Date(lastBackup).toLocaleDateString() : "Never"}</dd>
                     </div>
                   </dl>
-                  <p className="mt-2 text-[13px] text-parchment-muted">
+                  <p className="font-sans mt-2 text-[13px] text-parchment-muted">
                     Protected storage:{" "}
-                    {persisted === null ? "not supported by this browser" : persisted ? "on — the browser won't clear it to save space" : "not granted — back up regularly"}
+                    {persisted === null ? "not supported by this browser" : persisted ? "on: the browser won't clear it to save space" : "not granted: back up regularly"}
                   </p>
 
                   <div className="mt-5 grid gap-2 sm:grid-cols-2">
@@ -242,9 +229,9 @@ export function DataVault({ asText }: { asText?: boolean } = {}) {
                       }}
                     />
                   </div>
-                  <p className="mt-2 text-[13px] text-parchment-muted">Restoring merges the backup into this device, replacing any collection it contains.</p>
+                  <p className="font-sans mt-2 text-[13px] text-parchment-muted">Restoring merges the backup into this device, replacing any collection it contains.</p>
 
-                  <div className="mt-5 border-t border-parchment/[0.08] pt-4">
+                  <div className="mt-5 border-t border-parchment/20 pt-4">
                     {confirmErase ? (
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <span className="text-sm text-oxblood-500">{syncing ? "Erase every entry on this device and in your synced account? This can't be undone." : "Erase every entry on this device? This can't be undone."}</span>
@@ -258,7 +245,7 @@ export function DataVault({ asText }: { asText?: boolean } = {}) {
                         </div>
                       </div>
                     ) : (
-                      <button className="btn-ghost text-xs text-parchment-muted" onClick={() => setConfirmErase(true)}>
+                      <button className="font-sans btn-ghost text-xs text-parchment-muted" onClick={() => setConfirmErase(true)}>
                         <Trash2 size={13} /> Erase all data on this device
                       </button>
                     )}

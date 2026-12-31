@@ -5,16 +5,19 @@ import { useLocalStorage } from "@/hooks/useLocalStorage";
 import { NumberInput } from "@/components/ui/NumberInput";
 import { ShortcutsDialog } from "@/components/notes/ShortcutsUI";
 import { resolveBindings, type Bindings } from "@/components/notes/shortcuts";
-import { MEDITATION_DEFAULTS, type Guide, type MeditationPrefs } from "@/components/mind/Meditation";
+import { MEDITATION_DEFAULTS, type Guide, type MeditationPrefs } from "@/components/mind/meditationCore";
 import { Choice, Field, Row, SettingsPage, Toggle } from "./SettingsKit";
 
-/** Health › Settings */
-export function HealthSettings() {
+/** Water, meditation and Memento Mori. */
+export function BodySettings() {
   const [target, setTarget] = useLocalStorage<number>("hydration-target", 8);
   const [glass, setGlass] = useLocalStorage<number>("hydration-glass", 250);
+  const [prefs, setPrefs] = useLocalStorage<MeditationPrefs>("meditation-prefs", MEDITATION_DEFAULTS);
+  const [birth, setBirth] = useLocalStorage<string>("memento-birth", "2000-01-01");
+  const [years, setYears] = useLocalStorage<number>("memento-years", 80);
   return (
-    <SettingsPage chapter="health">
-      <Row id="hydration" title="Hydration" about={`Your daily goal: ${((target * glass) / 1000).toFixed(2).replace(/\.?0+$/, "")} litres.`}>
+    <SettingsPage>
+      <Row id="hydration" title="Water" about={`Your daily goal: ${((target * glass) / 1000).toFixed(2).replace(/\.?0+$/, "")} litres.`}>
         <div className="grid max-w-md grid-cols-2 gap-3">
           <Field label="Glasses a day">
             <NumberInput min={1} max={20} className="input text-center tabular-nums" value={target} onChange={setTarget} />
@@ -24,17 +27,6 @@ export function HealthSettings() {
           </Field>
         </div>
       </Row>
-    </SettingsPage>
-  );
-}
-
-/** Mind › Settings */
-export function MindSettings() {
-  const [prefs, setPrefs] = useLocalStorage<MeditationPrefs>("meditation-prefs", MEDITATION_DEFAULTS);
-  const [birth, setBirth] = useLocalStorage<string>("memento-birth", "2000-01-01");
-  const [years, setYears] = useLocalStorage<number>("memento-years", 80);
-  return (
-    <SettingsPage chapter="mind">
       <Row id="meditation" title="Meditation" about="Where each sitting starts. You can still change it before you begin.">
         <div className="space-y-4">
           <Field label="Length">
@@ -84,15 +76,15 @@ export function MindSettings() {
   );
 }
 
-/** Notes › Settings */
+/** Settings › Notes */
 export function NotesSettings() {
   const [sidebar, setSidebar] = useLocalStorage<boolean>("notes-sidebar", true);
-  const [keysOpen, setKeysOpen] = useLocalStorage<boolean>("notes-shortcuts-open", true);
+  const [keysOpen, setKeysOpen] = useLocalStorage<boolean>("notes-shortcuts-open", false);
   const [custom, setCustom] = useLocalStorage<Bindings>("notes-shortcuts", {});
   const bindings = useMemo(() => resolveBindings(custom), [custom]);
   const [dialog, setDialog] = useState(false);
   return (
-    <SettingsPage chapter="notes">
+    <SettingsPage>
       <Row id="notes-layout" title="Layout" about="How the notebook opens.">
         <div className="space-y-2">
           <Toggle on={sidebar} onChange={setSidebar} label="Show the courses and pages sidebar" />
@@ -105,11 +97,6 @@ export function NotesSettings() {
         </button>
       </Row>
       <ShortcutsDialog open={dialog} onClose={() => setDialog(false)} custom={custom} setCustom={setCustom} bindings={bindings} />
-      <p className="mt-6">
-        <a href="#notes" className="font-sans text-[13px] font-semibold underline underline-offset-4">
-          Back to the notebook
-        </a>
-      </p>
     </SettingsPage>
   );
 }

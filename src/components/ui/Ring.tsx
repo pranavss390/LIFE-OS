@@ -8,7 +8,7 @@ export function Ring({
   size = 220,
   stroke = 4,
   color = "rgb(var(--c-gold))",
-  track = "rgb(var(--c-parchment) / 0.07)",
+  track = "rgb(var(--c-obsidian-600))",
   children,
 }: {
   progress: number; // 0–1

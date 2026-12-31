@@ -4,7 +4,7 @@
  * The record: time counts only when a schedule block is ticked. A tick keeps a copy of the
  * block, so changing or deleting it later doesn't rewrite what was done.
  */
-import { useMemo } from "react";
+import { useCallback, useMemo } from "react";
 import { useLocalStorage } from "@/hooks/useLocalStorage";
 import type { Done } from "@/lib/done";
 import { isClass } from "@/lib/classes";
@@ -77,7 +77,7 @@ export function useExtras() {
   const [journal] = useLocalStorage<Record<string, { morning?: string; evening?: string; gratitude?: string }>>("journal", {});
   const focusLen = dur.focus || 25;
 
-  return (day: string): Extra[] => {
+  return useCallback((day: string): Extra[] => {
     const out: Extra[] = log
       .filter((d) => d.day === day)
       .sort((a, b) => a.at - b.at)
@@ -94,7 +94,7 @@ export function useExtras() {
     const j = journal[day];
     if (j && (j.morning || j.evening || j.gratitude)) out.push({ id: "jr", kind: "journal", title: "Wrote in the journal", cat: "mind" });
     return out;
-  };
+  }, [log, pomo, med, habits, checks, sessions, journal, focusLen]);
 }
 
 export function useRecord() {

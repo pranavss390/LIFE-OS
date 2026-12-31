@@ -9,6 +9,7 @@ import { CLOUD } from "@/lib/supabase";
 import { AiError, CHAT_PROVIDERS, chatComplete, chatModels, saveChatCfg, useAiConfig, type ChatMsg, type ChatProviderId } from "@/lib/ai";
 import { buildContext, runTool, SYSTEM_PROMPT, TOOLS } from "@/lib/aiTools";
 import { canSee } from "@/lib/aiSite";
+import { askAssistant } from "@/components/ui/Feedback";
 import { cn } from "@/lib/utils";
 import { KeyBox } from "./KeyBox";
 
@@ -47,12 +48,41 @@ function loadHistory(): Shown[] {
   }
 }
 
+/** On a phone the button steps aside while the reader scrolls down, and returns when they scroll up. */
+function useAwayOnScroll() {
+  const [away, setAway] = useState(false);
+  useEffect(() => {
+    let last = window.scrollY;
+    let quiet = 0;
+    const onScroll = () => {
+      const y = window.scrollY;
+      // Opening a section moves the page by itself; that isn't reading on
+      if (performance.now() < quiet || y < 80) setAway(false);
+      else if (Math.abs(y - last) < 8) return;
+      else setAway(y > last);
+      last = y;
+    };
+    const onMove = () => {
+      quiet = performance.now() + 900;
+      setAway(false);
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("hashchange", onMove);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("hashchange", onMove);
+    };
+  }, []);
+  return away;
+}
+
 export function Assistant() {
   const { chat, ready } = useAiConfig();
   const { isPro } = usePro();
   const { session } = useAuth();
   const canEmail = CLOUD && !!session;
   const [open, setOpen] = useState(false);
+  const away = useAwayOnScroll();
   const [settings, setSettings] = useState(false);
   const [provider, setProvider] = useState<ChatProviderId>("groq");
   const [msgs, setMsgs] = useState<Shown[]>([]);
@@ -104,7 +134,7 @@ export function Assistant() {
             try {
               args = JSON.parse(call.function.arguments || "{}");
             } catch {}
-            const r = await runTool(call.function.name, args, { isPro, canEmail, confirm: (q) => window.confirm(q) });
+            const r = await runTool(call.function.name, args, { isPro, canEmail, confirm: askAssistant });
             if (r.done) done.push(r.done);
             convo.push({ role: "tool", tool_call_id: call.id, content: r.result });
           }
@@ -131,7 +161,10 @@ export function Assistant() {
       <button
         onClick={() => setOpen((o) => !o)}
         aria-label={open ? "Close assistant" : "Open assistant"}
-        className="above-bar fixed right-5 z-[60] flex h-12 w-12 items-center justify-center border-[1.5px] border-parchment bg-parchment text-obsidian shadow-pop transition-colors duration-200 hover:border-gold hover:bg-gold"
+        className={cn(
+          "above-bar fixed right-5 z-[60] flex h-12 w-12 items-center justify-center border-[1.5px] border-parchment bg-parchment text-obsidian transition duration-200 hover:border-gold hover:bg-gold active:scale-90 focus-visible:!translate-y-0 focus-visible:!opacity-100",
+          away && !open && "max-md:pointer-events-none max-md:translate-y-4 max-md:opacity-0",
+        )}
       >
         {open ? <X size={20} /> : <Sparkles size={20} />}
       </button>
@@ -147,7 +180,7 @@ export function Assistant() {
             transition={{ duration: 0.2 }}
             className="glass above-assistant fixed right-4 z-[60] flex h-[min(620px,calc(100dvh-7rem-var(--bar-h)))] w-[min(420px,calc(100vw-2rem))] flex-col overflow-hidden !p-0"
           >
-            <header className="flex items-center justify-between border-b border-parchment/[0.08] px-4 py-3">
+            <header className="flex items-center justify-between border-b border-parchment/20 px-4 py-3">
               <div>
                 <p className="eyebrow">Assistant</p>
                 <p className="font-display text-xl leading-tight">Ask or tell me anything</p>
@@ -169,7 +202,7 @@ export function Assistant() {
             {showSetup ? (
               <div className="no-scrollbar flex-1 overflow-y-auto p-4">
                 {chat && (
-                  <div className="mb-4 rounded-xl border border-racing-500/40 bg-racing-700/20 p-3 text-xs text-parchment-dim">
+                  <div className="font-sans mb-4 p-5 text-xs text-parchment-dim bg-obsidian-700/70">
                     Connected to <span className="text-gold-light">{p.name}</span>.
                     <button
                       className="ml-2 text-oxblood-500 underline"
@@ -188,11 +221,11 @@ export function Assistant() {
                     <button
                       key={id}
                       onClick={() => setProvider(id)}
-                      className={cn("rounded-lg border px-3 py-2 text-left text-sm transition", provider === id ? "border-gold bg-gold/10" : "border-parchment/10 hover:border-gold/40")}
+                      className={cn("border-l-[5px] bg-obsidian-700/70 px-3 py-2 text-left text-sm transition", provider === id ? "border-parchment" : "border-transparent hover:bg-obsidian-600")}
                       aria-pressed={provider === id}
                     >
                       <span className="font-medium">{CHAT_PROVIDERS[id].name}</span>
-                      <span className="block text-[13px] text-parchment-muted">{CHAT_PROVIDERS[id].blurb}</span>
+                      <span className="font-sans block text-[13px] text-parchment-muted">{CHAT_PROVIDERS[id].blurb}</span>
                     </button>
                   ))}
                 </div>
@@ -218,7 +251,7 @@ export function Assistant() {
                       </p>
                       <p className="text-sm font-semibold">{canSee()}</p>
                       {SUGGEST.map((s) => (
-                        <button key={s} className="block w-full rounded-lg border border-parchment/10 px-3 py-2 text-left text-xs text-parchment-dim transition hover:border-gold/40 hover:text-parchment" onClick={() => void send(s)}>
+                        <button key={s} className="font-sans block w-full bg-obsidian-700/70 px-3 py-2.5 text-left text-[15px] text-parchment-dim transition hover:border-gold/40 hover:text-parchment" onClick={() => void send(s)}>
                           {s}
                         </button>
                       ))}
@@ -235,21 +268,21 @@ export function Assistant() {
                         {m.role === "assistant" ? <Reply text={m.text} /> : m.text}
                       </div>
                       {m.done?.map((d) => (
-                        <span key={d} className="flex max-w-[88%] items-start gap-1.5 rounded-lg border border-racing-500/40 bg-racing-700/20 px-2.5 py-1 text-[13px] text-parchment-dim">
+                        <span key={d} className="font-sans flex max-w-[88%] items-start gap-1.5 px-2.5 py-1 text-[13px] text-parchment-dim bg-obsidian-700/70">
                           <Check size={12} className="mt-0.5 shrink-0 text-racing-500" /> {d}
                         </span>
                       ))}
                     </div>
                   ))}
                   {busy && (
-                    <div className="flex items-center gap-2 text-xs text-parchment-muted">
+                    <div className="font-sans flex items-center gap-2 text-xs text-parchment-muted">
                       <Loader2 size={13} className="animate-spin" /> Working…
                     </div>
                   )}
                   <div ref={end} />
                 </div>
                 <form
-                  className="flex items-end gap-2 border-t border-parchment/[0.08] p-3"
+                  className="flex items-end gap-2 border-t border-parchment/20 p-3"
                   onSubmit={(e) => {
                     e.preventDefault();
                     void send(input);

@@ -1,26 +1,21 @@
 /**
  * Optional Supabase connection for email sign-in and account-based Pro.
  * Set NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY to switch it on;
- * without them Sepra OS runs fully offline as before.
+ * without them Sepra runs fully offline as before.
  * Only the sign-in session and the Pro pass live in Supabase — journals, tasks
  * and everything else a user writes stay in their own browser.
  */
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import { AUTH_KEY, CLOUD, SUPABASE_KEY, SUPABASE_URL } from "@/lib/supabaseKeys";
 
-const URL = process.env.NEXT_PUBLIC_SUPABASE_URL;
-const KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-
-/** Where the login library keeps the sign-in on this device. */
-export const AUTH_KEY = "lifeos-auth";
-
-export const CLOUD = Boolean(URL && KEY);
+export { AUTH_KEY, CLOUD };
 
 let client: SupabaseClient | null = null;
 
 export function sb(): SupabaseClient {
   if (!CLOUD) throw new Error("Supabase is not configured");
   if (!client)
-    client = createClient(URL!, KEY!, {
+    client = createClient(SUPABASE_URL!, SUPABASE_KEY!, {
       auth: {
         // tokens come back in the URL hash, so a login link works in any browser
         flowType: "implicit",

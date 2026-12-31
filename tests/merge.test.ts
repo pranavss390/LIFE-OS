@@ -61,3 +61,11 @@ test("settings, note pages and mismatched values are left to the later copy", ()
   assert.equal(mergeSaved("lifeos:tasks", null, "not json", "[]", true), null);
   assert.equal(mergeSaved("lifeos:tasks", null, "[]", "{}", true), null);
 });
+
+test("one journal box written in on two devices keeps both texts", () => {
+  const box = (evening: string) => JSON.stringify({ "2026-12-31": { morning: "", evening, gratitude: "" } });
+  const out = JSON.parse(mergeSaved("lifeos:journal", box("Good day."), box("Good day. Moot went well."), box("Good day. Called home."), true)!);
+  assert.equal(out["2026-12-31"].evening, "Good day. Called home.\n\nMoot went well.");
+  const grown = JSON.parse(mergeSaved("lifeos:journal", box("Good"), box("Good day"), box("Good day, long"), true)!);
+  assert.equal(grown["2026-12-31"].evening, "Good day, long");
+});

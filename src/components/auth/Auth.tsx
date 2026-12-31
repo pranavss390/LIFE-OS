@@ -2,14 +2,31 @@
 
 import type { Session } from "@supabase/supabase-js";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowLeft, Eye, EyeOff, KeyRound, Loader2, LogOut, Mail, ShieldCheck, X } from "lucide-react";
+import { ArrowLeft, Eye, EyeOff, KeyRound, Loader2, LogIn, LogOut, Mail, ShieldCheck, X } from "lucide-react";
 import { createContext, useCallback, useContext, useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { MenuRow } from "@/components/ui/MenuRow";
 import { SignOutDialog } from "./SignOutDialog";
-import { claimDevice } from "@/lib/deviceOwner";
+import { adoptGuest, claimDevice, GUEST } from "@/lib/deviceOwner";
+import { isGuest, leaveApp, SIGN_IN, setGuest } from "@/lib/entry";
+import { saveFirstLine } from "@/lib/firstLine";
 import { AUTH_KEY, CLOUD, sb } from "@/lib/supabase";
+import { PressPicture } from "@/components/layout/front/PressPicture";
+import { Mark } from "@/components/ui/Mark";
+import { useNow } from "@/hooks/useNow";
 import { cn } from "@/lib/utils";
+
+/** The sign-in server's faults in words that say what to do. */
+type Fault = { status?: number; message: string; name?: string };
+const unreachable = (e: Fault) => !e.status || e.status >= 500 || /fetch|network|load failed/i.test(e.message);
+const said = (e: Fault) =>
+  e.status === 429
+    ? "Too many emails just now. Wait a minute and try again."
+    : unreachable(e)
+      ? navigator.onLine === false
+        ? "You are not connected to the internet. Connect, then try again."
+        : "The sign-in service did not answer. Wait a moment, then try again."
+      : e.message;
 
 /** Where an unlock link waits while its owner signs in. */
 export const PENDING_REDEEM = "lifeos-pending-redeem";
@@ -18,13 +35,15 @@ interface AuthState {
   cloud: boolean;
   ready: boolean;
   session: Session | null;
+  /** using Sepra on this device without an account */
+  guest: boolean;
   email: string;
   isAdmin: boolean;
   /** false if the server couldn't be reached, so the account is still signed in */
   signOut: () => Promise<boolean>;
 }
 
-const Ctx = createContext<AuthState>({ cloud: false, ready: true, session: null, email: "", isAdmin: false, signOut: async () => false });
+const Ctx = createContext<AuthState>({ cloud: false, ready: true, session: null, guest: false, email: "", isAdmin: false, signOut: async () => false });
 
 export const useAuth = () => useContext(Ctx);
 
@@ -40,27 +59,39 @@ function savedSession(): Session | null {
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [ready, setReady] = useState(!CLOUD);
   const [session, setSession] = useState<Session | null>(null);
+  const [guest, setGuestHere] = useState(false);
   const [isAdmin, setIsAdmin] = useState(false);
 
   useEffect(() => {
     if (!CLOUD) return;
-    // keep an unlock link through the sign-in round trip
-    if (window.location.hash.startsWith("#redeem=")) {
-      try {
-        localStorage.setItem(PENDING_REDEEM, decodeURIComponent(window.location.hash.slice(8)));
-      } catch {}
+    keepRedeem();
+    let shown = "";
+    // No account to wait for: a guest's paper opens straight away.
+    if (isGuest() && !savedSession()) {
+      claimDevice(GUEST);
+      saveFirstLine();
+      shown = GUEST;
+      setGuestHere(true);
+      if (!arriving()) setReady(true);
     }
     const client = sb();
-    let shown = "";
     const show = (s: Session | null) => {
       // With no connection an expired sign-in can't be renewed, which isn't the same as being signed out:
       // the login library keeps it saved until the server refuses it.
       const now = s ?? savedSession();
       const uid = now?.user.id ?? "";
-      if (uid) claimDevice(uid);
+      // This tab is on the sign-in page, so no page is holding the guest's entries while they join the account.
+      const here = shown === GUEST && (arriving() || window.location.hash === SIGN_IN);
+      if (uid) {
+        if (isGuest()) adoptGuest(uid);
+        else claimDevice(uid);
+        setGuest(false);
+        setGuestHere(false);
+        if (window.location.hash === SIGN_IN) goBack();
+      }
       // Another tab switched accounts: start clean rather than show one person's page to the other.
-      if (shown && uid && uid !== shown) return window.location.reload();
-      shown = uid;
+      if (shown && uid && uid !== shown && !here) return window.location.reload();
+      shown = uid || (shown === GUEST ? GUEST : "");
       setSession(now);
       setReady(true);
     };
@@ -93,12 +124,35 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     return true;
   }, []);
 
-  return <Ctx.Provider value={{ cloud: CLOUD, ready, session, email, isAdmin, signOut }}>{children}</Ctx.Provider>;
+  return <Ctx.Provider value={{ cloud: CLOUD, ready, session, guest, email, isAdmin, signOut }}>{children}</Ctx.Provider>;
 }
 
-/** With Supabase switched on, nothing past this point renders until the visitor signs in. */
+/** The address asks for something only an account can do. */
+const wantsAccount = () => typeof window !== "undefined" && (window.location.hash === SIGN_IN || /^#(error|mint|redeem=)/.test(window.location.hash));
+
+/** Keep an unlock link through the sign-in round trip. */
+function keepRedeem() {
+  if (!window.location.hash.startsWith("#redeem=")) return;
+  try {
+    localStorage.setItem(PENDING_REDEEM, decodeURIComponent(window.location.hash.slice(8)));
+  } catch {}
+}
+
+/** Come back from an emailed link, whose key or fault is in the address. */
+const arriving = () => /^#(access_token|error)/.test(window.location.hash);
+
+/** With accounts switched on, nothing past this point renders until the visitor signs in or chooses to go without. */
 export function AuthGate({ children }: { children: React.ReactNode }) {
-  const { cloud, ready, session } = useAuth();
+  const { cloud, ready, session, guest } = useAuth();
+  const [asked, setAsked] = useState(wantsAccount);
+  useEffect(() => {
+    const read = () => {
+      keepRedeem();
+      setAsked(wantsAccount());
+    };
+    window.addEventListener("hashchange", read);
+    return () => window.removeEventListener("hashchange", read);
+  }, []);
   if (!cloud) return <>{children}</>;
   if (!ready)
     return (
@@ -106,8 +160,23 @@ export function AuthGate({ children }: { children: React.ReactNode }) {
         <Loader2 className="animate-spin text-gold/60" size={22} />
       </div>
     );
-  if (!session) return <SignIn />;
-  return <>{children}</>;
+  if (session) return <>{children}</>;
+  return <SignedOut guest={guest} asked={asked}>{children}</SignedOut>;
+}
+
+function SignedOut({ guest, asked, children }: { guest: boolean; asked: boolean; children: React.ReactNode }) {
+  const inside = asked || guest;
+  useEffect(() => {
+    if (!inside) leaveApp();
+  }, [inside]);
+  if (asked) return <SignIn />;
+  return guest ? <>{children}</> : null;
+}
+
+/** Leave the sign-in page for wherever the visitor was: their own paper, or the front door. */
+function goBack() {
+  history.replaceState(history.state, "", window.location.pathname + window.location.search);
+  window.dispatchEvent(new HashChangeEvent("hashchange"));
 }
 
 function hashError() {
@@ -148,6 +217,7 @@ function PasswordInput({ value, onChange, label, autoComplete, autoFocus }: { va
 }
 
 function SignIn() {
+  const { guest } = useAuth();
   const [mode, setMode] = useState<Mode>("code");
   const [step, setStep] = useState<"email" | "code">("email");
   const [email, setEmail] = useState("");
@@ -193,7 +263,7 @@ function SignIn() {
       options: { emailRedirectTo: window.location.origin + window.location.pathname, shouldCreateUser: true },
     });
     setBusy(false);
-    if (error) return setError(error.status === 429 ? "Too many emails just now. Wait a minute and try again." : error.message);
+    if (error) return setError(said(error));
     setEmail(e);
     setStep("code");
     setWait(60);
@@ -208,6 +278,7 @@ function SignIn() {
     setBusy(false);
     if (!error) return;
     if (error.status === 429) return setError("Too many tries just now. Wait a minute and try again.");
+    if (unreachable(error)) return setError(said(error));
     if (/not confirmed/i.test(error.message)) return setError("This email isn't confirmed yet. Use “Email me a code instead” to sign in.");
     setError("Wrong email or password. If you've never set a password, sign in with an email code, then set one from the account menu at the top.");
   };
@@ -221,7 +292,7 @@ function SignIn() {
     setError("");
     const { data, error } = await sb().auth.signUp({ email: e, password, options: { emailRedirectTo: window.location.origin + window.location.pathname } });
     setBusy(false);
-    if (error) return setError(error.status === 429 ? "Too many emails just now. Wait a minute and try again." : error.message);
+    if (error) return setError(said(error));
     if (data.session) return; // confirmation switched off: already signed in
     if (data.user && data.user.identities?.length === 0)
       return setError("There's already an account with this email. Sign in with your password, or with an email code if you never set one.");
@@ -236,6 +307,7 @@ function SignIn() {
     setError("");
     const { error } = await sb().auth.verifyOtp({ email, token, type: mode === "signup" ? "signup" : "email" });
     setBusy(false);
+    if (error && unreachable(error)) return setError(said(error));
     if (error) setError("That code didn't work. Check the latest email, or send a new one.");
   };
 
@@ -244,11 +316,12 @@ function SignIn() {
     setBusy(true);
     const { error } = await sb().auth.resend({ type: "signup", email, options: { emailRedirectTo: window.location.origin + window.location.pathname } });
     setBusy(false);
-    if (error) return setError(error.status === 429 ? "Too many emails just now. Wait a minute and try again." : error.message);
+    if (error) return setError(said(error));
     setWait(60);
   };
 
-  const lede = mode === "code" ? "Sign in with your email. No password needed." : mode === "password" ? "Sign in with your password." : "Create an account with a password.";
+  const now = useNow(60_000);
+  const lede = mode === "code" ? "With your email. No password needed." : mode === "password" ? "With your email and password." : "With your email and a password.";
 
   const emailField = (
     <label className="block">
@@ -273,22 +346,19 @@ function SignIn() {
   const link = "text-parchment-muted hover:text-gold-light";
 
   return (
-    <main className="relative z-10 flex min-h-screen items-center justify-center px-4 py-12">
-      <motion.div
-        initial={{ opacity: 0, y: 6 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.25, ease: "easeOut" }}
-        className="glass w-full max-w-md p-8"
-      >
-        <div className="mb-6 flex flex-col items-center text-center">
-          <span className="mb-4 flex items-baseline gap-1.5">
-            <span className="font-display text-3xl tracking-[-0.02em] text-parchment">Sepra</span>
-            <span className="font-sans text-[13px] font-semibold text-gold">OS</span>
-          </span>
-          <p className="eyebrow mb-1">Vita bene ordinata</p>
-          <h1 className="font-display text-4xl">Sepra OS</h1>
-          <div className="gold-rule mt-4 w-24" />
+    <main className="relative z-10 min-h-screen md:grid md:grid-cols-[1.15fr_1fr]">
+      <div className="relative h-[34vh] md:h-auto">{now && <PressPicture scene="court" now={now} className="absolute inset-0 h-full w-full" />}</div>
+      <div className="flex flex-col justify-center px-5 pb-12 pt-6 sm:px-10 md:min-h-screen md:py-12 lg:px-16">
+        <div className="w-full max-w-[420px]">
+        <div className="mb-8 flex items-center justify-between gap-4">
+          <p className="flex items-center gap-3 font-blackletter text-[34px] leading-none">
+            <Mark className="h-10 w-10" /> Sepra
+          </p>
+          <button type="button" className="link" onClick={goBack}>
+            Back
+          </button>
         </div>
+        <h1 className="mb-3 font-headline text-[52px] leading-[0.95] md:text-[64px]">{step !== "email" ? "Check your email" : mode === "signup" ? "Create your account" : "Sign in"}</h1>
 
         <AnimatePresence mode="wait">
           {step === "email" ? (
@@ -302,15 +372,15 @@ function SignIn() {
                 void (mode === "code" ? send() : mode === "password" ? signInPassword() : signUp());
               }}
             >
-              <p className="mb-4 text-center font-serif text-lg italic text-parchment-dim">{lede}</p>
-              {info && <p className="mb-3 rounded-lg border border-gold/25 px-3 py-2 text-xs leading-relaxed text-parchment-dim">{info}</p>}
+              <p className="mb-6 text-[20px] text-parchment-dim">{lede}</p>
+              {info && <p className="font-sans mb-3 px-3 py-2 text-xs leading-relaxed text-parchment-dim bg-obsidian-700/70">{info}</p>}
               {emailField}
               {mode === "password" && <PasswordInput label="Password" value={password} onChange={setPassword} autoComplete="current-password" autoFocus={!!email} />}
               {mode === "signup" && (
                 <>
                   <PasswordInput label="Password" value={password} onChange={setPassword} autoComplete="new-password" />
                   <PasswordInput label="Confirm password" value={confirmPw} onChange={setConfirmPw} autoComplete="new-password" />
-                  <p className="mt-1 text-[13px] text-parchment-muted">At least {MIN_PASSWORD} characters. We&apos;ll email a code once to confirm it&apos;s your address.</p>
+                  <p className="font-sans mt-1 text-[13px] text-parchment-muted">At least {MIN_PASSWORD} characters. We&apos;ll email a code once to confirm it&apos;s your address.</p>
                 </>
               )}
               <button type="submit" className="btn-gold mt-4 w-full" disabled={busy || !email.trim() || (mode !== "code" && !password)}>
@@ -318,7 +388,7 @@ function SignIn() {
                 {mode === "code" ? "Email me a sign-in code" : mode === "password" ? "Sign in" : "Create account"}
               </button>
 
-              <div className="mt-4 flex flex-col items-center gap-1.5 text-xs">
+              <div className="font-sans mt-4 flex flex-col items-start gap-1 text-[15px]">
                 {mode === "code" && (
                   <button type="button" className={cn("flex items-center gap-1.5", link)} onClick={() => switchMode("password")}>
                     <KeyRound size={12} /> Use a password instead
@@ -355,12 +425,12 @@ function SignIn() {
                 void verify();
               }}
             >
-              <p className="mb-4 text-center text-sm text-parchment-dim">
+              <p className="mb-6 text-[19px] text-parchment-dim">
                 We sent an email to <span className="text-gold-light">{email}</span>.<br />
                 {mode === "signup" ? "Enter its code to confirm your account." : "Tap the link in it, or enter its code here."}
               </p>
               <input
-                className="input text-center font-mono text-2xl tracking-[0.5em]"
+                className="input !text-[34px] font-headline tracking-[0.3em]"
                 inputMode="numeric"
                 autoComplete="one-time-code"
                 placeholder="••••••"
@@ -378,7 +448,7 @@ function SignIn() {
               <button type="submit" className="btn-gold mt-4 w-full" disabled={busy || code.length < 6}>
                 {busy ? <Loader2 size={15} className="animate-spin" /> : <ShieldCheck size={15} />} {mode === "signup" ? "Confirm" : "Sign in"}
               </button>
-              <div className="mt-3 flex items-center justify-between text-xs">
+              <div className="font-sans mt-3 flex items-center justify-between text-xs">
                 <button
                   type="button"
                   className="flex items-center gap-1 text-parchment-muted hover:text-parchment"
@@ -398,12 +468,13 @@ function SignIn() {
           )}
         </AnimatePresence>
 
-        {error && <p className="mt-4 rounded-lg border border-oxblood-500/50 px-3 py-2 text-sm text-oxblood-500">{error}</p>}
+        {error && <p className="mt-4 px-3 py-2 text-sm text-oxblood-500 bg-obsidian-700/70">{error}</p>}
 
-        <p className="mt-6 text-center text-[13px] leading-relaxed text-parchment-muted">
-          Everything you write is saved on your device. With Pro, it also syncs to your account so it follows you to any device.
+        <p className="font-sans mt-10 text-[14px] leading-relaxed text-parchment-dim">
+          {guest ? "What you have written here comes with you. " : "Everything you write is saved on your device. "}With Pro, it also syncs to your account so it follows you to any device.
         </p>
-      </motion.div>
+        </div>
+      </div>
     </main>
   );
 }
@@ -466,7 +537,7 @@ function PasswordDialog({ email, onClose }: { email: string; onClose: () => void
         aria-label="Password"
       >
         <div className="mb-1 flex items-center justify-between">
-          <h2 className="font-display text-2xl">Password</h2>
+          <h2 className="font-headline text-2xl">Password</h2>
           <button type="button" className="icon-btn" onClick={onClose} aria-label="Close">
             <X size={16} />
           </button>
@@ -482,7 +553,7 @@ function PasswordDialog({ email, onClose }: { email: string; onClose: () => void
           </>
         ) : (
           <>
-            <p className="text-xs text-parchment-muted">
+            <p className="font-sans text-xs text-parchment-muted">
               Set a password for <span className="text-parchment-dim">{email}</span>. Email codes keep working too.
             </p>
             <input type="email" className="hidden" autoComplete="username" value={email} readOnly />
@@ -490,11 +561,11 @@ function PasswordDialog({ email, onClose }: { email: string; onClose: () => void
             <PasswordInput label="Confirm password" value={pw2} onChange={setPw2} autoComplete="new-password" />
             {nonceSent && (
               <label className="mt-3 block">
-                <span className="text-xs text-parchment-dim">To keep your account safe, enter the code we just emailed to {email}.</span>
+                <span className="font-sans text-xs text-parchment-dim">To keep your account safe, enter the code we just emailed to {email}.</span>
                 <input className="input mt-1" inputMode="numeric" autoComplete="one-time-code" aria-label="Confirmation code" value={nonce} onChange={(e) => setNonce(e.target.value)} autoFocus />
               </label>
             )}
-            {error && <p className="mt-3 text-xs text-oxblood-500">{error}</p>}
+            {error && <p className="font-sans mt-3 text-xs text-oxblood-500">{error}</p>}
             <button className="btn-gold mt-5 w-full" disabled={busy || !pw || !pw2}>
               {busy ? <Loader2 size={15} className="animate-spin" /> : <KeyRound size={15} />} Save password
             </button>
@@ -507,11 +578,12 @@ function PasswordDialog({ email, onClose }: { email: string; onClose: () => void
 
 /** Top-bar password and sign-out buttons, shown only when accounts are on. */
 export function AccountButton() {
-  const { cloud, session, email } = useAuth();
+  const { cloud, session, guest, email } = useAuth();
   const [pwOpen, setPwOpen] = useState(false);
   const [outOpen, setOutOpen] = useState(false);
   const closeOut = useCallback(() => setOutOpen(false), []);
   const close = useCallback(() => setPwOpen(false), []);
+  if (cloud && guest) return <MenuRow icon={LogIn} label="Sign in or make an account" onClick={() => (window.location.hash = SIGN_IN)} />;
   if (!cloud || !session) return null;
   return (
     <>

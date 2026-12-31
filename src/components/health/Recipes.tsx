@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, Check, ChefHat, Clock, ExternalLink, ImagePlus, Link2, Loader2, Minus, Pencil, Plus, Search, Settings2, Sparkles, Trash2, Type, Users, X } from "lucide-react";
+import { ArrowLeft, ChefHat, Clock, ExternalLink, ImagePlus, Link2, Loader2, Minus, Pencil, Plus, Search, Settings2, Sparkles, Trash2, Type, Users, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { KeyBox } from "@/components/ai/KeyBox";
 import { Empty } from "@/components/ui/Empty";
@@ -12,6 +12,9 @@ import {
   closedSite, emptyDraft, estimateNutrition, formatAmount, isVideo, lineOf, makePhoto, MAX_FILES, parseAmount, partKcal, perServing, photoKey, readRecipe, readUrl, siteName, TAGS,
   type Draft, type Recipe, type Source,
 } from "@/lib/recipes";
+import { dropItem } from "@/components/ui/Feedback";
+import { Struck, Tick } from "@/components/ui/Tick";
+import { get, put } from "@/lib/aiStore";
 import { cn, uid } from "@/lib/utils";
 
 type View = { at: "list" } | { at: "add" } | { at: "draft"; draft: Draft; photo: string | null; read: boolean } | { at: "page"; id: string } | { at: "edit"; id: string };
@@ -87,8 +90,9 @@ export function Recipes() {
           onEdit={() => go({ at: "edit", id: current.id })}
           onDelete={() => {
             go({ at: "list" });
+            const photo = get<string | null>(photoKey(current.id), null);
             savePhoto(current.id, null);
-            setRecipes((all) => all.filter((r) => r.id !== current.id));
+            dropItem("recipes", current.id, current.title, { undone: () => photo && put(photoKey(current.id), photo) });
           }}
         />
       );
@@ -113,8 +117,8 @@ function Photo({ r, className }: { r: Pick<Recipe, "id" | "img" | "title">; clas
   // eslint-disable-next-line @next/next/no-img-element
   if (src) return <img src={src} alt="" loading="lazy" onError={() => setBroken(true)} className={cn("w-full object-cover", className)} />;
   return (
-    <div aria-hidden className={cn("flex w-full items-end border border-parchment/25 bg-obsidian-950/50 p-3", className)}>
-      <span className="font-display text-[44px] font-extrabold uppercase leading-none text-gold">{[...r.title][0]}</span>
+    <div aria-hidden className={cn("flex w-full items-end bg-obsidian-700/70 p-4", className)}>
+      <span className="font-headline text-[96px] uppercase leading-[0.75]">{[...r.title][0]}</span>
     </div>
   );
 }
@@ -144,7 +148,9 @@ function RecipeList({ recipes, onAdd, onOpen }: { recipes: Recipe[]; onAdd: () =
       }
     >
       {recipes.length === 0 ? (
-        <Empty>No recipes yet. Add a reel you saved, screenshots of its caption, a link, or your own words.</Empty>
+        <Empty art="pot" title="No recipes yet." action={{ label: "Add your first recipe", onClick: onAdd }}>
+          Use a reel you saved, screenshots of its caption, a link, or your own words.
+        </Empty>
       ) : (
         <>
           <div className="relative">
@@ -154,7 +160,7 @@ function RecipeList({ recipes, onAdd, onOpen }: { recipes: Recipe[]; onAdd: () =
           {tags.length > 0 && (
             <div className="no-scrollbar mt-3 flex gap-5 overflow-x-auto whitespace-nowrap font-sans text-[14.5px] font-semibold">
               {["", ...tags].map((t) => (
-                <button key={t} aria-pressed={t === on} onClick={() => setTag(t)} className={cn("border-b-2 py-1", t === on ? "border-gold" : "border-transparent text-parchment-muted hover:text-parchment")}>
+                <button key={t} aria-pressed={t === on} onClick={() => setTag(t)} className={cn("tap border-b-2 py-1", t === on ? "border-parchment" : "border-transparent text-parchment-muted hover:text-parchment")}>
                   {t || "All"}
                 </button>
               ))}
@@ -163,7 +169,7 @@ function RecipeList({ recipes, onAdd, onOpen }: { recipes: Recipe[]; onAdd: () =
           {shown.length === 0 ? (
             <p className="mt-6 text-[16px] italic text-parchment-muted">Nothing matches. Try another word{on ? ", or choose All" : ""}.</p>
           ) : (
-            <ul className="mt-5 grid grid-cols-2 gap-x-5 gap-y-8 md:grid-cols-3 lg:grid-cols-4">
+            <ul className="mt-8 grid grid-cols-2 gap-x-5 gap-y-10 md:grid-cols-3 md:gap-x-8">
               {shown.map((r) => {
                 const per = perServing(r);
                 const facts = [minutes(r) ? `${minutes(r)} min` : "", per?.protein && r.serves ? `${per.protein} g protein` : ""].filter(Boolean).join(", ");
@@ -171,7 +177,7 @@ function RecipeList({ recipes, onAdd, onOpen }: { recipes: Recipe[]; onAdd: () =
                   <li key={r.id} className="min-w-0">
                     <button className="group block w-full text-left" onClick={() => onOpen(r.id)}>
                       <Photo r={r} className="aspect-[4/3]" />
-                      <h3 className="mt-2.5 break-words font-display text-[19px] font-bold leading-[1.12] tracking-[-0.01em] group-hover:text-gold">{r.title}</h3>
+                      <h3 className="mt-2.5 break-words font-headline text-[22px] font-normal leading-[1.06] md:text-[28px] group-hover:text-gold">{r.title}</h3>
                       {facts && <p className="mt-1 text-[14px] text-parchment-muted">{facts}</p>}
                     </button>
                   </li>
@@ -506,7 +512,7 @@ function RecipeForm({ eyebrow, start, photo: firstPhoto, read, cancel, onCancel,
         <ol className="mt-2 space-y-3">
           {steps.map((s, i) => (
             <li key={s.id} className="flex items-start gap-2">
-              <span className="w-6 shrink-0 pt-1.5 font-display text-[22px] font-extrabold leading-none text-gold">{i + 1}</span>
+              <span className="w-6 shrink-0 pt-1.5 font-display text-[22px] font-extrabold leading-none">{i + 1}</span>
               <textarea rows={2} className="input min-w-0 flex-1 [field-sizing:content]" aria-label={`Step ${i + 1}`} value={s.text} onChange={(e) => setSteps((all) => all.map((x) => (x.id === s.id ? { ...x, text: e.target.value } : x)))} />
               <button type="button" className="icon-btn shrink-0" aria-label={`Remove step ${i + 1}`} onClick={() => setSteps((all) => all.filter((x) => x.id !== s.id))}>
                 <X size={15} />
@@ -523,7 +529,7 @@ function RecipeForm({ eyebrow, start, photo: firstPhoto, read, cancel, onCancel,
           {TAGS.map((t) => {
             const on = tags.includes(t);
             return (
-              <button type="button" key={t} aria-pressed={on} className={cn("border-b-2 py-1", on ? "border-gold" : "border-transparent text-parchment-muted hover:text-parchment")} onClick={() => setTags((all) => (on ? all.filter((x) => x !== t) : [...all, t]))}>
+              <button type="button" key={t} aria-pressed={on} className={cn("tap border-b-2 py-1", on ? "border-parchment" : "border-transparent text-parchment-muted hover:text-parchment")} onClick={() => setTags((all) => (on ? all.filter((x) => x !== t) : [...all, t]))}>
                 {t}
               </button>
             );
@@ -616,15 +622,15 @@ function NutritionFacts({ r, onCounted }: { r: Recipe; onCounted: (c: Counted) =
       <h3 className="font-sans text-[14.5px] font-semibold">
         Nutrition, {r.serves ? "per serving" : "whole recipe"}
       </h3>
-      <dl className="mt-1.5 grid grid-cols-4 border-y border-parchment/30 py-2.5">
+      <dl className="mt-2 flex flex-wrap gap-x-8 gap-y-3">
         {facts.map(([k, v]) => (
           <div key={k} className="flex flex-col-reverse">
             <dt className="font-sans text-[13px] text-parchment-muted">{k}</dt>
-            <dd className="font-display text-[21px] font-bold leading-tight tabular">{v}</dd>
+            <dd className="font-headline text-[34px] leading-none tabular">{v}</dd>
           </div>
         ))}
       </dl>
-      <p role="status" className="mt-1.5 text-[13.5px] italic text-parchment-muted">
+      <p role="status" className="font-sans mt-3 text-[14px] text-parchment-muted">
         {!needed
           ? `A rough AI estimate. Calories in brackets are ${r.serves ? "per serving" : "for the whole recipe. Edit it and add how many it serves to see one serving"}.`
           : !key
@@ -645,14 +651,13 @@ function RecipePage({ r, onBack, onCounted, onEdit, onDelete }: { r: Recipe; onB
   const [n, setN] = useState(base);
   const [tab, setTab] = useState<"ing" | "how">("ing");
   const [got, setGot] = useState<string[]>([]);
-  const [sure, setSure] = useState(false);
   const [saved] = useLocalStorage<string>(photoKey(r.id), "");
   const hasPhoto = !!(saved || r.img);
   const from = r.url ? siteName(r.url) : "";
 
   const ingredients = (
     <div>
-      <div className="flex items-center justify-between border-b border-parchment/30 pb-2">
+      <div className="flex items-center justify-between pb-2">
         <span className="flex items-center gap-1.5 font-sans text-[14.5px] font-semibold">
           <Users size={15} /> {r.serves ? "Serves" : "Times the recipe"}
         </span>
@@ -660,7 +665,7 @@ function RecipePage({ r, onBack, onCounted, onEdit, onDelete }: { r: Recipe; onB
           <button className="icon-btn" aria-label="Fewer" disabled={n <= 1} onClick={() => setN(n - 1)}>
             <Minus size={15} />
           </button>
-          <span aria-live="polite" className="w-8 text-center font-display text-[20px] font-bold tabular">{n}</span>
+          <span aria-live="polite" className="w-8 text-center font-headline text-[20px] tabular">{n}</span>
           <button className="icon-btn" aria-label="More" disabled={n >= 99} onClick={() => setN(n + 1)}>
             <Plus size={15} />
           </button>
@@ -670,7 +675,7 @@ function RecipePage({ r, onBack, onCounted, onEdit, onDelete }: { r: Recipe; onB
       {r.parts.map((p, pi) => (
         <div key={pi} className="mt-5 first-of-type:mt-3">
           {p.name && (
-            <h3 className="font-display text-[20px] font-bold">
+            <h3 className="font-headline text-[26px] font-normal">
               {p.name} <Cal n={partKcal(r, p.items)} />
             </h3>
           )}
@@ -681,11 +686,13 @@ function RecipePage({ r, onBack, onCounted, onEdit, onDelete }: { r: Recipe; onB
               const amount = formatAmount(i, n / base);
               return (
                 <li key={id}>
-                  <button role="checkbox" aria-checked={on} className="flex w-full items-center gap-3 border-b border-parchment/20 py-2.5 text-left" onClick={() => setGot((g) => (on ? g.filter((x) => x !== id) : [...g, id]))}>
-                    <span className={cn("grid h-5 w-5 shrink-0 place-items-center border-[1.5px]", on ? "border-parchment bg-parchment text-obsidian" : "border-parchment/50")}>{on && <Check size={13} strokeWidth={3} />}</span>
-                    <span className={cn("min-w-0 break-words text-[16.5px]", on && "text-parchment-muted line-through")}>
-                      {amount && <b>{amount} </b>}
-                      {i.name} <Cal n={partKcal(r, [i])} />
+                  <button role="checkbox" aria-checked={on} className="flex w-full items-center gap-3 py-2 text-left" onClick={() => setGot((g) => (on ? g.filter((x) => x !== id) : [...g, id]))}>
+                    <Tick on={on} />
+                    <span className={cn("min-w-0 break-words text-[18px]", on && "text-parchment-muted")}>
+                      <Struck on={on}>
+                        {amount && <b>{amount} </b>}
+                        {i.name} <Cal n={partKcal(r, [i])} />
+                      </Struck>
                     </span>
                   </button>
                 </li>
@@ -700,9 +707,9 @@ function RecipePage({ r, onBack, onCounted, onEdit, onDelete }: { r: Recipe; onB
   const method = r.steps.length ? (
     <ol className="space-y-5">
       {r.steps.map((s, i) => (
-        <li key={i} className="flex gap-4 border-b border-parchment/20 pb-5">
-          <span className="w-7 shrink-0 font-display text-[28px] font-extrabold leading-none text-gold tabular">{i + 1}</span>
-          <p className="min-w-0 break-words text-[17px] leading-snug">{s}</p>
+        <li key={i} className="flex gap-5">
+          <span className="w-8 shrink-0 font-headline text-[40px] leading-none tabular">{i + 1}</span>
+          <p className="min-w-0 break-words text-[20px] leading-[1.4]">{s}</p>
         </li>
       ))}
     </ol>
@@ -716,27 +723,20 @@ function RecipePage({ r, onBack, onCounted, onEdit, onDelete }: { r: Recipe; onB
         <button className="flex items-center gap-1.5 py-2 font-sans text-[14.5px] font-semibold hover:text-gold" onClick={onBack}>
           <ArrowLeft size={16} /> All recipes
         </button>
-        {sure ? (
-          <span className="flex items-center gap-2">
-            <button className="btn-ghost" onClick={() => setSure(false)}>Keep</button>
-            <button className="btn-oxblood" onClick={onDelete}>Delete</button>
-          </span>
-        ) : (
           <span className="flex items-center">
             <button className="icon-btn" aria-label="Edit recipe" onClick={onEdit}>
               <Pencil size={16} />
             </button>
-            <button className="icon-btn" aria-label="Delete recipe" onClick={() => setSure(true)}>
+            <button className="icon-btn" aria-label="Delete recipe" onClick={onDelete}>
               <Trash2 size={16} />
             </button>
           </span>
-        )}
       </div>
 
-      <div className={cn("grid items-end gap-x-10 gap-y-4 border-t-2 border-parchment pt-4", hasPhoto && "md:grid-cols-[1fr_1.1fr]")}>
+      <div className={cn("grid items-end gap-x-10 gap-y-6 pt-2", hasPhoto && "md:grid-cols-[1fr_1.1fr]")}>
         <div className="order-2 min-w-0 md:order-1">
           {r.tags.length > 0 && <p className="eyebrow">{r.tags.join(", ")}</p>}
-          <h2 className="mt-1 break-words font-display text-[34px] font-extrabold leading-[1.02] tracking-[-0.025em] md:text-[46px]">{r.title}</h2>
+          <h2 className="mt-1 break-words font-headline text-[34px] leading-[1.02] md:text-[64px]">{r.title}</h2>
           <p className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[15px] text-parchment-dim">
             {minutes(r) > 0 && (
               <span className="flex items-center gap-1.5">
@@ -753,7 +753,7 @@ function RecipePage({ r, onBack, onCounted, onEdit, onDelete }: { r: Recipe; onB
           </p>
           <NutritionFacts r={r} onCounted={onCounted} />
         </div>
-        {hasPhoto && <Photo r={r} className="order-1 h-52 md:order-2 md:h-80" />}
+        {hasPhoto && <Photo r={r} className="order-1 h-52 md:order-2 md:h-[400px]" />}
       </div>
 
       <div className="mt-6 lg:hidden">
@@ -763,7 +763,7 @@ function RecipePage({ r, onBack, onCounted, onEdit, onDelete }: { r: Recipe; onB
       <div className="mt-8 hidden gap-12 lg:grid lg:grid-cols-[1fr_1.2fr]">
         {ingredients}
         <div>
-          <h3 className="mb-4 border-b border-parchment/30 pb-3 font-display text-[24px] font-extrabold leading-none">Method</h3>
+          <h3 className="mb-6 font-headline text-[34px] font-normal leading-none">Method</h3>
           {method}
         </div>
       </div>

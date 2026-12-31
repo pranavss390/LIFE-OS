@@ -1,30 +1,39 @@
 "use client";
 
+import { PAGES } from "@/lib/pages";
 import { AnimatePresence, MotionConfig, motion } from "framer-motion";
 import { Settings2 } from "lucide-react";
-import { useEffect, useRef } from "react";
-import { parseHash, useHashRoute } from "@/hooks/useHashRoute";
-import { FrontPage } from "./FrontPage";
+import { useEffect } from "react";
+import { useHashRoute } from "@/hooks/useHashRoute";
+import { reveal, usePlace } from "@/hooks/usePlace";
+import { FrontPage, SectionHead, WorkspaceHead } from "./FrontPage";
 import { SmoothScroll } from "./SmoothScroll";
-import { Rise } from "@/components/ui/Rise";
+import { Feedback } from "@/components/ui/Feedback";
+import { Guard } from "@/components/ui/Guard";
 import { QUOTES } from "@/lib/quotes";
 import { ModuleTabs, TopNav } from "./TopNav";
 import { LockedModule, ProProvider, usePro } from "@/components/pro/Pro";
-import { Mint } from "@/components/pro/Mint";
-import { Members } from "@/components/pro/Members";
-import { Assistant } from "@/components/ai/Assistant";
 import { SyncProvider } from "@/components/sync/Sync";
 import { RoomCallProvider } from "@/components/studies/RoomCall";
 import { ReminderDaemon } from "@/components/command/reminderCore";
 import { AuthGate, AuthProvider, PENDING_REDEEM, useAuth } from "@/components/auth/Auth";
 import { PomodoroProvider } from "@/components/studies/PomodoroTimer";
+import { lazySection, loadAllSections } from "@/lib/lazySection";
+import { registerServiceWorker } from "@/lib/webpush";
 import { catchSync } from "@/lib/digicampus";
 import { setSectionTitle } from "@/lib/pageTitle";
 import { CLOUD } from "@/lib/supabase";
+import { watchFaults } from "@/lib/fault";
 import { installTracking } from "@/lib/sync";
+
+// Fetched after the page itself, so a front page never waits for them.
+const Mint = lazySection(() => import("@/components/pro/Mint"), (m) => m.Mint);
+const Members = lazySection(() => import("@/components/pro/Members"), (m) => m.Members);
+const Assistant = lazySection(() => import("@/components/ai/Assistant"), (m) => m.Assistant, null);
 
 export function Shell() {
   // Opened by the DigiCampus bookmarklet: keep the numbers, drop them from the address bar.
+  useEffect(watchFaults, []);
   useEffect(() => {
     // Before anything is saved, or the DigiCampus numbers would never be marked for upload.
     if (CLOUD) installTracking();
@@ -39,13 +48,16 @@ export function Shell() {
           <SyncProvider>
             <RoomCallProvider>
               <ReminderDaemon />
+              <Feedback />
               <SmoothScroll />
               <MotionConfig reducedMotion="user">
                 <PomodoroProvider>
                   <ShellInner />
                 </PomodoroProvider>
               </MotionConfig>
-              <Assistant />
+              <Guard fallback={null}>
+                <Assistant />
+              </Guard>
             </RoomCallProvider>
           </SyncProvider>
         </ProProvider>
@@ -55,10 +67,10 @@ export function Shell() {
 }
 
 function ShellInner() {
-  const { chapter, mod, hash } = useHashRoute();
+  const { chapter, mod, hash, deep } = useHashRoute();
   const { isPro, status, openDialog } = usePro();
   const isMint = hash === "#mint";
-  const { cloud } = useAuth();
+  const { cloud, guest } = useAuth();
 
   // Unlock links: yourdomain.com/#redeem=LOS1…  → open the Pro dialog and redeem
   useEffect(() => {
@@ -74,23 +86,23 @@ function ShellInner() {
 
   // An unlock link opened while signed out: redeem it once the visitor is in.
   useEffect(() => {
-    if (!cloud || status === "checking" || window.location.hash.startsWith("#redeem=")) return;
+    if (!cloud || guest || status === "checking" || window.location.hash.startsWith("#redeem=")) return;
     let pending = "";
     try {
       pending = localStorage.getItem(PENDING_REDEEM) || "";
       localStorage.removeItem(PENDING_REDEEM);
     } catch {}
     if (pending) openDialog(pending);
-  }, [cloud, status, openDialog]);
+  }, [cloud, guest, status, openDialog]);
   const Module = mod.Component;
 
-  // Every route change scrolls; the first one is the page load, already at the top.
-  const loaded = useRef(false);
+  // Once this page has settled, fetch the rest, so every section opens at once and works with no connection.
   useEffect(() => {
-    if (!hash) return;
-    reveal(hash, !loaded.current);
-    loaded.current = true;
-  }, [hash]);
+    const t = setTimeout(() => void loadAllSections().then(registerServiceWorker), 2500);
+    return () => clearTimeout(t);
+  }, []);
+
+  usePlace(hash);
 
   // A link to where the address already points fires no hashchange, so reveal it by hand.
   useEffect(() => {
@@ -104,7 +116,7 @@ function ShellInner() {
   }, []);
 
   useEffect(() => {
-    setSectionTitle(isMint ? "The Mint · Sepra OS" : chapter.workspace ? `${chapter.title} · Sepra OS` : `${mod.label} · ${chapter.short} · Sepra OS`);
+    setSectionTitle(isMint ? "The Mint · Sepra" : chapter.workspace ? `${chapter.title} · Sepra` : `${mod.label} · ${chapter.short} · Sepra`);
   }, [mod, chapter, isMint]);
 
   if (isMint)
@@ -121,44 +133,44 @@ function ShellInner() {
     <>
       <TopNav active={chapter} />
       <main className="relative z-10 mx-auto max-w-7xl px-4 pb-24 pt-2 sm:px-6 lg:px-8">
-        <AnimatePresence mode="wait">
+        {/* a saved link starts afresh, so Command isn't played out first */}
+        <AnimatePresence key={deep ? "deep" : "home"} mode="wait">
           <motion.div
             key={chapter.id}
-            initial={{ opacity: 0, y: 12 }}
+            data-page={chapter.id}
+            initial={{ opacity: 0, y: 6 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -8 }}
-            transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+            exit={{ opacity: 0, transition: { duration: 0.09 } }}
+            transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
           >
-            {chapter.workspace ? (
+            {chapter.id === "settings" ? (
+              <div className="min-h-[100svh]">
+                <h1 className="mb-4 mt-6 font-headline text-[56px] font-normal leading-none md:mt-10 md:text-[84px]">Settings</h1>
+                <ModuleTabs chapter={chapter} activeId={mod.id} />
+                <p className="-mt-3 mb-10 max-w-[44em] text-[18px] leading-snug text-parchment-dim md:text-[20px]">{mod.blurb}</p>
+                <Guard key={mod.id}>
+                  <Module />
+                </Guard>
+              </div>
+            ) : chapter.workspace ? (
               <>
-                <header className="mb-8 mt-6 grid gap-4 md:grid-cols-12 md:items-end">
-                  <div className="md:col-span-8">
-                    <p className="eyebrow mb-2">
-                      Chapter {chapter.numeral} · {chapter.scene}
-                    </p>
-                    <Rise key={chapter.id} text={chapter.title} className="font-display text-[44px] font-extrabold leading-[0.95] tracking-[-0.03em] md:text-[64px]" />
-                  </div>
-                  <p className="font-display text-[18px] italic leading-snug text-parchment-dim md:col-span-4 md:border-l md:border-parchment/30 md:pl-6">
-                    “{chapter.quotes[0].text}” <span className="whitespace-nowrap font-sans text-[13px] font-semibold not-italic text-parchment">{chapter.quotes[0].author}</span>
-                  </p>
-                </header>
-                {/* a workspace has no tab row, so its settings sit behind a link */}
+                <Guard fallback={null}>
+                  <WorkspaceHead chapter={chapter} />
+                </Guard>
                 <p className="-mt-4 mb-4 flex justify-end">
-                  {mod.settings ? (
-                    <a href={`#${chapter.id}`} className="font-sans text-[13px] font-semibold underline-offset-4 hover:underline">
-                      Back to the {chapter.modules[0].label.toLowerCase()}
-                    </a>
-                  ) : (
-                    <a href={`#${chapter.id}-settings`} className="flex items-center gap-1.5 font-sans text-[13px] font-semibold text-parchment-dim underline-offset-4 hover:text-parchment hover:underline">
-                      <Settings2 size={13} aria-hidden /> {chapter.short} settings
-                    </a>
-                  )}
+                  <a href="#settings-notes" className="tap flex items-center gap-1.5 font-sans text-[13px] font-semibold text-parchment-dim underline-offset-4 hover:text-parchment hover:underline">
+                    <Settings2 size={13} aria-hidden /> Notes settings
+                  </a>
                 </p>
-                <Module />
+                <Guard>
+                  <Module />
+                </Guard>
               </>
             ) : (
               <>
-            <FrontPage chapter={chapter} />
+            <Guard title="The front page could not open">
+              <FrontPage chapter={chapter} />
+            </Guard>
             <div id="module-anchor" data-chapter={chapter.id} className="scroll-mt-[calc(var(--nav-h)+8px)]" />
             {/* min height: while sections swap the page must stay tall enough to scroll the tabs to the top */}
             <div className="min-h-[100svh]">
@@ -166,24 +178,23 @@ function ShellInner() {
             <AnimatePresence mode="wait">
               <motion.div
                 key={mod.id}
-                initial={{ opacity: 0, y: 18 }}
+                data-page={`${chapter.id}/${mod.id}`}
+                initial={{ opacity: 0, y: 6 }}
                 animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, transition: { duration: 0.15 } }}
-                transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+                exit={{ opacity: 0, transition: { duration: 0.09 } }}
+                transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
               >
-                <div className="mb-8 max-w-3xl">
-                  <h2 className="flex items-center gap-3 font-display text-[40px] font-extrabold leading-none tracking-[-0.025em] md:text-[48px]">
-                    {mod.label}
-                    {mod.pro && <span className="chip border-gold text-gold">Pro</span>}
-                  </h2>
-                  <p className="mt-2 font-display text-[20px] italic leading-snug text-parchment-dim">{mod.blurb}</p>
-                </div>
+                <Guard fallback={<h2 className="mb-7 font-headline text-[44px] font-normal leading-none md:text-[60px]">{mod.label}</h2>}>
+                  <SectionHead chapter={chapter} mod={mod} />
+                </Guard>
                 {mod.pro && status === "checking" ? (
                   <div className="h-[520px]" />
                 ) : mod.pro && !isPro ? (
                   <LockedModule mod={mod} />
                 ) : (
-                  <Module />
+                  <Guard>
+                    <Module />
+                  </Guard>
                 )}
               </motion.div>
             </AnimatePresence>
@@ -200,7 +211,7 @@ function ShellInner() {
               <span key={k} className="flex">
                 {Object.values(QUOTES).flat().slice(0, 14).map((q, i) => (
                   <span key={i} className="pr-10">
-                    “{q.text}” <span className="font-sans text-[13px] font-semibold not-italic text-gold">{q.author}</span>
+                    “{q.text}” <span className="font-sans text-[13px] font-semibold not-italic text-parchment-dim">{q.author}</span>
                   </span>
                 ))}
               </span>
@@ -208,35 +219,17 @@ function ShellInner() {
           </div>
         </div>
         <div className="mx-auto flex max-w-7xl flex-col items-center gap-1 px-4 py-8 text-center sm:px-6 lg:px-8">
-          <p className="font-blackletter text-4xl">The Sepra</p>
+          <p className="font-blackletter text-4xl">Sepra</p>
           <p className="font-sans text-[13px] font-semibold text-parchment-dim">Printed on this device only. Back it up from the account menu at the top.</p>
           <p className="mt-3 font-sans text-[13px] text-parchment-muted">
-            <a href="/about" className="-my-2 inline-block px-1 py-2 hover:text-parchment">About</a>
-            <span aria-hidden> · </span>
-            <a href="/founder" className="-my-2 inline-block px-1 py-2 hover:text-parchment">Founder</a>
+            {PAGES.map(([name, href]) => (
+              <a key={href} href={href} className="-my-2 inline-block px-2 py-2 hover:text-parchment">
+                {name}
+              </a>
+            ))}
           </p>
         </div>
       </footer>
     </>
   );
-}
-
-/**
- * A section link (#command-schedule) opens below the chapter's front page, so bring its tabs
- * into view; a chapter link (#studies) goes to the top. A new chapter fades in after the old
- * one leaves, so wait for its tabs to mount.
- */
-function reveal(hash: string, onLoad: boolean) {
-  const { chapter } = parseHash(hash);
-  if (chapter.workspace || !hash.startsWith(`#${chapter.id}-`)) {
-    if (!onLoad) window.scrollTo({ top: 0, behavior: "smooth" });
-    return;
-  }
-  const until = performance.now() + 2000;
-  const seek = () => {
-    const tabs = document.querySelector<HTMLElement>(`#module-anchor[data-chapter="${chapter.id}"]`);
-    if (tabs) tabs.scrollIntoView({ behavior: "smooth" });
-    else if (performance.now() < until) requestAnimationFrame(seek);
-  };
-  seek();
 }

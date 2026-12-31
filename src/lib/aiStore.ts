@@ -1,11 +1,11 @@
 /** Storage and checks shared by the assistant's tools. */
+import { readSaved, saveRaw } from "@/lib/shape";
 
 const P = "lifeos:";
 
 export function get<T>(key: string, seed: T): T {
   try {
-    const raw = localStorage.getItem(P + key);
-    return raw === null ? seed : ((JSON.parse(raw) as T) ?? seed);
+    return readSaved(key, localStorage.getItem(P + key), seed) ?? seed;
   } catch {
     return seed;
   }
@@ -14,7 +14,7 @@ export function get<T>(key: string, seed: T): T {
 export function put(key: string, value: unknown) {
   const full = P + key;
   const raw = JSON.stringify(value);
-  localStorage.setItem(full, raw);
+  if (!saveRaw(full, raw)) throw new Error("This device's storage is full, so nothing was saved.");
   window.dispatchEvent(new CustomEvent("lifeos-storage", { detail: { key: full, raw } }));
 }
 

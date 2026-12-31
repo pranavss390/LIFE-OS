@@ -2,7 +2,8 @@
 
 import { Pin, Trash2 } from "lucide-react";
 import { useState } from "react";
-import { Empty } from "@/components/ui/Empty";
+import { Empty, focusField } from "@/components/ui/Empty";
+import { dropItem } from "@/components/ui/Feedback";
 import { cn } from "@/lib/utils";
 import { useInbox } from "./jottings";
 import type { Course } from "./store";
@@ -22,7 +23,7 @@ export function Inbox({ courses, file, open }: { courses: Course[]; file: (text:
 
   return (
     <div>
-      <h2 className="font-display text-[34px] font-extrabold leading-none tracking-[-0.025em]">Inbox</h2>
+      <h2 className="font-headline text-[34px] leading-none">Inbox</h2>
       <p className="mt-2 text-parchment-dim">Thoughts you jotted down, ready to file to a course.</p>
       <textarea
         aria-label="New note"
@@ -43,7 +44,7 @@ export function Inbox({ courses, file, open }: { courses: Course[]; file: (text:
       {filed && (
         <p role="status" className="mt-3 font-sans text-[14px] font-semibold">
           Filed to {filed.course}.{" "}
-          <button className="text-gold underline underline-offset-4" onClick={() => open(filed.page)}>
+          <button className="underline underline-offset-4" onClick={() => open(filed.page)}>
             Open the page
           </button>
         </p>
@@ -52,7 +53,9 @@ export function Inbox({ courses, file, open }: { courses: Course[]; file: (text:
       <div className="mt-6 border-t-2 border-parchment">
         {sorted.length === 0 ? (
           <div className="pt-4">
-            <Empty>Nothing waiting. Use Jot at the top of any page.</Empty>
+            <Empty art="note" title="Nothing waiting." action={{ label: "Jot something down", onClick: () => focusField("New note") }}>
+              Write above, or press Jot at the top of any page.
+            </Empty>
           </div>
         ) : (
           <ul className="divide-y divide-parchment/20">
@@ -91,7 +94,7 @@ export function Inbox({ courses, file, open }: { courses: Course[]; file: (text:
                   <button className={cn("icon-btn", n.pinned && "text-gold")} aria-pressed={n.pinned} aria-label="Pin note" title={n.pinned ? "Unpin" : "Pin"} onClick={() => setItems((all) => all.map((x) => (x.id === n.id ? { ...x, pinned: !x.pinned } : x)))}>
                     <Pin size={15} />
                   </button>
-                  <button className="icon-btn" aria-label="Delete note" title="Delete" onClick={() => setItems((all) => all.filter((x) => x.id !== n.id))}>
+                  <button className="icon-btn" aria-label="Delete note" title="Delete" onClick={() => dropItem("notes", n.id, n.text)}>
                     <Trash2 size={15} />
                   </button>
                 </div>

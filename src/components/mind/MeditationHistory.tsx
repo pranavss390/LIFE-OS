@@ -1,6 +1,6 @@
 "use client";
 
-import { Award, Hourglass } from "lucide-react";
+import { Hourglass } from "lucide-react";
 import { Panel } from "@/components/ui/Panel";
 import { MiniBars } from "@/components/ui/MiniBars";
 import { useLocalStorage } from "@/hooks/useLocalStorage";
@@ -29,29 +29,28 @@ export function MeditationHistory() {
   }
 
   return (
-    <Panel title="Practice" eyebrow="Fourteen days of sitting" icon={Hourglass} tone="oxblood" delay={0.1}>
-      <div className="mb-5 grid grid-cols-3 gap-3">
+    <Panel title="Your practice" eyebrow="Minutes sat, last fourteen days" icon={Hourglass} delay={0.1}>
+      <div className="mb-9 flex flex-wrap gap-x-12 gap-y-6">
         {[
-          ["Total", `${total}m`],
+          ["Total", `${total} min`],
           ["Days sat", `${sessionsDays}`],
           ["Streak", `${streak}`],
         ].map(([l, v]) => (
-          <div key={l} className="border-t border-parchment/40 pt-3">
-            <p className="text-[13px] text-parchment-muted">{l}</p>
-            <p className="font-display text-2xl tabular text-gold-light">{v}</p>
+          <div key={l}>
+            <p className="font-headline text-[44px] leading-none">{v}</p>
+            <p className="mt-1 font-sans text-[14px] text-parchment-dim">{l}</p>
           </div>
         ))}
       </div>
-      <MiniBars values={values} labels={days.map(weekdayShort)} height={90} tone="green" target={10} format={(v) => `${v} min`} />
+      <MiniBars values={values} labels={days.map(weekdayShort)} height={130} tone="green" target={10} format={(v) => `${v} min`} />
       <p className="eyebrow mb-2 mt-6">Milestones</p>
       <ul className="space-y-2">
         {MILESTONES.map((m) => {
           const got = total >= m.mins;
           return (
-            <li key={m.mins} className={cn("flex items-center gap-3 rounded-lg border px-3 py-2 text-sm", got ? "border-gold/40 bg-gold/[0.06]" : "border-parchment/[0.08] text-parchment-dim")}>
-              <Award size={16} className={got ? "text-gold" : "text-parchment-muted"} />
+            <li key={m.mins} className={cn("flex items-baseline gap-3 text-[18px]", !got && "text-parchment-muted")}>
               <span className="flex-1">{m.name}</span>
-              <span className="text-xs tabular text-parchment-muted">{m.mins} min</span>
+              <span className="font-sans text-xs tabular text-parchment-muted">{got ? "Reached" : `${m.mins.toLocaleString()} min`}</span>
             </li>
           );
         })}

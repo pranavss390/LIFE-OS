@@ -9,7 +9,6 @@ import {
   Copy,
   Download,
   FilePlus2,
-  FileText,
   FolderPlus,
   Inbox as InboxIcon,
   Link2,
@@ -32,6 +31,7 @@ import {
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useLocalStorage } from "@/hooks/useLocalStorage";
+import { ask, askText } from "@/components/ui/Feedback";
 import { cn } from "@/lib/utils";
 import { NoteEditor } from "./NoteEditor";
 import { Inbox } from "./Inbox";
@@ -83,7 +83,7 @@ export function NotesApp() {
   const [stats, setStats] = useState({ words: 0 });
   const [rev, setRev] = useState(0); // bumps when any doc is saved (backlinks, search)
   const [customKeys, setCustomKeys] = useLocalStorage<Bindings>("notes-shortcuts", {});
-  const [keysOpen, setKeysOpen] = useLocalStorage<boolean>("notes-shortcuts-open", true);
+  const [keysOpen, setKeysOpen] = useLocalStorage<boolean>("notes-shortcuts-open", false);
   const [keysDialog, setKeysDialog] = useState(false);
   const [firacOpen, setFiracOpen] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useLocalStorage<boolean>("notes-sidebar", true);
@@ -298,9 +298,10 @@ export function NotesApp() {
     return kids.flatMap((k) => [k, ...descendants(k)]);
   };
 
-  const deletePage = (p: PageMeta) => {
+  const deletePage = async (p: PageMeta) => {
     const ids = [p.id, ...descendants(p.id)];
-    if (!confirm(`Delete “${p.title || "Untitled"}”${ids.length > 1 ? ` and its ${ids.length - 1} sub-page(s)` : ""}? This can't be undone.`)) return;
+    const kids = ids.length - 1;
+    if (!(await ask(`Delete “${p.title || "Untitled"}”?`, `${kids ? `${kids === 1 ? "The page" : `The ${kids} pages`} inside it will go too. ` : ""}This can't be undone.`))) return;
     ids.forEach(deleteDoc);
     trashIds(ids);
     setPages((all) => all.filter((x) => !ids.includes(x.id)));
@@ -319,17 +320,17 @@ export function NotesApp() {
     setPages((all) => all.map((x) => (ids.includes(x.id) ? { ...x, courseId, parentId: x.id === p.id ? null : x.parentId } : x)));
   };
 
-  const addCourse = () => {
-    const name = prompt("Course name", "New course");
+  const addCourse = async () => {
+    const name = await askText("New course", "Course name", "", "Add course");
     if (!name?.trim()) return;
     const c: Course = { id: nid(), name: name.trim(), color: COURSE_COLORS[courses.length % COURSE_COLORS.length], createdAt: Date.now() };
     setCourses((all) => [...all, c]);
     newPage(c.id, null, "");
   };
 
-  const deleteCourse = (c: Course) => {
+  const deleteCourse = async (c: Course) => {
     const ids = pages.filter((p) => p.courseId === c.id).map((p) => p.id);
-    if (!confirm(`Delete the course “${c.name}”${ids.length ? ` and its ${ids.length} page(s)` : ""}? This can't be undone.`)) return;
+    if (!(await ask(`Delete the course “${c.name}”?`, `${ids.length ? `Its ${ids.length === 1 ? "page" : `${ids.length} pages`} will go too. ` : ""}This can't be undone.`))) return;
     ids.forEach(deleteDoc);
     trashIds([...ids, c.id]);
     setPages((all) => all.filter((p) => p.courseId !== c.id));
@@ -427,8 +428,8 @@ export function NotesApp() {
       open={open}
       newPage={newPage}
       addCourse={addCourse}
-      renameCourse={(c) => {
-        const name = prompt("Rename course", c.name);
+      renameCourse={async (c) => {
+        const name = await askText("Rename the course", "Course name", c.name);
         if (name?.trim()) setCourses((all) => all.map((x) => (x.id === c.id ? { ...x, name: name.trim() } : x)));
       }}
       recolorCourse={(c) =>
@@ -521,7 +522,7 @@ export function NotesApp() {
               ))}
             </nav>
           )}
-          <button className="ml-auto flex items-center gap-1.5 rounded-full border border-parchment/10 px-2.5 py-1 hover:text-parchment" onClick={() => setSwitcher(true)}>
+          <button className="tap ml-auto flex items-center gap-1.5 px-1 py-1 font-semibold hover:text-gold" onClick={() => setSwitcher(true)}>
             <Search size={12} /> Jump to page{" "}
             <span className="hidden sm:inline">
               <Kbd combo={bindings.jump} />
@@ -529,7 +530,7 @@ export function NotesApp() {
           </button>
           {current && (
             <button
-              className="flex items-center gap-1.5 rounded-full border border-parchment/10 px-2.5 py-1 hover:text-parchment"
+              className="flex items-center gap-1.5 px-1 py-1 font-semibold hover:text-gold"
               onClick={() => setFocus((f) => !f)}
               aria-pressed={focus}
               title={`${focus ? "Leave full screen (Esc)" : "Full-screen writing"} · ${comboKeys(bindings.focus).join(" ")}`}
@@ -543,15 +544,14 @@ export function NotesApp() {
         {inInbox ? (
           <Inbox courses={courses} file={fileJotting} open={open} />
         ) : !current ? (
-          <div className="glass flex min-h-[50vh] flex-col items-center justify-center gap-4 p-10 text-center">
-            <FileText size={28} className="text-gold/60" />
-            <p className="font-serif text-xl italic text-parchment-dim">{courses.length ? "Pick a page, or start a new one." : "Start with a course — one for each subject."}</p>
+          <div className="flex min-h-[50vh] flex-col items-start justify-center gap-5">
+            <p className="max-w-[560px] font-headline text-[44px] leading-none md:text-[64px]">{courses.length ? "Pick a page, or start a new one." : "Start with a course, one for each subject."}</p>
             <button className="btn-gold" onClick={() => (courses.length ? newPage(courses[0].id) : addCourse())}>
               <Plus size={15} /> {courses.length ? "New page" : "New course"}
             </button>
           </div>
         ) : (
-          <motion.article key={current.id} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3 }} className={cn("glass px-5 py-6 sm:px-10 sm:py-8", focus && "mx-auto max-w-3xl border-transparent bg-transparent shadow-none")}>
+          <motion.article key={current.id} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3 }} className={cn("pt-3", focus && "mx-auto max-w-3xl ")}>
             <PageHeader
               page={current}
               words={stats.words}
@@ -569,19 +569,19 @@ export function NotesApp() {
               courses={courses}
             />
             {storageFull && (
-              <p className="mb-3 rounded-lg border border-oxblood-500/50 px-3 py-2 text-sm text-oxblood-500">
+              <p className="mb-3 px-3 py-2 text-sm text-oxblood-500 bg-obsidian-700/70">
                 This device&apos;s storage is full, so the latest changes weren&apos;t saved. Export or delete some pages, then keep typing.
               </p>
             )}
             <NoteEditor key={current.id} pageId={current.id} pages={pageRefs} createPage={createFromLink} openPage={open} onSaved={onSaved} bindings={getBindings} />
 
             {(subPages.length > 0 || backlinks.length > 0) && (
-              <footer className="mt-4 grid gap-4 border-t border-parchment/[0.08] pt-5 sm:grid-cols-2">
+              <footer className="mt-4 grid gap-4 border-t border-parchment/20 pt-5 sm:grid-cols-2">
                 {subPages.length > 0 && (
                   <div>
                     <p className="eyebrow mb-2">Sub-pages</p>
                     {subPages.map((p) => (
-                      <button key={p.id} onClick={() => open(p.id)} className="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-sm text-parchment-dim hover:bg-gold/5 hover:text-parchment">
+                      <button key={p.id} onClick={() => open(p.id)} className="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-sm text-parchment-dim hover:bg-obsidian-700/70 hover:text-parchment">
                         <span>{p.icon}</span> <span className="truncate">{p.title || "Untitled"}</span>
                       </button>
                     ))}
@@ -593,9 +593,9 @@ export function NotesApp() {
                       <Link2 size={11} /> Linked from
                     </p>
                     {backlinks.map((p) => (
-                      <button key={p.id} onClick={() => open(p.id)} className="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-sm text-parchment-dim hover:bg-gold/5 hover:text-parchment">
+                      <button key={p.id} onClick={() => open(p.id)} className="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-sm text-parchment-dim hover:bg-obsidian-700/70 hover:text-parchment">
                         <span>{p.icon}</span> <span className="truncate">{p.title || "Untitled"}</span>
-                        <span className="ml-auto text-[13px] text-parchment-muted">{courseOf(p.courseId)?.name}</span>
+                        <span className="font-sans ml-auto text-[13px] text-parchment-muted">{courseOf(p.courseId)?.name}</span>
                       </button>
                     ))}
                   </div>
@@ -650,7 +650,7 @@ function Sidebar(s: SidebarProps) {
             <div
               className={cn(
                 "group flex items-center gap-1 rounded-lg pr-1 text-sm transition",
-                p.id === s.currentId ? "bg-gold/15 text-parchment" : "text-parchment-dim hover:bg-parchment/[0.05] hover:text-parchment",
+                p.id === s.currentId ? "bg-obsidian-600 text-parchment" : "text-parchment-dim hover:bg-parchment/[0.05] hover:text-parchment",
               )}
               style={{ paddingLeft: 6 + depth * 14 }}
             >
@@ -684,7 +684,7 @@ function Sidebar(s: SidebarProps) {
   return (
     <div className="space-y-4">
       <div className="relative">
-        <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-gold/60" />
+        <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-parchment-muted" />
         <input id="notes-search" className="input pl-9 pr-8" placeholder="Search notes" value={s.query} onChange={(e) => s.setQuery(e.target.value)} aria-label="Search notes" />
         {s.query && (
           <button className="absolute right-2 top-1/2 -translate-y-1/2 text-parchment-muted hover:text-parchment" onClick={() => s.setQuery("")} aria-label="Clear search">
@@ -699,11 +699,11 @@ function Sidebar(s: SidebarProps) {
             {s.results.length} result{s.results.length === 1 ? "" : "s"}
           </p>
           {s.results.map(({ p, snippet }) => (
-            <button key={p.id} onClick={() => s.open(p.id)} className="mb-1 w-full rounded-lg px-2 py-2 text-left hover:bg-gold/5">
+            <button key={p.id} onClick={() => s.open(p.id)} className="mb-1 w-full rounded-lg px-2 py-2 text-left hover:bg-obsidian-700/70">
               <span className="flex items-center gap-2 text-sm">
                 {p.icon} <span className="truncate">{p.title || "Untitled"}</span>
               </span>
-              {snippet && <span className="mt-0.5 line-clamp-2 block text-[13px] text-parchment-muted">{snippet}</span>}
+              {snippet && <span className="font-sans mt-0.5 line-clamp-2 block text-[13px] text-parchment-muted">{snippet}</span>}
             </button>
           ))}
         </div>
@@ -712,10 +712,10 @@ function Sidebar(s: SidebarProps) {
           <button
             onClick={() => s.open(INBOX)}
             aria-current={s.currentId === INBOX ? "page" : undefined}
-            className={cn("flex w-full items-center gap-2 px-2 py-2 text-left font-sans text-[15px] font-semibold", s.currentId === INBOX ? "bg-gold/15 text-parchment" : "text-parchment-dim hover:bg-parchment/[0.05] hover:text-parchment")}
+            className={cn("flex w-full items-center gap-2 px-2 py-2 text-left font-sans text-[15px] font-semibold", s.currentId === INBOX ? "bg-obsidian-600 text-parchment" : "text-parchment-dim hover:bg-parchment/[0.05] hover:text-parchment")}
           >
             <InboxIcon size={15} /> <span className="flex-1">Inbox</span>
-            {jottings.length > 0 && <span className="tabular text-gold">{jottings.length}</span>}
+            {jottings.length > 0 && <span className="tabular">{jottings.length}</span>}
           </button>
           {(
             <div>
@@ -725,7 +725,7 @@ function Sidebar(s: SidebarProps) {
                 <button
                   key={p.id}
                   onClick={() => s.open(p.id)}
-                  className={cn("flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-sm", p.id === s.currentId ? "bg-gold/15 text-parchment" : "text-parchment-dim hover:bg-parchment/[0.05]")}
+                  className={cn("flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-sm", p.id === s.currentId ? "bg-obsidian-600 text-parchment" : "text-parchment-dim hover:bg-parchment/[0.05]")}
                 >
                   <span>{p.icon}</span> <span className="truncate">{p.title || "Untitled"}</span>
                 </button>
@@ -749,7 +749,7 @@ function Sidebar(s: SidebarProps) {
                       {c.collapsed ? <ChevronRight size={13} className="text-parchment-muted" /> : <ChevronDown size={13} className="text-parchment-muted" />}
                       <span className={cn("h-2.5 w-2.5 shrink-0 rounded-full", COURSE_COLOR_CLASS[c.color])} />
                       <span className="truncate font-display text-[15px]">{c.name}</span>
-                      <span className="text-[13px] text-parchment-muted">{count}</span>
+                      <span className="font-sans text-[13px] text-parchment-muted">{count}</span>
                     </button>
                     <button className="icon-btn h-6 w-6 opacity-60 group-hover:opacity-100" onClick={() => s.newPage(c.id)} title="New page" aria-label={`New page in ${c.name}`}>
                       <FilePlus2 size={13} />
@@ -765,11 +765,11 @@ function Sidebar(s: SidebarProps) {
                     />
                   </div>
                   {!c.collapsed && (
-                    <div className="ml-2 border-l border-parchment/[0.08] pl-1">
+                    <div className="ml-2 border-l border-parchment/20 pl-1">
                       {count ? (
                         tree(c.id, null, 0)
                       ) : (
-                        <button className="px-3 py-1.5 text-xs text-parchment-muted hover:text-gold-light" onClick={() => s.newPage(c.id)}>
+                        <button className="font-sans px-3 py-1.5 text-xs text-parchment-muted hover:text-gold-light" onClick={() => s.newPage(c.id)}>
                           + Add a page
                         </button>
                       )}
@@ -778,7 +778,7 @@ function Sidebar(s: SidebarProps) {
                 </div>
               );
             })}
-            <button onClick={s.addCourse} className="mt-1 flex w-full items-center gap-2 rounded-lg border border-dashed border-parchment/[0.14] px-3 py-2 text-sm text-parchment-muted hover:border-gold/40 hover:text-parchment">
+            <button onClick={s.addCourse} className="mt-1 flex w-full items-center gap-2 px-3 py-2 font-sans text-[15px] font-semibold text-parchment-dim hover:text-parchment">
               <Plus size={14} /> New course
             </button>
           </div>
@@ -807,7 +807,7 @@ function Menu({ items, label, icon }: { items: MenuEntry[]; label: string; icon?
         {icon ?? <MoreHorizontal size={14} />}
       </button>
       {open && (
-        <div className="glass absolute right-0 z-40 mt-1 w-52 p-1 shadow-pop" role="menu">
+        <div className="glass absolute right-0 z-40 mt-1 w-52 p-1 border-parchment" role="menu">
           {items.map(([text, Icon, fn, danger]) => (
             <button
               key={text}
@@ -816,7 +816,7 @@ function Menu({ items, label, icon }: { items: MenuEntry[]; label: string; icon?
                 setOpen(false);
                 fn();
               }}
-              className={cn("flex w-full items-center gap-2 rounded-md px-2.5 py-1.5 text-left text-sm hover:bg-gold/10", danger ? "text-oxblood-500" : "text-parchment-dim")}
+              className={cn("flex w-full items-center gap-2 rounded-md px-2.5 py-1.5 text-left text-sm hover:bg-obsidian-700", danger ? "text-oxblood-500" : "text-parchment-dim")}
             >
               <Icon size={14} /> {text}
             </button>
@@ -859,15 +859,15 @@ function PageHeader({
     <header className="mb-4">
       <div className="mb-2 flex items-start justify-between gap-3">
         <div className="relative">
-          <button className="rounded-xl p-1 text-5xl leading-none transition hover:bg-gold/10" onClick={() => setPicker((p) => !p)} title="Change icon" aria-label="Change page icon">
+          <button className="rounded-xl p-1 text-5xl leading-none transition hover:bg-obsidian-700" onClick={() => setPicker((p) => !p)} title="Change icon" aria-label="Change page icon">
             {page.icon}
           </button>
           {picker && (
-            <div className="glass absolute left-0 top-full z-30 mt-1 grid w-64 grid-cols-5 gap-1 p-2 shadow-pop">
+            <div className="glass absolute left-0 top-full z-30 mt-1 grid w-64 grid-cols-5 gap-1 p-2 border-parchment">
               {PAGE_ICONS.map((i) => (
                 <button
                   key={i}
-                  className="rounded-md p-1.5 text-2xl hover:bg-gold/10"
+                  className="rounded-md p-1.5 text-2xl hover:bg-obsidian-700"
                   onClick={() => {
                     onIcon(i);
                     setPicker(false);
@@ -880,7 +880,7 @@ function PageHeader({
           )}
         </div>
         <div className="flex items-center gap-1">
-          <button className="btn-ghost py-1 text-xs" onClick={actions.firac} title="Make notes from a PDF or text: FIRAC, summary or your own prompt">
+          <button className="font-sans btn-ghost py-1 text-xs" onClick={actions.firac} title="Make notes from a PDF or text: FIRAC, summary or your own prompt">
             <Sparkles size={13} /> Make notes
           </button>
           <button className={cn("icon-btn", page.pinned && "text-gold")} onClick={actions.pin} title={page.pinned ? "Unpin" : "Pin to top"} aria-label={page.pinned ? "Unpin page" : "Pin page"}>
@@ -911,14 +911,14 @@ function PageHeader({
             (document.querySelector(".notes-prose") as HTMLElement | null)?.focus();
           }
         }}
-        className="w-full resize-none overflow-hidden bg-transparent font-display text-4xl leading-tight text-parchment placeholder:text-parchment-muted/50 focus:outline-none md:text-5xl"
+        className="w-full resize-none overflow-hidden bg-transparent font-headline text-4xl leading-tight text-parchment placeholder:text-parchment-muted/50 focus:outline-none md:text-5xl"
         aria-label="Page title"
       />
-      <p className="mt-2 text-[13px] text-parchment-muted">
+      <p className="font-sans mt-2 text-[13px] text-parchment-muted">
         Edited {ago(page.updatedAt)} · {words} word{words === 1 ? "" : "s"}
       </p>
       {moving && (
-        <div className="mt-3 flex flex-wrap items-center gap-2 rounded-lg border border-parchment/10 p-2 text-sm">
+        <div className="mt-3 flex flex-wrap items-center gap-2 p-2 text-sm bg-obsidian-700/70">
           <span className="text-parchment-muted">Move to</span>
           {courses
             .filter((c) => c.id !== page.courseId)
@@ -935,7 +935,7 @@ function PageHeader({
                 {c.name}
               </button>
             ))}
-          <button className="ml-auto text-xs text-parchment-muted hover:text-parchment" onClick={() => setMoving(false)}>
+          <button className="font-sans ml-auto text-xs text-parchment-muted hover:text-parchment" onClick={() => setMoving(false)}>
             Cancel
           </button>
         </div>
@@ -995,14 +995,14 @@ function Switcher({
           <motion.div
             role="dialog"
             aria-label="Jump to page"
-            className="glass w-full max-w-lg p-2 shadow-pop"
+            className="glass w-full max-w-lg p-2 border-parchment"
             initial={{ y: -10, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
             exit={{ y: -10, opacity: 0 }}
             onClick={(e) => e.stopPropagation()}
           >
             <div className="relative">
-              <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-gold/60" />
+              <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-parchment-muted" />
               <input
                 autoFocus
                 className="input border-0 bg-transparent pl-9 text-base"
@@ -1027,20 +1027,20 @@ function Switcher({
                   key={p.id}
                   onMouseEnter={() => setI(n)}
                   onClick={() => pick(n)}
-                  className={cn("flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm", n === i ? "bg-gold/15 text-parchment" : "text-parchment-dim")}
+                  className={cn("flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm", n === i ? "bg-obsidian-600 text-parchment" : "text-parchment-dim")}
                 >
                   <span>{p.icon}</span>
                   <span className="truncate">{p.title || "Untitled"}</span>
-                  <span className="ml-auto shrink-0 text-[13px] text-parchment-muted">{courseOf(p.courseId)?.name}</span>
+                  <span className="font-sans ml-auto shrink-0 text-[13px] text-parchment-muted">{courseOf(p.courseId)?.name}</span>
                 </button>
               ))}
               {q.trim() && canCreate && (
                 <button
                   onMouseEnter={() => setI(list.length)}
                   onClick={() => pick(list.length)}
-                  className={cn("flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm", i === list.length ? "bg-gold/15 text-parchment" : "text-parchment-dim")}
+                  className={cn("flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm", i === list.length ? "bg-obsidian-600 text-parchment" : "text-parchment-dim")}
                 >
-                  <Plus size={14} className="text-gold" /> New page “{q.trim()}”
+                  <Plus size={14} /> New page “{q.trim()}”
                 </button>
               )}
               {!total && <p className="px-3 py-3 text-sm text-parchment-muted">No pages yet.</p>}

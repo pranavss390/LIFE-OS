@@ -1,4 +1,4 @@
--- Sepra OS: reminders that arrive with every tab closed, sent by the database on a 1-minute timer.
+-- Sepra: reminders that arrive with every tab closed, sent by the database on a 1-minute timer.
 -- Run after schema.sql (re-running is safe). Two ways out, each switched on by its Vault secrets:
 --   Email through Resend:
 --     select vault.create_secret('re_...', 'resend_key');
@@ -130,7 +130,7 @@ begin
         headers := jsonb_build_object('x-push-secret', push_secret, 'Content-Type', 'application/json'),
         body := jsonb_build_object(
           'email', r.email,
-          'title', 'Sepra OS · ' || r.title,
+          'title', 'Sepra · ' || r.title,
           'body', case when r.lead_minutes = 0 then 'Due now · ' else 'Due ' || lead_text || ' · ' end || when_text
                   || case when r.note <> '' then E'\n' || r.note else '' end,
           'tag', r.id,
@@ -144,7 +144,7 @@ begin
         url := 'https://api.resend.com/emails',
         headers := jsonb_build_object('Authorization', 'Bearer ' || key, 'Content-Type', 'application/json'),
         body := jsonb_build_object(
-          'from', 'Sepra OS <reminders@sepra.in>',
+          'from', 'Sepra <reminders@sepra.in>',
           'to', jsonb_build_array(r.email),
           'subject', case when r.lead_minutes = 0 then r.title || ' · due now' else r.title || ' · ' || lead_text end,
           'html',
@@ -158,8 +158,8 @@ begin
             || '<h1 style="margin:0 0 10px;font-size:34px;line-height:1.05;font-weight:bold;letter-spacing:-0.5px">' || html_escape(r.title) || '</h1>'
             || '<p style="margin:0 0 18px;font-size:17px;font-style:italic;color:#4A4640">' || html_escape(when_text) || '</p>'
             || case when r.note <> '' then '<p style="margin:0 0 20px;padding-top:14px;border-top:1px solid #B9B2A3;font-size:16px;line-height:1.55">' || html_escape(r.note) || '</p>' else '' end
-            || '<p style="margin:0 0 26px"><a href="https://sepra.in/#command-reminders" style="color:#C4311D;font-family:''Arial Narrow'',Arial,sans-serif;font-size:14px;font-weight:bold;text-decoration:underline">Open in Sepra OS</a></p>'
-            || '<p style="margin:0;padding-top:10px;border-top:1px solid #151311;font-family:''Arial Narrow'',Arial,sans-serif;font-size:11px;color:#6B665C;text-align:center">Printed for you by Sepra OS. Change or stop this reminder in the app.</p>'
+            || '<p style="margin:0 0 26px"><a href="https://sepra.in/#command-reminders" style="color:#C4311D;font-family:''Arial Narrow'',Arial,sans-serif;font-size:14px;font-weight:bold;text-decoration:underline">Open in Sepra</a></p>'
+            || '<p style="margin:0;padding-top:10px;border-top:1px solid #151311;font-family:''Arial Narrow'',Arial,sans-serif;font-size:11px;color:#6B665C;text-align:center">Printed for you by Sepra. Change or stop this reminder in the app.</p>'
             || '</div></div>'
         )
       );

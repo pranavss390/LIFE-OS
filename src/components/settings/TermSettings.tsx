@@ -7,7 +7,7 @@ import { NumberInput } from "@/components/ui/NumberInput";
 import { useNow } from "@/hooks/useNow";
 import { dayKey } from "@/lib/utils";
 import { layOut, TERM_SYSTEM_DEFAULT, TERM_SYSTEMS, withAuto, type TermSystem } from "@/lib/termSystem";
-import type { Term, TermEvent } from "@/components/command/TermPlanner";
+import type { Term, TermEvent } from "@/components/command/termCore";
 import { Choice, Field, Row } from "./SettingsKit";
 
 const addDays = (ymd: string, n: number) => {
@@ -77,7 +77,7 @@ export function TermSettings() {
           }}
           options={Object.values(TERM_SYSTEMS).map((p) => ({ value: p.id, label: p.label }))}
         />
-        <p className="mt-2 text-[13px] text-parchment-muted">{TERM_SYSTEMS[sys.id].about}</p>
+        <p className="font-sans mt-2 text-[13px] text-parchment-muted">{TERM_SYSTEMS[sys.id].about}</p>
         {sys.id === "custom" && (
           <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
             <Field label="Called">
@@ -126,7 +126,7 @@ export function TermSettings() {
                 <Check size={13} /> Saved
               </span>
             )}
-            <a href="#studies-term" className="ml-auto font-sans text-[13px] font-semibold underline-offset-4 hover:underline">
+            <a href="#studies-term" className="tap ml-auto font-sans text-[13px] font-semibold underline-offset-4 hover:underline">
               See the term
             </a>
           </div>

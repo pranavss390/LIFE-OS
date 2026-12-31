@@ -98,7 +98,7 @@ export function FiracDialog({
         <div className="mb-3 flex items-start justify-between">
           <div>
             <p className="eyebrow mb-0.5">AI · Gemini</p>
-            <h2 className="font-display text-2xl">{mode === "brief" ? "Fill this case brief" : "Make notes"}</h2>
+            <h2 className="font-headline text-2xl">{mode === "brief" ? "Fill this case brief" : "Make notes"}</h2>
           </div>
           <div className="flex items-center gap-1">
             {gemini && (
@@ -115,7 +115,7 @@ export function FiracDialog({
         {!gemini || keys ? (
           <>
             {gemini && (
-              <div className="mb-4 rounded-xl border border-racing-500/40 bg-racing-700/20 p-3 text-xs text-parchment-dim">
+              <div className="font-sans mb-4 p-5 text-xs text-parchment-dim bg-obsidian-700/70">
                 Connected to Gemini.
                 <button
                   className="ml-2 text-oxblood-500 underline"
@@ -148,7 +148,7 @@ export function FiracDialog({
                   ["text", "Paste text", FileText],
                 ] as const
               ).map(([id, label, Icon]) => (
-                <button key={id} onClick={() => setTab(id)} aria-pressed={tab === id} className={cn("flex items-center justify-center gap-1.5 rounded-lg border py-2 text-sm transition", tab === id ? "border-gold bg-gold/10 text-gold-light" : "border-parchment/10 text-parchment-muted hover:text-parchment")}>
+                <button key={id} onClick={() => setTab(id)} aria-pressed={tab === id} className={cn("flex items-center justify-center gap-1.5 border-b-[2.5px] py-2 text-[15px] font-semibold transition-colors", tab === id ? "border-parchment" : "border-transparent text-parchment-muted hover:text-parchment")}>
                   <Icon size={14} /> {label}
                 </button>
               ))}
@@ -171,7 +171,7 @@ export function FiracDialog({
                   }}
                 />
                 <button
-                  className="flex w-full flex-col items-center gap-1 rounded-xl border border-dashed border-gold/30 px-4 py-6 text-sm text-parchment-dim transition hover:border-gold/60"
+                  className="flex w-full flex-col items-center gap-1 border-[1.5px] border-dashed border-parchment/50 px-4 py-6 text-sm text-parchment-dim transition hover:border-gold/60"
                   onClick={() => pick.current?.click()}
                   onDragOver={(e) => e.preventDefault()}
                   onDrop={(e) => {
@@ -194,7 +194,7 @@ export function FiracDialog({
               <>
                 <textarea className="input min-h-[150px] resize-y text-sm" placeholder="Paste the judgment or your case notes here…" aria-label="Case text" value={text} onChange={(e) => setText(e.target.value)} />
                 {mode === "notes" && pageText && pageText.trim().length > 40 && (
-                  <button className="mt-1.5 text-xs text-gold hover:text-gold-light" onClick={() => setText(pageText)}>
+                  <button className="font-sans mt-1.5 text-xs text-gold hover:text-gold-light" onClick={() => setText(pageText)}>
                     Use this page's text
                   </button>
                 )}
@@ -216,12 +216,12 @@ export function FiracDialog({
                       key={id}
                       aria-pressed={style === id}
                       onClick={() => setStyle(id)}
-                      className={cn("rounded-lg border px-2 py-2 text-left transition", style === id ? "border-gold bg-gold/10" : "border-parchment/10 hover:border-gold/40")}
+                      className={cn("border-l-[5px] bg-obsidian-700/70 px-2 py-2 text-left transition", style === id ? "border-parchment" : "border-transparent hover:bg-obsidian-600")}
                     >
                       <span className={cn("flex items-center gap-1.5 text-sm", style === id ? "text-gold-light" : "text-parchment-dim")}>
                         <Icon size={13} /> {label}
                       </span>
-                      <span className="mt-0.5 block text-[13px] leading-snug text-parchment-muted">{hint}</span>
+                      <span className="font-sans mt-0.5 block text-[13px] leading-snug text-parchment-muted">{hint}</span>
                     </button>
                   ))}
                 </div>
@@ -240,7 +240,7 @@ export function FiracDialog({
               <input className="input mt-3 text-sm" placeholder="Optional: e.g. focus on the contract issues" aria-label="Extra instruction" value={extra} onChange={(e) => setExtra(e.target.value)} />
             )}
 
-            <div className="mt-3 flex flex-wrap items-center gap-1.5 text-xs">
+            <div className="font-sans mt-3 flex flex-wrap items-center gap-1.5 text-xs">
               <span className="text-parchment-muted">Speed</span>
               {(
                 [
@@ -248,39 +248,39 @@ export function FiracDialog({
                   [false, "More careful"],
                 ] as const
               ).map(([v, label]) => (
-                <button key={label} aria-pressed={fast === v} onClick={() => setFast(v)} className={cn("chip", fast === v ? "border-gold bg-gold/15 text-gold-light" : "border-parchment/10 text-parchment-muted")}>
+                <button key={label} aria-pressed={fast === v} onClick={() => setFast(v)} className="pick mr-2.5">
                   {label}
                 </button>
               ))}
             </div>
 
             {mode === "notes" && (
-              <div className="mt-3 flex gap-1.5 text-xs">
+              <div className="font-sans mt-3 flex gap-1.5 text-xs">
                 {(
                   [
                     ["new", "Make a new page"],
                     ["append", "Add to this page"],
                   ] as const
                 ).map(([id, label]) => (
-                  <button key={id} aria-pressed={dest === id} onClick={() => setDest(id)} className={cn("chip", dest === id ? "border-gold bg-gold/15 text-gold-light" : "border-parchment/10 text-parchment-muted")}>
+                  <button key={id} aria-pressed={dest === id} onClick={() => setDest(id)} className="pick mr-2.5">
                     {label}
                   </button>
                 ))}
               </div>
             )}
 
-            {error && <p className="mt-3 rounded-lg border border-oxblood-500/50 px-3 py-2 text-xs text-oxblood-500">{error}</p>}
+            {error && <p className="font-sans mt-3 px-3 py-2 text-xs text-oxblood-500 bg-obsidian-700/70">{error}</p>}
 
             <button className="btn-gold mt-4 w-full" disabled={!ok || busy} onClick={run}>
               {busy ? <Loader2 size={15} className="animate-spin" /> : <Scale size={15} />} {busy ? `Working… ${secs}s` : mode === "brief" ? "Fill the brief" : mkStyle === "firac" ? "Make FIRAC notes" : mkStyle === "summary" ? "Make summary" : "Make notes"}
             </button>
             {busy && (
-              <p className="mt-2 text-[13px] text-parchment-muted">
+              <p className="font-sans mt-2 text-[13px] text-parchment-muted">
                 {secs < 8 ? "Sending the case to Gemini." : secs < 40 ? "Gemini is reading it. Long cases take a while." : "Still reading. A big or scanned PDF can take a minute or two; pasting just the key pages is much faster."}
               </p>
             )}
-            <p className="mt-3 text-[13px] leading-relaxed text-parchment-muted">
-              The case is sent to Google to be read; it isn't stored by Sepra OS. On the free tier Google may use it to improve its products, so avoid confidential files. AI can misread a case: always check the result against the original.
+            <p className="font-sans mt-3 text-[13px] leading-relaxed text-parchment-muted">
+              The case is sent to Google to be read; it isn't stored by Sepra. On the free tier Google may use it to improve its products, so avoid confidential files. AI can misread a case: always check the result against the original.
             </p>
           </>
         )}

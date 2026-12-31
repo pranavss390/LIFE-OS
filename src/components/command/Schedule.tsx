@@ -1,9 +1,12 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
-import { CalendarClock, Check, ChevronLeft, ChevronRight, Pencil, Plus, Trash2 } from "lucide-react";
+import { CalendarClock, ChevronLeft, ChevronRight, Pencil, Plus, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { Panel } from "@/components/ui/Panel";
+import { choose, dropItem, undoBar } from "@/components/ui/Feedback";
+import { get, put } from "@/lib/aiStore";
+import { Struck, Tick } from "@/components/ui/Tick";
 import { Empty } from "@/components/ui/Empty";
 import { useNow } from "@/hooks/useNow";
 import { cn, dayKey, formatTime12, toMinutes } from "@/lib/utils";
@@ -12,16 +15,25 @@ import { reviseBlock, useRecord } from "@/lib/record";
 import { BlockComposer } from "./BlockComposer";
 
 /** Remove one block: for a repeating one, either just this date or every occurrence. */
-export function removeBlock(setBlocks: (f: (b: Block[]) => Block[]) => void, b: Block, date: string) {
-  if (!b.date) {
-    const only = confirm(`“${b.title}” repeats (${repeatLabel(b)}).\n\nOK = skip it on ${prettyDate(date)} only.\nCancel = then choose whether to delete every one.`);
-    if (only) return setBlocks((all) => all.map((x) => (x.id === b.id ? { ...x, skip: [...(x.skip ?? []), date] } : x)));
-    if (!confirm(`Delete “${b.title}” from every day it repeats on?`)) return;
-  }
-  setBlocks((all) => all.filter((x) => x.id !== b.id));
+export async function removeBlock(b: Block, date: string) {
+  if (b.date) return dropItem("schedule", b.id, b.title);
+  const day = prettyDate(date);
+  const what = await choose(
+    `Delete “${b.title}”?`,
+    [
+      { label: `Only on ${day}`, value: "one" },
+      { label: "Every one", value: "all" },
+    ],
+    `It repeats: ${repeatLabel(b)}.`,
+  );
+  if (what === "all") dropItem("schedule", b.id, b.title);
+  if (what !== "one") return;
+  const skip = (f: (days: string[]) => string[]) => put("schedule", get<Block[]>("schedule", []).map((x) => (x.id === b.id ? { ...x, skip: f(x.skip ?? []) } : x)));
+  skip((days) => [...days, date]);
+  undoBar(`Deleted “${b.title}” on ${day}`, () => skip((days) => days.filter((d) => d !== date)));
 }
 
-/** Order of the Day: any single date, with its day and date shown. */
+/** Any single date, hour by hour. */
 export function Schedule({ date, setDate }: { date: string; setDate: (key: string) => void }) {
   const { blocks, setBlocks, mark, doneIds: doneOn } = useRecord();
   // the composer: open for a new block, or on the block being changed
@@ -37,8 +49,7 @@ export function Schedule({ date, setDate }: { date: string; setDate: (key: strin
 
   return (
     <Panel
-      title="Order of the Day"
-      eyebrow={shown ? `${DAY_LONG[weekdayOf(shown)]} · ${prettyDate(shown, { day: "numeric", month: "long", year: "numeric" })}` : " "}
+      title={shown ? prettyDate(shown, { weekday: "long", day: "numeric", month: "long" }) : "\u00a0"}
       icon={CalendarClock}
       className="h-full"
       action={
@@ -56,13 +67,15 @@ export function Schedule({ date, setDate }: { date: string; setDate: (key: strin
           <ChevronRight size={16} />
         </button>
         {!isToday && (
-          <button className="btn-ghost text-xs" onClick={() => setDate(today)}>
+          <button className="font-sans btn-ghost text-xs" onClick={() => setDate(today)}>
             Today
           </button>
         )}
-        <span className="ml-auto text-xs tabular text-parchment-muted">
-          {doneIds.filter((id) => list.some((b) => b.id === id)).length}/{list.length} done
-        </span>
+        {list.length > 0 && (
+          <span className="font-sans ml-auto text-[14px] tabular text-parchment-dim">
+            {doneIds.filter((id) => list.some((b) => b.id === id)).length} of {list.length} done
+          </span>
+        )}
       </div>
 
       <AnimatePresence initial={false}>
@@ -84,9 +97,11 @@ export function Schedule({ date, setDate }: { date: string; setDate: (key: strin
       </AnimatePresence>
 
       {list.length === 0 ? (
-        <Empty>An unwritten day. Add your first block.</Empty>
+        <Empty art="day" title="An unwritten day." action={{ label: "Add your first block", onClick: () => setComposing("new") }}>
+          Give the hours a shape before they slip away.
+        </Empty>
       ) : (
-        <ol className="relative space-y-2 before:absolute before:bottom-2 before:left-[68px] before:top-2 before:w-px before:bg-gold/10">
+        <ol className="relative before:absolute ">
           <AnimatePresence initial={false}>
             {list.map((b) => {
               const s = toMinutes(b.start);
@@ -96,26 +111,27 @@ export function Schedule({ date, setDate }: { date: string; setDate: (key: strin
               const past = ticked || (isToday ? nowMin >= e : shown < today);
               const progress = live ? (nowMin - s) / (e - s) : 0;
               return (
-                <motion.li key={b.id} layout initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 10 }} className="group relative grid grid-cols-[60px_1fr] items-stretch gap-2 sm:gap-4">
-                  <div className="pt-2 text-right text-[13px] tabular text-parchment-muted">{formatTime12(b.start)}</div>
-                  <span className={cn("absolute left-[64px] top-3 h-2 w-2 rounded-full ring-4 ring-obsidian", CATEGORY[b.category].dot, live && "animate-pulse")} />
-                  <div className={cn("relative ml-3 overflow-hidden rounded-lg border border-l-2 border-parchment/[0.08] px-3 py-2 transition", CATEGORY[b.category].bar, live ? "border-gold/30 bg-racing-700/25 shadow-glow" : past ? "bg-transparent" : "bg-parchment/[0.05]")}>
-                    {live && <motion.div className="absolute inset-y-0 left-0 bg-gold/[0.06]" initial={false} animate={{ width: `${progress * 100}%` }} />}
+                <motion.li key={b.id} layout initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 10 }} className="group relative grid grid-cols-[64px_1fr] items-stretch gap-3 sm:grid-cols-[76px_1fr] sm:gap-5">
+                  <div className="font-sans pt-3.5 text-[14px] tabular text-parchment-dim">{formatTime12(b.start)}</div>
+                  <div className={cn("relative mb-1.5 overflow-hidden border-l-[6px] bg-obsidian-700/70 px-4 py-3 transition-colors", CATEGORY[b.category].bar, live && "!bg-gold/20")}>
+                    {live && <span aria-hidden className="absolute bottom-0 left-0 h-[4px] bg-gold" style={{ width: `${progress * 100}%` }} />}
                     <div className="relative flex items-center gap-2 max-sm:-mr-2 max-sm:gap-x-1.5 max-sm:[&>.icon-btn]:w-7">
                       <button
                         onClick={() => mark(shown, b, ticked ? "open" : "done")}
                         aria-label={ticked ? `Mark “${b.title}” not done` : `Mark “${b.title}” done`}
                         aria-pressed={ticked}
-                        className={cn("relative flex h-5 w-5 shrink-0 items-center after:absolute after:-inset-2.5 after:content-[''] justify-center rounded border transition", ticked ? "border-racing-500 bg-racing-700 text-parchment" : "border-gold/30 hover:border-gold")}
+                        className="relative shrink-0 after:absolute after:-inset-2.5 after:content-['']"
                       >
-                        {ticked && <Check size={12} />}
+                        <Tick on={ticked} />
                       </button>
                       <div className="min-w-0 flex-1">
-                        <p className={cn("text-[16px] leading-snug", past && "text-parchment-dim", ticked && "line-through decoration-gold/30")}>{b.title}</p>
-                        <p className="text-[13px] tabular text-parchment-muted">
+                        <p className={cn("text-[19px] leading-snug", past && "text-parchment-dim")}>
+                          <Struck on={ticked}>{b.title}</Struck>
+                        </p>
+                        <p className={cn("font-sans text-[13px] tabular", live ? "text-parchment" : "text-parchment-muted")}>
+                          {live && <span className="mr-2 font-bold">Now</span>}
                           {formatTime12(b.start)} – {formatTime12(b.end)} · {CATEGORY[b.category].label}
                           {b.place ? ` · ${b.place}` : ""} · {repeatLabel(b)}
-                          {live && <span className="ml-2 text-gold-light">● now</span>}
                         </p>
                       </div>
                       {b.src !== "digicampus" && (
@@ -123,7 +139,7 @@ export function Schedule({ date, setDate }: { date: string; setDate: (key: strin
                           <Pencil size={14} />
                         </button>
                       )}
-                      <button className="icon-btn transition focus-visible:opacity-100 group-hover:opacity-100 [@media(hover:hover)]:opacity-0" aria-label="Delete block" onClick={() => removeBlock(setBlocks, b, shown)}>
+                      <button className="icon-btn transition focus-visible:opacity-100 group-hover:opacity-100 [@media(hover:hover)]:opacity-0" aria-label="Delete block" onClick={() => void removeBlock(b, shown)}>
                         <Trash2 size={14} />
                       </button>
                     </div>

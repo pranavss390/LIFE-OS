@@ -68,7 +68,7 @@ export function Mint() {
   function unlock(text: string, silent = false) {
     const k = parseMintKey(text);
     if (!k) return silent ? undefined : setKeyError("That isn't a mint key. It starts with LOSKEY1.");
-    if (!mintKeyMatches(k)) return silent ? undefined : setKeyError("This key belongs to a different build of Sepra OS — codes from it won't work here.");
+    if (!mintKeyMatches(k)) return silent ? undefined : setKeyError("This key belongs to a different build of Sepra — codes from it won't work here.");
     setJwk(k);
     setKeyError("");
     if (remember) {
@@ -99,7 +99,7 @@ export function Mint() {
 
   const link = (code: string) => `${window.location.origin}${window.location.pathname}#redeem=${code}`;
   const message = (r: Issued) =>
-    `Hi ${r.n}! Here's your Sepra OS Pro pass — valid until ${fmt(r.e)}.\n\nTap to unlock: ${link(r.code)}\n\nOr paste this code in the app (Unlock Pro):\n${r.code}`;
+    `Hi ${r.n}! Here's your Sepra Pro pass — valid until ${fmt(r.e)}.\n\nTap to unlock: ${link(r.code)}\n\nOr paste this code in the app (Unlock Pro):\n${r.code}`;
 
   const copy = async (text: string, what: string) => {
     try {
@@ -113,8 +113,8 @@ export function Mint() {
     <div className="mx-auto max-w-5xl">
       <header className="mb-8">
         <p className="eyebrow mb-2">Owner only</p>
-        <h1 className="font-display text-4xl md:text-5xl">The Mint</h1>
-        <p className="mt-2 max-w-2xl font-serif text-lg italic text-parchment-dim">
+        <h1 className="font-headline text-4xl md:text-5xl">The Mint</h1>
+        <p className="mt-2 max-w-2xl font-serif text-lg text-parchment-dim">
           Strike a Pro pass for a friend who&apos;s paid. Each code carries their name and the last day it&apos;s good for, and can&apos;t be forged
           without your key.
         </p>
@@ -122,7 +122,7 @@ export function Mint() {
       </header>
 
       {!jwk ? (
-        <Panel title="Unlock the Mint" eyebrow="Your private key" icon={Lock} tone="oxblood" className="mx-auto max-w-xl">
+        <Panel title="Unlock the Mint" eyebrow="Your private key" icon={Lock} className="mx-auto max-w-xl">
           <p className="mb-3 text-sm text-parchment-dim">
             Paste the mint key from your <span className="font-mono text-gold-light">mint-key.txt</span> file. It stays on this device only.
           </p>
@@ -143,14 +143,14 @@ export function Mint() {
           </button>
         </Panel>
       ) : (
-        <div className="grid items-start gap-6 lg:grid-cols-[1fr_1.1fr]">
+        <div className="grid items-start gap-x-16 gap-y-14 lg:grid-cols-[1fr_1.1fr]">
           <div className="space-y-6">
             <Panel
               title="Strike a Pass"
               eyebrow="New redeem code"
               icon={Stamp}
               action={
-                <button className="btn-ghost text-xs" onClick={forget}>
+                <button className="font-sans btn-ghost text-xs" onClick={forget}>
                   Lock mint
                 </button>
               }
@@ -165,7 +165,8 @@ export function Mint() {
                   <button
                     key={m}
                     onClick={() => setMonths(m)}
-                    className={cn("chip px-3 py-1.5", months === m ? "border-gold bg-gold/15 text-gold-light" : "border-parchment/10 text-parchment-muted hover:text-parchment")}
+                    aria-pressed={months === m}
+                    className="pick mr-2.5"
                   >
                     {m === "custom" ? "Pick a date" : m === 12 ? "1 year" : `${m} month${m > 1 ? "s" : ""}`}
                   </button>
@@ -183,8 +184,8 @@ export function Mint() {
             <AnimatePresence>
               {issued && (
                 <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>
-                  <Panel title={`For ${issued.n}`} eyebrow={`Valid until ${fmt(issued.e)}`} icon={Check} tone="green">
-                    <p className="break-all rounded-lg border border-parchment/[0.14] bg-obsidian-950/60 p-3 font-mono text-[13px] leading-relaxed text-gold-light">{issued.code}</p>
+                  <Panel title={`For ${issued.n}`} eyebrow={`Valid until ${fmt(issued.e)}`} icon={Check}>
+                    <p className="break-all p-5 font-mono text-[13px] leading-relaxed text-gold-light bg-obsidian-700/70">{issued.code}</p>
                     <div className="mt-3 grid gap-2 sm:grid-cols-3">
                       <button className="btn-gold" onClick={() => copy(message(issued), "msg")}>
                         {copied === "msg" ? <Check size={14} /> : <ClipboardCopy size={14} />} Message
@@ -196,7 +197,7 @@ export function Mint() {
                         {copied === "code" ? <Check size={14} /> : <ClipboardCopy size={14} />} Code
                       </button>
                     </div>
-                    <p className="mt-2 text-[13px] text-parchment-muted">“Message” copies a ready-to-send text with the unlock link and the code.</p>
+                    <p className="font-sans mt-2 text-[13px] text-parchment-muted">“Message” copies a ready-to-send text with the unlock link and the code.</p>
                   </Panel>
                 </motion.div>
               )}
@@ -218,7 +219,7 @@ export function Mint() {
                           {active ? "Active" : "Ended"}
                         </span>
                       </div>
-                      <div className="flex items-center justify-between gap-2 text-xs text-parchment-muted">
+                      <div className="font-sans flex items-center justify-between gap-2 text-xs text-parchment-muted">
                         <span className="tabular">
                           until {fmt(r.e)} · issued {r.s} · {r.i}
                         </span>
@@ -236,7 +237,7 @@ export function Mint() {
                 })}
               </ul>
             )}
-            <p className="mt-4 text-[13px] leading-relaxed text-parchment-muted">
+            <p className="font-sans mt-4 text-[13px] leading-relaxed text-parchment-muted">
               The ledger is a private note on this device to track who has paid. Removing an entry doesn&apos;t cancel a code — codes simply stop working
               after their date.
             </p>

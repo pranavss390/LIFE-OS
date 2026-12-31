@@ -11,11 +11,11 @@ const ICON: Record<ExtraKind, LucideIcon> = { task: Check, focus: Timer, habit: 
 
 function Item({ icon: Icon, title, detail, cat }: { icon: LucideIcon; title: string; detail?: string; cat?: Category }) {
   return (
-    <li className="flex items-center gap-2 border-b border-parchment/25 py-2">
+    <li className="flex items-center gap-3 py-1.5 text-[18px]">
       <Icon size={14} className="shrink-0 text-racing-500" />
       <span className="min-w-0 flex-1 truncate">{title}</span>
-      {detail && <span className="shrink-0 text-[13px] tabular text-parchment-muted">{detail}</span>}
-      {cat && <span className={cn("h-2 w-2 shrink-0 rounded-full", CATEGORY[cat].dot)} title={CATEGORY[cat].label} />}
+      {detail && <span className="font-sans shrink-0 text-[13px] tabular text-parchment-muted">{detail}</span>}
+      {cat && <span className={cn("h-2.5 w-2.5 shrink-0", CATEGORY[cat].dot)} title={CATEGORY[cat].label} />}
     </li>
   );
 }
@@ -84,17 +84,17 @@ export function WeekLog({ days, extrasOn }: { days: DayRecord[]; extrasOn: (day:
     `active on ${n(rows.length, "day", "days")}`,
   ];
   return (
-    <section className="mt-9">
-      <h3 className="text-[19px]">What got done, day by day</h3>
-      <p className="mb-2 mt-1 text-parchment-dim">{facts.join(" · ")}</p>
+    <section className="mt-14">
+      <h3 className="mb-3 font-headline text-[30px] font-normal leading-none">What got done, day by day</h3>
+      <p className="mb-2 mt-2 text-[18px] text-parchment-dim">{facts.join(", ")}.</p>
       {rows.map(({ d, blocks, extras }) => (
-        <details key={d.day} className="border-t border-parchment/25" open={d.day === dayKey()}>
-          <summary className="flex min-h-[44px] cursor-pointer items-center justify-between gap-3 hover:text-gold">
+        <details key={d.day} open={d.day === dayKey()}>
+          <summary className="flex min-h-[48px] cursor-pointer text-[19px] items-center justify-between gap-3 hover:text-gold">
             <span>
               <b>{DAY_LONG[weekdayOf(d.day)]}</b> <span className="text-parchment-muted">{prettyDate(d.day)}</span>
             </span>
             <span className="text-[14px] tabular text-parchment-muted">
-              {blocks.length + extras.length} done · {fmtMins(d.done)}
+              {blocks.length + extras.length} done, {fmtMins(d.done)}
             </span>
           </summary>
           <ul className="pb-4">

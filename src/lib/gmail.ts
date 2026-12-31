@@ -16,7 +16,7 @@
  */
 import { AiError, chatComplete, geminiGenerate, loadChatCfg, loadGeminiCfg } from "@/lib/ai";
 import { addDays, blocksOn, DAY_LONG, kindOf, repeatLabel, weekdayOf, type Block, type Category } from "@/lib/plan";
-import type { TermEvent, TermKind } from "@/components/command/TermPlanner";
+import type { TermEvent, TermKind } from "@/components/command/termCore";
 import { dayKey, uid } from "@/lib/utils";
 
 export const GMAIL_SCOPE = "https://www.googleapis.com/auth/gmail.readonly";

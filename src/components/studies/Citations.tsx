@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { Copy, Plus, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { Empty } from "@/components/ui/Empty";
+import { dropItem } from "@/components/ui/Feedback";
 import { cn, uid } from "@/lib/utils";
 
 export interface Citation {
@@ -61,10 +62,10 @@ export function Citations({
   };
 
   return (
-    <section className={cn(heading && "mt-8 border-t border-parchment/40 pt-4")} aria-label="Authorities">
-      {heading && <h3 className="mb-3 font-display text-[22px] font-extrabold leading-none tracking-[-0.02em]">Authorities</h3>}
+    <section className={cn(heading && "mt-14")} aria-label="Authorities">
+      {heading && <h3 className="mb-3 font-headline text-[34px] font-normal leading-none">Authorities</h3>}
       {adding && <form onSubmit={add} className="mb-5 space-y-2">
-        <input className="input font-serif text-[15px] italic" placeholder="Citation — e.g. 347 U.S. 483 (1954)" value={draft.cite} onChange={(e) => setDraft({ ...draft, cite: e.target.value })} />
+        <input className="input font-serif text-[15px]" placeholder="Citation, e.g. 347 U.S. 483 (1954)" value={draft.cite} onChange={(e) => setDraft({ ...draft, cite: e.target.value })} />
         <textarea className="input min-h-[56px] resize-none" placeholder="Why it matters…" value={draft.note} onChange={(e) => setDraft({ ...draft, note: e.target.value })} />
         <div className="flex gap-2">
           <input className="input" placeholder="tags, comma, separated" value={draft.tags} onChange={(e) => setDraft({ ...draft, tags: e.target.value })} />
@@ -75,15 +76,13 @@ export function Citations({
       </form>}
 
       {allTags.length > 0 && (
-        <div className="mb-3 flex flex-wrap gap-1.5">
+        <div className="mb-3 flex flex-wrap gap-x-4 gap-y-1">
           {allTags.map((t) => (
             <button
               key={t}
               onClick={() => setTag(activeTag === t ? null : t)}
-              className={cn(
-                "chip text-left [overflow-wrap:anywhere]",
-                activeTag === t ? "border-racing-500 bg-racing-700/50 text-parchment" : "border-racing-700/60 text-parchment-muted hover:text-parchment",
-              )}
+              aria-pressed={activeTag === t}
+              className="pick"
             >
               #{t}
             </button>
@@ -91,7 +90,7 @@ export function Citations({
         </div>
       )}
 
-      <div className="border-t border-parchment/25">
+      <div>
         {visible.length === 0 ? (
           <Empty>{items.length ? "Nothing filed under that." : "No authorities yet. Keep a citation here and copy it when you need it."}</Empty>
         ) : (
@@ -103,15 +102,15 @@ export function Citations({
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
-                className="group border-b border-parchment/25 py-3"
+                className="group py-3"
               >
                 <div className="flex items-start justify-between gap-2">
-                  <p className="font-serif text-[17px] italic text-parchment">{c.cite}</p>
+                  <p className="text-[19px] leading-snug">{c.cite}</p>
                   <div className="flex shrink-0 transition focus-within:opacity-100 group-hover:opacity-100 [@media(hover:hover)]:opacity-0">
                     <button className="icon-btn h-6 w-6" aria-label="Copy citation" onClick={() => copy(c)}>
                       <Copy size={12} />
                     </button>
-                    <button className="icon-btn h-6 w-6" aria-label="Delete" onClick={() => setItems((all) => all.filter((x) => x.id !== c.id))}>
+                    <button className="icon-btn h-6 w-6" aria-label="Delete" onClick={() => dropItem("citations", c.id, c.cite)}>
                       <Trash2 size={12} />
                     </button>
                   </div>
@@ -119,11 +118,11 @@ export function Citations({
                 {c.note && <p className="mt-0.5 text-sm text-parchment-dim">{c.note}</p>}
                 <div className="mt-1 flex flex-wrap gap-1">
                   {c.tags.map((t) => (
-                    <span key={t} className="text-[13px] text-racing-500 [overflow-wrap:anywhere]">
+                    <span key={t} className="font-sans text-[13px] text-racing-500 [overflow-wrap:anywhere]">
                       #{t}
                     </span>
                   ))}
-                  {copied === c.id && <span className="text-[13px] text-gold">copied</span>}
+                  {copied === c.id && <span className="font-sans text-[13px] text-parchment-dim">copied</span>}
                 </div>
               </motion.div>
             ))}

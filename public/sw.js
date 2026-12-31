@@ -1,4 +1,4 @@
-// Sepra OS service worker: shows reminder alerts, including ones pushed by the server while every tab is closed,
+// Sepra service worker: shows reminder alerts, including ones pushed by the server while every tab is closed,
 // and keeps a copy of the site itself so it opens with no connection.
 //
 // Pages always come fresh from the network first; the copy is used only when that fails, so an update is never
@@ -109,7 +109,7 @@ self.addEventListener("push", (e) => {
     d = { body: e.data ? e.data.text() : "" };
   }
   e.waitUntil(
-    self.registration.showNotification(d.title || "Sepra OS", {
+    self.registration.showNotification(d.title || "Sepra", {
       body: d.body || "",
       tag: d.tag || undefined,
       icon: "icon-192.png",
