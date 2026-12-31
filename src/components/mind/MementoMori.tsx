@@ -38,7 +38,6 @@ export function MementoMori() {
           y={y}
           width={cell}
           height={cell}
-          rx={1.5}
           style={
             state === "past"
               ? { fill: "rgb(var(--c-gold) / 0.85)" }

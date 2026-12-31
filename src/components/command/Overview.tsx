@@ -113,7 +113,7 @@ export function Overview() {
             </div>
           </div>
           <p className="eyebrow mb-2 mt-5">Planned balance</p>
-          <div className="flex h-3 overflow-hidden rounded-full">
+          <div className="flex h-3 overflow-hidden">
             {balance.map(({ c, mins }) => (
               <motion.div key={c} className={CATEGORY[c].dot} initial={{ width: 0 }} animate={{ width: `${(mins / totalMins) * 100}%` }} transition={{ duration: 0.8 }} />
             ))}

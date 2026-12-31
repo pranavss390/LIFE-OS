@@ -161,7 +161,7 @@ export function Members() {
         <div className="space-y-6">
           <PriveCode />
           <Panel title="Give Pro" eyebrow="New pass" icon={Stamp}>
-            <div className="mb-4 grid grid-cols-2 gap-1 rounded-full border border-parchment/10 p-1 text-sm">
+            <div className="mb-4 grid grid-cols-2 gap-1 border border-parchment/10 p-1 text-sm">
               {(
                 [
                   ["code", "Make a code", Ticket],
@@ -174,7 +174,7 @@ export function Members() {
                     setTab(id);
                     setError("");
                   }}
-                  className={cn("flex items-center justify-center gap-1.5 rounded-full py-1.5 transition", tab === id ? "bg-gold/15 text-gold-light" : "text-parchment-muted hover:text-parchment")}
+                  className={cn("flex items-center justify-center gap-1.5 py-1.5 transition", tab === id ? "bg-gold/15 text-gold-light" : "text-parchment-muted hover:text-parchment")}
                 >
                   <Icon size={14} /> {label}
                 </button>

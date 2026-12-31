@@ -261,7 +261,7 @@ function FormatBubble({ editor }: { editor: Editor }) {
     <BubbleMenu
       editor={editor}
       shouldShow={showBubble}
-      className="glass flex items-center gap-0.5 p-1 shadow-pop"
+      className="glass flex items-center gap-0.5 p-1 border-parchment"
     >
       <Btn label="Bold (Ctrl+B)" icon={Bold} active={editor.isActive("bold")} on={() => c().toggleBold().run()} />
       <Btn label="Italic (Ctrl+I)" icon={Italic} active={editor.isActive("italic")} on={() => c().toggleItalic().run()} />

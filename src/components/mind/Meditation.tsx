@@ -235,7 +235,7 @@ export function Meditation() {
             </div>
           </div>
 
-          <div className="mt-4 h-0.5 w-64 overflow-hidden rounded-full bg-obsidian-600">
+          <div className="mt-4 h-0.5 w-64 overflow-hidden bg-obsidian-600">
             <motion.div className="h-full bg-gold" animate={{ width: `${(1 - remaining / total) * 100}%` }} />
           </div>
 

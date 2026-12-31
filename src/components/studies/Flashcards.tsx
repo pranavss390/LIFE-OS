@@ -97,7 +97,7 @@ export function Flashcards() {
                   className="relative block h-64 w-full [transform-style:preserve-3d]"
                   aria-label={flipped ? "Show question" : "Reveal answer"}
                 >
-                  <div className="absolute inset-0 flex flex-col rounded-2xl border border-parchment/15 bg-obsidian-700 p-6 text-left shadow-pop [backface-visibility:hidden]">
+                  <div className="absolute inset-0 flex flex-col rounded-2xl border border-parchment/15 bg-obsidian-700 p-6 text-left [backface-visibility:hidden]">
                     <div className="flex justify-between gap-3">
                       <span className="eyebrow min-w-0 truncate text-gold-light">{card.deck}</span>
                       <span className="text-[13px] text-parchment-muted">{BOX_LABEL[card.box]}</span>
@@ -105,7 +105,7 @@ export function Flashcards() {
                     <p className="my-auto font-display text-2xl leading-snug md:text-3xl">{card.front}</p>
                     <p className="text-center text-[13px] text-parchment-muted">Tap to reveal</p>
                   </div>
-                  <div className="absolute inset-0 flex flex-col rounded-2xl border border-racing-500/50 bg-racing-900 p-6 text-left shadow-pop [backface-visibility:hidden] [transform:rotateY(180deg)]">
+                  <div className="absolute inset-0 flex flex-col rounded-2xl border border-racing-500/50 bg-racing-900 p-6 text-left [backface-visibility:hidden] [transform:rotateY(180deg)]">
                     <span className="eyebrow text-parchment">Answer</span>
                     <p className="my-auto font-serif text-xl leading-relaxed md:text-2xl">{card.back}</p>
                   </div>

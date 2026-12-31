@@ -521,7 +521,7 @@ export function NotesApp() {
               ))}
             </nav>
           )}
-          <button className="ml-auto flex items-center gap-1.5 rounded-full border border-parchment/10 px-2.5 py-1 hover:text-parchment" onClick={() => setSwitcher(true)}>
+          <button className="ml-auto flex items-center gap-1.5 border border-parchment/10 px-2.5 py-1 hover:text-parchment" onClick={() => setSwitcher(true)}>
             <Search size={12} /> Jump to page{" "}
             <span className="hidden sm:inline">
               <Kbd combo={bindings.jump} />
@@ -529,7 +529,7 @@ export function NotesApp() {
           </button>
           {current && (
             <button
-              className="flex items-center gap-1.5 rounded-full border border-parchment/10 px-2.5 py-1 hover:text-parchment"
+              className="flex items-center gap-1.5 border border-parchment/10 px-2.5 py-1 hover:text-parchment"
               onClick={() => setFocus((f) => !f)}
               aria-pressed={focus}
               title={`${focus ? "Leave full screen (Esc)" : "Full-screen writing"} · ${comboKeys(bindings.focus).join(" ")}`}
@@ -807,7 +807,7 @@ function Menu({ items, label, icon }: { items: MenuEntry[]; label: string; icon?
         {icon ?? <MoreHorizontal size={14} />}
       </button>
       {open && (
-        <div className="glass absolute right-0 z-40 mt-1 w-52 p-1 shadow-pop" role="menu">
+        <div className="glass absolute right-0 z-40 mt-1 w-52 p-1 border-parchment" role="menu">
           {items.map(([text, Icon, fn, danger]) => (
             <button
               key={text}
@@ -863,7 +863,7 @@ function PageHeader({
             {page.icon}
           </button>
           {picker && (
-            <div className="glass absolute left-0 top-full z-30 mt-1 grid w-64 grid-cols-5 gap-1 p-2 shadow-pop">
+            <div className="glass absolute left-0 top-full z-30 mt-1 grid w-64 grid-cols-5 gap-1 p-2 border-parchment">
               {PAGE_ICONS.map((i) => (
                 <button
                   key={i}
@@ -995,7 +995,7 @@ function Switcher({
           <motion.div
             role="dialog"
             aria-label="Jump to page"
-            className="glass w-full max-w-lg p-2 shadow-pop"
+            className="glass w-full max-w-lg p-2 border-parchment"
             initial={{ y: -10, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
             exit={{ y: -10, opacity: 0 }}

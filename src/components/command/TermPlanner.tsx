@@ -402,14 +402,14 @@ export function TermCard({ compact = false }: { compact?: boolean }) {
               return end !== e.start ? (
                 <div
                   key={e.id}
-                  className={cn("absolute top-[13px] h-1.5 rounded-full opacity-80", k.dot)}
+                  className={cn("absolute top-[13px] h-1.5 opacity-80", k.dot)}
                   style={{ left: `${l}%`, width: `${Math.max(0.8, pos(end) - l)}%` }}
                   title={`${e.title} · ${whenText(e)}`}
                 />
               ) : (
                 <div
                   key={e.id}
-                  className={cn("absolute top-[11px] h-2.5 w-2.5 -translate-x-1/2 rotate-45 rounded-[2px] ring-2 ring-obsidian-900", k.dot)}
+                  className={cn("absolute top-[11px] h-2.5 w-2.5 -translate-x-1/2 rotate-45 ring-2 ring-obsidian-900", k.dot)}
                   style={{ left: `${l}%` }}
                   title={`${e.title} · ${whenText(e)}`}
                 />
@@ -426,7 +426,7 @@ export function TermCard({ compact = false }: { compact?: boolean }) {
               .filter((k) => events.some((e) => e.kind === k))
               .map((k) => (
                 <span key={k} className="flex items-center gap-1.5">
-                  <span className={cn("h-2 w-2 rotate-45 rounded-[1px]", KINDS[k].dot)} />
+                  <span className={cn("h-2 w-2 rotate-45", KINDS[k].dot)} />
                   {KINDS[k].label}
                 </span>
               ))}
