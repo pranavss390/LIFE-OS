@@ -124,7 +124,7 @@ export function Feedback() {
         <div role="alert" className="fixed inset-x-0 top-[var(--nav-h)] z-[60] bg-gold px-4 py-3 font-sans text-[15px] font-semibold text-obsidian sm:px-6">
           <p className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-6 gap-y-1">
             <span>Your last change is not saved, because this device has no room left. Keep this page open.</span>
-            <a href="#command-settings" className="py-1 underline underline-offset-4">
+            <a href="#settings" className="py-1 underline underline-offset-4">
               Back up or clear space
             </a>
           </p>

@@ -4,7 +4,7 @@ import { Sprout } from "lucide-react";
 import { ProGate, usePro } from "@/components/pro/Pro";
 import { Habits, Hydration } from "./Habits";
 
-const DISCIPLINES = { id: "disciplines", label: "Disciplines", icon: Sprout, blurb: "Small daily rules, kept without negotiation.", Component: () => <></> };
+const DISCIPLINES = { id: "disciplines", label: "Disciplines", icon: Sprout, blurb: "Small daily rules, kept without negotiation.", Component: () => <Habits /> };
 
 /** The two things to tick off every day: disciplines and water. */
 export function Daily() {

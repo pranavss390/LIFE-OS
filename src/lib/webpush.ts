@@ -67,7 +67,7 @@ async function save(sub: PushSubscription) {
 /** Subscribes this device. Returns null when done, or a reason it couldn't. */
 export async function enableClosedPush(): Promise<string | null> {
   if (!pushSupported()) return "This browser can't receive alerts with the site closed.";
-  if (needsHomeScreen()) return "On iPhone and iPad, add Sepra OS to your Home Screen (Share → Add to Home Screen), open it from there, then switch this on.";
+  if (needsHomeScreen()) return "On iPhone and iPad, add Sepra to your Home Screen (Share → Add to Home Screen), open it from there, then switch this on.";
   const perm = Notification.permission === "default" ? await Notification.requestPermission() : Notification.permission;
   if (perm !== "granted") return "Notifications are blocked for this site. Allow them in the browser's site settings first.";
   try {

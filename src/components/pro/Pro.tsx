@@ -1,11 +1,12 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
-import { Check, Crown, KeyRound, Lock, Sparkles, X } from "lucide-react";
+import { Check, Crown, KeyRound, Sparkles, X } from "lucide-react";
 import { createContext, useCallback, useContext, useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { MenuRow } from "@/components/ui/MenuRow";
-import { useLocalStorage } from "@/hooks/useLocalStorage";
+import { Example, useLocalStorage } from "@/hooks/useLocalStorage";
+import { examples } from "@/lib/examples";
 import { cryptoAvailable, normaliseCode, PRO_CONTACT, PRO_PERKS, verifyCode, type License } from "@/lib/pro";
 import { cn, dayKey } from "@/lib/utils";
 import type { Module } from "@/lib/chapters";
@@ -300,7 +301,7 @@ function RedeemDialog({ open, prefill, onClose }: { open: boolean; prefill: stri
         >
           <motion.div
             role="dialog"
-            aria-label="Sepra OS Pro"
+            aria-label="Sepra Pro"
             onClick={(e) => e.stopPropagation()}
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
@@ -311,7 +312,7 @@ function RedeemDialog({ open, prefill, onClose }: { open: boolean; prefill: stri
             <div className="mb-4 flex items-start justify-between">
               <div>
                 <p className="eyebrow mb-1">Membership</p>
-                <h2 className="font-headline text-3xl">Sepra OS Pro</h2>
+                <h2 className="font-headline text-3xl">Sepra Pro</h2>
               </div>
               <button className="icon-btn" onClick={onClose} aria-label="Close">
                 <X size={18} />
@@ -372,28 +373,29 @@ export function ProBadge() {
   return <MenuRow icon={Crown} label={status === "expired" ? "Renew Pro" : "Unlock Pro"} onClick={() => openDialog()} />;
 }
 
-/** Shown in place of a Pro section: a subscribers-only notice set like a page of the paper. */
-export function LockedModule({ mod }: { mod: Module }) {
-  const { status, license } = usePro();
+/** Shown in place of a Pro section: one line on how to open it, over the section itself at work on example entries. */
+export function LockedModule({ mod, example }: { mod: Pick<Module, "label" | "blurb" | "Component">; example?: Record<string, unknown> }) {
+  const { status, license, openDialog } = usePro();
+  const [entries, setEntries] = useState<Record<string, unknown> | null>(null);
+  useEffect(() => setEntries(example ?? examples()), [example]);
   return (
-    <motion.section
-      initial={{ opacity: 0, y: 14 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.5, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
-      className="mx-auto max-w-xl border-y-[3px] border-double border-parchment py-10 text-center"
-    >
-      <p className="flex items-center justify-center gap-1.5 font-sans text-[13px] font-semibold text-gold">
-        <Lock size={12} strokeWidth={2.5} /> For Pro readers
-      </p>
-      <h3 className="mt-2 font-headline text-[40px] leading-none">{mod.label}</h3>
-      <p className="mx-auto mt-3 max-w-md font-display text-[18px] leading-snug text-parchment-dim">
-        {status === "expired" && license ? `Your pass ended on ${fmt(license.e)}. Your entries are safe and waiting.` : mod.blurb}
-      </p>
-      <div className="mx-auto mt-6 max-w-sm text-left">
-        <RedeemForm />
+    <section>
+      <div className="mb-10 flex flex-col items-start gap-x-8 gap-y-4 border-y-[1.5px] border-parchment py-5 sm:flex-row sm:items-center sm:justify-between">
+        <p className="max-w-[40em] text-[19px] leading-snug">
+          {status === "expired" && license ? `Your Pro pass ended on ${fmt(license.e)}. Your own entries are safe and open again with a new code.` : `This is ${mod.label} with example entries. It opens for your own with a Pro code, from the person who shared Sepra with you.`}
+        </p>
+        <button type="button" className="btn btn-gold min-h-[46px] shrink-0 px-5" onClick={() => openDialog()}>
+          <KeyRound size={15} /> Enter a code
+        </button>
       </div>
-      <p className="mt-4 font-sans text-[13px] font-semibold text-parchment-muted">{PRO_CONTACT}</p>
-    </motion.section>
+      <div inert aria-label="Example" className="example relative max-h-[820px] select-none overflow-hidden">
+        {entries && (
+          <Example.Provider value={entries}>
+            <mod.Component />
+          </Example.Provider>
+        )}
+      </div>
+    </section>
   );
 }
 

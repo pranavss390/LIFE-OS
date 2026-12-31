@@ -6,7 +6,7 @@ import { ProGate, usePro } from "@/components/pro/Pro";
 import { PriorityTasks, type Task } from "./PriorityTasks";
 import { Reminders } from "./Reminders";
 
-const REMINDERS = { id: "reminders", label: "Reminders", icon: BellRing, blurb: "Alerts, emails and webhooks, as early as you like.", Component: () => <></> };
+const REMINDERS = { id: "reminders", label: "Reminders", icon: BellRing, blurb: "Alerts, emails and webhooks, as early as you like.", Component: () => <Reminders /> };
 
 const showReminders = () => document.getElementById("reminders")?.scrollIntoView({ behavior: "smooth", block: "start" });
 /** Side by side from 1280px; below that the reminders sit under the list */

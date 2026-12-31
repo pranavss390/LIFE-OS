@@ -189,7 +189,7 @@ export function CollegeMail() {
         title={digest ? "This week in your inbox" : "Summarise your college mail"}
         action={
           <div className="flex items-center gap-1">
-            <a href="#command-settings" className="icon-btn" aria-label="Mail settings" title="Mail settings">
+            <a href="#settings" className="icon-btn" aria-label="Mail settings" title="Mail settings">
               <Settings2 size={16} />
             </a>
             {digest && (
@@ -219,7 +219,7 @@ export function CollegeMail() {
             )}
             {!settings.section.trim() && (
               <p className="font-sans text-xs text-parchment-dim">
-                Add your section in <a href="#command-settings" className="underline underline-offset-2">Command › Settings</a> so mail for other sections is left out.
+                Add your section in <a href="#settings" className="underline underline-offset-2">Settings › Paper</a> so mail for other sections is left out.
               </p>
             )}
             {digest?.overview && <p className="text-[23px] leading-[1.4]">{digest.overview}</p>}
@@ -378,7 +378,7 @@ export function CollegeMail() {
         )}
         <p className="font-sans mt-4 text-[13px] leading-relaxed text-parchment-muted">
           {settings.autoAdd
-            ? "The AI reads the changes from your mail, so check them against the email. Undo puts the class back as it was. Turn auto-add off in Command › Settings."
+            ? "The AI reads the changes from your mail, so check them against the email. Undo puts the class back as it was. Turn auto-add off in Settings › Paper."
             : "Suggestions come from the AI reading your mail. Nothing changes until you press Apply; check the date against the email first."}
         </p>
       </Panel>
@@ -386,7 +386,7 @@ export function CollegeMail() {
   );
 }
 
-/** Which mail to read and how far back. Lives in Command › Settings (and shows here before the first setup). */
+/** Which mail to read and how far back. Lives in Settings › Paper (and shows here before the first setup). */
 export function MailSettings({ onSaved }: { onSaved?: (s: GmailSettings) => void }) {
   const [settings, setSettings] = useLocal<GmailSettings>(GMAIL_SETTINGS, DEFAULT_SETTINGS);
   const [draft, setDraft] = useState<GmailSettings>(settings);

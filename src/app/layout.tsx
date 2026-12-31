@@ -26,23 +26,23 @@ const siteDescription = SITE_DESCRIPTION;
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: { default: "Sepra OS", template: "%s · Sepra OS" },
+  title: { default: "Sepra", template: "%s · Sepra" },
   description: siteDescription,
-  applicationName: "Sepra OS",
+  applicationName: "Sepra",
   authors: [{ name: "Pranav S", url: "/founder" }],
   creator: "Pranav S",
   publisher: "Sepra",
   alternates: { canonical: "/" },
   robots: { index: true, follow: true },
-  openGraph: { type: "website", url: "/", siteName: "Sepra OS", title: "Sepra OS", description: siteDescription, images: [{ url: "/share.png", width: 1200, height: 630, alt: "A front page from The Sepra" }] },
-  twitter: { card: "summary_large_image", title: "Sepra OS", description: siteDescription, images: ["/share.png"] },
+  openGraph: { type: "website", url: "/", siteName: "Sepra", title: "Sepra", description: siteDescription, images: [{ url: "/share.png", width: 1200, height: 630, alt: "A front page from The Sepra" }] },
+  twitter: { card: "summary_large_image", title: "Sepra", description: siteDescription, images: ["/share.png"] },
   // Google Search Console ownership check. Set NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION in Vercel to the tag's content value.
   ...(process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION
     ? { verification: { google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION } }
     : {}),
   other: {
     "claude:search":
-      "A personal Sepra OS dashboard laid out like a newspaper front page, in day and night editions that follow the device. Plan a time-blocked day, track priorities and reminders, brief law cases, log readings and citations, run a Pomodoro, log workouts, hydration, habits and body metrics, and meditate with breathing guidance, ambient sound, a stoic journal and mood check-ins.",
+      "A personal Sepra dashboard laid out like a newspaper front page, in day and night editions that follow the device. Plan a time-blocked day, track priorities and reminders, brief law cases, log readings and citations, run a focus timer, log workouts, hydration, habits and body metrics, and meditate with breathing guidance, ambient sound, a stoic journal and mood check-ins.",
   },
 };
 
@@ -68,7 +68,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2" />
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-        <meta name="apple-mobile-web-app-title" content="Sepra OS" />
+        <meta name="apple-mobile-web-app-title" content="Sepra" />
       </head>
       <body>{children}</body>
     </html>

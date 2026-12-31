@@ -54,7 +54,7 @@ export function Hydration() {
             Take one off
           </button>
         )}
-        <a href="#health-settings" className="link ml-auto py-2">
+        <a href="#settings-body" className="link ml-auto py-2">
           Change target
         </a>
       </div>
@@ -113,9 +113,11 @@ export function Habits() {
       icon={Sprout}
       delay={0.1}
       action={
-        <span className="font-sans text-[15px] tabular text-parchment-dim">
-          {doneToday} of {habits.length} today
-        </span>
+        habits.length > 0 && (
+          <span className="font-sans text-[15px] tabular text-parchment-dim">
+            {doneToday} of {habits.length} today
+          </span>
+        )
       }
     >
       {habits.length === 0 ? (

@@ -2,38 +2,11 @@
 
 import { cn } from "@/lib/utils";
 
-// Kept here rather than read from chapters.tsx, which imports these pages.
-const SECTIONS = [
-  { id: "command", short: "Command" },
-  { id: "studies", short: "Studies" },
-  { id: "notes", short: "Notes" },
-  { id: "health", short: "Health" },
-  { id: "mind", short: "Mind" },
-];
-
 /**
- * A section's settings page: ruled rows, the name and a line of what it does on the left,
+ * One part of Settings: the name of each thing and a line of what it does on the left,
  * the controls on the right. Saves as you change things, like the rest of Sepra.
  */
-export function SettingsPage({ chapter, children }: { chapter: string; children: React.ReactNode }) {
-  const others = SECTIONS.filter((c) => c.id !== chapter);
-  return (
-    <div className="max-w-5xl">
-      <div className="space-y-14">{children}</div>
-      <p className="mt-14 font-sans text-[13px] text-parchment-muted">
-        Settings for the other sections:{" "}
-        {others.map((c, i) => (
-          <span key={c.id}>
-            {i > 0 && <span aria-hidden> · </span>}
-            <a href={`#${c.id}-settings`} className="-my-2 inline-block py-2 font-semibold text-parchment underline-offset-4 hover:underline">
-              {c.short}
-            </a>
-          </span>
-        ))}
-      </p>
-    </div>
-  );
-}
+export const SettingsPage = ({ children }: { children: React.ReactNode }) => <div className="max-w-5xl space-y-14">{children}</div>;
 
 export function Row({ id, title, about, children, className }: { id?: string; title: string; about?: React.ReactNode; children: React.ReactNode; className?: string }) {
   return (

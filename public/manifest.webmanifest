@@ -1,6 +1,6 @@
 {
-  "name": "Sepra OS",
-  "short_name": "Sepra OS",
+  "name": "Sepra",
+  "short_name": "Sepra",
   "description": "A personal operating system for study, body and mind. Your data stays on your device.",
   "start_url": "./",
   "scope": "./",

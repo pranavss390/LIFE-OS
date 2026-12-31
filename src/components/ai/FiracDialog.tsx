@@ -148,7 +148,7 @@ export function FiracDialog({
                   ["text", "Paste text", FileText],
                 ] as const
               ).map(([id, label, Icon]) => (
-                <button key={id} onClick={() => setTab(id)} aria-pressed={tab === id} className={cn("flex items-center justify-center gap-1.5 border-b-[2.5px] py-2 text-[15px] font-semibold transition-colors", tab === id ? "border-gold" : "border-transparent text-parchment-muted hover:text-parchment")}>
+                <button key={id} onClick={() => setTab(id)} aria-pressed={tab === id} className={cn("flex items-center justify-center gap-1.5 border-b-[2.5px] py-2 text-[15px] font-semibold transition-colors", tab === id ? "border-parchment" : "border-transparent text-parchment-muted hover:text-parchment")}>
                   <Icon size={14} /> {label}
                 </button>
               ))}
@@ -216,7 +216,7 @@ export function FiracDialog({
                       key={id}
                       aria-pressed={style === id}
                       onClick={() => setStyle(id)}
-                      className={cn("border-l-[5px] bg-obsidian-700/70 px-2 py-2 text-left transition", style === id ? "border-gold" : "border-transparent hover:bg-obsidian-600")}
+                      className={cn("border-l-[5px] bg-obsidian-700/70 px-2 py-2 text-left transition", style === id ? "border-parchment" : "border-transparent hover:bg-obsidian-600")}
                     >
                       <span className={cn("flex items-center gap-1.5 text-sm", style === id ? "text-gold-light" : "text-parchment-dim")}>
                         <Icon size={13} /> {label}
@@ -280,7 +280,7 @@ export function FiracDialog({
               </p>
             )}
             <p className="font-sans mt-3 text-[13px] leading-relaxed text-parchment-muted">
-              The case is sent to Google to be read; it isn't stored by Sepra OS. On the free tier Google may use it to improve its products, so avoid confidential files. AI can misread a case: always check the result against the original.
+              The case is sent to Google to be read; it isn't stored by Sepra. On the free tier Google may use it to improve its products, so avoid confidential files. AI can misread a case: always check the result against the original.
             </p>
           </>
         )}

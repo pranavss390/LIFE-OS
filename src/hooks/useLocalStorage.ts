@@ -1,7 +1,10 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import { readSaved, saveRaw } from "@/lib/shape";
+
+/** Inside this, entries come from the example given and nothing is read or saved: a locked page shows itself at work. */
+export const Example = createContext<Record<string, unknown> | null>(null);
 
 const PREFIX = "lifeos:";
 
@@ -23,20 +26,29 @@ export function useLocalStorage<T>(key: string, initial: T) {
   // component can already be out of date, and writing it back would undo the newer change.
   const mine = useRef(false);
   const self = useRef({});
+  const example = useContext(Example);
 
-  const setValue = useCallback<typeof setState>((v) => {
-    mine.current = true;
-    setState(v);
-  }, []);
+  const setValue = useCallback<typeof setState>(
+    (v) => {
+      if (example) return;
+      mine.current = true;
+      setState(v);
+    },
+    [example],
+  );
 
   useEffect(() => {
+    if (example) {
+      if (key in example) setState(example[key] as T);
+      return setHydrated(true);
+    }
     try {
       setState(readSaved(key, window.localStorage.getItem(fullKey), initialRef.current));
     } catch {
       /* storage is switched off in this browser: carry on without it */
     }
     setHydrated(true);
-  }, [key, fullKey]);
+  }, [key, fullKey, example]);
 
   useEffect(() => {
     if (!hydrated || !mine.current) return;
@@ -53,6 +65,7 @@ export function useLocalStorage<T>(key: string, initial: T) {
   }, [fullKey, value, hydrated]);
 
   useEffect(() => {
+    if (example) return;
     const onStorage = (e: StorageEvent) => {
       if (e.key !== fullKey || e.newValue === null) return;
       mine.current = false;
@@ -74,7 +87,7 @@ export function useLocalStorage<T>(key: string, initial: T) {
       window.removeEventListener("storage", onStorage);
       window.removeEventListener(SAME_TAB, onLocal);
     };
-  }, [key, fullKey]);
+  }, [key, fullKey, example]);
 
   const reset = useCallback(() => setValue(initialRef.current), [setValue]);
 

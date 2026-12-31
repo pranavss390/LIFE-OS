@@ -221,7 +221,7 @@ export function Assistant() {
                     <button
                       key={id}
                       onClick={() => setProvider(id)}
-                      className={cn("border-l-[5px] bg-obsidian-700/70 px-3 py-2 text-left text-sm transition", provider === id ? "border-gold" : "border-transparent hover:bg-obsidian-600")}
+                      className={cn("border-l-[5px] bg-obsidian-700/70 px-3 py-2 text-left text-sm transition", provider === id ? "border-parchment" : "border-transparent hover:bg-obsidian-600")}
                       aria-pressed={provider === id}
                     >
                       <span className="font-medium">{CHAT_PROVIDERS[id].name}</span>

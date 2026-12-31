@@ -15,7 +15,7 @@ export function setSectionTitle(title: string) {
   watching = true;
   // On a first load Next writes the page's plain title after the section's, so put ours back.
   new MutationObserver(() => {
-    if (document.title === "Sepra OS") write();
+    if (document.title === "Sepra") write();
   }).observe(document.head, { childList: true, subtree: true, characterData: true });
 }
 

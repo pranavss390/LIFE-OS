@@ -11,7 +11,7 @@ import { JitsiFrame } from "./JitsiFrame";
 
 /**
  * The study room you're in and its video call live here, above the chapters, so
- * the call keeps going when you open another page of Sepra OS. On the Pomodoro
+ * the call keeps going when you open another page of Sepra. On the Pomodoro
  * page the call sits in the room panel; anywhere else it shrinks to a mini player
  * in the corner, and it can pop out into its own always-on-top window.
  */
@@ -138,7 +138,7 @@ function dressPopout(w: Window) {
   for (const a of Array.from(root.attributes)) if (a.name.startsWith("data-") || a.name === "style") w.document.documentElement.setAttribute(a.name, a.value);
   w.document.body.className = "bg-obsidian text-parchment";
   w.document.body.style.margin = "0";
-  w.document.title = "Study room · Sepra OS";
+  w.document.title = "Study room · Sepra";
 }
 
 function CallDock({ slot }: { slot: HTMLElement | null }) {

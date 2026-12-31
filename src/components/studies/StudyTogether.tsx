@@ -166,7 +166,7 @@ export function StudyRooms() {
   if (!cloud) {
     return (
       <Panel title="Study together" eyebrow="Rooms" icon={Users}>
-        <p className="text-sm text-parchment-dim">Study rooms need the online version of Sepra OS (sepra.in), where you can sign in.</p>
+        <p className="text-sm text-parchment-dim">Study rooms need the online version of Sepra (sepra.in), where you can sign in.</p>
       </Panel>
     );
   }

@@ -113,7 +113,7 @@ function ShellInner() {
   }, []);
 
   useEffect(() => {
-    setSectionTitle(isMint ? "The Mint · Sepra OS" : chapter.workspace ? `${chapter.title} · Sepra OS` : `${mod.label} · ${chapter.short} · Sepra OS`);
+    setSectionTitle(isMint ? "The Mint · Sepra" : chapter.workspace ? `${chapter.title} · Sepra` : `${mod.label} · ${chapter.short} · Sepra`);
   }, [mod, chapter, isMint]);
 
   if (isMint)
@@ -140,22 +140,24 @@ function ShellInner() {
             exit={{ opacity: 0, transition: { duration: 0.09 } }}
             transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
           >
-            {chapter.workspace ? (
+            {chapter.id === "settings" ? (
+              <div className="min-h-[100svh]">
+                <h1 className="mb-4 mt-6 font-headline text-[56px] font-normal leading-none md:mt-10 md:text-[84px]">Settings</h1>
+                <ModuleTabs chapter={chapter} activeId={mod.id} />
+                <p className="-mt-3 mb-10 max-w-[44em] text-[18px] leading-snug text-parchment-dim md:text-[20px]">{mod.blurb}</p>
+                <Guard key={mod.id}>
+                  <Module />
+                </Guard>
+              </div>
+            ) : chapter.workspace ? (
               <>
                 <Guard fallback={null}>
                   <WorkspaceHead chapter={chapter} />
                 </Guard>
-                {/* a workspace has no tab row, so its settings sit behind a link */}
                 <p className="-mt-4 mb-4 flex justify-end">
-                  {mod.settings ? (
-                    <a href={`#${chapter.id}`} className="tap font-sans text-[13px] font-semibold underline-offset-4 hover:underline">
-                      Back to the {chapter.modules[0].label.toLowerCase()}
-                    </a>
-                  ) : (
-                    <a href={`#${chapter.id}-settings`} className="tap flex items-center gap-1.5 font-sans text-[13px] font-semibold text-parchment-dim underline-offset-4 hover:text-parchment hover:underline">
-                      <Settings2 size={13} aria-hidden /> {chapter.short} settings
-                    </a>
-                  )}
+                  <a href="#settings-notes" className="tap flex items-center gap-1.5 font-sans text-[13px] font-semibold text-parchment-dim underline-offset-4 hover:text-parchment hover:underline">
+                    <Settings2 size={13} aria-hidden /> Notes settings
+                  </a>
                 </p>
                 <Guard>
                   <Module />
@@ -214,7 +216,7 @@ function ShellInner() {
           </div>
         </div>
         <div className="mx-auto flex max-w-7xl flex-col items-center gap-1 px-4 py-8 text-center sm:px-6 lg:px-8">
-          <p className="font-blackletter text-4xl">The Sepra</p>
+          <p className="font-blackletter text-4xl">Sepra</p>
           <p className="font-sans text-[13px] font-semibold text-parchment-dim">Printed on this device only. Back it up from the account menu at the top.</p>
           <p className="mt-3 font-sans text-[13px] text-parchment-muted">
             <a href="/about" className="-my-2 inline-block px-1 py-2 hover:text-parchment">About</a>

@@ -12,7 +12,7 @@ import { Lead } from "./front/Lead";
 function ChapterFront({ chapter }: { chapter: Chapter }) {
   const now = useNow(60_000);
   const { lead, facts } = DESKS[chapter.id]();
-  const sections = chapter.modules.filter((m) => !m.settings);
+  const sections = chapter.modules;
   return (
     <section className={cn("mb-14", !now && "min-h-[100svh]")} suppressHydrationWarning>
       <Lead scene={chapter.scene} now={now} today={now ? dayKey(now) : ""} story={lead} />

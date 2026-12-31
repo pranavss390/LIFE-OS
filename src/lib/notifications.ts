@@ -40,7 +40,7 @@ export async function requestPushPermission(): Promise<NotificationPermission | 
 
 export async function sendPush(p: ReminderPayload) {
   if (!notificationsSupported() || Notification.permission !== "granted") return false;
-  const title = `Sepra OS · ${p.title}`;
+  const title = `Sepra · ${p.title}`;
   const opts: NotificationOptions = { body: p.note ? `${dueText(p)}\n${p.note}` : dueText(p), tag: p.id, icon: "icon-192.png" };
   try {
     const reg = "serviceWorker" in navigator ? await navigator.serviceWorker.getRegistration() : undefined;

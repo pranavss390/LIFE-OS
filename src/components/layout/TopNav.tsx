@@ -6,12 +6,13 @@ import { CHAPTERS, type Chapter } from "@/lib/chapters";
 import { cn, dayKey } from "@/lib/utils";
 import { useNow } from "@/hooks/useNow";
 import { BottomBar } from "./BottomBar";
+import { openContents } from "./Contents";
 import { AccountMenu } from "./AccountMenu";
 import { useTermLine } from "./front/desks";
 import { Mark } from "@/components/ui/Mark";
 import { JotButton } from "@/components/notes/Jot";
 import { usePro } from "@/components/pro/Pro";
-import { Lock, Settings2 } from "lucide-react";
+import { ChevronUp, Lock } from "lucide-react";
 
 function ChapterTabs({ active, id }: { active: Chapter; id: string }) {
   return (
@@ -25,14 +26,14 @@ function ChapterTabs({ active, id }: { active: Chapter; id: string }) {
             aria-current={on ? "page" : undefined}
             className={cn(
               "relative flex shrink-0 items-baseline px-3 py-3 font-sans text-[14px] font-semibold transition-colors duration-200 md:py-4",
-              on ? "text-gold" : "text-parchment hover:text-gold",
+              on ? "text-parchment" : "text-parchment-dim hover:text-parchment",
             )}
           >
             {c.short}
             {on && (
               <motion.span
                 layoutId={`chapter-bar-${id}`}
-                className="absolute inset-x-3 bottom-2 h-[2px] bg-gold md:bottom-3"
+                className="absolute inset-x-3 bottom-2 h-[2px] bg-parchment md:bottom-3"
                 transition={{ type: "spring", stiffness: 500, damping: 40 }}
               />
             )}
@@ -150,8 +151,8 @@ export function ModuleTabs({ chapter, activeId }: { chapter: Chapter; activeId: 
     if (el && on) el.scrollTo({ left: on.offsetLeft - (el.clientWidth - on.offsetWidth) / 2, behavior: "smooth" });
   }, [activeId]);
   return (
-    <div className="sticky top-[var(--nav-h)] z-40 -mx-4 mb-9 border-b border-parchment/25 bg-obsidian px-4 sm:-mx-6 sm:px-6 md:mx-0 md:px-0">
-      <nav ref={row} className="no-scrollbar fade-x relative flex gap-1 overflow-x-auto" aria-label={`${chapter.short} sections`}>
+    <div className="sticky top-[var(--nav-h)] z-40 -mx-4 mb-9 border-b border-parchment/25 bg-obsidian px-4 max-md:flex sm:-mx-6 sm:px-6 md:mx-0 md:px-0">
+      <nav ref={row} className="min-w-0 flex-1 no-scrollbar fade-x relative flex gap-1 overflow-x-auto" aria-label={`${chapter.short} sections`}>
         {chapter.modules.map((m) => {
           const on = m.id === activeId;
           return (
@@ -161,18 +162,15 @@ export function ModuleTabs({ chapter, activeId }: { chapter: Chapter; activeId: 
               aria-current={on ? "page" : undefined}
               className={cn(
                 "relative flex shrink-0 items-center gap-1.5 px-3 py-3.5 font-sans text-[15px] font-semibold transition-colors duration-200 first:pl-0 first:[&>span:last-child]:left-0",
-                // Settings sits last, set apart at the end of the row
-                m.settings && "ml-auto",
-                on ? "text-gold" : m.settings ? "text-parchment-dim hover:text-gold" : "text-parchment hover:text-gold",
+                on ? "text-parchment" : "text-parchment-dim hover:text-parchment",
               )}
             >
-              {m.settings && <Settings2 size={14} aria-hidden />}
               {m.label}
               {m.pro && !isPro && status !== "checking" && <Lock size={11} className="text-parchment-muted" aria-label="Pro" />}
               {on && (
                 <motion.span
                   layoutId={`module-bar-${chapter.id}`}
-                  className="absolute inset-x-3 -bottom-px h-[3px] bg-gold"
+                  className="absolute inset-x-3 -bottom-px h-[3px] bg-parchment"
                   transition={{ type: "spring", stiffness: 500, damping: 40 }}
                 />
               )}
@@ -180,6 +178,12 @@ export function ModuleTabs({ chapter, activeId }: { chapter: Chapter; activeId: 
           );
         })}
       </nav>
+      {/* on a phone the row runs off the screen, so the whole list is one tap away */}
+      {chapter.modules.length > 3 && (
+        <button type="button" onClick={openContents} aria-haspopup="dialog" className="flex shrink-0 items-center gap-1 pl-4 font-sans text-[15px] font-semibold md:hidden">
+          All <ChevronUp size={14} aria-hidden />
+        </button>
+      )}
     </div>
   );
 }

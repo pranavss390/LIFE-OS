@@ -127,7 +127,7 @@ export function TimetableDialog({ hasImported, onApply, onClose }: { hasImported
                   ["text", "Paste text", AlignLeft],
                 ] as const
               ).map(([k, l, Icon]) => (
-                <button key={k} onClick={() => setTab(k)} className={cn("flex items-center justify-center gap-2 border-b-[2.5px] px-3 py-2 text-[15px] font-semibold transition-colors", tab === k ? "border-gold" : "border-transparent text-parchment-dim hover:border-gold/40")}>
+                <button key={k} onClick={() => setTab(k)} className={cn("flex items-center justify-center gap-2 border-b-[2.5px] px-3 py-2 text-[15px] font-semibold transition-colors", tab === k ? "border-parchment" : "border-transparent text-parchment-dim hover:border-gold/40")}>
                   <Icon size={14} /> {l}
                 </button>
               ))}

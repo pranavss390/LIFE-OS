@@ -35,7 +35,7 @@ export function Meditation() {
   const [prefs, , { hydrated: prefsReady }] = useLocalStorage<MeditationPrefs>("meditation-prefs", MEDITATION_DEFAULTS);
   const [minutes, setMinutes] = useState(MEDITATION_DEFAULTS.minutes);
   const [guide, setGuide] = useState<Guide>(MEDITATION_DEFAULTS.guide);
-  // Start each visit from the defaults set in Mind › Settings
+  // Start each visit from the defaults set in Settings › Health and mind
   useEffect(() => {
     if (!prefsReady) return;
     setMinutes(prefs.minutes || MEDITATION_DEFAULTS.minutes);

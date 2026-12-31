@@ -1,8 +1,8 @@
-/** The front door's one line: what it means, what the paper says about it, and how it is kept. */
+/** One typed line, at the front door or in Jot: what it means, what the paper says about it, and how it is kept. */
 import { get, put } from "@/lib/aiStore";
 import { takeFirstLine } from "@/lib/entry";
 import { at, atHalf, type Stretch } from "@/lib/front";
-import { addDays, DAY_LONG, parseKey, type Block, type Category } from "@/lib/plan";
+import { addDays, DAY_LONG, filedAs, parseKey, type Block, type Category } from "@/lib/plan";
 import { DAY_END, guessCategory, parseBlock, toHHMM } from "@/lib/quickBlock";
 import { dayKey, uid } from "@/lib/utils";
 
@@ -59,15 +59,18 @@ export function stripLine(line: Line | null, now: Date): Stretch[] {
   return [{ id: "line", title: line.title, category: line.category, start: line.start, end: line.end!, past, now: !past && line.start <= m }];
 }
 
+/** The line as a block of the schedule. It must have a time. */
+export function blockOf({ title, start, end, days, date, category }: Line): Block {
+  return filedAs({ id: uid(), title, start: toHHMM(start!), end: toHHMM(end!), category, ...(days ? { days } : { date }) }, category);
+}
+
 /** Put the line typed at the door into the paper it opened. */
 export function saveFirstLine(now = new Date()) {
   const line = readLine(takeFirstLine(), now);
   if (!line) return;
   try {
     if (line.start !== undefined) {
-      const { title, start, end, days, date, category } = line;
-      const block: Block = { id: uid(), title, start: toHHMM(start), end: toHHMM(end!), category, ...(days ? { days } : { date }) };
-      put("schedule", [...get<Block[]>("schedule", []), block]);
+      put("schedule", [...get<Block[]>("schedule", []), blockOf(line)]);
     } else put("tasks", [{ id: uid(), text: line.title, priority: "A", done: false }, ...get<object[]>("tasks", [])]);
   } catch {
     /* no room to save: the page says so itself */

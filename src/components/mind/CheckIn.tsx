@@ -53,7 +53,7 @@ export function CheckIns() {
                     onClick={() => setDraft({ ...draft, [d.key]: i + 1 })}
                     aria-pressed={draft[d.key] === i + 1}
                     aria-label={`${d.label}: ${w}`}
-                    className="min-h-[44px] border-b-[3px] border-transparent text-parchment-muted transition-colors hover:text-parchment aria-pressed:border-gold aria-pressed:text-parchment"
+                    className="min-h-[44px] border-b-[3px] border-transparent text-parchment-muted transition-colors hover:text-parchment aria-pressed:border-parchment aria-pressed:text-parchment"
                   >
                     {w}
                   </button>

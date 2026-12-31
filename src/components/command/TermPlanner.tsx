@@ -486,7 +486,7 @@ export function TermCard({ compact = false }: { compact?: boolean }) {
         </a>
       ) : (
       <p className="mt-10">
-        <a href="#studies-settings" className="tap flex w-fit items-center gap-1.5 font-sans text-[13px] font-semibold underline-offset-4 hover:underline">
+        <a href="#settings-studies" className="tap flex w-fit items-center gap-1.5 font-sans text-[13px] font-semibold underline-offset-4 hover:underline">
           Change the term dates, or how terms work at your college
         </a>
       </p>

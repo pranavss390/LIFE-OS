@@ -11,7 +11,7 @@ import { useAuth } from "@/components/auth/Auth";
 import { ASIDE, collect, downloadBackup, PREFIX } from "@/lib/backup";
 
 /**
- * Everything Sepra OS stores lives in this browser's localStorage under "lifeos:".
+ * Everything Sepra stores lives in this browser's localStorage under "lifeos:".
  * There is no server: this panel lets each person back up, restore or erase
  * their own data, and asks the browser not to evict it.
  */
@@ -83,7 +83,7 @@ export function DataVault({ asText }: { asText?: boolean } = {}) {
   const restore = async (file: File) => {
     try {
       const parsed = JSON.parse(await file.text());
-      if (!["life-os", "sepra-os"].includes(parsed?.app) || typeof parsed.data !== "object") throw new Error("not a Sepra OS backup");
+      if (!["life-os", "sepra-os"].includes(parsed?.app) || typeof parsed.data !== "object") throw new Error("not a Sepra backup");
       // all or nothing: a half-restored backup would be worse than none
       const before = new Map<string, string | null>();
       try {
@@ -125,7 +125,7 @@ export function DataVault({ asText }: { asText?: boolean } = {}) {
     <>
       {asText ? (
         <button onClick={() => setOpen(true)} className="btn-ghost">
-          Open Data Vault: back up, restore or erase
+          Back up, restore or erase
         </button>
       ) : (
         <MenuRow icon={HardDrive} label="Back up or restore" onClick={() => setOpen(true)} />
@@ -156,7 +156,6 @@ export function DataVault({ asText }: { asText?: boolean } = {}) {
                 >
                   <div className="mb-4 flex items-start justify-between">
                     <div>
-                      <p className="eyebrow mb-1">The strongroom</p>
                       <h2 className="font-headline text-3xl">Your data</h2>
                     </div>
                     <button className="icon-btn" onClick={() => setOpen(false)} aria-label="Close">
@@ -171,7 +170,7 @@ export function DataVault({ asText }: { asText?: boolean } = {}) {
                           <ShieldCheck size={16} className="text-gold" /> Synced to your account
                         </p>
                         <p className="mt-1 text-parchment-dim">
-                          Everything you write is saved in this browser and copied to your Sepra OS account, so it appears wherever you sign in.
+                          Everything you write is saved in this browser and copied to your Sepra account, so it appears wherever you sign in.
                           Only your account can read it. A backup file is still a good idea.
                         </p>
                       </>

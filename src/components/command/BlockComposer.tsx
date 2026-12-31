@@ -28,7 +28,7 @@ function Choice({ on, onClick, children, label }: { on: boolean; onClick: () => 
       aria-pressed={on}
       aria-label={label}
       onClick={onClick}
-      className={cn("min-h-[36px] border-b-2 font-sans sm:min-h-[32px] text-[14px] transition-colors", on ? "border-gold font-semibold text-parchment" : "border-transparent text-parchment-dim hover:text-gold")}
+      className={cn("min-h-[36px] border-b-2 font-sans sm:min-h-[32px] text-[14px] transition-colors", on ? "border-parchment font-semibold text-parchment" : "border-transparent text-parchment-dim hover:text-gold")}
     >
       {children}
     </button>

@@ -52,7 +52,7 @@ export function Balance({ date }: { date: string }) {
   const answer = "flex min-h-[40px] items-center gap-1 px-1.5 font-sans text-[14px] font-semibold transition-colors";
 
   return (
-    <Panel title="Balance" eyebrow={rec.planned ? `${fmtMins(rec.done)} done of ${fmtMins(rec.planned)} planned` : "Nothing planned"} icon={Scale} delay={0.1}>
+    <Panel title="Balance" eyebrow={rec.planned ? `${fmtMins(rec.done)} done of ${fmtMins(rec.planned)} planned` : undefined} icon={Scale} delay={0.1}>
       {rec.planned > 0 ? <BalanceBars entries={rec.entries} /> : <p className="text-parchment-muted">Add a block and tick it off when it&apos;s done. The time shows here.</p>}
 
       {unanswered.length > 0 && (

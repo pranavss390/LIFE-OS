@@ -15,16 +15,13 @@ import { cn } from "@/lib/utils";
 import { Field, Row, SettingsPage } from "./SettingsKit";
 import { TermSettings } from "./TermSettings";
 
-/** Studies › Settings: the term, attendance, DigiCampus and the Pomodoro. */
+/** Settings › Studies: the term, attendance, DigiCampus and the Pomodoro. */
 export function StudiesSettings() {
   return (
-    <SettingsPage chapter="studies">
+    <SettingsPage>
       <TermSettings />
       <AttendanceRow />
       <DigiCampusRow />
-      <Row id="device-sync" title="On your other devices" about="Your timetable, attendance, settings and linked AI keys can follow you to your phone.">
-        <DeviceSync />
-      </Row>
       <PomodoroRow />
     </SettingsPage>
   );
@@ -173,7 +170,7 @@ function PomodoroRow() {
   const [saved, setSaved] = useLocalStorage<Partial<Record<Mode, number>>>("pomodoro-durations", POMO_DEFAULTS);
   const LABEL: Record<Mode, string> = { focus: "Deep work", short: "Short rest", long: "Long rest" };
   return (
-    <Row id="pomodoro" title="Pomodoro lengths" about="In minutes, for the Pomodoro timer.">
+    <Row id="pomodoro" title="Focus timer" about="How long each stretch lasts, in minutes.">
       <div className="grid max-w-md grid-cols-3 gap-3">
         {(Object.keys(POMO_DEFAULTS) as Mode[]).map((m) => (
           <Field key={m} label={LABEL[m]}>

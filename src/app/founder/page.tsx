@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 };
 
 const FACTS: [string, string][] = [
-  ["Founder of", "Sepra (Sepra OS)"],
+  ["Founder of", "Sepra"],
   ["Studying", "B.A. LL.B. (Hons.), second year"],
   ["University", "National Law School of India University (NLSIU), Bengaluru"],
   ["Known for", "The Shark Fish Theory"],

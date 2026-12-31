@@ -50,11 +50,6 @@ const Meditation = lazySection(() => import("@/components/mind/Meditation"), (m)
 const MeditationHistory = lazySection(() => import("@/components/mind/MeditationHistory"), (m) => m.MeditationHistory);
 const MementoMori = lazySection(() => import("@/components/mind/MementoMori"), (m) => m.MementoMori);
 const NotesApp = lazySection(() => import("@/components/notes/NotesApp"), (m) => m.NotesApp);
-const CommandSettings = lazySection(() => import("@/components/settings/CommandSettings"), (m) => m.CommandSettings);
-const StudiesSettings = lazySection(() => import("@/components/settings/StudiesSettings"), (m) => m.StudiesSettings);
-const HealthSettings = lazySection(() => import("@/components/settings/OtherSettings"), (m) => m.HealthSettings);
-const MindSettings = lazySection(() => import("@/components/settings/OtherSettings"), (m) => m.MindSettings);
-const NotesSettings = lazySection(() => import("@/components/settings/OtherSettings"), (m) => m.NotesSettings);
 
 export interface Module {
   id: string;
@@ -64,8 +59,6 @@ export interface Module {
   Component: () => React.JSX.Element;
   /** Requires a Pro redeem code */
   pro?: boolean;
-  /** The section's settings tab, kept last */
-  settings?: boolean;
 }
 
 export interface Chapter {
@@ -82,6 +75,7 @@ export interface Chapter {
   workspace?: boolean;
 }
 
+const settings = (name: "PaperSettings" | "StudiesSettings" | "NotesSettings" | "BodySettings" | "DataSettings") => lazySection(() => import("@/components/settings/Settings"), (m) => m[name]);
 const pair = (A: () => React.JSX.Element, B: () => React.JSX.Element, cols = "xl:grid-cols-[1.5fr_1fr]") =>
   function Pair() {
     return (
@@ -95,9 +89,9 @@ const pair = (A: () => React.JSX.Element, B: () => React.JSX.Element, cols = "xl
 export const CHAPTERS: Chapter[] = [
   {
     id: "command",
-    short: "Command",
+    short: "Today",
     numeral: "I",
-    title: "Command Center",
+    title: "Today",
     icon: LayoutDashboard,
     scene: "court",
     quotes: QUOTES.command,
@@ -106,7 +100,6 @@ export const CHAPTERS: Chapter[] = [
       { id: "schedule", label: "Schedule", icon: CalendarClock, blurb: "Plan the day or the week, tick blocks off, and see where your time went.", Component: Plan },
       { id: "priorities", label: "Priorities", icon: ListChecks, blurb: "What comes first, what comes soon, and what can wait. Reminders sit alongside.", Component: PrioritiesPage },
       { id: "mail", label: "College Mail", icon: Mail, blurb: "Your college inbox, summarised, with the schedule changes it asks for.", Component: CollegeMail },
-      { id: "settings", label: "Settings", icon: Settings2, blurb: "Edition, AI keys, reminders, college mail and your data, for all of Sepra.", Component: CommandSettings, settings: true },
     ],
   },
   {
@@ -123,9 +116,8 @@ export const CHAPTERS: Chapter[] = [
       { id: "briefs", label: "Cases & Authorities", icon: Gavel, blurb: "Your case briefs, and the citations worth keeping.", Component: CaseBriefs },
       { id: "reading", label: "Reading List", icon: BookOpen, blurb: "Casebooks, treatises and articles, page by page.", Component: ReadingList },
       { id: "flashcards", label: "Flashcards", icon: Layers, blurb: "Recite until doctrine becomes reflex.", Component: Flashcards, pro: true },
-      { id: "focus", label: "Pomodoro", icon: Timer, blurb: "Twenty-five minutes of undivided attention, alone or together in a study room.", Component: PomodoroHub, pro: true },
+      { id: "focus", label: "Focus", icon: Timer, blurb: "Twenty-five minutes of undivided attention, alone or together in a study room.", Component: PomodoroHub, pro: true },
       { id: "term", label: "Term", icon: CalendarRange, blurb: "The trimester at a glance: classes, exams, the break after, and the dates to keep.", Component: TermPlanner },
-      { id: "settings", label: "Settings", icon: Settings2, blurb: "How terms work at your college, this term's dates, attendance, DigiCampus and the Pomodoro.", Component: StudiesSettings, settings: true },
     ],
   },
   {
@@ -139,7 +131,6 @@ export const CHAPTERS: Chapter[] = [
     workspace: true,
     modules: [
       { id: "notebook", label: "Notebook", icon: NotebookPen, blurb: "Course by course, page by page.", Component: NotesApp },
-      { id: "settings", label: "Settings", icon: Settings2, blurb: "How the notebook opens, and its shortcuts.", Component: NotesSettings, settings: true },
     ],
   },
   {
@@ -155,7 +146,6 @@ export const CHAPTERS: Chapter[] = [
       { id: "daily", label: "Daily", icon: Sprout, blurb: "Your disciplines and your water, ticked off in one place.", Component: Daily },
       { id: "recipes", label: "Recipes", icon: ChefHat, blurb: "Reels and posts you want to cook, turned into recipes you can follow.", Component: Recipes },
       { id: "metrics", label: "Metrics", icon: Activity, blurb: "Weight, composition, heart and sleep over time.", Component: Metrics, pro: true },
-      { id: "settings", label: "Settings", icon: Settings2, blurb: "Your hydration goal.", Component: HealthSettings, settings: true },
     ],
   },
   {
@@ -171,7 +161,25 @@ export const CHAPTERS: Chapter[] = [
       { id: "journal", label: "Stoic Journal", icon: BookMarked, blurb: "Morning intention, evening review.", Component: Journal },
       { id: "checkin", label: "Check-in", icon: Gauge, blurb: "Name the weather inside.", Component: CheckIns, pro: true },
       { id: "memento", label: "Memento Mori", icon: Skull, blurb: "Your life in weeks, and a reason to spend this one well.", Component: MementoMori, pro: true },
-      { id: "settings", label: "Settings", icon: Settings2, blurb: "Where each meditation starts, and the span for Memento Mori.", Component: MindSettings, settings: true },
     ],
   },
 ];
+
+/** Settings, on one page in five parts. It is reached from the account menu and from beside the work it changes. */
+export const SETTINGS: Chapter = {
+  id: "settings",
+  short: "Settings",
+  numeral: "",
+  title: "Settings",
+  icon: Settings2,
+  scene: "court",
+  quotes: [],
+  workspace: true,
+  modules: [
+    { id: "paper", label: "Paper", icon: Settings2, blurb: "How it looks, how reminders reach you, and the keys you link.", Component: settings("PaperSettings") },
+    { id: "studies", label: "Studies", icon: Scale, blurb: "Your term, attendance, DigiCampus and the focus timer.", Component: settings("StudiesSettings") },
+    { id: "notes", label: "Notes", icon: NotebookPen, blurb: "How the notebook opens, and its shortcuts.", Component: settings("NotesSettings") },
+    { id: "body", label: "Health and mind", icon: Dumbbell, blurb: "Water, meditation and Memento Mori.", Component: settings("BodySettings") },
+    { id: "data", label: "Your data", icon: Layers, blurb: "Backups, your other devices, and leaving.", Component: settings("DataSettings") },
+  ],
+};

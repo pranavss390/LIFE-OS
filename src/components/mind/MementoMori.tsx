@@ -61,7 +61,7 @@ export function MementoMori() {
         </p>
         <p className="mt-5 font-sans text-[14px] text-parchment-dim">
           Born {new Date(birth + "T00:00:00").toLocaleDateString(undefined, { day: "numeric", month: "long", year: "numeric" })}, planning for {years} years.{" "}
-          <a href="#mind-settings" className="font-semibold text-parchment underline underline-offset-4 hover:text-gold">
+          <a href="#settings-body" className="font-semibold text-parchment underline underline-offset-4 hover:text-gold">
             Change
           </a>
         </p>

@@ -49,9 +49,11 @@ export function PriorityTasks({ onRemind }: { onRemind?: (t: Task) => void }) {
       icon={ListChecks}
       delay={0.05}
       action={
-        <span className="font-sans text-[15px] tabular text-parchment-dim">
-          {done} of {tasks.length} done
-        </span>
+        tasks.length > 0 && (
+          <span className="font-sans text-[15px] tabular text-parchment-dim">
+            {done} of {tasks.length} done
+          </span>
+        )
       }
     >
       <form onSubmit={add} className="mb-9">

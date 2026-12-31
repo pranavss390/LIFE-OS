@@ -148,7 +148,7 @@ export function Reminders({ task = null }: { task?: Task | null }) {
       icon={BellRing}
       delay={0.15}
       action={
-        <a href="#command-settings" className="icon-btn" aria-label="Delivery settings" title="Delivery settings">
+        <a href="#settings" className="icon-btn" aria-label="Delivery settings" title="Delivery settings">
           <Settings2 size={16} />
         </a>
       }
@@ -316,7 +316,7 @@ export function Reminders({ task = null }: { task?: Task | null }) {
   );
 }
 
-/** How reminders reach you: browser alerts, alerts with the site closed, and a webhook. Lives in Command › Settings. */
+/** How reminders reach you: browser alerts, alerts with the site closed, and a webhook. Lives in Settings › Paper. */
 export function ReminderDelivery() {
   const [reminders] = useLocalStorage<Reminder[]>("reminders", []);
   const [webhookUrl, setWebhookUrl] = useLocalStorage<string>("webhook-url", "");
@@ -408,12 +408,12 @@ export function ReminderDelivery() {
           </div>
           <p className="font-sans mt-1 text-[13px] leading-relaxed text-parchment-muted">
             {!canEmail
-              ? "Sign in to get alerts on this device when no Sepra OS tab is open."
+              ? "Sign in to get alerts on this device when no Sepra tab is open."
               : !canClosed
                 ? "This browser can't receive alerts with the site closed."
                 : closedOn
                   ? "This device gets reminders with Alert on, even when no tab is open. To send them, each reminder's title and note are stored on the server."
-                  : "Get reminders with Alert on as notifications on this device, even when no tab is open. On iPhone, add Sepra OS to your Home Screen first."}
+                  : "Get reminders with Alert on as notifications on this device, even when no tab is open. On iPhone, add Sepra to your Home Screen first."}
           </p>
         </div>
       )}
@@ -442,7 +442,7 @@ export function ReminderDelivery() {
         </p>
       </div>
       <p className="font-sans text-[13px] leading-relaxed text-parchment-muted">
-        {closedOn ? "Webhooks go off while a Sepra OS tab is open; alerts also arrive with it closed." : "Browser alerts and webhooks go off while a Sepra OS tab is open."}{" "}
+        {closedOn ? "Webhooks go off while a Sepra tab is open; alerts also arrive with it closed." : "Browser alerts and webhooks go off while a Sepra tab is open."}{" "}
         {canEmail ? "Email reminders are sent by the server, so they arrive even with every tab closed." : "Sign in to also get reminders by email when the site is closed."}
       </p>
     </div>

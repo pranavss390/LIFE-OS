@@ -55,7 +55,7 @@ export function Pomodoro() {
         </div>
         <p className="mt-6 font-sans text-[14px] text-parchment-dim">
           {completedToday ? `${completedToday} ${completedToday === 1 ? "session" : "sessions"} today, ${completedToday * durations.focus} minutes.` : "No sessions yet today."} {completedToday % 4 ? `${4 - (completedToday % 4) === 1 ? "One" : inWords(4 - (completedToday % 4)).replace(/^./, (c) => c.toUpperCase())} more until a long break. ` : ""}
-          <a href="#studies-settings" className="font-semibold text-parchment underline underline-offset-4 hover:text-gold">
+          <a href="#settings-studies" className="font-semibold text-parchment underline underline-offset-4 hover:text-gold">
             Change the lengths
           </a>
         </p>

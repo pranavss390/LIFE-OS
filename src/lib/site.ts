@@ -2,7 +2,7 @@
 export const SITE_URL = "https://sepra.in";
 
 export const SITE_DESCRIPTION =
-  "Sepra OS is a personal operating system laid out like a newspaper: plan your day, track classes and attendance, brief cases, take notes, train and meditate.";
+  "Sepra is a personal operating system laid out like a newspaper: plan your day, track classes and attendance, brief cases, take notes, train and meditate.";
 
 export const FOUNDER_DESCRIPTION =
   "Pranav S, the founder of Sepra, is a second-year B.A. LL.B. (Hons.) student at the National Law School of India University (NLSIU), Bengaluru, a philanthropist, and a philosopher known for the Shark Fish Theory.";
@@ -48,7 +48,8 @@ export const organization = {
 export const website = {
   "@type": "WebSite",
   "@id": `${SITE_URL}/#website`,
-  name: "Sepra OS",
+  name: "Sepra",
+  alternateName: "Sepra OS",
   url: SITE_URL,
   description: SITE_DESCRIPTION,
   publisher: { "@id": ORG_ID },

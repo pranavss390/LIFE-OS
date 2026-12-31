@@ -33,7 +33,7 @@ export async function removeBlock(b: Block, date: string) {
   undoBar(`Deleted “${b.title}” on ${day}`, () => skip((days) => days.filter((d) => d !== date)));
 }
 
-/** Order of the Day: any single date, with its day and date shown. */
+/** Any single date, hour by hour. */
 export function Schedule({ date, setDate }: { date: string; setDate: (key: string) => void }) {
   const { blocks, setBlocks, mark, doneIds: doneOn } = useRecord();
   // the composer: open for a new block, or on the block being changed
@@ -49,8 +49,7 @@ export function Schedule({ date, setDate }: { date: string; setDate: (key: strin
 
   return (
     <Panel
-      title="Order of the Day"
-      eyebrow={shown ? `${DAY_LONG[weekdayOf(shown)]} · ${prettyDate(shown, { day: "numeric", month: "long", year: "numeric" })}` : " "}
+      title={shown ? prettyDate(shown, { weekday: "long", day: "numeric", month: "long" }) : "\u00a0"}
       icon={CalendarClock}
       className="h-full"
       action={
@@ -72,9 +71,11 @@ export function Schedule({ date, setDate }: { date: string; setDate: (key: strin
             Today
           </button>
         )}
-        <span className="font-sans ml-auto text-xs tabular text-parchment-muted">
-          {doneIds.filter((id) => list.some((b) => b.id === id)).length}/{list.length} done
-        </span>
+        {list.length > 0 && (
+          <span className="font-sans ml-auto text-[14px] tabular text-parchment-dim">
+            {doneIds.filter((id) => list.some((b) => b.id === id)).length} of {list.length} done
+          </span>
+        )}
       </div>
 
       <AnimatePresence initial={false}>

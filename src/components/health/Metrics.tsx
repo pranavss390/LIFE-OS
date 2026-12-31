@@ -11,7 +11,7 @@ export type Entry = { date: string } & Partial<Record<MetricKey, number>>;
 const META: Record<MetricKey, { label: string; short: string; unit: string; goodWhenDown: boolean; step: string; min: number; max: number }> = {
   weight: { label: "Body Weight", short: "Weight", unit: "kg", goodWhenDown: true, step: "any", min: 1, max: 500 },
   bodyFat: { label: "Body Fat", short: "Fat", unit: "%", goodWhenDown: true, step: "any", min: 1, max: 100 },
-  rhr: { label: "Resting HR", short: "RHR", unit: "bpm", goodWhenDown: true, step: "1", min: 20, max: 250 },
+  rhr: { label: "Resting heart rate", short: "Resting heart", unit: "bpm", goodWhenDown: true, step: "1", min: 20, max: 250 },
   sleep: { label: "Sleep", short: "Sleep", unit: "h", goodWhenDown: false, step: "any", min: 0, max: 24 },
 };
 

@@ -114,7 +114,7 @@ function Courses({ data }: { data: Data }) {
       </ul>
       <p className="mt-6 max-w-[62em] font-sans text-[14px] leading-relaxed text-parchment-dim">
         Each block is one class: solid attended, outlined missed{list.some((s) => s.needed > 0 && Number.isFinite(s.needed)) ? `, striped the ones you need to get back to ${cfg.target}%` : ""}, pale still to come. Select a course for its register and what happens if you miss the next one. Required attendance is {cfg.target}%.{" "}
-        <a href="#studies-settings" className="font-semibold text-parchment underline underline-offset-4 hover:text-gold">
+        <a href="#settings-studies" className="font-semibold text-parchment underline underline-offset-4 hover:text-gold">
           Change it
         </a>
       </p>
@@ -172,7 +172,7 @@ function Insights({ data }: { data: Data }) {
   if (doomed) notes.push(`Even attending every remaining ${doomed.name} class, you'd finish at ${pct(doomed.best!)}. Ask about condonation or medical leave early.`);
   const since = stats.filter((s) => s.baseline).reduce((a, s) => a + s.sinceSync, 0);
   if (since) notes.push(`${since} class${since === 1 ? " has" : "es have"} happened since your last DigiCampus sync. Sync again to bring the numbers up to date.`);
-  if (!dc) notes.push("Nothing is synced from DigiCampus yet. Set up the Sync to Sepra button in Studies › Settings to see your attendance.");
+  if (!dc) notes.push("Nothing is synced from DigiCampus yet. Set up the Sync to Sepra button in Settings › Studies to see your attendance.");
   if (dc && now) {
     const days = Math.floor((now.getTime() - Date.parse(dc.at)) / 864e5);
     if (days >= 7) notes.push(`Your last DigiCampus sync was ${days} days ago. Tap the bookmark again to refresh.`);
@@ -194,7 +194,7 @@ function Insights({ data }: { data: Data }) {
   );
 }
 
-/* ---------- DigiCampus status; setting it up lives in Studies › Settings ---------- */
+/* ---------- DigiCampus status; setting it up lives in Settings › Studies ---------- */
 
 function DcStatus({ data }: { data: Data }) {
   const { dc, now } = data;
@@ -205,7 +205,7 @@ function DcStatus({ data }: { data: Data }) {
       <Link2 size={13} aria-hidden />
       <span className="font-semibold">DigiCampus</span>
       <span className="text-parchment-muted">{dc ? `Synced ${agoText}${dc.term?.name ? ` · ${dc.term.name}` : ""}. Tap “Sync to Sepra” on DigiCampus for fresh numbers.` : "Not synced yet."}</span>
-      <a href="#studies-settings" className="font-semibold underline-offset-4 hover:underline">
+      <a href="#settings-studies" className="font-semibold underline-offset-4 hover:underline">
         {dc ? "Sync settings" : "Set up the Sync to Sepra button"}
       </a>
     </p>
