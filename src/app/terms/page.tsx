@@ -41,7 +41,7 @@ export default function TermsPage() {
         <p>We work to keep Sepra running and your entries safe, but we cannot promise that it will never fail, so keep a backup. To the extent the law allows, we are not liable for losses that come from relying on it. Nothing here takes away rights that the law gives you and that cannot be given up.</p>
       </Part>
       <Part title="Leaving">
-        <p>You can stop at any time and delete your account under Settings, Your data. If we ever close Sepra, we will give you notice and time to download your entries.</p>
+        <p>You can stop at any time. To delete your account, contact <Reach /> from the email address it uses. If we ever close Sepra, we will give you notice and time to download your entries.</p>
       </Part>
       <Part title="Law">
         <p>

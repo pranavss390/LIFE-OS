@@ -13,7 +13,7 @@ export default function PrivacyPage() {
           <li>Without an account, everything you write stays in your own browser. We never receive it.</li>
           <li>With Sepra Pro, your entries are copied to your account so your other devices have them.</li>
           <li>There are no adverts and no visitor tracking, and we do not sell anything about you.</li>
-          <li>You can download everything at any time, and delete your account yourself.</li>
+          <li>You can download everything at any time, and ask us to delete your account.</li>
         </ul>
       </Part>
       <Part title="Who is responsible">
@@ -63,12 +63,12 @@ export default function PrivacyPage() {
       </Part>
       <Part title="How long it is kept">
         <p>
-          Entries on your device stay until you erase them. Entries in your account stay until you delete them or the account. Deleting the account removes your entries, reminders, alert addresses and Pro record from the live database straight away. Copies in the database&apos;s routine backups go as those backups expire.
+          Entries on your device stay until you erase them. Entries in your account stay until you erase them or ask us to delete the account. When we delete an account, its entries, reminders, alert addresses and Pro record go from the live database. Copies in the database&apos;s routine backups go as those backups expire.
         </p>
       </Part>
       <Part title="Your choices">
         <p>
-          You can see and correct everything inside Sepra. Under Settings, Your data, you can download a backup, erase this device, or delete your account. You may also ask us what we hold about you, ask us to correct or erase it, withdraw your consent, or name someone to act for you if you die or cannot act yourself. Contact <Reach />.
+          You can see and correct everything inside Sepra. Under Settings, Your data, you can download a backup or erase this device. To delete your account, ask us from the email address it uses. You may also ask us what we hold about you, ask us to correct or erase it, withdraw your consent, or name someone to act for you if you die or cannot act yourself. Contact <Reach />.
         </p>
       </Part>
       <Part title="Age">

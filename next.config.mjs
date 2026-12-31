@@ -45,7 +45,6 @@ const nextConfig = {
   ...(spa
     ? {
         output: "export",
-        pageExtensions: ["tsx"], // pages only: the api routes (.ts) need a server
         assetPrefix: "/__lifeos_rel__", // rewritten to relative paths by scripts/build-artifact.mjs
         images: { unoptimized: true },
         distDir: ".next-artifact",
