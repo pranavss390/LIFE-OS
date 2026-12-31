@@ -31,7 +31,7 @@ export interface Brief {
 
 const STATUS: Record<Status, { label: string; cls: string }> = {
   "to-brief": { label: "To brief", cls: "border-oxblood-500/50 text-oxblood-500" },
-  briefed: { label: "Briefed", cls: "border-gold/50 text-gold" },
+  briefed: { label: "Briefed", cls: "border-parchment/50 text-parchment" },
   reviewed: { label: "Reviewed", cls: "border-racing-500/60 text-racing-500" },
 };
 const NEXT: Record<Status, Status> = { "to-brief": "briefed", briefed: "reviewed", reviewed: "to-brief" };
@@ -158,7 +158,7 @@ export function CaseBriefs() {
         </div>
       }
     >
-      <div className="mb-4 flex flex-wrap items-center gap-2">
+      <div className="mb-4 flex flex-wrap items-center gap-x-4 gap-y-1">
         <div className="relative min-w-[180px] flex-1 basis-full sm:basis-0">
           <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-parchment-muted" />
           <input className="input pl-8" aria-label="Search cases and authorities" placeholder="Search cases, citations, courses, notes" value={query} onChange={(e) => setQuery(e.target.value)} />
@@ -168,10 +168,7 @@ export function CaseBriefs() {
             key={s}
             onClick={() => setFilter(s)}
             aria-pressed={filter === s}
-            className={cn(
-              "chip text-left transition [overflow-wrap:anywhere]",
-              filter === s ? "border-gold bg-gold/15 text-gold-light" : "border-parchment/10 text-parchment-muted hover:text-parchment",
-            )}
+            className="pick"
           >
             {s === "all" ? `All ${total}` : s === "authorities" ? `Authorities${isPro ? ` ${cites.length}` : ""}` : `${STATUS[s].label} ${counts(s)}`}
             {s === "authorities" && !isPro && proStatus !== "checking" && <Lock size={10} aria-label="Pro" />}
@@ -180,7 +177,13 @@ export function CaseBriefs() {
       </div>
 
       {!showBriefs ? null : visible.length === 0 ? (
-        <Empty>{briefs.length ? "No cases match." : "No cases yet. Add one and brief it as you read."}</Empty>
+        briefs.length ? (
+          <Empty>No cases match.</Empty>
+        ) : (
+          <Empty art="scales" title="No cases yet." action={{ label: "Add your first case", onClick: add }}>
+            Add one and brief it as you read.
+          </Empty>
+        )
       ) : (
         <ul className="border-t border-parchment/25">
           {visible.map((b) => {
@@ -189,7 +192,7 @@ export function CaseBriefs() {
               <motion.li layout key={b.id} className="overflow-hidden border-b border-parchment/25">
                 <div className="flex items-center gap-3 py-3">
                   <button className="flex min-w-0 flex-1 items-center gap-3 text-left" onClick={() => setOpen(isOpen ? null : b.id)}>
-                    <motion.span animate={{ rotate: isOpen ? 0 : -90 }} className="text-gold/60">
+                    <motion.span animate={{ rotate: isOpen ? 0 : -90 }} className="text-parchment-muted">
                       <ChevronDown size={16} />
                     </motion.span>
                     <div className="min-w-0">

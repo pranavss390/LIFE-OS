@@ -83,7 +83,7 @@ function NextClass({ data }: { data: Data }) {
   return (
     <section className="grid gap-6 border-y border-parchment py-6 md:grid-cols-[1.6fr_1fr] md:gap-0" suppressHydrationWarning>
       <div className="md:border-r md:border-parchment/40 md:pr-8">
-        <p className="eyebrow mb-1">{kicker}</p>
+        <p className={cn("eyebrow mb-1", cur && "!text-gold")}>{kicker}</p>
         <h2 className="font-display text-[clamp(30px,4.4vw,52px)] font-extrabold leading-[1.0] tracking-[-0.025em]">{lead.block.title}</h2>
         <p className="mt-2 font-display text-[17px] italic text-parchment-dim">
           {DAY_LONG[new Date(lead.date + "T12:00").getDay()]}, {formatTime12(lead.block.start)} – {formatTime12(lead.block.end)}
@@ -140,7 +140,7 @@ function Sessions({ data }: { data: Data }) {
       }
     >
       {!classes.length ? (
-        <Empty>Add your weekly classes and every sitting appears here, dated, with what DigiCampus recorded and your notes.</Empty>
+        <Empty art="day" title="No classes this week.">Add your weekly classes and every sitting appears here, dated, with what DigiCampus recorded and your notes.</Empty>
       ) : (
         <div className="divide-y divide-parchment/20">
           {keys.map((k) => {
@@ -228,7 +228,7 @@ function CourseLog({ data }: { data: Data }) {
           </select>
           {upcoming.length > 0 && (
             <>
-              <p className="mb-1 font-sans text-[13px] font-bold text-gold">Coming up</p>
+              <p className="mb-1 font-sans text-[13px] font-bold text-parchment-dim">Coming up</p>
               <ul className="mb-4">
                 {upcoming.map((o) => (
                   <SittingRow key={o.key} o={o} data={data} started={false} showDate />
@@ -278,7 +278,11 @@ function Timetable({ data }: { data: Data }) {
     >
       {adding && <ClassForm onAdd={(b) => setBlocks((all) => [...all, b])} onClose={() => setAdding(false)} />}
       {byDay.length === 0 ? (
-        <Empty>No weekly classes yet.</Empty>
+        adding ? null : (
+          <Empty art="list" title="No weekly classes yet." action={{ label: "Add your first class", onClick: () => setAdding(true) }}>
+            Enter each one once and it repeats every week.
+          </Empty>
+        )
       ) : (
         <div className="space-y-3">
           {byDay.map(([d, list]) => (

@@ -4,7 +4,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { Dumbbell, Plus, Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Panel } from "@/components/ui/Panel";
-import { Empty } from "@/components/ui/Empty";
+import { Empty, focusField } from "@/components/ui/Empty";
 import { useLocalStorage } from "@/hooks/useLocalStorage";
 import { useToday } from "@/hooks/useToday";
 import { undoBar } from "@/components/ui/Feedback";
@@ -117,7 +117,7 @@ export function WorkoutLog() {
         </div>
         <div className="text-right">
           <p className="eyebrow">Volume</p>
-          <p className="font-display text-2xl tabular text-gold-light">{volume(session).toLocaleString()}</p>
+          <p className="font-display text-2xl tabular">{volume(session).toLocaleString()}</p>
         </div>
       </div>
 
@@ -151,7 +151,9 @@ export function WorkoutLog() {
           </div>
 
           {session.exercises.length === 0 ? (
-            <Empty>No sets logged yet.</Empty>
+            <Empty art="weights" title="No sets logged yet." action={{ label: "Log your first lift", onClick: () => focusField("Exercise") }}>
+              Name the exercise, or tap one of the suggestions above.
+            </Empty>
           ) : (
             <table className="w-full text-sm">
               <thead>
@@ -176,7 +178,7 @@ export function WorkoutLog() {
                       <td className="py-2 text-center tabular text-parchment-dim">
                         {e.sets} × {e.reps}
                       </td>
-                      <td className="py-2 text-center tabular text-gold-light">{e.weight ? `${e.weight} kg` : "BW"}</td>
+                      <td className="py-2 text-center tabular">{e.weight ? `${e.weight} kg` : "BW"}</td>
                       <td className="w-8 py-2 text-right">
                         <button
                           className="icon-btn h-6 w-6 transition focus-visible:opacity-100 group-hover:opacity-100 [@media(hover:hover)]:opacity-0"
@@ -204,7 +206,7 @@ export function WorkoutLog() {
                 <span>
                   {s.date} · <span className="text-parchment">{s.split}</span> · {s.exercises.length} lifts
                 </span>
-                <span className="tabular text-gold/80">{volume(s).toLocaleString()} kg</span>
+                <span className="tabular text-parchment-dim">{volume(s).toLocaleString()} kg</span>
               </li>
             ))}
           </ul>

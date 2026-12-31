@@ -158,7 +158,7 @@ export function ModuleTabs({ chapter, activeId }: { chapter: Chapter; activeId: 
     if (el && on) el.scrollTo({ left: on.offsetLeft - (el.clientWidth - on.offsetWidth) / 2, behavior: "smooth" });
   }, [activeId]);
   return (
-    <div className="sticky top-[var(--nav-h)] z-40 -mx-4 mb-10 border-b border-t border-parchment bg-obsidian px-4 sm:-mx-6 sm:px-6 md:mx-0 md:px-0">
+    <div className="sticky top-[var(--nav-h)] z-40 -mx-4 mb-6 border-b border-t border-parchment bg-obsidian px-4 sm:-mx-6 sm:px-6 md:mx-0 md:px-0">
       <nav ref={row} className="no-scrollbar fade-x relative flex gap-1 overflow-x-auto" aria-label={`${chapter.short} sections`}>
         <span className="hidden shrink-0 self-center pr-4 font-sans text-[13px] font-semibold text-parchment-muted md:block">In this section</span>
         {chapter.modules.map((m) => {
@@ -181,7 +181,7 @@ export function ModuleTabs({ chapter, activeId }: { chapter: Chapter; activeId: 
               {on && (
                 <motion.span
                   layoutId={`module-bar-${chapter.id}`}
-                  className="absolute inset-x-3 -bottom-px h-[3px] bg-gold first:left-0"
+                  className="absolute inset-x-3 -bottom-px h-[3px] bg-gold"
                   transition={{ type: "spring", stiffness: 500, damping: 40 }}
                 />
               )}

@@ -13,7 +13,7 @@ export function Pomodoro() {
   const progress = 1 - remaining / total;
 
   return (
-    <Panel title="Timer" eyebrow="One session at a time" icon={Timer} tone="green" delay={0.05}>
+    <Panel title="Timer" eyebrow="One session at a time" icon={Timer} delay={0.05}>
       <div className="flex flex-col items-center">
         <Segmented
           value={mode}

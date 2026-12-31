@@ -122,7 +122,7 @@ export function Mint() {
       </header>
 
       {!jwk ? (
-        <Panel title="Unlock the Mint" eyebrow="Your private key" icon={Lock} tone="oxblood" className="mx-auto max-w-xl">
+        <Panel title="Unlock the Mint" eyebrow="Your private key" icon={Lock} className="mx-auto max-w-xl">
           <p className="mb-3 text-sm text-parchment-dim">
             Paste the mint key from your <span className="font-mono text-gold-light">mint-key.txt</span> file. It stays on this device only.
           </p>
@@ -165,7 +165,8 @@ export function Mint() {
                   <button
                     key={m}
                     onClick={() => setMonths(m)}
-                    className={cn("chip px-3 py-1.5", months === m ? "border-gold bg-gold/15 text-gold-light" : "border-parchment/10 text-parchment-muted hover:text-parchment")}
+                    aria-pressed={months === m}
+                    className="pick mr-2.5"
                   >
                     {m === "custom" ? "Pick a date" : m === 12 ? "1 year" : `${m} month${m > 1 ? "s" : ""}`}
                   </button>
@@ -183,7 +184,7 @@ export function Mint() {
             <AnimatePresence>
               {issued && (
                 <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>
-                  <Panel title={`For ${issued.n}`} eyebrow={`Valid until ${fmt(issued.e)}`} icon={Check} tone="green">
+                  <Panel title={`For ${issued.n}`} eyebrow={`Valid until ${fmt(issued.e)}`} icon={Check}>
                     <p className="break-all rounded-lg border border-parchment/[0.14] bg-obsidian-950/60 p-3 font-mono text-[13px] leading-relaxed text-gold-light">{issued.code}</p>
                     <div className="mt-3 grid gap-2 sm:grid-cols-3">
                       <button className="btn-gold" onClick={() => copy(message(issued), "msg")}>

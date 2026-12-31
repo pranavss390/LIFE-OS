@@ -2,7 +2,7 @@
 
 import { Pin, Trash2 } from "lucide-react";
 import { useState } from "react";
-import { Empty } from "@/components/ui/Empty";
+import { Empty, focusField } from "@/components/ui/Empty";
 import { dropItem } from "@/components/ui/Feedback";
 import { cn } from "@/lib/utils";
 import { useInbox } from "./jottings";
@@ -44,7 +44,7 @@ export function Inbox({ courses, file, open }: { courses: Course[]; file: (text:
       {filed && (
         <p role="status" className="mt-3 font-sans text-[14px] font-semibold">
           Filed to {filed.course}.{" "}
-          <button className="text-gold underline underline-offset-4" onClick={() => open(filed.page)}>
+          <button className="underline underline-offset-4" onClick={() => open(filed.page)}>
             Open the page
           </button>
         </p>
@@ -53,7 +53,9 @@ export function Inbox({ courses, file, open }: { courses: Course[]; file: (text:
       <div className="mt-6 border-t-2 border-parchment">
         {sorted.length === 0 ? (
           <div className="pt-4">
-            <Empty>Nothing waiting. Use Jot at the top of any page.</Empty>
+            <Empty art="note" title="Nothing waiting." action={{ label: "Jot something down", onClick: () => focusField("New note") }}>
+              Write above, or press Jot at the top of any page.
+            </Empty>
           </div>
         ) : (
           <ul className="divide-y divide-parchment/20">

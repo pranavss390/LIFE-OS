@@ -171,12 +171,12 @@ function ShellInner() {
                 exit={{ opacity: 0, transition: { duration: 0.09 } }}
                 transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
               >
-                <div className="mb-8 max-w-3xl">
-                  <h2 className="flex items-center gap-3 font-display text-[40px] font-extrabold leading-none tracking-[-0.025em] md:text-[48px]">
+                <div className="mb-5 flex flex-wrap items-baseline gap-x-5 gap-y-1">
+                  <h2 className="flex items-center gap-3 font-display text-[34px] font-extrabold leading-none tracking-[-0.025em] md:text-[38px]">
                     {mod.label}
                     {mod.pro && <span className="chip border-gold text-gold">Pro</span>}
                   </h2>
-                  <p className="mt-2 font-display text-[20px] italic leading-snug text-parchment-dim">{mod.blurb}</p>
+                  <p className="font-display text-[18px] italic leading-snug text-parchment-dim">{mod.blurb}</p>
                 </div>
                 {mod.pro && status === "checking" ? (
                   <div className="h-[520px]" />
@@ -200,7 +200,7 @@ function ShellInner() {
               <span key={k} className="flex">
                 {Object.values(QUOTES).flat().slice(0, 14).map((q, i) => (
                   <span key={i} className="pr-10">
-                    “{q.text}” <span className="font-sans text-[13px] font-semibold not-italic text-gold">{q.author}</span>
+                    “{q.text}” <span className="font-sans text-[13px] font-semibold not-italic text-parchment-dim">{q.author}</span>
                   </span>
                 ))}
               </span>

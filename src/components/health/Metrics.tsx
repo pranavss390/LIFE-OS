@@ -54,7 +54,7 @@ export function Metrics() {
             <div key={k} className="border-t border-parchment/40 pt-3">
               <div className="flex items-center justify-between">
                 <p className="flex items-center gap-1.5 text-xs text-parchment-muted">
-                  <Icon size={13} className="text-gold/70" /> {META[k].label}
+                  <Icon size={13} className="text-parchment-dim" /> {META[k].label}
                 </p>
                 {delta !== 0 && (
                   <span className={cn("flex items-center text-[13px] tabular", good ? "text-racing-500" : "text-oxblood-500")}>

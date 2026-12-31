@@ -45,14 +45,14 @@ export function Balance({ date }: { date: string }) {
   const today = now ? dayKey(now) : "";
   const { dayRecord, mark } = useRecord();
   const extrasOn = useExtras();
-  if (!now || !date) return <Panel title="Balance" eyebrow=" " icon={Scale} tone="green" delay={0.1}>{null}</Panel>;
+  if (!now || !date) return <Panel title="Balance" eyebrow=" " icon={Scale} delay={0.1}>{null}</Panel>;
   const rec = dayRecord(date, today, now.getHours() * 60 + now.getMinutes());
   const unanswered = rec.entries.filter((e) => e.over && e.state === "open");
   const also = extrasOn(date);
   const answer = "flex min-h-[40px] items-center gap-1 px-1.5 font-sans text-[14px] font-semibold transition-colors";
 
   return (
-    <Panel title="Balance" eyebrow={rec.planned ? `${fmtMins(rec.done)} done of ${fmtMins(rec.planned)} planned` : "Nothing planned"} icon={Scale} tone="green" delay={0.1}>
+    <Panel title="Balance" eyebrow={rec.planned ? `${fmtMins(rec.done)} done of ${fmtMins(rec.planned)} planned` : "Nothing planned"} icon={Scale} delay={0.1}>
       {rec.planned > 0 ? <BalanceBars entries={rec.entries} /> : <p className="text-parchment-muted">Add a block and tick it off when it&apos;s done. The time shows here.</p>}
 
       {unanswered.length > 0 && (

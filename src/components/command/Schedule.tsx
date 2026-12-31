@@ -96,9 +96,11 @@ export function Schedule({ date, setDate }: { date: string; setDate: (key: strin
       </AnimatePresence>
 
       {list.length === 0 ? (
-        <Empty>An unwritten day. Add your first block.</Empty>
+        <Empty art="day" title="An unwritten day." action={{ label: "Add your first block", onClick: () => setComposing("new") }}>
+          Give the hours a shape before they slip away.
+        </Empty>
       ) : (
-        <ol className="relative space-y-2 before:absolute before:bottom-2 before:left-[68px] before:top-2 before:w-px before:bg-gold/10">
+        <ol className="relative before:absolute before:bottom-2 before:left-[68px] before:top-2 before:w-px before:bg-parchment/25">
           <AnimatePresence initial={false}>
             {list.map((b) => {
               const s = toMinutes(b.start);
@@ -109,9 +111,9 @@ export function Schedule({ date, setDate }: { date: string; setDate: (key: strin
               const progress = live ? (nowMin - s) / (e - s) : 0;
               return (
                 <motion.li key={b.id} layout initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 10 }} className="group relative grid grid-cols-[60px_1fr] items-stretch gap-2 sm:gap-4">
-                  <div className="pt-2 text-right text-[13px] tabular text-parchment-muted">{formatTime12(b.start)}</div>
-                  <span className={cn("absolute left-[64px] top-3 h-2 w-2 rounded-full ring-4 ring-obsidian", CATEGORY[b.category].dot, live && "animate-pulse")} />
-                  <div className={cn("relative ml-3 overflow-hidden rounded-lg border border-l-2 border-parchment/[0.08] px-3 py-2 transition", CATEGORY[b.category].bar, live ? "border-gold/30 bg-racing-700/25 shadow-glow" : past ? "bg-transparent" : "bg-parchment/[0.05]")}>
+                  <div className="pt-3 text-right text-[13px] tabular text-parchment-muted">{formatTime12(b.start)}</div>
+                  <span className={cn("absolute left-[64px] top-[18px] h-2 w-2 rounded-full ring-4 ring-obsidian", CATEGORY[b.category].dot, live && "animate-pulse")} />
+                  <div className={cn("relative ml-3 overflow-hidden border-b border-l-[3px] border-b-parchment/25 px-3 py-3 transition-colors", CATEGORY[b.category].bar, live && "bg-gold/[0.05]")}>
                     {live && <motion.div className="absolute inset-y-0 left-0 bg-gold/[0.06]" initial={false} animate={{ width: `${progress * 100}%` }} />}
                     <div className="relative flex items-center gap-2 max-sm:-mr-2 max-sm:gap-x-1.5 max-sm:[&>.icon-btn]:w-7">
                       <button

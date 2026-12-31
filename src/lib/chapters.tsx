@@ -81,7 +81,7 @@ export interface Chapter {
 const narrow = (C: () => React.JSX.Element) =>
   function Narrow() {
     return (
-      <div className="mx-auto max-w-3xl">
+      <div className="max-w-3xl">
         <C />
       </div>
     );

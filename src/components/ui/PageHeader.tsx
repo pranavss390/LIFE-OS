@@ -15,7 +15,7 @@ export function PageHeader({
     <header className="mb-8">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="eyebrow mb-2 text-gold">Ch. {numeral}</p>
+          <p className="eyebrow mb-2">Ch. {numeral}</p>
           <h1 className="font-display text-4xl leading-none tracking-[-0.025em] text-parchment md:text-5xl">
             {title}
           </h1>

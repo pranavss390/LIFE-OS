@@ -4,7 +4,7 @@ import { motion } from "framer-motion";
 import { BatteryFull, BatteryLow, BatteryMedium, Cloud, CloudLightning, CloudRain, CloudSun, Focus, Gauge, Sun, Zap, type LucideIcon } from "lucide-react";
 import { useState } from "react";
 import { Panel } from "@/components/ui/Panel";
-import { Empty } from "@/components/ui/Empty";
+import { Empty, focusField } from "@/components/ui/Empty";
 import { useLocalStorage } from "@/hooks/useLocalStorage";
 import { cn, uid } from "@/lib/utils";
 
@@ -38,7 +38,7 @@ export function CheckIns() {
   };
 
   return (
-    <Panel eyebrow="Mood · Focus · Energy" icon={Gauge} tone="oxblood" delay={0.1}>
+    <Panel eyebrow="Mood · Focus · Energy" icon={Gauge} delay={0.1}>
       <div className="space-y-4">
         {DIMS.map((d) => (
           <div key={d.key}>
@@ -97,7 +97,9 @@ export function CheckIns() {
           )}
         </div>
         {recent.length === 0 ? (
-          <Empty>No check-ins yet. How are you, truly?</Empty>
+          <Empty art="weather" title="No check-ins yet." action={{ label: "Record how you are", onClick: () => focusField(`${DIMS[0].label}: ${DIMS[0].words[draft[DIMS[0].key] - 1]}`) }}>
+            How are you, truly? Pick a word for each above and your weather builds up here.
+          </Empty>
         ) : (
           <>
             <div className="flex h-24 items-end gap-1">

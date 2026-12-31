@@ -4,7 +4,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { Layers, Plus, RotateCcw, Shuffle, Trash2 } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Panel } from "@/components/ui/Panel";
-import { Empty } from "@/components/ui/Empty";
+import { Empty, focusField } from "@/components/ui/Empty";
 import { ProgressBar } from "@/components/ui/ProgressBar";
 import { useLocalStorage } from "@/hooks/useLocalStorage";
 import { dropItem } from "@/components/ui/Feedback";
@@ -69,12 +69,13 @@ export function Flashcards() {
           </div>
         }
       >
-        <div className="mb-4 flex flex-wrap gap-1.5">
+        <div className="mb-4 flex flex-wrap gap-x-4 gap-y-1">
           {decks.map((d) => (
             <button
               key={d}
               onClick={() => { setDeck(d); setPos(0); setOrder(null); setFlipped(false); }}
-              className={cn("chip text-left [overflow-wrap:anywhere]", d === deck ? "border-gold bg-gold/15 text-gold-light" : "border-parchment/10 text-parchment-muted hover:text-parchment")}
+              aria-pressed={d === deck}
+              className="pick"
             >
               {d} {d !== "All" && <span className="opacity-60">{cards.filter((c) => c.deck === d).length}</span>}
             </button>
@@ -83,7 +84,9 @@ export function Flashcards() {
         <ProgressBar value={mastery} tone="green" className="mb-5" />
 
         {!card ? (
-          <Empty>No cards yet. Write your first question and answer to begin.</Empty>
+          <Empty art="cards" title="No cards yet." action={{ label: "Write your first card", onClick: () => focusField("Question or prompt") }}>
+            Put a question on one side and its answer on the other.
+          </Empty>
         ) : (
           <>
             <div className="[perspective:1400px]">
@@ -100,7 +103,7 @@ export function Flashcards() {
                 >
                   <div className="absolute inset-0 flex flex-col rounded-2xl border border-parchment/15 bg-obsidian-700 p-6 text-left [backface-visibility:hidden]">
                     <div className="flex justify-between gap-3">
-                      <span className="eyebrow min-w-0 truncate text-gold-light">{card.deck}</span>
+                      <span className="eyebrow min-w-0 truncate">{card.deck}</span>
                       <span className="text-[13px] text-parchment-muted">{BOX_LABEL[card.box]}</span>
                     </div>
                     <p className="my-auto font-display text-2xl leading-snug md:text-3xl">{card.front}</p>
@@ -131,7 +134,7 @@ export function Flashcards() {
       </Panel>
 
       <div className="space-y-6">
-        <Panel title="Write a Card" eyebrow="Question · answer" icon={Plus} tone="green" delay={0.05}>
+        <Panel title="Write a Card" eyebrow="Question · answer" icon={Plus} delay={0.05}>
           <form onSubmit={add} className="space-y-2">
             <input className="input" list="decks" placeholder="Deck (e.g. Contracts)" aria-label="Deck" value={draft.deck} onChange={(e) => setDraft({ ...draft, deck: e.target.value })} />
             <datalist id="decks">

@@ -107,12 +107,13 @@ export function Journal() {
       {past.length > 0 && (
         <div className="mt-5 border-t border-parchment/[0.08] pt-4">
           <p className="eyebrow mb-2">Previous pages</p>
-          <div className="flex flex-wrap gap-1.5">
+          <div className="flex flex-wrap gap-x-4 gap-y-1">
             {past.map(([d]) => (
               <button
                 key={d}
                 onClick={() => setViewing(viewing === d ? null : d)}
-                className={viewing === d ? "chip border-gold bg-gold/15 text-gold-light" : "chip border-parchment/10 text-parchment-muted hover:text-parchment"}
+                aria-pressed={viewing === d}
+                className="pick"
               >
                 {d}
               </button>

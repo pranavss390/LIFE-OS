@@ -48,12 +48,41 @@ function loadHistory(): Shown[] {
   }
 }
 
+/** On a phone the button steps aside while the reader scrolls down, and returns when they scroll up. */
+function useAwayOnScroll() {
+  const [away, setAway] = useState(false);
+  useEffect(() => {
+    let last = window.scrollY;
+    let quiet = 0;
+    const onScroll = () => {
+      const y = window.scrollY;
+      // Opening a section moves the page by itself; that isn't reading on
+      if (performance.now() < quiet || y < 80) setAway(false);
+      else if (Math.abs(y - last) < 8) return;
+      else setAway(y > last);
+      last = y;
+    };
+    const onMove = () => {
+      quiet = performance.now() + 900;
+      setAway(false);
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("hashchange", onMove);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("hashchange", onMove);
+    };
+  }, []);
+  return away;
+}
+
 export function Assistant() {
   const { chat, ready } = useAiConfig();
   const { isPro } = usePro();
   const { session } = useAuth();
   const canEmail = CLOUD && !!session;
   const [open, setOpen] = useState(false);
+  const away = useAwayOnScroll();
   const [settings, setSettings] = useState(false);
   const [provider, setProvider] = useState<ChatProviderId>("groq");
   const [msgs, setMsgs] = useState<Shown[]>([]);
@@ -132,7 +161,10 @@ export function Assistant() {
       <button
         onClick={() => setOpen((o) => !o)}
         aria-label={open ? "Close assistant" : "Open assistant"}
-        className="above-bar fixed right-5 z-[60] flex h-12 w-12 items-center justify-center border-[1.5px] border-parchment bg-parchment text-obsidian transition-colors duration-200 hover:border-gold hover:bg-gold"
+        className={cn(
+          "above-bar fixed right-5 z-[60] flex h-12 w-12 items-center justify-center border-[1.5px] border-parchment bg-parchment text-obsidian transition duration-200 hover:border-gold hover:bg-gold active:scale-90 focus-visible:!translate-y-0 focus-visible:!opacity-100",
+          away && !open && "max-md:pointer-events-none max-md:translate-y-4 max-md:opacity-0",
+        )}
       >
         {open ? <X size={20} /> : <Sparkles size={20} />}
       </button>

@@ -4,7 +4,7 @@ import { motion } from "framer-motion";
 import { Check, Droplets, Flame, GlassWater, Minus, Plus, Sprout, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { dropItem } from "@/components/ui/Feedback";
-import { Empty } from "@/components/ui/Empty";
+import { Empty, focusField } from "@/components/ui/Empty";
 import { Panel } from "@/components/ui/Panel";
 import { useLocalStorage } from "@/hooks/useLocalStorage";
 import { useToday } from "@/hooks/useToday";
@@ -26,7 +26,7 @@ export function Hydration() {
   const set = (n: number) => today && setLog((l) => ({ ...l, [today]: Math.max(0, n) }));
 
   return (
-    <Panel title="Hydration" eyebrow={`${glasses * glass} ml of ${target * glass} ml`} icon={Droplets} tone="green" delay={0.05}>
+    <Panel title="Hydration" eyebrow={`${glasses * glass} ml of ${target * glass} ml`} icon={Droplets} delay={0.05}>
       <div className="flex flex-wrap gap-2">
         {Array.from({ length: Math.max(target, glasses) }).map((_, i) => {
           const filled = i < glasses;
@@ -38,7 +38,7 @@ export function Hydration() {
               aria-label={`Glass ${i + 1}`}
               className={cn(
                 "flex h-11 w-9 items-center justify-center rounded-md border transition",
-                filled ? "border-gold/50 bg-gold/15 text-gold-light" : "border-parchment/[0.08] text-parchment-muted/50 hover:border-gold/30",
+                filled ? "border-parchment bg-parchment/10 text-parchment" : "border-parchment/25 text-parchment-muted/60 hover:border-parchment/60",
               )}
             >
               <GlassWater size={18} strokeWidth={1.5} />
@@ -124,7 +124,9 @@ export function Habits() {
       }
     >
       {habits.length === 0 ? (
-        <Empty>No disciplines yet. Name one small thing to keep every day.</Empty>
+        <Empty art="plant" title="No disciplines yet." action={{ label: "Name your first one", onClick: () => focusField("New discipline") }}>
+          One small thing, kept every day.
+        </Empty>
       ) : (
       <div className="overflow-x-auto">
         <table className="w-full text-sm">
@@ -137,7 +139,7 @@ export function Habits() {
                 </th>
               ))}
               <th className="pb-2 pl-2 text-right text-parchment-muted" title="Current streak">
-                <Flame size={12} className="ml-auto text-gold/70" />
+                <Flame size={12} className="ml-auto text-parchment-muted" />
               </th>
             </tr>
           </thead>
@@ -174,7 +176,7 @@ export function Habits() {
                     </td>
                   );
                 })}
-                <td className="py-1 text-right font-display tabular text-gold-light">{streak(h.id)}</td>
+                <td className="py-1 text-right font-display tabular">{streak(h.id)}</td>
               </tr>
             ))}
           </tbody>

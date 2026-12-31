@@ -29,7 +29,7 @@ export function MeditationHistory() {
   }
 
   return (
-    <Panel title="Practice" eyebrow="Fourteen days of sitting" icon={Hourglass} tone="oxblood" delay={0.1}>
+    <Panel title="Practice" eyebrow="Fourteen days of sitting" icon={Hourglass} delay={0.1}>
       <div className="mb-5 grid grid-cols-3 gap-3">
         {[
           ["Total", `${total}m`],
@@ -38,7 +38,7 @@ export function MeditationHistory() {
         ].map(([l, v]) => (
           <div key={l} className="border-t border-parchment/40 pt-3">
             <p className="text-[13px] text-parchment-muted">{l}</p>
-            <p className="font-display text-2xl tabular text-gold-light">{v}</p>
+            <p className="font-display text-2xl tabular">{v}</p>
           </div>
         ))}
       </div>

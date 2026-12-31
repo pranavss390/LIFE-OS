@@ -98,7 +98,9 @@ function Courses({ data }: { data: Data }) {
   return (
     <Panel title="By course" eyebrow={`Against ${cfg.target}% · tap a course for more`} icon={Percent}>
       {!list.length ? (
-        <Empty>Add your weekly classes on the Classes page, or sync from DigiCampus (set it up in Settings).</Empty>
+        <Empty art="day" title="No courses yet." action={{ label: "Add your classes", href: "#studies-classes" }}>
+          Add your weekly classes, or sync from DigiCampus. Set that up in Settings.
+        </Empty>
       ) : (
         <ul className="divide-y divide-parchment/20">
           {list.map((s) => {

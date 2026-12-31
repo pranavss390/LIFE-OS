@@ -248,7 +248,7 @@ export function FiracDialog({
                   [false, "More careful"],
                 ] as const
               ).map(([v, label]) => (
-                <button key={label} aria-pressed={fast === v} onClick={() => setFast(v)} className={cn("chip", fast === v ? "border-gold bg-gold/15 text-gold-light" : "border-parchment/10 text-parchment-muted")}>
+                <button key={label} aria-pressed={fast === v} onClick={() => setFast(v)} className="pick mr-2.5">
                   {label}
                 </button>
               ))}
@@ -262,7 +262,7 @@ export function FiracDialog({
                     ["append", "Add to this page"],
                   ] as const
                 ).map(([id, label]) => (
-                  <button key={id} aria-pressed={dest === id} onClick={() => setDest(id)} className={cn("chip", dest === id ? "border-gold bg-gold/15 text-gold-light" : "border-parchment/10 text-parchment-muted")}>
+                  <button key={id} aria-pressed={dest === id} onClick={() => setDest(id)} className="pick mr-2.5">
                     {label}
                   </button>
                 ))}

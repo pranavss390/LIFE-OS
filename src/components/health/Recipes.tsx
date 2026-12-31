@@ -118,7 +118,7 @@ function Photo({ r, className }: { r: Pick<Recipe, "id" | "img" | "title">; clas
   if (src) return <img src={src} alt="" loading="lazy" onError={() => setBroken(true)} className={cn("w-full object-cover", className)} />;
   return (
     <div aria-hidden className={cn("flex w-full items-end border border-parchment/25 bg-obsidian-950/50 p-3", className)}>
-      <span className="font-display text-[44px] font-extrabold uppercase leading-none text-gold">{[...r.title][0]}</span>
+      <span className="font-display text-[44px] font-extrabold uppercase leading-none">{[...r.title][0]}</span>
     </div>
   );
 }
@@ -148,7 +148,9 @@ function RecipeList({ recipes, onAdd, onOpen }: { recipes: Recipe[]; onAdd: () =
       }
     >
       {recipes.length === 0 ? (
-        <Empty>No recipes yet. Add a reel you saved, screenshots of its caption, a link, or your own words.</Empty>
+        <Empty art="pot" title="No recipes yet." action={{ label: "Add your first recipe", onClick: onAdd }}>
+          Use a reel you saved, screenshots of its caption, a link, or your own words.
+        </Empty>
       ) : (
         <>
           <div className="relative">
@@ -510,7 +512,7 @@ function RecipeForm({ eyebrow, start, photo: firstPhoto, read, cancel, onCancel,
         <ol className="mt-2 space-y-3">
           {steps.map((s, i) => (
             <li key={s.id} className="flex items-start gap-2">
-              <span className="w-6 shrink-0 pt-1.5 font-display text-[22px] font-extrabold leading-none text-gold">{i + 1}</span>
+              <span className="w-6 shrink-0 pt-1.5 font-display text-[22px] font-extrabold leading-none">{i + 1}</span>
               <textarea rows={2} className="input min-w-0 flex-1 [field-sizing:content]" aria-label={`Step ${i + 1}`} value={s.text} onChange={(e) => setSteps((all) => all.map((x) => (x.id === s.id ? { ...x, text: e.target.value } : x)))} />
               <button type="button" className="icon-btn shrink-0" aria-label={`Remove step ${i + 1}`} onClick={() => setSteps((all) => all.filter((x) => x.id !== s.id))}>
                 <X size={15} />
@@ -706,7 +708,7 @@ function RecipePage({ r, onBack, onCounted, onEdit, onDelete }: { r: Recipe; onB
     <ol className="space-y-5">
       {r.steps.map((s, i) => (
         <li key={i} className="flex gap-4 border-b border-parchment/20 pb-5">
-          <span className="w-7 shrink-0 font-display text-[28px] font-extrabold leading-none text-gold tabular">{i + 1}</span>
+          <span className="w-7 shrink-0 font-display text-[28px] font-extrabold leading-none tabular">{i + 1}</span>
           <p className="min-w-0 break-words text-[17px] leading-snug">{s}</p>
         </li>
       ))}

@@ -165,21 +165,21 @@ export function StudyRooms() {
 
   if (!cloud) {
     return (
-      <Panel title="Study together" eyebrow="Rooms" icon={Users} tone="green">
+      <Panel title="Study together" eyebrow="Rooms" icon={Users}>
         <p className="text-sm text-parchment-dim">Study rooms need the online version of Sepra OS (sepra.in), where you can sign in.</p>
       </Panel>
     );
   }
   if (!session) {
     return (
-      <Panel title="Study together" eyebrow="Rooms" icon={Users} tone="green">
+      <Panel title="Study together" eyebrow="Rooms" icon={Users}>
         <p className="text-sm text-parchment-dim">Sign in (top right) to join a study room.</p>
       </Panel>
     );
   }
   if (!isPro) {
     return (
-      <Panel title="Study together" eyebrow="Rooms · Pro" icon={Users} tone="green">
+      <Panel title="Study together" eyebrow="Rooms · Pro" icon={Users}>
         <p className="mb-3 text-sm text-parchment-dim">Study rooms are for Pro members: see who else is studying and join them on video.</p>
         <button className="btn-gold" onClick={() => openDialog()}>
           <Lock size={14} /> Unlock Pro
@@ -198,7 +198,6 @@ export function StudyRooms() {
         title={room.label}
         eyebrow={`${Math.max(members.length, me ? 1 : 1)} studying now`}
         icon={Users}
-        tone="green"
         action={
           <button className="btn-ghost" onClick={() => setRoom(null)}>
             <LogOut size={14} /> Leave
@@ -301,7 +300,7 @@ export function StudyRooms() {
   }
 
   return (
-    <Panel title="Study together" eyebrow="Pro · Rooms" icon={Users} tone="green">
+    <Panel title="Study together" eyebrow="Pro · Rooms" icon={Users}>
       <label className="mb-4 block">
         <span className="eyebrow">Your name in the room</span>
         <input className="input mt-1" aria-label="Your name in the room" placeholder="First name" maxLength={30} value={name} onChange={(e) => setName(e.target.value)} />

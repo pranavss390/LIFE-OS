@@ -73,7 +73,7 @@ export function MementoMori() {
         </div>
       </Panel>
       <div className="space-y-6">
-        <Panel title="Your Span" eyebrow="Spent so far" icon={Skull} tone="oxblood" delay={0.05}>
+        <Panel title="Your Span" eyebrow="Spent so far" icon={Skull} delay={0.05}>
           <p className="font-sans text-[13px] text-parchment-muted">
             Born {new Date(birth + "T00:00:00").toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" })} · planning for {years} years.{" "}
             <a href="#mind-settings" className="-my-2 inline-block py-2 font-semibold underline-offset-4 hover:text-parchment hover:underline">
@@ -91,11 +91,11 @@ export function MementoMori() {
           </div>
           <div className="mt-5 grid grid-cols-2 gap-3 text-center">
             <div className="rounded-xl border border-parchment/[0.08] p-3">
-              <p className="font-display text-2xl tabular text-gold-light">{(total - lived).toLocaleString()}</p>
+              <p className="font-display text-2xl tabular">{(total - lived).toLocaleString()}</p>
               <p className="text-[13px] text-parchment-muted">weeks remain</p>
             </div>
             <div className="rounded-xl border border-parchment/[0.08] p-3">
-              <p className="font-display text-2xl tabular text-gold-light">{Math.round((total - lived) / 52)}</p>
+              <p className="font-display text-2xl tabular">{Math.round((total - lived) / 52)}</p>
               <p className="text-[13px] text-parchment-muted">summers left</p>
             </div>
           </div>

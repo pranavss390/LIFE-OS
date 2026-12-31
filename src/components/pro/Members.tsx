@@ -34,7 +34,8 @@ function Duration({ months, setMonths, until, setUntil }: { months: number | "cu
             key={m}
             type="button"
             onClick={() => setMonths(m)}
-            className={cn("chip px-3 py-1.5", months === m ? "border-gold bg-gold/15 text-gold-light" : "border-parchment/10 text-parchment-muted hover:text-parchment")}
+            aria-pressed={months === m}
+                    className="pick mr-2.5"
           >
             {m === "custom" ? "Pick a date" : m === 12 ? "1 year" : `${m} month${m > 1 ? "s" : ""}`}
           </button>
@@ -133,7 +134,7 @@ export function Members() {
   if (!isAdmin)
     return (
       <div className="mx-auto max-w-xl">
-        <Panel title="Owners only" eyebrow="The Mint" icon={Ban} tone="oxblood">
+        <Panel title="Owners only" eyebrow="The Mint" icon={Ban}>
           <p className="text-sm text-parchment-dim">
             You&apos;re signed in as <span className="text-gold-light">{me}</span>, which isn&apos;t an owner account.
           </p>
@@ -213,7 +214,7 @@ export function Members() {
           <AnimatePresence>
             {issued && tab === "code" && (
               <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>
-                <Panel title={`For ${issued.name}`} eyebrow={`Valid until ${fmt(issued.ends_on)}`} icon={Check} tone="green">
+                <Panel title={`For ${issued.name}`} eyebrow={`Valid until ${fmt(issued.ends_on)}`} icon={Check}>
                   <p className="rounded-lg border border-parchment/[0.14] bg-obsidian-950/60 p-3 text-center font-mono text-2xl tracking-widest text-gold-light">{issued.code}</p>
                   <div className="mt-3 grid gap-2 sm:grid-cols-3">
                     <button className="btn-gold" onClick={() => copy(message(issued), "msg")}>

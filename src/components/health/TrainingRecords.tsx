@@ -31,7 +31,7 @@ export function TrainingRecords() {
   const count = Object.values(sessions).filter((s) => s.exercises.length).length;
 
   return (
-    <Panel title="Honours Board" eyebrow={`${count} sessions logged`} icon={Trophy} tone="oxblood" delay={0.1}>
+    <Panel title="Honours Board" eyebrow={`${count} sessions logged`} icon={Trophy} delay={0.1}>
       <p className="eyebrow mb-2">Volume · fourteen days</p>
       <MiniBars values={vol} labels={days.map(weekdayShort)} height={90} tone="oxblood" format={(v) => `${v.toLocaleString()} kg`} />
       <p className="eyebrow mb-2 mt-6">Personal records</p>
@@ -50,13 +50,13 @@ export function TrainingRecords() {
             {board.map(([name, r], i) => (
               <tr key={name} className="border-t border-parchment/[0.05]">
                 <td className="py-2 [overflow-wrap:anywhere]">
-                  <span className="mr-2 font-display text-gold/70">{i + 1}.</span>
+                  <span className="mr-2 font-display text-parchment-muted">{i + 1}.</span>
                   {name}
                 </td>
                 <td className="py-2 text-right tabular text-parchment-dim">
                   {r.weight} kg × {r.reps}
                 </td>
-                <td className="py-2 text-right font-display tabular text-gold-light">{Math.round(r.e1rm)} kg</td>
+                <td className="py-2 text-right font-display tabular">{Math.round(r.e1rm)} kg</td>
               </tr>
             ))}
           </tbody>

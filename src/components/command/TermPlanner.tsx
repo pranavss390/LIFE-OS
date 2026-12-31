@@ -21,6 +21,7 @@ import {
   X,
 } from "lucide-react";
 import { useState } from "react";
+import { Empty } from "@/components/ui/Empty";
 import { Panel } from "@/components/ui/Panel";
 import { ProgressBar } from "@/components/ui/ProgressBar";
 import { useLocalStorage } from "@/hooks/useLocalStorage";
@@ -58,12 +59,12 @@ export interface TermEvent {
 }
 
 export const KINDS: Record<TermKind, { label: string; icon: typeof Bell; dot: string; text: string; ranged: boolean }> = {
-  exam: { label: "Exam", icon: GraduationCap, dot: "bg-oxblood-500", text: "text-oxblood-500 border-oxblood-500/40", ranged: false },
-  submission: { label: "Submission window", icon: FileText, dot: "bg-gold", text: "text-gold border-gold/40", ranged: true },
+  exam: { label: "Exam", icon: GraduationCap, dot: "bg-oxblood-500", text: "text-parchment-dim border-parchment/30", ranged: false },
+  submission: { label: "Submission window", icon: FileText, dot: "bg-gold", text: "text-parchment-dim border-parchment/30", ranged: true },
   oncall: { label: "On call", icon: PhoneCall, dot: "bg-racing-500", text: "text-racing-500 border-racing-500/40", ranged: false },
   test: { label: "Class test", icon: ClipboardCheck, dot: "bg-oxblood-500/60", text: "text-oxblood-500/80 border-oxblood-500/30", ranged: false },
   holiday: { label: "Break", icon: Sun, dot: "bg-parchment-muted", text: "text-parchment-muted border-parchment-muted/40", ranged: true },
-  other: { label: "Other", icon: Bookmark, dot: "bg-gold/50", text: "text-gold/80 border-gold/30", ranged: false },
+  other: { label: "Other", icon: Bookmark, dot: "bg-gold/50", text: "text-parchment-dim border-parchment/30", ranged: false },
 };
 
 export const REMIND_DAYS = [
@@ -294,7 +295,7 @@ export function TermCard({ compact = false }: { compact?: boolean }) {
     const Icon = k.icon;
     return (
       <motion.li key={e.id} layout initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="group flex items-start gap-3 border-b border-parchment/15 py-2.5">
-        <Icon size={15} strokeWidth={1.8} className="mt-1 shrink-0 text-gold" aria-hidden />
+        <Icon size={15} strokeWidth={1.8} className="mt-1 shrink-0 text-parchment-dim" aria-hidden />
         <button type="button" className="min-w-0 flex-1 text-left" onClick={() => openEdit(e)} aria-label={`Edit ${e.title}`}>
           <span className="flex items-baseline justify-between gap-3">
             <span className="truncate text-[15px] group-hover:text-gold">{e.title}</span>
@@ -306,7 +307,7 @@ export function TermCard({ compact = false }: { compact?: boolean }) {
         </button>
         <button
           type="button"
-          className={cn("icon-btn h-7 shrink-0 gap-1 px-1.5 text-[13px]", linked ? "w-auto text-gold" : "w-7 text-parchment-dim")}
+          className={cn("icon-btn h-7 shrink-0 gap-1 px-1.5 text-[13px]", linked ? "w-auto text-parchment" : "w-7 text-parchment-dim")}
           onClick={() => openEdit(e)}
           aria-label={linked ? `Reminder set for ${e.title}. Change it` : `Add a reminder for ${e.title}`}
           title={linked ? "Change the reminder" : "Add a reminder"}
@@ -349,7 +350,7 @@ export function TermCard({ compact = false }: { compact?: boolean }) {
         </div>
         <span className={cn("shrink-0 text-right text-xs tabular max-sm:hidden", c.soon ? "text-gold" : "text-parchment-muted")}>{c.text}</span>
         <button
-          className={cn("icon-btn shrink-0", linked ? "text-gold" : "text-parchment-dim")}
+          className={cn("icon-btn shrink-0", linked ? "text-parchment" : "text-parchment-dim")}
           onClick={() => openEdit(e)}
           aria-label={linked ? `Reminder set for ${e.title}` : `Add a reminder for ${e.title}`}
           title={linked ? `Reminder: ${linked.lead ? `${linked.lead / 1440} day${linked.lead === 1440 ? "" : "s"} before` : "on the day"}${linked.email ? " · email" : ""}` : "Add a reminder"}
@@ -372,7 +373,6 @@ export function TermCard({ compact = false }: { compact?: boolean }) {
       eyebrow={term ? `${term.name} · ${short(term.start)} – ${short(term.end)}` : "Your trimester at a glance"}
       icon={CalendarRange}
       delay={0.05}
-      tone={compact ? "oxblood" : "default"}
     >
 
       {term && (
@@ -506,7 +506,7 @@ export function TermCard({ compact = false }: { compact?: boolean }) {
 
               {/* reminder, small, at the end */}
               <div className="flex flex-wrap items-center gap-2 border-t border-parchment/[0.08] pt-2 text-xs">
-                <Bell size={13} className="text-gold/80" />
+                <Bell size={13} className="text-parchment-dim" />
                 {isPro ? (
                   <>
                     <select
@@ -526,7 +526,7 @@ export function TermCard({ compact = false }: { compact?: boolean }) {
                       <>
                         <button
                           type="button"
-                          className={cn("chip gap-1", draft.alert ? "border-gold/50 text-gold" : "border-parchment/10 text-parchment-muted")}
+                          className="pick mr-2"
                           aria-pressed={draft.alert}
                           onClick={() => setDraft({ ...draft, alert: !draft.alert })}
                         >
@@ -534,7 +534,7 @@ export function TermCard({ compact = false }: { compact?: boolean }) {
                         </button>
                         <button
                           type="button"
-                          className={cn("chip gap-1", draft.email && canEmail ? "border-gold/50 text-gold" : "border-parchment/10 text-parchment-muted", !canEmail && "cursor-not-allowed opacity-50")}
+                          className={cn("pick mr-2", !canEmail && "cursor-not-allowed opacity-50")}
                           aria-pressed={draft.email && canEmail}
                           disabled={!canEmail}
                           title={canEmail ? "Emailed by the server, even with the site closed" : "Sign in to get reminders by email"}
@@ -572,14 +572,20 @@ export function TermCard({ compact = false }: { compact?: boolean }) {
         )}
       </AnimatePresence>
 
-      {notice && <p className="mb-2 text-xs text-gold">{notice}</p>}
+      {notice && <p className="mb-2 text-xs">{notice}</p>}
 
       {compact && upcoming.length > 0 ? (
         <ul className="border-t border-parchment/15">
           <AnimatePresence initial={false}>{upcoming.slice(0, COMPACT_ROWS).map(compactRow)}</AnimatePresence>
         </ul>
       ) : upcoming.length === 0 && !formOpen ? (
-        <p className="py-6 text-center text-sm text-parchment-muted">No dates yet. Add your exams, submission windows and on-call days.</p>
+        compact ? (
+          <Empty>No dates yet. Add your exams, submission windows and on-call days.</Empty>
+        ) : (
+          <Empty art="day" title="No dates yet." action={{ label: "Add your first date", onClick: openNew }}>
+            Exams, submission windows and on-call days all go here.
+          </Empty>
+        )
       ) : (
         <ul className="space-y-2">
           <AnimatePresence initial={false}>{upcoming.map((e) => row(e, false))}</AnimatePresence>

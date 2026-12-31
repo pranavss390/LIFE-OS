@@ -82,7 +82,11 @@ export function ReadingList() {
       </AnimatePresence>
 
       {items.length === 0 ? (
-        <Empty>Nothing on your shelf yet. Add a book or article and track it page by page.</Empty>
+        adding ? null : (
+          <Empty art="shelf" title="Your shelf is empty." action={{ label: "Add your first book", onClick: () => setAdding(true) }}>
+            Add a book or article and Sepra keeps your place, page by page.
+          </Empty>
+        )
       ) : (
         <ul className="space-y-4">
           {items.map((r) => {
@@ -94,7 +98,7 @@ export function ReadingList() {
                   <div className="min-w-0">
                     <p className="truncate font-display text-[17px] leading-tight">{r.title}</p>
                     <p className="text-xs text-parchment-muted">
-                      {r.author} · <span className="text-gold">{r.kind}</span>
+                      {r.author} · {r.kind}
                     </p>
                   </div>
                   <div className="flex shrink-0 items-center gap-1">

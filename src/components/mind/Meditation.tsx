@@ -207,7 +207,7 @@ export function Meditation() {
   const todayMin = log[dayKey()] ?? 0;
 
   return (
-    <Panel eyebrow="Guided & custom sittings" icon={Wind} tone="green">
+    <Panel eyebrow="Guided & custom sittings" icon={Wind}>
       <div className="grid gap-8 lg:grid-cols-[1fr_260px]">
         <div className="flex flex-col items-center">
           {/* Breathing orb */}
@@ -231,7 +231,7 @@ export function Meditation() {
                   {running ? label : "Be still."}
                 </motion.p>
               </AnimatePresence>
-              <p className="mt-1 font-display text-5xl tabular text-gold-light">{formatClock(remaining)}</p>
+              <p className="mt-1 font-display text-5xl tabular">{formatClock(remaining)}</p>
             </div>
           </div>
 
@@ -261,16 +261,14 @@ export function Meditation() {
         <div className="space-y-5">
           <div>
             <p className="eyebrow mb-2">Duration</p>
-            <div className="flex flex-wrap items-center gap-1.5">
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
               {[3, 5, 10, 20, 30].map((m) => (
                 <button
                   key={m}
                   disabled={running}
                   onClick={() => setMinutes(m)}
-                  className={cn(
-                    "chip px-2.5 py-1 tabular",
-                    minutes === m ? "border-gold bg-gold/15 text-gold-light" : "border-parchment/10 text-parchment-muted hover:text-parchment",
-                  )}
+                  aria-pressed={minutes === m}
+                  className="pick tabular"
                 >
                   {m}m
                 </button>

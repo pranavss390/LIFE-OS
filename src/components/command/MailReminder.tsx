@@ -82,7 +82,7 @@ export function MailReminder({ mail, store }: { mail: MailNote; store: ReturnTyp
   return (
     <div className="mt-1.5">
       {set.map((r) => (
-        <p key={r.id} className="flex items-center gap-1.5 text-[13px] text-gold">
+        <p key={r.id} className="flex items-center gap-1.5 text-[13px] text-parchment-dim">
           <Bell size={13} className="shrink-0" />
           <span className="min-w-0 truncate">
             Reminder {new Date(r.dueAt).toLocaleString(undefined, { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" })}
@@ -127,7 +127,7 @@ export function MailReminder({ mail, store }: { mail: MailNote; store: ReturnTyp
                 disabled={!enabled}
                 title={!enabled ? "Sign in to get reminders by email" : undefined}
                 onClick={() => setDraft({ ...draft, [key]: !draft[key] })}
-                className={cn("chip gap-1 px-2.5 py-1.5", draft[key] && enabled ? "border-gold bg-gold/15 text-gold" : "border-parchment/10 text-parchment-muted", !enabled && "cursor-not-allowed opacity-40")}
+                className={cn("pick mr-2", !enabled && "cursor-not-allowed opacity-40")}
               >
                 <Icon size={12} /> {label}
               </button>

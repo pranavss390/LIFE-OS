@@ -42,7 +42,7 @@ function Stat({
       className="group block border-t-2 border-parchment pt-3 transition-colors duration-200 hover:border-gold"
     >
       <div className="flex items-center justify-between">
-        <span className="flex h-6 items-center text-gold">
+        <span className="flex h-6 items-center text-parchment-dim">
           <Icon size={17} strokeWidth={1.6} />
         </span>
         <ArrowUpRight size={15} className="text-parchment-muted opacity-0 transition group-hover:opacity-100" />
@@ -101,8 +101,8 @@ export function Overview() {
           </div>
           <ProgressBar value={dayProgress} />
           <div className="mt-5 grid gap-3 sm:grid-cols-2">
-            <div className="rounded-xl border border-gold/25 bg-racing-700/20 p-4">
-              <p className="eyebrow">Now</p>
+            <div className="border-t-2 border-gold pt-3">
+              <p className="eyebrow !text-gold">Now</p>
               <p className="mt-1 font-display text-xl">{current ? current.title : "Unscheduled time"}</p>
               <p className="text-xs text-parchment-muted">{current ? `${formatTime12(current.start)} – ${formatTime12(current.end)}` : "Use it deliberately."}</p>
             </div>
@@ -132,7 +132,7 @@ export function Overview() {
             {topOpen.length === 0 && <li className="font-serif italic text-parchment-muted">{tasks.length ? "All priorities met. Well done." : "Nothing on the list yet."}</li>}
             {topOpen.map((t, i) => (
               <li key={t.id} className="flex gap-3 text-sm">
-                <span className="font-display text-gold">{["I", "II", "III"][i]}.</span>
+                <span className="font-display">{["I", "II", "III"][i]}.</span>
                 <span className="[overflow-wrap:anywhere]">{t.text}</span>
               </li>
             ))}

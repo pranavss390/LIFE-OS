@@ -546,7 +546,7 @@ export function NotesApp() {
           <Inbox courses={courses} file={fileJotting} open={open} />
         ) : !current ? (
           <div className="glass flex min-h-[50vh] flex-col items-center justify-center gap-4 p-10 text-center">
-            <FileText size={28} className="text-gold/60" />
+            <FileText size={28} className="text-parchment-muted" />
             <p className="font-serif text-xl italic text-parchment-dim">{courses.length ? "Pick a page, or start a new one." : "Start with a course — one for each subject."}</p>
             <button className="btn-gold" onClick={() => (courses.length ? newPage(courses[0].id) : addCourse())}>
               <Plus size={15} /> {courses.length ? "New page" : "New course"}
@@ -686,7 +686,7 @@ function Sidebar(s: SidebarProps) {
   return (
     <div className="space-y-4">
       <div className="relative">
-        <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-gold/60" />
+        <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-parchment-muted" />
         <input id="notes-search" className="input pl-9 pr-8" placeholder="Search notes" value={s.query} onChange={(e) => s.setQuery(e.target.value)} aria-label="Search notes" />
         {s.query && (
           <button className="absolute right-2 top-1/2 -translate-y-1/2 text-parchment-muted hover:text-parchment" onClick={() => s.setQuery("")} aria-label="Clear search">
@@ -717,7 +717,7 @@ function Sidebar(s: SidebarProps) {
             className={cn("flex w-full items-center gap-2 px-2 py-2 text-left font-sans text-[15px] font-semibold", s.currentId === INBOX ? "bg-gold/15 text-parchment" : "text-parchment-dim hover:bg-parchment/[0.05] hover:text-parchment")}
           >
             <InboxIcon size={15} /> <span className="flex-1">Inbox</span>
-            {jottings.length > 0 && <span className="tabular text-gold">{jottings.length}</span>}
+            {jottings.length > 0 && <span className="tabular">{jottings.length}</span>}
           </button>
           {(
             <div>
@@ -1004,7 +1004,7 @@ function Switcher({
             onClick={(e) => e.stopPropagation()}
           >
             <div className="relative">
-              <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-gold/60" />
+              <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-parchment-muted" />
               <input
                 autoFocus
                 className="input border-0 bg-transparent pl-9 text-base"
@@ -1042,7 +1042,7 @@ function Switcher({
                   onClick={() => pick(list.length)}
                   className={cn("flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm", i === list.length ? "bg-gold/15 text-parchment" : "text-parchment-dim")}
                 >
-                  <Plus size={14} className="text-gold" /> New page “{q.trim()}”
+                  <Plus size={14} /> New page “{q.trim()}”
                 </button>
               )}
               {!total && <p className="px-3 py-3 text-sm text-parchment-muted">No pages yet.</p>}

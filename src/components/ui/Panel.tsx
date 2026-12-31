@@ -9,7 +9,6 @@ interface PanelProps {
   eyebrow?: string;
   icon?: LucideIcon;
   action?: React.ReactNode;
-  tone?: "default" | "green" | "oxblood";
   className?: string;
   bodyClassName?: string;
   children: React.ReactNode;
@@ -20,15 +19,14 @@ interface PanelProps {
  * A story on the front page: a column rule, a kicker, a headline and the body.
  * No box around it; columns sit side by side like a printed page.
  */
-export function Panel({ title, eyebrow, icon: Icon, action, tone = "default", className, bodyClassName, children, delay = 0 }: PanelProps) {
-  const rule = tone === "green" ? "border-racing-500" : tone === "oxblood" ? "border-gold" : "border-parchment";
+export function Panel({ title, eyebrow, icon: Icon, action, className, bodyClassName, children, delay = 0 }: PanelProps) {
   return (
     <motion.section
       initial={{ opacity: 0, y: 8 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "0px 0px -60px 0px" }}
       transition={{ duration: 0.3, delay: Math.min(delay, 0.08), ease: [0.16, 1, 0.3, 1] }}
-      className={cn("relative flex min-w-0 flex-col border-t-2", rule, className)}
+      className={cn("relative flex min-w-0 flex-col border-t-2 border-parchment", className)}
     >
       {(title || action || eyebrow) && (
         <header className="flex flex-wrap items-start justify-between gap-3 pt-3 sm:flex-nowrap">

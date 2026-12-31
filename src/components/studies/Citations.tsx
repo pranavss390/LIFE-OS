@@ -76,15 +76,13 @@ export function Citations({
       </form>}
 
       {allTags.length > 0 && (
-        <div className="mb-3 flex flex-wrap gap-1.5">
+        <div className="mb-3 flex flex-wrap gap-x-4 gap-y-1">
           {allTags.map((t) => (
             <button
               key={t}
               onClick={() => setTag(activeTag === t ? null : t)}
-              className={cn(
-                "chip text-left [overflow-wrap:anywhere]",
-                activeTag === t ? "border-racing-500 bg-racing-700/50 text-parchment" : "border-racing-700/60 text-parchment-muted hover:text-parchment",
-              )}
+              aria-pressed={activeTag === t}
+              className="pick"
             >
               #{t}
             </button>
@@ -124,7 +122,7 @@ export function Citations({
                       #{t}
                     </span>
                   ))}
-                  {copied === c.id && <span className="text-[13px] text-gold">copied</span>}
+                  {copied === c.id && <span className="text-[13px] text-parchment-dim">copied</span>}
                 </div>
               </motion.div>
             ))}

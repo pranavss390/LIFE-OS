@@ -209,7 +209,7 @@ function CommandFront({ chapter }: { chapter: Chapter }) {
       <div className="grid grid-cols-[minmax(0,1fr)] gap-8 md:grid-cols-12 md:gap-0">
         {/* Lead story */}
         <article className="min-w-0 md:order-2 md:col-span-6 md:border-x md:border-parchment/40 md:px-7">
-          {kicker && <p className="mb-2 font-sans text-[13px] font-semibold text-gold">{kicker}</p>}
+          {kicker && <p className={cn("mb-2 font-sans text-[13px] font-semibold text-parchment-dim", lead && "text-gold")}>{kicker}</p>}
           <Rise
             key={headline}
             text={headline}
@@ -274,7 +274,7 @@ function CommandFront({ chapter }: { chapter: Chapter }) {
             </ol>
           ) : (
             <p className="py-3 text-[15px] italic text-parchment-muted">
-              An empty column. <a href="#command-schedule" className="not-italic text-gold underline underline-offset-2">Add a block</a>
+              An empty column. <a href="#command-schedule" className="not-italic text-parchment underline underline-offset-2">Add a block</a>
             </p>
           )}
           {totals.length > 0 && (
@@ -297,7 +297,7 @@ function CommandFront({ chapter }: { chapter: Chapter }) {
               {leaders.map((t, i) => (
                 <li key={t.id} className="border-b border-parchment/25 last:border-0">
                   <a href="#command-priorities" className={cn("flex gap-3 py-2.5 hover:text-gold", t.done && "text-parchment-muted line-through")}>
-                    <span className={cn("w-5 shrink-0 font-display text-[24px] font-extrabold leading-none", t.done ? "" : "text-gold")}>{i + 1}</span>
+                    <span className={cn("w-5 shrink-0 font-display text-[24px] font-extrabold leading-none", t.done && "text-parchment-muted")}>{i + 1}</span>
                     <span className="text-[16.5px] leading-snug [overflow-wrap:anywhere]">{t.text}</span>
                   </a>
                 </li>
@@ -305,7 +305,7 @@ function CommandFront({ chapter }: { chapter: Chapter }) {
             </ol>
           ) : (
             <p className="py-3 text-[15px] italic text-parchment-muted">
-              No priorities yet. <a href="#command-priorities" className="not-italic text-gold underline underline-offset-2">Set one</a>
+              No priorities yet. <a href="#command-priorities" className="not-italic text-parchment underline underline-offset-2">Set one</a>
             </p>
           )}
 
@@ -315,7 +315,7 @@ function CommandFront({ chapter }: { chapter: Chapter }) {
               <ul>
                 {notices.slice(0, 4).map((n, i) => (
                   <li key={n.id} className="grid grid-cols-[64px_1fr] items-baseline gap-2 border-b border-parchment/25 py-2.5 last:border-0">
-                    <span className={cn("font-display font-extrabold leading-none tabular", n.days ? "text-[40px]" : "text-[23px] tracking-[-0.03em]", i === 0 && "text-gold")}>{n.days || "Today"}</span>
+                    <span className={cn("font-display font-extrabold leading-none tabular", n.days ? "text-[40px]" : "text-[23px] tracking-[-0.03em]", !n.days && "text-gold")}>{n.days || "Today"}</span>
                     <span className="min-w-0">
                       <span className="block font-bold leading-snug">{n.title}</span>
                       <span className="block font-sans text-[13px] font-semibold text-parchment-muted">
@@ -328,7 +328,7 @@ function CommandFront({ chapter }: { chapter: Chapter }) {
               </ul>
             ) : (
               <p className="py-3 text-[15px] italic text-parchment-muted">
-                No dates ahead. <a href="#studies-term" className="not-italic text-gold underline underline-offset-2">Add term dates</a>
+                No dates ahead. <a href="#studies-term" className="not-italic text-parchment underline underline-offset-2">Add term dates</a>
               </p>
             )}
           </div>
@@ -339,7 +339,7 @@ function CommandFront({ chapter }: { chapter: Chapter }) {
         <p className="mt-10 flex flex-wrap gap-x-8 gap-y-1 border-b border-parchment pb-3 font-sans text-[13.5px] font-semibold">
           {notices.map((n) => (
             <span key={n.id} className="[overflow-wrap:anywhere]">
-              <span className="text-gold">{n.title}</span> {n.days === 0 ? "today" : n.days === 1 ? "tomorrow" : `in ${n.days} days`}
+              <span className={cn(!n.days && "text-gold")}>{n.title}</span> {n.days === 0 ? "today" : n.days === 1 ? "tomorrow" : `in ${n.days} days`}
             </span>
           ))}
         </p>
@@ -361,7 +361,7 @@ function ChapterFront({ chapter }: { chapter: Chapter }) {
     <section className="mb-10 pt-6">
       <div className="grid grid-cols-[minmax(0,1fr)] gap-8 md:grid-cols-12 md:gap-0">
         <article className="min-w-0 md:order-2 md:col-span-6 md:border-x md:border-parchment/40 md:px-7">
-          <p className="mb-2 font-sans text-[13px] font-semibold text-gold">
+          <p className="mb-2 font-sans text-[13px] font-semibold text-parchment-dim">
             Chapter {chapter.numeral} · {chapter.scene}
           </p>
           <Rise key={chapter.id} text={chapter.title} className="font-display text-[44px] font-extrabold leading-[0.95] tracking-[-0.035em] sm:text-[58px] lg:text-[72px]" />
@@ -392,7 +392,7 @@ function ChapterFront({ chapter }: { chapter: Chapter }) {
             {others.map((c) => (
               <li key={c.id} className="border-b border-parchment/25 last:border-0">
                 <a href={`#${c.id}`} className="group flex gap-3 py-2.5">
-                  <span className="w-7 shrink-0 font-display text-[22px] font-extrabold leading-none text-gold">{c.numeral}</span>
+                  <span className="w-7 shrink-0 font-display text-[22px] font-extrabold leading-none">{c.numeral}</span>
                   <span className="min-w-0">
                     <span className="block text-[16.5px] font-bold leading-snug group-hover:text-gold">{c.title}</span>
                     <span className="block text-[14px] italic text-parchment-muted">{c.scene}</span>

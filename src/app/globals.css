@@ -157,7 +157,7 @@
 
   /* Kicker: the small line above a headline */
   .eyebrow {
-    @apply font-sans text-[13px] font-semibold tracking-[0.01em] text-gold;
+    @apply font-sans text-[13px] font-semibold tracking-[0.01em] text-parchment-dim;
   }
 
   .input {
@@ -213,6 +213,15 @@
   .struck-on {
     background-size: 100% 1.5px;
     transition: background-size 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  /* One of several to pick from: plain words, the chosen one underlined */
+  .pick {
+    @apply inline-flex min-h-[32px] items-center gap-1 border-b-2 border-transparent px-0.5 py-1 text-left font-sans text-[14.5px] font-semibold text-parchment-muted transition-colors duration-150
+      [overflow-wrap:anywhere] hover:text-parchment focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold;
+  }
+  .pick[aria-pressed="true"] {
+    @apply border-gold text-parchment;
   }
 
   .gold-rule {

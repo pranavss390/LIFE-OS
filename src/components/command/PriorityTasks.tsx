@@ -4,7 +4,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { Bell, ListChecks, Trash2 } from "lucide-react";
 import { useRef, useState } from "react";
 import { Panel } from "@/components/ui/Panel";
-import { Empty } from "@/components/ui/Empty";
+import { Empty, focusField } from "@/components/ui/Empty";
 import { ProgressBar } from "@/components/ui/ProgressBar";
 import { useLocalStorage } from "@/hooks/useLocalStorage";
 import { addDone, removeDoneRef } from "@/lib/done";
@@ -23,7 +23,7 @@ export interface Task {
 
 const PRIORITY: Record<Priority, string> = {
   A: "border-oxblood-500/60 bg-oxblood-700/30 text-parchment",
-  B: "border-gold/50 bg-gold/10 text-gold-light",
+  B: "border-parchment/40 text-parchment",
   C: "border-racing-500/50 bg-racing-700/30 text-parchment-dim",
 };
 
@@ -82,7 +82,9 @@ export function PriorityTasks({ onRemind }: { onRemind?: (t: Task) => void }) {
       </form>
 
       {sorted.length === 0 ? (
-        <Empty>Nothing on the list. Add the one thing that matters most today.</Empty>
+        <Empty art="list" title="Nothing on the list." action={{ label: "Add your first task", onClick: () => focusField("Add a task") }}>
+          Start with the one thing that matters most today.
+        </Empty>
       ) : (
         <ul className="space-y-1.5">
           <AnimatePresence initial={false}>
@@ -95,7 +97,7 @@ export function PriorityTasks({ onRemind }: { onRemind?: (t: Task) => void }) {
                 initial={{ opacity: 0, y: -6 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, height: 0 }}
-                className="group flex items-center gap-3 rounded-lg px-2 py-1.5 hover:bg-parchment/[0.05]"
+                className="group flex items-center gap-3 px-2 py-1.5 hover:bg-parchment/[0.05]"
               >
                 <button
                   onClick={() => {

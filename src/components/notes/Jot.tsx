@@ -83,7 +83,7 @@ export function JotButton() {
             {saved && (
               <p role="status" className="fixed left-1/2 top-20 z-[80] flex -translate-x-1/2 items-center gap-2 whitespace-nowrap border-[1.5px] border-parchment bg-obsidian px-4 py-2.5 font-sans text-[14px] font-semibold">
                 <Check size={15} className="text-racing-500" /> Saved.
-                <a href="#notes-inbox" className="text-gold underline underline-offset-4" onClick={() => setSaved(false)}>
+                <a href="#notes-inbox" className="underline underline-offset-4" onClick={() => setSaved(false)}>
                   Open the inbox
                 </a>
               </p>

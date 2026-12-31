@@ -218,7 +218,7 @@ export function CollegeMail() {
               </p>
             )}
             {!settings.section.trim() && (
-              <p className="text-xs text-gold">
+              <p className="text-xs text-parchment-dim">
                 Add your section in <a href="#command-settings" className="underline underline-offset-2">Command › Settings</a> so mail for other sections is left out.
               </p>
             )}
@@ -269,7 +269,7 @@ export function CollegeMail() {
                         </div>
                         <p className="mt-1 text-sm text-parchment-dim">{m.summary}</p>
                         {(m.action || m.due) && (
-                          <p className="mt-1 text-xs text-gold">
+                          <p className="mt-1 text-xs text-parchment-dim">
                             {m.action}
                             {m.due ? `${m.action ? " · " : ""}by ${prettyDate(m.due, { weekday: "short", day: "numeric", month: "short" })}` : ""}
                           </p>
@@ -287,7 +287,7 @@ export function CollegeMail() {
         )}
       </Panel>
 
-      <Panel eyebrow="From your mail" title="Schedule changes" tone="oxblood">
+      <Panel eyebrow="From your mail" title="Schedule changes">
         {!digest ? (
           <Empty>
             {settings.autoAdd
@@ -329,7 +329,7 @@ export function CollegeMail() {
                     const mail = digest.mails.find((m) => m.id === s.mailId);
                     return (
                       <li key={s.id} className="border-b border-parchment/10 pb-3">
-                        <p className="flex items-center gap-1.5 text-[13px] font-semibold uppercase tracking-wide text-gold">
+                        <p className="flex items-center gap-1.5 text-[13px] font-semibold uppercase tracking-wide text-parchment-dim">
                           <Icon size={12} /> {VERB[s.kind]}
                         </p>
                         <p className="mt-0.5 text-sm font-semibold">{describe(s, blocks)}</p>
@@ -337,7 +337,7 @@ export function CollegeMail() {
                         {mail && <p className="mt-0.5 truncate text-[13px] italic text-parchment-muted">“{mail.subject}”</p>}
                         {s.kind === "event" && store.isPro && (
                           <div className="mt-2 flex flex-wrap items-center gap-2 text-[13px] text-parchment-muted">
-                            <Bell size={13} className="text-gold" /> Remind me
+                            <Bell size={13} /> Remind me
                             <select
                               className="input w-auto py-1 text-[13px]"
                               aria-label={`Remind me about ${s.title}`}
