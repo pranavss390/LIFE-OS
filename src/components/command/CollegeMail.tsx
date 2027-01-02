@@ -15,6 +15,8 @@ import {
   fetchMail,
   GMAIL_SETTINGS,
   GMAIL_STATE,
+  mailCount,
+  MAX_MAILS,
   gmailAddress,
   hasToken,
   searchQuery,
@@ -219,7 +221,7 @@ export function CollegeMail() {
           <div className="space-y-4">
             {!digest && (
               <p className="text-[19px] leading-relaxed text-parchment-dim">
-                Connect the Google account you use for college. Sepra reads the last {settings.days} days of mail (read-only), summarises it with your AI key and suggests changes to your schedule. Your mail and its summaries stay in this browser; nothing is sent to Sepra&apos;s servers.
+                Connect the Google account you use for college. Sepra reads up to {mailCount(settings)} of your newest emails from the last {settings.days} days (read-only), summarises it with your AI key and suggests changes to your schedule. Your mail and its summaries stay in this browser; nothing is sent to Sepra&apos;s servers.
               </p>
             )}
             {!settings.section.trim() && (
@@ -402,7 +404,7 @@ export function MailSettings({ onSaved }: { onSaved?: (s: GmailSettings) => void
       className="space-y-3"
       onSubmit={(e) => {
         e.preventDefault();
-        const next = { ...draft, days: Math.max(1, Math.min(30, Number(draft.days) || 7)) };
+        const next = { ...draft, days: Math.max(1, Math.min(30, Number(draft.days) || 7)), max: mailCount(draft) };
         setSettings(next);
         onSaved?.(next);
         setSaved(true);
@@ -448,6 +450,11 @@ export function MailSettings({ onSaved }: { onSaved?: (s: GmailSettings) => void
       <label className="block">
         <span className="eyebrow">Look back (days)</span>
         <input className="input mt-1 w-24" type="number" min={1} max={30} value={draft.days} onChange={(e) => setDraft({ ...draft, days: Number(e.target.value) })} />
+      </label>
+      <label className="block">
+        <span className="eyebrow">Emails per check</span>
+        <input className="input mt-1 w-24" type="number" min={10} max={MAX_MAILS} step={5} value={draft.max} onChange={(e) => setDraft({ ...draft, max: Number(e.target.value) })} />
+        <span className="font-sans mt-1 block text-[13px] text-parchment-muted">The newest matching emails, 10 to {MAX_MAILS}. More takes a little longer to read and summarise.</span>
       </label>
       <p className="font-sans text-[13px] text-parchment-muted">
         Search used: <code className="font-mono">{searchQuery(draft)}</code>
