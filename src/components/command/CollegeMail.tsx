@@ -28,6 +28,9 @@ import {
   summarise,
   undoSuggestion,
   type Digest,
+  mailKind,
+  type MailKind,
+  type MailNote,
   type GmailSettings,
   type Suggestion,
 } from "@/lib/gmail";
@@ -59,6 +62,8 @@ function useLocal<T>(key: string, initial: T) {
   return [v, save] as const;
 }
 
+const plural = (n: number, w: string) => `${n} ${w}${n === 1 ? "" : "s"}`;
+
 const ICON = { cancel: CalendarX, move: MoveRight, add: CalendarPlus, event: CalendarPlus } as const;
 const VERB = { cancel: "Cancel", move: "Move", add: "Add class", event: "Add date" } as const;
 
@@ -84,8 +89,7 @@ export function CollegeMail() {
   const [busy, setBusy] = useState("");
   const [error, setError] = useState("");
   const [note, setNote] = useState("");
-  const [showAll, setShowAll] = useState(false);
-  const [showOthers, setShowOthers] = useState(false);
+  const [showHidden, setShowHidden] = useState(false);
 
   const clientId = builtInClientId() || settings.clientId.trim();
   const hasAi = !!gemini || !!chat;
@@ -179,9 +183,18 @@ export function CollegeMail() {
   const mine = (id: string) => !settings.onlyMine || digest?.mails.find((m) => m.id === id)?.forMe !== false;
   const open = (digest?.suggestions ?? []).filter((s) => !s.status && mine(s.mailId) && stillRelevant(s, blocks));
   const applied = (digest?.suggestions ?? []).filter((s) => s.status === "applied" && s.undo && Object.keys(s.undo).length > 0);
-  const others = (digest?.mails ?? []).filter((m) => m.forMe === false);
-  const mails = [...(digest?.mails ?? [])].filter((m) => !settings.onlyMine || showOthers || m.forMe !== false).sort((a, b) => Number(b.important) - Number(a.important) || b.date.localeCompare(a.date));
-  const shown = showAll ? mails : mails.filter((m) => m.important).concat(mails.filter((m) => !m.important).slice(0, mails.some((m) => m.important) ? 0 : 6));
+  // Relevant: notices and events meant for this student. Everything else sits behind one link.
+  const hiddenWhy = (m: MailNote) => (settings.onlyMine && m.forMe === false ? `For ${m.audience || "others"}` : mailKind(m) === "chatter" ? "Student chatter" : mailKind(m) === "promo" ? "Spam or promo" : "");
+  const RANK: Record<MailKind, number> = { notice: 0, event: 1, chatter: 2, promo: 3 };
+  const sorted = [...(digest?.mails ?? [])].sort((a, b) => Number(!!hiddenWhy(a)) - Number(!!hiddenWhy(b)) || RANK[mailKind(a)] - RANK[mailKind(b)] || Number(b.important) - Number(a.important) || b.date.localeCompare(a.date));
+  const relevant = sorted.filter((m) => !hiddenWhy(m));
+  const hidden = sorted.filter((m) => hiddenWhy(m));
+  const shown = showHidden ? sorted : relevant;
+  const hiddenLabel = (() => {
+    const n = (k: string) => hidden.filter((m) => hiddenWhy(m) === k).length;
+    const parts = [n("Student chatter") && `${n("Student chatter")} student chatter`, n("Spam or promo") && `${n("Spam or promo")} spam`, hidden.length - n("Student chatter") - n("Spam or promo") && `${hidden.length - n("Student chatter") - n("Spam or promo")} for others`].filter(Boolean);
+    return parts.join(", ");
+  })();
   const gmailLink = (threadId: string) => `https://mail.google.com/mail/?authuser=${encodeURIComponent(digest?.account ?? "")}#all/${threadId}`;
 
   return (
@@ -245,28 +258,23 @@ export function CollegeMail() {
               <div>
                 <div className="mb-4 mt-10 flex items-baseline justify-between">
                   <p className="eyebrow">
-                    {mails.filter((m) => m.important).length} that matter, {digest.mails.length} read
-                    {settings.onlyMine && others.length > 0 && (
-                      <button className="ml-2 inline-flex items-center gap-1 font-normal text-parchment-muted underline-offset-2 hover:underline" onClick={() => setShowOthers((v) => !v)}>
-                        <EyeOff size={11} /> {showOthers ? "Hide" : "Show"} {others.length} for others
-                      </button>
-                    )}
+                    {plural(relevant.filter((m) => mailKind(m) === "notice").length, "notice")}, {plural(relevant.filter((m) => mailKind(m) === "event").length, "event")}, from {digest.mails.length} read
                   </p>
-                  {mails.length > shown.length || showAll ? (
-                    <button className="font-sans text-xs text-parchment-dim underline-offset-2 hover:underline" onClick={() => setShowAll((v) => !v)}>
-                      {showAll ? "Only what matters" : "Show all"}
+                  {hidden.length > 0 && (
+                    <button className="inline-flex items-center gap-1 font-sans text-xs text-parchment-dim underline-offset-2 hover:underline" onClick={() => setShowHidden((v) => !v)}>
+                      <EyeOff size={12} /> {showHidden ? "Hide" : "Show"} {hidden.length} hidden ({hiddenLabel})
                     </button>
-                  ) : null}
+                  )}
                 </div>
                 {shown.length ? (
                   <ul className="space-y-8">
                     {shown.map((m) => (
-                      <li key={m.id} >
+                      <li key={m.id} className={cn(hiddenWhy(m) && "opacity-60")}>
                         <div className="flex items-start justify-between gap-3">
                           <div className="min-w-0">
                             <p className="font-headline text-[26px] leading-[1.08] [overflow-wrap:anywhere]">{m.subject}</p>
                             <p className="mt-1 font-sans text-[14px] text-parchment-dim">
-                              {m.forMe === false && <span className="mr-1 font-semibold text-oxblood-500">Not for you{m.audience ? ` (${m.audience})` : ""}, </span>}
+                              {hiddenWhy(m) ? <span className="mr-1 font-semibold text-oxblood-500">{hiddenWhy(m)}, </span> : <span className="mr-1 font-semibold">{mailKind(m) === "notice" ? "Notice" : "Event"}, </span>}
                               {m.forMe !== false && m.audience ? `${m.audience}, ` : ""}
                               {m.from}, {new Date(m.date).toLocaleDateString(undefined, { day: "numeric", month: "short" })}
                             </p>
@@ -287,7 +295,7 @@ export function CollegeMail() {
                     ))}
                   </ul>
                 ) : (
-                  <Empty>Nothing that needs you.</Empty>
+                  <Empty>Nothing that needs you{hidden.length ? `. ${hidden.length} other emails are hidden.` : "."}</Empty>
                 )}
               </div>
             )}

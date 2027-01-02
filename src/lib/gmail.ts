@@ -270,6 +270,14 @@ export interface MailNote {
   date: string;
   summary: string;
   important: boolean;
+  /**
+   * notice: official or class information (classes, exams, deadlines, fees, admin), from anyone, student reps included
+   * event: talks, competitions, clubs, opportunities worth a look
+   * chatter: student discussion and reply-all threads, wishes, greetings, thank-yous
+   * promo: spam, ads, newsletters, automated marketing
+   * Left out (older summaries): treated as notice if important, else event.
+   */
+  kind?: MailKind;
   /** false when the mail is for another section, batch or course (left out: true) */
   forMe?: boolean;
   /** who it was for, when the AI could tell, e.g. "Section A" */
@@ -277,6 +285,10 @@ export interface MailNote {
   action?: string;
   due?: string;
 }
+
+export type MailKind = "notice" | "event" | "chatter" | "promo";
+export const MAIL_KINDS: MailKind[] = ["notice", "event", "chatter", "promo"];
+export const mailKind = (m: Pick<MailNote, "kind" | "important">): MailKind => m.kind ?? (m.important ? "notice" : "event");
 
 export type SuggestionKind = "cancel" | "move" | "add" | "event";
 export interface Suggestion {
@@ -332,12 +344,13 @@ const SCHEMA = {
           n: { type: "INTEGER" },
           summary: { type: "STRING" },
           important: { type: "BOOLEAN" },
+          kind: { type: "STRING", enum: MAIL_KINDS },
           forMe: { type: "BOOLEAN" },
           audience: { type: "STRING" },
           action: { type: "STRING" },
           due: { type: "STRING" },
         },
-        required: ["n", "summary", "important", "forMe"],
+        required: ["n", "kind", "summary", "important", "forMe"],
       },
     },
     suggestions: {
@@ -366,13 +379,19 @@ const SCHEMA = {
 
 const SYSTEM = `You read a university student's recent college emails and help them keep their schedule right.
 Return JSON with:
-- "overview": 2 to 4 plain sentences on what matters this week for this student, leaving out mail meant for others.
-- "mails": one entry per email, by its number "n": "forMe" (see STUDENT below); "audience" = who the mail is addressed to if it says (e.g. "Section A", "2nd year", "all students"), else empty; a one-sentence "summary"; "important" true for anything about classes, exams, deadlines, fees, attendance or something they must do; "action" (short, imperative) if they need to do something; "due" (YYYY-MM-DD) if there's a deadline.
+- "overview": 2 to 4 plain sentences on what matters this week for this student, leaving out mail meant for others, student chatter and promo.
+- "mails": one entry per email, by its number "n": "kind" (see KINDS below); "forMe" (see STUDENT below); "audience" = who the mail is addressed to if it says (e.g. "Section A", "2nd year", "all students"), else empty; a one-sentence "summary"; "important" true for anything about classes, exams, deadlines, fees, attendance or something they must do; "action" (short, imperative) if they need to do something; "due" (YYYY-MM-DD) if there's a deadline.
 - "suggestions": changes to their schedule that an email clearly calls for. Each has "n" (the email it comes from), "title", a short "reason" quoting the fact, and:
   - "cancel": a class is cancelled on one date. "blockId" = the id of that class in SCHEDULE, "date" = the date it's cancelled.
   - "move": a class is rescheduled. "blockId", "from" = original date, "date" = new date, "start"/"end" = new times (HH:MM, 24-hour), "place" if the room changed.
   - "add": an extra class, lecture, meeting or session on one date. "date", "start", "end", "place".
   - "event": an exam, submission deadline, test, holiday or other dated item. "eventKind", "date" (start), "start" (time if given).
+KINDS: sort every email into one:
+  - "notice": anything official or practical for their studies: classes, timetable or room changes, cancellations, extra classes, exams, assignments, submissions, deadlines, attendance, fees, registration, hostel, administration, results. Class or exam information counts as a notice whoever sends it, including a class representative or a student committee.
+  - "event": talks, guest lectures, competitions, moots, club activities, internships, scholarships and other opportunities they might want.
+  - "chatter": students talking among themselves: discussion or reply-all threads, opinions, questions to the group, jokes, birthday or festival wishes, greetings, congratulations, thank-yous, "noted"/"+1" replies, with no new practical information.
+  - "promo": spam, advertising, marketing, newsletters, automated notifications unrelated to their studies, phishing.
+  When unsure between "notice" and "chatter", choose "notice". "important" is never true for chatter or promo.
 STUDENT: the student's section and details are given below. "forMe" is false only when an email is clearly meant for a different section, batch, year or course than theirs (e.g. "Section A students", "Section C", "LLM batch" when they're in Section B and BA LLB). Mail for everyone, for their section, for a course they take, or with no stated audience is "forMe": true. If a mail covers several sections, only use the parts for theirs.
 Rules:
 - Only make suggestions from emails with "forMe": true, and only for the student's own section.
@@ -450,7 +469,8 @@ export async function summarise(mails: Mail[], blocks: Block[], account: string,
       subject: m.subject,
       date: m.date,
       summary: str(x?.summary) || m.snippet,
-      important: !!x?.important,
+      kind: MAIL_KINDS.includes(str(x?.kind) as MailKind) ? (str(x?.kind) as MailKind) : x?.important ? "notice" : "event",
+      important: !!x?.important && !["chatter", "promo"].includes(str(x?.kind)),
       forMe: x?.forMe !== false,
       ...(str(x?.audience) ? { audience: str(x?.audience) } : {}),
       ...(str(x?.action) ? { action: str(x?.action) } : {}),
@@ -463,7 +483,8 @@ export async function summarise(mails: Mail[], blocks: Block[], account: string,
     const mail = byN(s.n);
     const date = str(s.date);
     if (!KINDS.includes(kind) || !mail || !YMD.test(date) || date < today) continue;
-    if (notes.find((n) => n.id === mail.id)?.forMe === false) continue;
+    const note = notes.find((n) => n.id === mail.id);
+    if (note?.forMe === false || note?.kind === "promo") continue;
     const blockId = str(s.blockId);
     if ((kind === "cancel" || kind === "move") && !ids.has(blockId)) continue;
     const start = HHMM.test(str(s.start)) ? pad(str(s.start)) : undefined;
