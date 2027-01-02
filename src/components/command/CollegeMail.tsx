@@ -17,6 +17,7 @@ import {
   GMAIL_STATE,
   mailCount,
   MAX_MAILS,
+  MIN_MAILS,
   gmailAddress,
   hasToken,
   searchQuery,
@@ -453,8 +454,8 @@ export function MailSettings({ onSaved }: { onSaved?: (s: GmailSettings) => void
       </label>
       <label className="block">
         <span className="eyebrow">Emails per check</span>
-        <input className="input mt-1 w-24" type="number" min={10} max={MAX_MAILS} step={5} value={draft.max} onChange={(e) => setDraft({ ...draft, max: Number(e.target.value) })} />
-        <span className="font-sans mt-1 block text-[13px] text-parchment-muted">The newest matching emails, 10 to {MAX_MAILS}. More takes a little longer to read and summarise.</span>
+        <input className="input mt-1 w-24" type="number" min={MIN_MAILS} max={MAX_MAILS} step={5} value={draft.max} onChange={(e) => setDraft({ ...draft, max: Number(e.target.value) })} />
+        <span className="font-sans mt-1 block text-[13px] text-parchment-muted">The newest matching emails, {MIN_MAILS} to {MAX_MAILS}. More takes a little longer to read and summarise.</span>
       </label>
       <p className="font-sans text-[13px] text-parchment-muted">
         Search used: <code className="font-mono">{searchQuery(draft)}</code>

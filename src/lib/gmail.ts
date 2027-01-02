@@ -46,7 +46,7 @@ export interface GmailSettings {
   /** extra Gmail search, e.g. "from:college.edu" */
   filter: string;
   days: number;
-  /** how many of the newest matching emails each check reads (10 to 100) */
+  /** how many of the newest matching emails each check reads (50 to 100) */
   max: number;
   /** the student's section, e.g. "B" */
   section: string;
@@ -228,7 +228,8 @@ export const searchQuery = (s: GmailSettings) => [`newer_than:${Math.max(1, Math
 
 /** The newest mail matching the settings, with plain-text bodies. */
 export const MAX_MAILS = 100;
-export const mailCount = (s: Pick<GmailSettings, "max">) => Math.max(10, Math.min(MAX_MAILS, Math.round(Number(s.max)) || 50));
+export const MIN_MAILS = 50;
+export const mailCount = (s: Pick<GmailSettings, "max">) => Math.max(MIN_MAILS, Math.min(MAX_MAILS, Math.round(Number(s.max)) || MIN_MAILS));
 
 export async function fetchMail(s: GmailSettings, max = mailCount(s)): Promise<Mail[]> {
   const list = await gget<{ messages?: { id: string }[] }>(`/messages?maxResults=${max}&q=${encodeURIComponent(searchQuery(s))}`);
